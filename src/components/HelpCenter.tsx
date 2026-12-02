@@ -33,8 +33,8 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Hovering a template no longer hides the next card’s title — the titles beside a preview now stay fully readable, just like in CapCut.',
-  'Template previews are now CapCut-sized when you hover them — a modest enlargement of the card instead of a giant popup — and the “Use template” and “Edit more” buttons always stay on screen.',
+  'Vidora is now a real desktop app for Windows — install Vidora-Setup-1.0.11.exe and it opens in its own window, just like CapCut desktop, no browser needed.',
+  'Everything else is the same app as v1.0.10 — your projects, templates and library work the same way.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -46,7 +46,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
           <h2 className="text-base font-semibold">Help Center</h2>
           <button type="button" onClick={onClose} aria-label="Close Help Center" className="rounded-md border border-[#3D3D3D] px-2 py-0.5 text-[#A8A8A8] hover:text-[#F2F2F2]">×</button>
         </div>
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.10</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.11</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

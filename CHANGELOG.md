@@ -2,6 +2,14 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.11] — 2026-12-02 — Windows desktop app: Vidora as a real EXE
+
+User request (Roman Urdu, 2026-12-02): she said yes to building a desktop EXE so she can check Vidora on her own PC without the browser. This is new work — no Electron scaffold existed before this version. The app itself is unchanged from live v1.0.10 (same editor, same templates, same library); only the shell around it is new.
+
+**What changed:** a minimal Electron wrapper around the production Vite build. `electron/main.cjs` starts a tiny localhost HTTP server (127.0.0.1 only, dynamic port) that serves `dist/` and opens it in a desktop window (1440×900, minimum 1024×640, no browser menu bar — CapCut-desktop feel). Serving over localhost instead of `file://` is deliberate: absolute asset paths, `fetch()` and media all behave exactly as in the browser, which `file://` would break. `electron/preload.cjs` is a minimal secure bridge (`contextIsolation` on, no `nodeIntegration`, sandboxed) exposing only read-only facts (`platform`, `isDesktop`). The app icon (`build/icon.ico` + `build/icon.png`) is generated at build time by `scripts/make-icon.mjs` from the Vidora logo art (same as `public/favicon.svg`) — the icon is binary and cannot travel through the text-only GitHub push, so it is regenerated on every build. Packaging follows the house Electron pattern (MetaControl): `electron ^33`, `electron-builder ^25`, NSIS installer, `appId com.vidora.app`, `productName Vidora`, installer `Vidora-Setup-1.0.11.exe`, desktop + Start menu shortcuts, install directory changeable.
+
+**Build & delivery:** `npm run dist:win` builds the web app and the NSIS installer. The installer itself is built by GitHub Actions on a Windows runner (`.github/workflows/build-exe.yml`, manual trigger only — added via the GitHub website, workflow files cannot be pushed through the API); the built `Vidora-Setup-1.0.11.exe` is uploaded as an Actions artifact and saved to Google Drive (`All softwares / Vidora`) for install on her PC. No Windows installer can be built on the Linux VM — that step is Windows-only by design. New tests `src/test/v111-electron.test.ts` pin the packaging contract (version, appId, artifact name, secure webPreferences, localhost serving). HelpCenter "What's new" now says v1.0.11.
+
 ## [1.0.10] — 2026-11-26 — Neighbour template titles stay fully readable under the hover popup
 
 Found by the v1.0.9 live check (1919×998): hovering "Retro Intro" showed the popup at the right size (~374 px vs card ~298 px = 1.25×, centred, both buttons visible) — BUT it hid the "Su" of the neighbouring "Sunset Intro" title, leaving "nset Intro" legible, and covered most of the Sunset preview. "Neon Intro" stayed fully readable.

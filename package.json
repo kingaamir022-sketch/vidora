@@ -14,6 +14,8 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
     "playwright-core": "^1.65.1",
     "tailwindcss": "^4.1.11",
     "typescript": "^5.8.3",
@@ -24,13 +26,16 @@
     "node": ">=20"
   },
   "license": "MIT",
+  "main": "electron/main.cjs",
   "name": "vidora",
   "private": true,
   "scripts": {
     "build": "tsc -b && vite build",
     "prebuild": "node scripts/unzip-media.mjs",
     "build:assets": "node --import ./scripts/register-ts.mjs scripts/build-assets.mjs",
+    "desktop": "electron .",
     "dev": "vite",
+    "dist:win": "node scripts/make-icon.mjs && npm run build && electron-builder --win nsis",
     "lint": "tsc -b --noEmit",
     "preview": "vite preview",
     "test": "vitest run",
@@ -45,5 +50,29 @@
     "audit:phase9": "npm run build && node audit/run-audit-phase9.mjs"
   },
   "type": "module",
-  "version": "1.0.10"
+  "version": "1.0.11",
+  "build": {
+    "appId": "com.vidora.app",
+    "productName": "Vidora",
+    "artifactName": "Vidora-Setup-${version}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vidora"
+    }
+  }
 }
