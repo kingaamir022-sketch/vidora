@@ -18,6 +18,12 @@ import { GrayButton, TealButton } from './HomeDialogs';
  * measures ~1.27x), centred on the card both ways and clamped inside the
  * viewport — the old fixed 360px top-aligned popup was 2.07x the card at
  * the user's 150% zoom and its buttons ran off the bottom of the screen.
+ * v1.0.10 (BUG-CF-045): the 1.25x popup still covered "Su" of the next
+ * card's title — gap 16px + inset 0 vs 37.5px overhang at 1920. CapCut's
+ * gap is ~21px and its titles start ~5-10px inside the card edge, so its
+ * popup ends just before the next title. Vidora now matches that geometry:
+ * xl grid gap 28px + title inset 12px (pl-3), so no neighbour title is
+ * ever covered (see neighbourTitleOverlap in lib/templateHover.ts).
  * Cards show views + clip count on the image and the title below — no
  * "Category · duration" sub-line (CapCut cards show none).
  */
@@ -302,7 +308,7 @@ export default function TemplatesPage() {
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 xl:gap-x-7">
           {shown.map((t) => (
             <article
               key={t.id}
@@ -322,7 +328,7 @@ export default function TemplatesPage() {
                   ✂ {uses[t.id] ?? 0} &nbsp;▦ {clipCountOf(t)}
                 </span>
               </div>
-              <p className="mt-2 truncate text-sm text-[#F2F2F2]">{t.name}</p>
+              <p className="mt-2 truncate pl-3 text-sm text-[#F2F2F2]">{t.name}</p>
               {hovered?.id === t.id && (
                 <div ref={popupRef} className="absolute left-1/2 top-0 z-30 w-[125%]">  <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/20">
                     <TemplateThumb def={t} className="absolute inset-0" />

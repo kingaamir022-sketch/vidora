@@ -25,6 +25,26 @@ export const HOVER_POPUP_RATIO = 1.25;
 export const HOVER_POPUP_MARGIN = 8;
 /** Buttons row height under the popup image: mt-2 (8px) + 36px buttons. */
 export const HOVER_BUTTONS_ROW = 44;
+/**
+ * Neighbour-title clearance (BUG-CF-045, v1.0.10).
+ *
+ * CapCut #06, measured: grid gap ~21px, template titles start ~5-10px
+ * inside the card's left edge, popup overhang ~29px per side — so the popup
+ * ends ~4px BEFORE the next title's first glyph and 0px of it is covered.
+ *
+ * Vidora v1.0.9: gap 16px, title inset 0, overhang 37.5px at 1920 — the
+ * popup intruded 21.5px into the next card and covered "Sun" of
+ * "Sunset Intro" (live check: "Su" hidden, "nset Intro" legible).
+ *
+ * Fix (matches CapCut's proportions, scaled to Vidora's 300px cards):
+ * xl grid gap 28px + title inset 12px (pl-3) — overhang - gap - inset
+ * is then <= 0 at every size, so the neighbour title stays fully readable.
+ * Returns the overlap in px: <= 0 means the neighbour title is fully clear.
+ */
+export function neighbourTitleOverlap(cardWidth: number, gapX: number, titleInset: number): number {
+  const overhang = (cardWidth * (HOVER_POPUP_RATIO - 1)) / 2;
+  return overhang - gapX - titleInset;
+}
 
 export interface RectLike {
   x: number;

@@ -418,6 +418,30 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   viewport, buttons single-line, neighbour titles ≥ 88% visible,
   1920 regression unchanged. Tests: `v109-hover.test.ts` (8); suite
   427.
+- BUG-CF-045 | CapCut-fix v1.0.10 | Template hover popup covers "Su" of the next card's title | FIXED
+  2026-11-26 — Found by the v1.0.9 live check (1919×998): hovering
+  "Retro Intro" showed the popup at the right size (~374 px vs card
+  ~298 px = 1.25x, centred, both buttons visible) but hid the "Su" of
+  "Sunset Intro", leaving "nset Intro". CapCut truth, measured on #06
+  (visual grounding): card ~252 px, popup ~309 px (1.23x), grid gap
+  ~21 px, titles start ~5-10 px inside the card edge, popup overhang
+  ~29 px — it ends ~4 px BEFORE the next title's first glyph, so 0 px
+  of any neighbour title is covered (the v1.0.9 "~96%" note was wrong:
+  it measured the title <p> BOX area, which hid a 21 px cover as
+  "88% visible"). Vidora baseline (`audit/capcut-fix/v110/baseline.mjs`,
+  per-character Range rects): cards 300.4 px, gap 16 px, inset 0,
+  popup 375.5 px, overhang 37.5 px — intrusion 21.5 px covered "S",
+  "u" and part of "n" of "Sunset Intro" at 1920; at 150% zoom it
+  covered the "S" (5.8 of 9 px). Fix (`TemplatesPage.tsx`, new
+  `neighbourTitleOverlap()` in `src/lib/templateHover.ts`): xl grid
+  gap 16 -> 28 px (`xl:gap-x-7`) + title inset 12 px (`pl-3`) —
+  clearance = overhang - gap - inset = -3.65 px at 1920, so every
+  neighbour title is fully clear at every size. Popup ratio (1.25x),
+  centred anchoring and card sizes unchanged. Verified in
+  `audit/capcut-fix/v110/verify.mjs`: strict per-character checks
+  (0 covered characters in BOTH neighbours' titles) at all 5 sizes:
+  217/217 PASS, 0 page errors. Tests: `v110-titles.test.ts` (5);
+  suite 432.
 - BUG-CF-029 | CapCut-fix v1.0.4 | Ratio menu unclickable — clipped by the bottom bar's overflow-hidden group | FIXED
   2026-11-25 — The baseline probe (`audit/capcut-fix/v104/baseline.mjs`)
   crashed clicking a Ratio menu item (Playwright timeout — canvas
