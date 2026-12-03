@@ -1,8 +1,14 @@
-# Vidora — Windows desktop EXE build (v1.0.11).
+# Vidora — Windows desktop EXE build (v1.0.13).
 # Builds the Electron wrapper on a Windows runner and uploads the NSIS
-# installer (Vidora-Setup-1.0.11.exe) as an Actions artifact. The installer
+# installer (Vidora-Setup-1.0.13.exe) as an Actions artifact. The installer
 # is then saved to Google Drive (All softwares / Vidora) and installed on
 # the user's PC.
+#
+# The same build also PUBLISHES the installer to GitHub Releases (via
+# electron-builder, --publish always) so the in-app updater
+# (electron-updater, GitHub provider) can find new versions. The release
+# is a real published release (releaseType: release in package.json),
+# not a draft — a draft is invisible to the updater.
 #
 # Manual trigger only: building an installer on every push would waste
 # runner minutes — run it from Actions > Build Windows EXE > Run workflow.
@@ -17,6 +23,8 @@ on:
 jobs:
   build-exe:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -31,11 +39,13 @@ jobs:
         run: npm ci
 
       - name: Build desktop EXE (NSIS)
-        run: npm run dist:win -- --publish never
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npm run dist:win -- --publish always
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: Vidora-Setup-1.0.12
+          name: Vidora-Setup-1.0.13
           path: release/Vidora-Setup-*.exe
           if-no-files-found: error
