@@ -36,6 +36,6 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: Vidora-Setup-1.0.11
-          path: release/Vidora-Setup-1.0.11.exe
+          name: Vidora-Setup-1.0.12
+          path: release/Vidora-Setup-*.exe
           if-no-files-found: error
