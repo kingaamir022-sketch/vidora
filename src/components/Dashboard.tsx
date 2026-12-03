@@ -70,7 +70,14 @@ function formatClock(totalSeconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-export default function Dashboard() {
+export default function Dashboard({
+  updateAvailable,
+  onShowUpdates,
+}: {
+  /** v1.0.13 (BUG-CF-076): version string when the startup check found an update — shows the pill. */
+  updateAvailable?: string | null;
+  onShowUpdates?: () => void;
+}) {
   const [view, setView] = useState<DashboardView>('home');
   const [moreToolsOpen, setMoreToolsOpen] = useState(true);
   const [termsState, setTermsState] = useState<'pending' | 'declined' | 'done'>(() => {
@@ -250,6 +257,19 @@ export default function Dashboard() {
         <p className="px-3 pb-1 text-xs text-[#6E6E6E]">Management</p>
         {navItem('library', 'Library', '▤')}
         {navItem('spaces', 'Spaces', '☁')}
+        {/* v1.0.13 (BUG-CF-076): only when the startup check found an update — click opens Help Center → Updates. */}
+        {updateAvailable && onShowUpdates && (
+          <button
+            type="button"
+            onClick={onShowUpdates}
+            data-testid="update-available-pill"
+            title={`Update v${updateAvailable} is ready — click to install`}
+            className="flex w-full items-center gap-3 rounded-lg bg-[#00D9D9] px-3 py-2.5 text-left text-[15px] font-semibold text-[#062A2A] hover:opacity-90"
+          >
+            <span className="w-5 text-center text-base">↓</span>
+            Update available
+          </button>
+        )}
 
         <button
           type="button"

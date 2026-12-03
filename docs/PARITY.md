@@ -151,6 +151,21 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | CI (M-CI) | ~ | ~ | ~ | — | ~ | `.github/workflows/ci.yml` (Node 20, `npm ci`, build, test, lint) — no reference; Playwright audits are NOT in CI (documented in the workflow: they need the headless shell + ffmpeg) | ASSUMED |
 | Docker (M-DOCKER) | ~ | ~ | ~ | — | ~ | `Dockerfile` (node:20-alpine build → nginx:alpine serve) + `docker-compose.yml` (4173:80) + `.dockerignore` — no reference; the image was NOT built on this VM (docker not installed), honestly noted in the Dockerfile and the audit | ASSUMED |
 
+## Parity score (correction round v1.0.13, 2026-12-03)
+
+- **MATCH: 59 / 91** — unchanged. The v1.0.13 change (BUG-CF-076, in-app
+  auto-update via electron-updater) is new infrastructure, not a CapCut
+  parity item: CapCut's own updater is internal to CapCut and is not
+  something Vidora copies — Vidora's updater is original code against
+  its own GitHub Releases. No matrix row changes; no ASSUMED row gained
+  new CapCut reference evidence. Verified by
+  `audit/capcut-fix/v113/verify.mjs` at all 5 sizes, 0 page errors.
+- **ASSUMED: 32 / 91** — same 32 rows as v1.0.1.
+- **DIFF-FIXING: 0 / 91**
+- **INTENTIONAL-DIFF: 0 / 91** — the only deliberate difference left
+  is the app name and logo (Vidora, not CapCut), which is not a matrix
+  row; see `docs/INTENTIONAL_DIFFS.md`.
+
 ## Parity score (correction round v1.0.12, 2026-12-03)
 
 - **MATCH: 59 / 91** — unchanged. No ASSUMED row gained new CapCut

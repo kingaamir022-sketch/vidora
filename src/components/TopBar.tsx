@@ -29,6 +29,7 @@ export default function TopBar({
   onToggleTimeline,
   sidebarVisible,
   timelineVisible,
+  updateAvailable,
 }: {
   onExport: () => void;
   onNewProject: () => void;
@@ -41,6 +42,8 @@ export default function TopBar({
   onToggleTimeline: () => void;
   sidebarVisible: boolean;
   timelineVisible: boolean;
+  /** v1.0.13 (BUG-CF-076): version string when the startup check found an update — shows the pill. */
+  updateAvailable?: string | null;
 }) {
   const project = useProjectStore((s) => s.project);
   const openDashboard = useProjectStore((s) => s.openDashboard);
@@ -92,6 +95,7 @@ export default function TopBar({
               { label: 'Shortcuts', run: () => { setMenuOpen(false); onShowShortcuts(); } },
               { label: 'Settings', run: () => { setMenuOpen(false); onShowSettings(); } },
               { label: 'Help', run: () => { setMenuOpen(false); onShowHelp(); } },
+              { label: 'Check for updates', run: () => { setMenuOpen(false); onShowHelp(); } },
               { label: 'Feature usage', run: () => { setMenuOpen(false); onShowFeatureUsage(); } },
             ].map((item) => (
               <button key={item.label} type="button" role="menuitem" onClick={item.run} className="block w-full px-3 py-2 text-left hover:bg-[#242424]">
@@ -127,6 +131,18 @@ export default function TopBar({
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
+        {/* v1.0.13 (BUG-CF-076): only when the startup check found an update — click opens Help Center → Updates. */}
+        {updateAvailable && (
+          <button
+            type="button"
+            onClick={onShowHelp}
+            data-testid="update-available-pill"
+            title={`Update v${updateAvailable} is ready — click to install`}
+            className="mr-1 rounded-full bg-[#00D9D9] px-2.5 py-1 text-xs font-semibold text-[#062A2A]"
+          >
+            Update available
+          </button>
+        )}
         <button type="button" onClick={onToggleSidebar} aria-pressed={sidebarVisible} title={sidebarVisible ? 'Hide sidebar' : 'Show sidebar'} className="rounded-md p-2 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]">
           <IconLayout size={18} />
         </button>

@@ -1,0 +1,140 @@
+// In-app auto-update client (v1.0.13, BUG-CF-076).
+//
+// The desktop shell (Electron) exposes a minimal updater bridge on
+// window.vidoraDesktop.updates (see electron/preload.cjs): check for a
+// newer GitHub Release, download it, restart to install — plus progress
+// events. The web build has NO bridge, so every call here degrades
+// gracefully instead of crashing: the Updates UI says updates belong to
+// the desktop app.
+//
+// The state machine is pure (updaterReducer) so the UI and the tests share
+// exactly the same transitions. One rule: only the 'available' event (or
+// a check result) ever notifies the user — the quiet startup check in the
+// main process stays silent when there is nothing new.
+
+export const APP_VERSION = '1.0.13';
+
+export type UpdaterStatus =
+  | 'idle'
+  | 'checking'
+  | 'up-to-date'
+  | 'available'
+  | 'downloading'
+  | 'downloaded'
+  | 'error'
+  | 'unavailable';
+
+export interface UpdaterEvent {
+  type: 'checking' | 'available' | 'not-available' | 'progress' | 'downloaded' | 'error';
+  version?: string;
+  percent?: number;
+  message?: string;
+}
+
+export interface UpdaterCheckResult {
+  status: 'available' | 'up-to-date' | 'error';
+  version?: string;
+  message?: string;
+}
+
+export interface UpdaterBridge {
+  check: () => Promise<UpdaterCheckResult>;
+  download: () => Promise<void>;
+  install: () => Promise<void>;
+  getVersion: () => Promise<string>;
+  onEvent: (cb: (e: UpdaterEvent) => void) => () => void;
+}
+
+export interface VidoraDesktop {
+  platform: string;
+  isDesktop: true;
+  getVersion: () => Promise<string>;
+  updates: UpdaterBridge;
+}
+
+export function getUpdaterBridge(): UpdaterBridge | null {
+  if (typeof window === 'undefined') return null;
+  return window.vidoraDesktop?.updates ?? null;
+}
+
+export async function getAppVersion(): Promise<string> {
+  try {
+    const v = await window.vidoraDesktop?.getVersion();
+    if (typeof v === 'string' && v) return v;
+  } catch {
+    // No bridge (web build) — fall through to the bundled version.
+  }
+  return APP_VERSION;
+}
+
+export interface UpdaterState {
+  status: UpdaterStatus;
+  availableVersion?: string;
+  percent: number;
+  message?: string;
+}
+
+export function initialUpdaterState(): UpdaterState {
+  return { status: 'idle', percent: 0 };
+}
+
+export type UpdaterAction =
+  | { type: 'check-start' }
+  | { type: 'event'; event: UpdaterEvent }
+  | { type: 'check-result'; result: UpdaterCheckResult }
+  | { type: 'unavailable'; message?: string }
+  | { type: 'reset' };
+
+export function updaterReducer(state: UpdaterState, action: UpdaterAction): UpdaterState {
+  switch (action.type) {
+    case 'check-start':
+      return { status: 'checking', percent: 0 };
+    case 'check-result': {
+      const r = action.result;
+      if (r.status === 'available') return { status: 'available', availableVersion: r.version, percent: 0 };
+      if (r.status === 'up-to-date') return { status: 'up-to-date', percent: 0 };
+      return { status: 'error', percent: 0, message: r.message ?? 'Update check failed.' };
+    }
+    case 'event': {
+      const e = action.event;
+      if (e.type === 'checking') return { status: 'checking', percent: 0 };
+      if (e.type === 'available') return { status: 'available', availableVersion: e.version, percent: 0 };
+      if (e.type === 'not-available') return { status: 'up-to-date', percent: 0 };
+      if (e.type === 'progress') {
+        const pct = Math.max(0, Math.min(100, Math.round(e.percent ?? 0)));
+        return { ...state, status: 'downloading', percent: pct };
+      }
+      if (e.type === 'downloaded') {
+        return { status: 'downloaded', availableVersion: e.version ?? state.availableVersion, percent: 100 };
+      }
+      return { status: 'error', percent: 0, message: e.message ?? 'Update failed.' };
+    }
+    case 'unavailable':
+      return { status: 'unavailable', percent: 0, message: action.message };
+    case 'reset':
+      return initialUpdaterState();
+    default:
+      return state;
+  }
+}
+
+export function updaterStatusText(state: UpdaterState, version: string): string {
+  switch (state.status) {
+    case 'idle':
+      return `You're on Vidora ${version}.`;
+    case 'checking':
+      return 'Checking for updates…';
+    case 'up-to-date':
+      return `You're up to date (v${version}).`;
+    case 'available':
+      return `Update available: v${state.availableVersion ?? '?'}.`;
+    case 'downloading':
+      return `Downloading update… ${state.percent}%`;
+    case 'downloaded':
+      return `Update v${state.availableVersion ?? ''} downloaded — restart Vidora to install it.`;
+    case 'error':
+      return `Update check failed: ${state.message ?? 'unknown error'}`;
+    case 'unavailable':
+      return state.message ?? 'Updates work in the desktop app.';
+  }
+}

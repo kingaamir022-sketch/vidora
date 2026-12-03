@@ -25,6 +25,7 @@ import TopBar from './components/TopBar';
 import SettingsDialog from './components/SettingsDialog';
 import { startAutosave, useProjectStore } from './store/projectStore';
 import { projectDuration } from './lib/timeline';
+import { getUpdaterBridge } from './lib/updater';
 import { actionForCombo, eventToCombo } from './lib/shortcuts';
 import { isRtl } from './lib/i18n';
 
@@ -61,8 +62,22 @@ export default function App() {
   const [featureUsageOpen, setFeatureUsageOpen] = useState(false);
   const [exportMenu, setExportMenu] = useState<'main' | 'share' | null>(null);
   const [timelineVisible, setTimelineVisible] = useState(true);
+  // v1.0.13 (BUG-CF-076): version string when the quiet startup check
+  // found an update — the pill shows in the TopBar and the Dashboard.
+  const [updateAvailable, setUpdateAvailable] = useState<string | null>(null);
 
   useEffect(() => startAutosave(), []);
+
+  // v1.0.13 (BUG-CF-076): listen for the updater's 'available' event
+  // (from the main process quiet startup check). Only an actual update
+  // ever notifies — nothing shows when the app is up to date.
+  useEffect(() => {
+    const bridge = getUpdaterBridge();
+    if (!bridge) return undefined;
+    return bridge.onEvent((event) => {
+      if (event.type === 'available' && event.version) setUpdateAvailable(event.version);
+    });
+  }, []);
 
   // Global keyboard shortcuts (CapCut defaults, W1). Ignored while
   // typing in a field. Esc closes dialogs first, then presentation mode.
@@ -151,8 +166,9 @@ export default function App() {
   if (view === 'dashboard') {
     return (
       <div data-theme={theme} dir={dir} lang={locale}>
-        <Dashboard />
+        <Dashboard updateAvailable={updateAvailable} onShowUpdates={() => setHelpOpen(true)} />
         <SettingsDialog />
+        {helpOpen && <HelpCenter onClose={() => setHelpOpen(false)} />}
       </div>
     );
   }
@@ -196,6 +212,7 @@ export default function App() {
         onToggleTimeline={() => setTimelineVisible((v) => !v)}
         sidebarVisible={showSidebar}
         timelineVisible={timelineVisible}
+        updateAvailable={updateAvailable}
       />
       {exportMenu && <ExportMenu section={exportMenu} onClose={() => setExportMenu(null)} />}
       <div className="flex min-h-0 flex-1">

@@ -1,0 +1,136 @@
+import { useEffect, useReducer, useState } from 'react';
+import {
+  APP_VERSION,
+  getAppVersion,
+  getUpdaterBridge,
+  initialUpdaterState,
+  updaterReducer,
+  updaterStatusText,
+} from '../lib/updater';
+
+/**
+ * Updates section (v1.0.13, BUG-CF-076): in-app auto-update.
+ * Desktop: talks to the Electron updater through the preload bridge —
+ * Check for updates → Update Now (download, with progress) → Restart to
+ * install. Web: no bridge — the section says updates belong to the
+ * desktop app and the button reports that instead of crashing.
+ */
+export default function UpdatesPanel() {
+  const bridge = getUpdaterBridge();
+  const [version, setVersion] = useState(APP_VERSION);
+  const [state, dispatch] = useReducer(updaterReducer, initialUpdaterState());
+
+  useEffect(() => {
+    let alive = true;
+    getAppVersion().then((v) => {
+      if (alive) setVersion(v);
+    });
+    if (!bridge) return undefined;
+    const off = bridge.onEvent((event) => dispatch({ type: 'event', event }));
+    return () => {
+      alive = false;
+      off();
+    };
+  }, [bridge]);
+
+  const onCheck = async () => {
+    if (!bridge) {
+      dispatch({
+        type: 'unavailable',
+        message: 'You are using Vidora on the web — install the desktop app to get in-app updates.',
+      });
+      return;
+    }
+    dispatch({ type: 'check-start' });
+    try {
+      const result = await bridge.check();
+      dispatch({ type: 'check-result', result });
+    } catch (err) {
+      dispatch({ type: 'event', event: { type: 'error', message: String((err as Error)?.message ?? err) } });
+    }
+  };
+
+  const onDownload = async () => {
+    if (!bridge) return;
+    try {
+      await bridge.download();
+    } catch (err) {
+      dispatch({ type: 'event', event: { type: 'error', message: String((err as Error)?.message ?? err) } });
+    }
+  };
+
+  const onInstall = async () => {
+    if (!bridge) return;
+    try {
+      await bridge.install();
+    } catch (err) {
+      dispatch({ type: 'event', event: { type: 'error', message: String((err as Error)?.message ?? err) } });
+    }
+  };
+
+  return (
+    <div data-testid="updates-section" className="mt-1 rounded-md border border-[#2E2E2E] px-3 py-2">
+      <p data-testid="updates-version" className="text-[13px] text-[#F2F2F2]">
+        Current version: v{version}
+      </p>
+      <p data-testid="updates-status" className="mt-0.5 text-[13px] leading-relaxed text-[#A8A8A8]">
+        {updaterStatusText(state, version)}
+      </p>
+      {state.status === 'downloading' && (
+        <div
+          data-testid="updates-progress"
+          role="progressbar"
+          aria-valuenow={state.percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Update download progress"
+          className="mt-2 h-2 overflow-hidden rounded-full bg-[#2E2E2E]"
+        >
+          <div className="h-full rounded-full bg-[#00D9D9]" style={{ width: `${state.percent}%` }} />
+        </div>
+      )}
+      <div className="mt-2 flex flex-wrap gap-2">
+        {(state.status === 'idle' || state.status === 'up-to-date' || state.status === 'error' || state.status === 'unavailable') && (
+          <button
+            type="button"
+            onClick={onCheck}
+            data-testid="updates-check"
+            className="rounded-md bg-[#00D9D9] px-3 py-1.5 text-[13px] font-semibold text-[#062A2A]"
+          >
+            Check for updates
+          </button>
+        )}
+        {state.status === 'checking' && (
+          <button type="button" disabled data-testid="updates-checking" className="rounded-md bg-[#2E2E2E] px-3 py-1.5 text-[13px] font-semibold text-[#A8A8A8]">
+            Checking…
+          </button>
+        )}
+        {state.status === 'available' && (
+          <button
+            type="button"
+            onClick={onDownload}
+            data-testid="updates-download"
+            className="rounded-md bg-[#00D9D9] px-3 py-1.5 text-[13px] font-semibold text-[#062A2A]"
+          >
+            Update Now
+          </button>
+        )}
+        {state.status === 'downloading' && (
+          <button type="button" disabled data-testid="updates-downloading" className="rounded-md bg-[#2E2E2E] px-3 py-1.5 text-[13px] font-semibold text-[#A8A8A8]">
+            Downloading… {state.percent}%
+          </button>
+        )}
+        {state.status === 'downloaded' && (
+          <button
+            type="button"
+            onClick={onInstall}
+            data-testid="updates-install"
+            className="rounded-md bg-[#00D9D9] px-3 py-1.5 text-[13px] font-semibold text-[#062A2A]"
+          >
+            Restart to install
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

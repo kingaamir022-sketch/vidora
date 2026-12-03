@@ -615,6 +615,26 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   author "Vidora", click opens it in the editor) replaces the suite.
   The sidebar "Try Video Studio" promo is kept — CapCut #08 has a
   promo at the sidebar bottom too.
+- BUG-CF-076 | CapCut-fix v1.0.13 | Every update means re-downloading the Setup EXE from Drive | FIXED
+  2026-12-03 — User (Roman Urdu): "bar bar download karna padta hy"
+  — she is fed up with downloading the installer for every update and
+  wants Update Now inside the app. Fix: in-app auto-update via
+  electron-updater (GitHub provider, kingaamir022-sketch/vidora).
+  Main process (`electron/main.cjs`): autoUpdater with autoDownload
+  false (the user starts the download), a quiet startup check that
+  only notifies when an update exists, IPC handlers
+  vidora:update-check / -download / -install. Preload exposes only
+  that minimal API. Renderer (`src/lib/updater.ts` pure state machine
+  + `src/components/UpdatesPanel.tsx`): current version, check status,
+  available version, download progress %, "Restart to install".
+  Entry points: Help Center → Updates, Menu → Check for updates,
+  "Update available" pill (TopBar + Dashboard sidebar). Packaging:
+  `build.publish` (github, releaseType "release" — a draft is
+  invisible to the updater) + repository field; the workflow now
+  publishes to GitHub Releases (--publish always, GH_TOKEN, job
+  permissions contents: write) and still uploads the EXE artifact for
+  Drive. Honest limit: v1.0.13 is installed manually one last time
+  (v1.0.12 has no updater); end-to-end proof waits for v1.0.14.
 
 - BUG-CF-045 | CapCut-fix v1.0.10 | Template hover popup covers "Su" of the next card's title | FIXED
   2026-11-26 — Found by the v1.0.9 live check (1919×998): hovering

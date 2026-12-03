@@ -2,6 +2,16 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.13] — 2026-12-03 — In-app auto-update: Update Now inside the app
+
+Trigger: the user is fed up with re-downloading the Setup EXE from Drive for every update ("bar bar download karna padta hy"). She wants: open the app on her PC, click "Update Now" inside the app, and it updates directly.
+
+**What changed:** in-app auto-update via electron-updater (GitHub provider, `kingaamir022-sketch/vidora`). `electron/main.cjs` wires `autoUpdater` (manual download — `autoDownload: false`, so no big download ever starts behind her back) with a quiet startup check that only notifies when an update actually exists; `electron/preload.cjs` exposes only the minimal updater API (`check` / `download` / `install` / progress events / `getVersion`) — no Node access, `contextIsolation`/`sandbox` unchanged. The renderer side is `src/lib/updater.ts` (pure state machine: idle → checking → up-to-date / available → downloading → downloaded → restart) + `src/components/UpdatesPanel.tsx` (current version, check status, available version, download progress %, "Restart to install"). The Updates section lives in Help Center, with a "Check for updates" item in the Menu and an "Update available" pill in the editor TopBar and the Dashboard sidebar when the startup check finds one. `package.json` gains `build.publish` (`github`, `kingaamir022-sketch/vidora`, `releaseType: "release"` — a draft release is invisible to the updater) and a `repository` field; the build workflow now publishes the installer to GitHub Releases (`--publish always`, `GH_TOKEN`, job `permissions: contents: write`) while still uploading the EXE as an artifact for Drive.
+
+**Honest note:** v1.0.13 must be installed manually ONE last time (v1.0.12 has no updater in it); from v1.0.14 onward, Update Now works inside the app. The real end-to-end proof (an old version updating to a newer one) can only happen when v1.0.14 ships.
+
+**Verification:** `audit/capcut-fix/v113/verify.mjs` at 5 sizes (1920, 150% = CSS 1280×672, 1366, 1280, 1024), 0 page errors; suite green; `npx tsc --noEmit` clean. The Playwright verify drives the Updates UI with a mocked updater bridge: Check for updates reports up-to-date, and a mocked newer version flows through Update Now → progress → Restart to install. HelpCenter "What's new" now says v1.0.13. Windows installer: `Vidora-Setup-1.0.13.exe` (built by the same GitHub Actions workflow, manual trigger).
+
 ## [1.0.12] — 2026-12-03 — Full-app CapCut-parity fix round + preview click-to-select
 
 Trigger: the user installed the v1.0.11 EXE and sent three screenshots (tab rail, Transitions editor, Templates hover popup), then expanded the scope to the whole app ("abi bi sab mein kuch na kuch fraq hy sab mein sab set karo"). Plus a new feature from her Neon Intro screenshots: clicking the sticker in the preview must select it in the timeline, and dragging it on the video must move it.
