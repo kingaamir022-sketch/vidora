@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
+import UpdatesPanel from './UpdatesPanel';
 import { IconChevronDown, IconExport, IconLayout, IconPro, IconShare } from './icons';
 
 /**
@@ -50,8 +51,12 @@ export default function TopBar({
   const renameProject = useProjectStore((s) => s.renameProject);
   const showTaskBar = useProjectStore((s) => s.showTaskBar);
   const setShowTaskBar = useProjectStore((s) => s.setShowTaskBar);
+  // BUG-CF-138: CapCut shows "Auto saved: HH:MM:SS" next to Menu.
+  const lastSavedAt = useProjectStore((s) => s.lastSavedAt);
+  const lastSavedLabel = lastSavedAt ? new Date(lastSavedAt).toLocaleTimeString('en-GB', { hour12: false }) : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const [proOpen, setProOpen] = useState(false);
+  const [updatesOpen, setUpdatesOpen] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
 
@@ -95,7 +100,7 @@ export default function TopBar({
               { label: 'Shortcuts', run: () => { setMenuOpen(false); onShowShortcuts(); } },
               { label: 'Settings', run: () => { setMenuOpen(false); onShowSettings(); } },
               { label: 'Help', run: () => { setMenuOpen(false); onShowHelp(); } },
-              { label: 'Check for updates', run: () => { setMenuOpen(false); onShowHelp(); } },
+              { label: 'Check for updates', run: () => { setMenuOpen(false); setUpdatesOpen(true); } },
               { label: 'Feature usage', run: () => { setMenuOpen(false); onShowFeatureUsage(); } },
             ].map((item) => (
               <button key={item.label} type="button" role="menuitem" onClick={item.run} className="block w-full px-3 py-2 text-left hover:bg-[#242424]">
@@ -105,6 +110,15 @@ export default function TopBar({
           </div>
         )}
       </div>
+
+      {/* BUG-CF-138: "Auto saved: HH:MM:SS" next to Menu, from the
+          store's lastSavedAt (set on every autosave). Hidden until the
+          first save — no time is ever faked. */}
+      {lastSavedLabel && (
+        <span className="shrink-0 text-xs whitespace-nowrap text-[#8A8A8A]" title={`Last autosaved at ${lastSavedLabel}`}>
+          Auto saved: {lastSavedLabel}
+        </span>
+      )}
 
       {/* Centered, editable project name (B1). */}
       <div className="flex min-w-0 flex-1 justify-center">
@@ -178,6 +192,20 @@ export default function TopBar({
         <IconExport size={16} />
         Export
       </button>
+
+      {updatesOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Updates" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setUpdatesOpen(false)}>
+          <div className="w-96 max-w-[calc(100vw-32px)] rounded-lg border border-[#3D3D3D] bg-[#1E1E1E] p-4 text-sm shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold">Updates</h2>
+              <button type="button" onClick={() => setUpdatesOpen(false)} aria-label="Close updates" className="rounded-md border border-[#3D3D3D] px-2 py-0.5 text-[#A8A8A8] hover:text-[#F2F2F2]">×</button>
+            </div>
+            <div className="mt-3">
+              <UpdatesPanel />
+            </div>
+          </div>
+        </div>
+      )}
 
       {proOpen && (
         <div role="dialog" aria-modal="true" aria-label="Pro" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setProOpen(false)}>

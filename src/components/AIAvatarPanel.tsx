@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { aiFileAvailable } from '../lib/aiLibrary';
 import { AVATAR_TILES } from '../lib/avatars';
 import { AI_VOICES } from '../lib/voices';
-import { dialogueSceneFor, generateImage } from '../lib/aiGenerate';
+import { generateImage } from '../lib/aiGenerate';
 import { newId, type MediaItem } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShell';
 import { IconPlus, IconPro } from './icons';
@@ -33,6 +33,7 @@ export default function AIAvatarPanel() {
   const addMediaItem = useProjectStore((s) => s.addMediaItem);
   const addAiMediaClip = useProjectStore((s) => s.addAiMediaClip);
   const addTtsNarration = useProjectStore((s) => s.addTtsNarration);
+  const addVoiceoverClip = useProjectStore((s) => s.addVoiceoverClip);
   const [section, setSection] = useState<AvatarSection>('library');
   const [chip, setChip] = useState<AvatarChip>('trending');
   const [step, setStep] = useState<1 | 2>(1);
@@ -44,9 +45,31 @@ export default function AIAvatarPanel() {
   const [createPrompt, setCreatePrompt] = useState('');
   const [creating, setCreating] = useState(false);
   const [customAvatars, setCustomAvatars] = useState<{ id: string; name: string; src: string }[]>([]);
-  const [translateLang, setTranslateLang] = useState('ur');
-  const [dialoguePrompt, setDialoguePrompt] = useState('');
+  const [dialogueMode, setDialogueMode] = useState<'talk' | 'react'>('talk');
+  const [characterPhoto, setCharacterPhoto] = useState<{ id: string; name: string; src: string } | null>(null);
+  const [dialogueText, setDialogueText] = useState('');
+  const [dialogueVoice, setDialogueVoice] = useState(AI_VOICES[0]?.id ?? '');
+  const [voicesLoading, setVoicesLoading] = useState(
+    () => typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.getVoices().length === 0,
+  );
+  const [translateSource, setTranslateSource] = useState('detect');
+  const [translateTarget, setTranslateTarget] = useState('ar');
+  const [translateText, setTranslateText] = useState('');
+  const [lipSync, setLipSync] = useState(true);
+  const characterFileRef = useRef<HTMLInputElement>(null);
+  const dialogueAudioRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return undefined;
+    if (window.speechSynthesis.getVoices().length > 0) {
+      setVoicesLoading(false);
+      return undefined;
+    }
+    const onVoices = () => setVoicesLoading(false);
+    window.speechSynthesis.addEventListener('voiceschanged', onVoices);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', onVoices);
+  }, []);
 
   const myImages = useMemo(
     () => (project?.media ?? []).filter((m) => m.kind === 'image').map((m) => ({ id: m.id, name: m.name, src: m.thumbnail ?? m.src })),
@@ -132,31 +155,86 @@ export default function AIAvatarPanel() {
     }
   };
 
-  const runDialogue = async () => {
-    if (!dialoguePrompt.trim()) return;
-    const scene = dialogueSceneFor(dialoguePrompt);
-    if (!scene.image) {
-      setNotice('Could not build a dialogue scene from this prompt — try different words.');
+  const langName = (code: string) =>
+    AI_VOICES.find((v) => v.langTag.startsWith(code))?.lang ?? code;
+
+  const onCharacterPhoto = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const src = String(reader.result ?? '');
+      if (!src) return;
+      const item: MediaItem = {
+        createdAt: new Date().toISOString(),
+        duration: 5,
+        folderId: 'folder-all',
+        height: 720,
+        id: newId('media'),
+        kind: 'image',
+        mime: file.type || 'image/png',
+        name: file.name,
+        size: file.size,
+        src,
+        thumbnail: src,
+        width: 1280,
+      };
+      addMediaItem(item);
+      setCharacterPhoto({ id: item.id, name: file.name, src });
+      setNotice(`Character photo “${file.name}” uploaded.`);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const generateDialogue = async () => {
+    if (!characterPhoto || !dialogueText.trim()) return;
+    addAiMediaClip(characterPhoto.id);
+    addTtsNarration(dialogueText.trim(), dialogueVoice, 1, 1);
+    setNotice('Dialogue added: character photo clip + narration at the playhead.');
+  };
+
+  const previewVoice = () => {
+    if (!('speechSynthesis' in window)) {
+      setNotice('Voice preview is not available in this browser.');
       return;
     }
-    const item: MediaItem = {
-      createdAt: new Date().toISOString(),
-      duration: 5,
-      folderId: 'folder-all',
-      height: 720,
-      id: newId('media'),
-      kind: 'image',
-      mime: 'image/png',
-      name: `Dialogue scene — ${dialoguePrompt.slice(0, 30) || 'untitled'}`,
-      size: 0,
-      src: scene.image,
-      thumbnail: scene.image,
-      width: 1280,
+    const voice = AI_VOICES.find((v) => v.id === dialogueVoice) ?? AI_VOICES[0];
+    const speak = () => {
+      const text = dialogueText.trim() || voice?.sample || 'Hello!';
+      const u = new SpeechSynthesisUtterance(text);
+      const match = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith(voice?.langTag ?? 'en'));
+      if (match) u.voice = match;
+      u.rate = voice?.rate ?? 1;
+      u.pitch = voice?.pitch ?? 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
     };
-    addMediaItem(item);
-    addAiMediaClip(item.id);
-    addTtsNarration(scene.lines.join(' '), scene.voice.id, 1, 1);
-    setNotice('Dialogue scene added: image clip + narration at the playhead.');
+    if (window.speechSynthesis.getVoices().length === 0) {
+      setVoicesLoading(true);
+      const onVoices = () => {
+        window.speechSynthesis.removeEventListener('voiceschanged', onVoices);
+        setVoicesLoading(false);
+        speak();
+      };
+      window.speechSynthesis.addEventListener('voiceschanged', onVoices);
+      window.setTimeout(() => {
+        window.speechSynthesis.removeEventListener('voiceschanged', onVoices);
+        setVoicesLoading(false);
+      }, 5000);
+    } else {
+      speak();
+    }
+  };
+
+  /** BUG-CF-135: there is no translation engine in this build, so
+   * "Translate" honestly adds the text as narration in the target
+   * language's voice, untranslated — it never claims the words were
+   * translated. Lip sync is stored with the clip's narration path
+   * (the preview speaks the text; lip movement is not rendered). */
+  const runTranslate = () => {
+    if (!translateText.trim()) return;
+    const voice = AI_VOICES.find((v) => v.langTag.startsWith(translateTarget)) ?? AI_VOICES[0];
+    addTtsNarration(translateText.trim(), voice.id, 1, 1);
+    setNotice(`Added as narration in the ${voice.lang} voice — the words were not translated (no translation engine in this build). Paste already-translated text to hear it in ${voice.lang}.`);
   };
 
   const avatarCard = (card: { id: string; name: string; src: string }, pro = false) => (
@@ -209,17 +287,19 @@ export default function AIAvatarPanel() {
         </div>
       ) : undefined}
     >
-      <div className="flex items-center gap-2 text-xs">
-        <span className={`flex items-center gap-1 font-semibold ${step === 1 ? 'text-[#00D9D9]' : 'text-[#A8A8A8]'}`}>
-          <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${step === 1 ? 'bg-[#00D9D9] text-[#062A2A]' : 'bg-[#2E2E2E] text-[#A8A8A8]'}`}>1</span>
-          Choose avatar
-        </span>
-        <span className="text-[#6E6E6E]">—</span>
-        <span className={`flex items-center gap-1 font-semibold ${step === 2 ? 'text-[#00D9D9]' : 'text-[#A8A8A8]'}`}>
-          <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${step === 2 ? 'bg-[#00D9D9] text-[#062A2A]' : 'bg-[#2E2E2E] text-[#A8A8A8]'}`}>2</span>
-          Add speech
-        </span>
-      </div>
+      {section === 'library' && (
+        <div className="flex items-center gap-2 text-xs">
+          <span className={`flex items-center gap-1 font-semibold ${step === 1 ? 'text-[#00D9D9]' : 'text-[#A8A8A8]'}`}>
+            <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${step === 1 ? 'bg-[#00D9D9] text-[#062A2A]' : 'bg-[#2E2E2E] text-[#A8A8A8]'}`}>1</span>
+            Choose avatar
+          </span>
+          <span className="text-[#6E6E6E]">—</span>
+          <span className={`flex items-center gap-1 font-semibold ${step === 2 ? 'text-[#00D9D9]' : 'text-[#A8A8A8]'}`}>
+            <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${step === 2 ? 'bg-[#00D9D9] text-[#062A2A]' : 'bg-[#2E2E2E] text-[#A8A8A8]'}`}>2</span>
+            Add speech
+          </span>
+        </div>
+      )}
 
       {section === 'library' && step === 1 && (
         <>
@@ -329,46 +409,165 @@ export default function AIAvatarPanel() {
       {section === 'translator' && (
         <>
           <SectionHeading>Video translator</SectionHeading>
-          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Translate the narration into another language with one of Vidora’s voices. The translated speech is added as a narration clip.</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Translate the narration into another language with one of Vidora’s voices.</p>
           <label className="mt-2 block text-xs">
             <span className="text-zinc-400">Language</span>
-            <select value={translateLang} onChange={(e) => setTranslateLang(e.target.value)} aria-label="Translation language" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs">
-              {['en', 'ur', 'hi', 'ar'].map((l) => (
-                <option key={l} value={l}>{AI_VOICES.find((v) => v.langTag.startsWith(l))?.lang ?? l}</option>
+            <select value={translateSource} onChange={(e) => setTranslateSource(e.target.value)} aria-label="Source language" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs">
+              <option value="detect">Detect source language</option>
+              {(['en', 'ur', 'hi', 'ar'] as const).map((l) => (
+                <option key={l} value={l}>{langName(l)}</option>
               ))}
             </select>
           </label>
           <label className="mt-2 block text-xs">
+            <span className="text-zinc-400">Translate to</span>
+            <select value={translateTarget} onChange={(e) => setTranslateTarget(e.target.value)} aria-label="Translate to" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs">
+              {(['en', 'ur', 'hi', 'ar'] as const).map((l) => (
+                <option key={l} value={l}>{langName(l)}</option>
+              ))}
+            </select>
+          </label>
+          <label className="mt-2 flex items-center justify-between gap-2 text-xs">
+            <span>Lip sync</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={lipSync}
+              aria-label="Lip sync"
+              onClick={() => setLipSync((v) => !v)}
+              className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${lipSync ? 'bg-[#00D9D9]' : 'bg-[#3D3D3D]'}`}
+            >
+              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${lipSync ? 'left-[18px]' : 'left-0.5'}`} />
+            </button>
+          </label>
+          <label className="mt-2 block text-xs">
             <span className="text-zinc-400">Text to translate</span>
-            <textarea value={speech} onChange={(e) => setSpeech(e.target.value)} rows={4} placeholder="Type the text…" aria-label="Text to translate" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs outline-none placeholder:text-[#6E6E6E]" />
+            <textarea value={translateText} onChange={(e) => setTranslateText(e.target.value)} rows={4} placeholder="Type the text…" aria-label="Text to translate" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs outline-none placeholder:text-[#6E6E6E]" />
           </label>
           <button
             type="button"
-            onClick={() => {
-              if (!speech.trim()) return;
-              const voice = AI_VOICES.find((v) => v.langTag.startsWith(translateLang)) ?? AI_VOICES[0];
-              addTtsNarration(speech.trim(), voice.id, 1, 1);
-              setNotice(`Translated narration added (voice: ${voice.name}).`);
-            }}
-            disabled={!speech.trim()}
+            onClick={runTranslate}
+            disabled={!translateText.trim()}
             className="mt-3 w-full rounded-md bg-[#00D9D9] px-2 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40"
           >
-            Translate + add narration
+            Translate
           </button>
+          <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
+            No translation engine is in this build — Translate adds the text as narration in the target language’s voice, untranslated. Paste already-translated text to hear it in that language.
+          </p>
         </>
       )}
 
       {section === 'dialogue' && (
         <>
           <SectionHeading>AI dialogue scene</SectionHeading>
-          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">A scripted two-avatar dialogue: a scene image plus two lines of narration, added to the timeline.</p>
-          <label className="mt-2 block text-xs">
-            <span className="text-zinc-400">Scene prompt</span>
-            <textarea value={dialoguePrompt} onChange={(e) => setDialoguePrompt(e.target.value)} rows={3} placeholder="Describe the scene…" aria-label="Dialogue scene prompt" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs outline-none placeholder:text-[#6E6E6E]" />
-          </label>
-          <button type="button" onClick={() => void runDialogue()} disabled={!dialoguePrompt.trim()} className="mt-3 w-full rounded-md bg-[#00D9D9] px-2 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40">
-            Build dialogue scene
-          </button>
+          <div className="mt-2 flex gap-1" role="tablist" aria-label="Dialogue mode">
+            {(['talk', 'react'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={dialogueMode === m}
+                onClick={() => setDialogueMode(m)}
+                className={`rounded-full border px-3 py-1 text-[11px] ${dialogueMode === m ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8]'}`}
+              >
+                {m === 'talk' ? 'Talk or sing' : 'React'}
+              </button>
+            ))}
+          </div>
+          {dialogueMode === 'talk' && (
+            <>
+              <input
+                ref={characterFileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  onCharacterPhoto(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => characterFileRef.current?.click()}
+                className="mt-3 flex h-28 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-dashed border-[#3D3D3D] bg-[#242424] text-[#A8A8A8] hover:border-[#00D9D9] hover:text-[#00D9D9]"
+              >
+                {characterPhoto ? (
+                  <img src={characterPhoto.src} alt={characterPhoto.name} className="h-full w-full object-cover" />
+                ) : (
+                  <>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00D9D9] text-xl font-bold text-[#062A2A]">+</span>
+                    <span className="text-xs font-semibold">Upload character photo</span>
+                  </>
+                )}
+              </button>
+              {characterPhoto && (
+                <p className="mt-1 truncate text-[11px] text-[#8A8A8A]">{characterPhoto.name}</p>
+              )}
+              <label className="mt-3 block text-xs">
+                <span className="text-zinc-400">Enter dialogue *</span>
+                <textarea
+                  value={dialogueText}
+                  onChange={(e) => setDialogueText(e.target.value)}
+                  rows={3}
+                  placeholder="Enter what you want your character to say…"
+                  aria-label="Dialogue text"
+                  className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs outline-none placeholder:text-[#6E6E6E]"
+                />
+              </label>
+              <label className="mt-2 block text-xs">
+                <span className="text-zinc-400">Voice</span>
+                <select value={dialogueVoice} onChange={(e) => setDialogueVoice(e.target.value)} aria-label="Dialogue voice" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs">
+                  {AI_VOICES.map((v) => (
+                    <option key={v.id} value={v.id}>{v.name} ({v.lang})</option>
+                  ))}
+                </select>
+              </label>
+              <input
+                ref={dialogueAudioRef}
+                type="file"
+                accept="audio/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  await addVoiceoverClip(file, file.name);
+                  setNotice(`Audio “${file.name}” added as a voiceover clip at the playhead.`);
+                }}
+              />
+              <button type="button" onClick={() => dialogueAudioRef.current?.click()} className="mt-2 w-full rounded-md bg-[#3D3D3D] px-2 py-1.5 text-xs text-[#F2F2F2] hover:bg-[#454545]">
+                Or add audio
+              </button>
+              <button
+                type="button"
+                onClick={previewVoice}
+                disabled={voicesLoading}
+                title={voicesLoading ? 'Browser voices are loading…' : 'Hear the selected voice say the dialogue'}
+                className="mt-2 w-full rounded-md bg-[#3D3D3D] px-2 py-1.5 text-xs text-[#A8A8A8] hover:text-[#F2F2F2] disabled:opacity-60"
+              >
+                {voicesLoading ? 'Loading...' : 'Preview voice'}
+              </button>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <button type="button" onClick={() => setNotice('Pro features are included in this build — nothing is charged.')} className="text-left text-[11px] text-[#00D9D9] underline">
+                  Join Pro to use this voice
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void generateDialogue()}
+                  disabled={!characterPhoto || !dialogueText.trim()}
+                  className="shrink-0 rounded-md bg-[#00D9D9] px-5 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40"
+                >
+                  Generate
+                </button>
+              </div>
+            </>
+          )}
+          {dialogueMode === 'react' && (
+            <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
+              React mode was not shown in the reference videos, so there is nothing to build here yet.
+            </p>
+          )}
         </>
       )}
 

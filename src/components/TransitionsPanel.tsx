@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
-import { searchTransitions } from '../lib/transitions';
+import { canApplyTransitionAt, searchTransitions } from '../lib/transitions';
 import type { TransitionType } from '../schema/project';
 import {
   TRANSITION_FROM_SRC,
@@ -12,12 +12,13 @@ import {
   transitionStillDataUrl,
 } from '../lib/tileThumbs';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
-import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /** Transitions panel (Phase 2, SPEC E; Phase 5: 32 transitions with
  * search + category filter). CapCut-fix (2026-11-25, J1–J3): sub-nav
  * Favorites + Transitions (Trending, Classic, NEW, Hits,
- * Overlay, Light). v1.0.3: "Pals" removed — it is not a CapCut
+ * Overlay, Light; v1.0.14 adds B.Duck between Hits and Overlay).
+ * v1.0.3: "Pals" removed — it is not a CapCut
  * category (Web check 2026-11-25 §4 lists 14 real categories with no
  * Pals; desktop #25 rail also has no Pals). The old "Pals" slot mapped
  * to the 'Shape' transition family; those transitions stay reachable
@@ -25,11 +26,18 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from
  * then heading, then the 2-col tile grid — the grid renders even with
  * no clip selected (CapCut #25 shows tiles with an empty project).
  * No description paragraph, no hint banner, no "select a clip" text.
- * Tile click with no clip selected is a no-op (setTransition in the
- * store returns early with no selection). Duration/Direction show only
+ * Tile click with no clip selected, or on the first clip of a track,
+ * shows a note instead of applying (v1.0.14, CF-113 — a transition
+ * sits between two consecutive clips). Duration/Direction show only
  * when a transition is applied to the selected clip. Transition names
  * stay Vidora Originals.
  *
+ * v1.0.14 (BUG-CF-111–114): "B.Duck" joins the nav between Hits and
+ * Overlay; tiles render the display `name` (e.g. "Dip to Black") from
+ * TRANSITION_TYPES instead of the raw hyphenated id; a tile click
+ * validates that the selected clip sits between two consecutive clips
+ * (CF-113, shared helper `canApplyTransitionAt` in lib/transitions.ts)
+ * and shows a note otherwise; the "None" tile is REMOVED — the
  * v1.0.4 (desktop wins): tiles are desktop's larger 2-column photo
  * tiles — measured from CapCut #25: photo ~130×130, 2 columns, 24px
  * gap, name below (middle-truncated like CapCut). The grid is
@@ -49,7 +57,7 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from
  * — Vidora has no paid tier and every transition is included, so a Pro
  * diamond would be misleading.
  */
-export const TRANSITION_NAV = ['Trending', 'Classic', 'NEW', 'Hits', 'Overlay', 'Light'] as const;
+export const TRANSITION_NAV = ['Trending', 'Classic', 'NEW', 'Hits', 'B.Duck', 'Overlay', 'Light'] as const;
 
 function transitionNavFilter(nav: string): (t: { category: string }) => boolean {
   switch (nav) {
@@ -59,6 +67,9 @@ function transitionNavFilter(nav: string): (t: { category: string }) => boolean 
       return (t) => t.category === 'Camera';
     case 'Hits':
       return (t) => t.category === 'Slide';
+    case 'B.Duck':
+      // Playful shape reveals, curated for the B.Duck slot (v15).
+      return (t) => t.category === 'Shape';
     case 'Overlay':
       return (t) => t.category === 'Wipe';
     case 'Light':
@@ -100,6 +111,8 @@ export default function TransitionsPanel() {
   const setTransition = useProjectStore((s) => s.setTransition);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('Trending');
+  const [loading, setLoading] = useState(false);
+  const [transitionNote, setTransitionNote] = useState<string | null>(null);
   const [stills, setStills] = useState<Record<string, string>>({});
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -119,6 +132,16 @@ export default function TransitionsPanel() {
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
   const tr = clip?.transitionIn ?? null;
+
+  /** v1.0.14 (CF-097): CapCut shows a Loading... spinner when the
+   *  Transitions tab is opened (v15/f020) — brief simulated load on a
+   *  category switch. */
+  useEffect(() => {
+    setLoading(true);
+    const t = window.setTimeout(() => setLoading(false), 250);
+    return () => window.clearTimeout(t);
+  }, [category]);
+
   const results = useMemo(() => {
     const found = searchTransitions(query);
     if (query) return found;
@@ -127,8 +150,22 @@ export default function TransitionsPanel() {
     return found.filter(transitionNavFilter(category));
   }, [query, category, favorites]);
 
-  const applyTransition = (id: string) =>
+  /** v1.0.14 (CF-113): a transition sits BETWEEN two consecutive
+   *  clips. Applying to the first clip on a track (or with no clip
+   *  selected) is refused with a note, not applied silently. Drag
+   *  paths share the check via `canApplyTransitionAt` (lib). */
+  const applyTransition = (id: string) => {
+    if (!project || !clip) {
+      setTransitionNote('Select a clip on the timeline first — a transition goes between two clips side by side.');
+      return;
+    }
+    if (!canApplyTransitionAt(project, clip.id)) {
+      setTransitionNote(`“${clip.name}” is the first clip on its track, so there is no clip before it — a transition goes between two clips side by side. Pick a clip that follows another clip.`);
+      return;
+    }
+    setTransitionNote(null);
     setTransition({ direction: tr?.direction ?? 'right', duration: tr?.duration ?? 0.5, type: id as TransitionType });
+  };
 
   return (
     <PanelShell
@@ -142,8 +179,16 @@ export default function TransitionsPanel() {
       </>}
     >
       <div className="mt-3 space-y-3">
-        <PanelSearch value={query} onChange={setQuery} placeholder="People are searching transitions" showFilter={false} />
+        <PanelSearch value={query} onChange={setQuery} placeholder="People are searching terrible zoom" showFilter={false} />
+        {transitionNote && (
+          <p className="rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
+            {transitionNote}
+          </p>
+        )}
         <SectionHeading>{query ? `Results for "${query}"` : category}</SectionHeading>
+        {loading ? (
+          <PanelLoading />
+        ) : (
         <div className="grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-6">
           {results.map((t) => (
             <div
@@ -164,10 +209,10 @@ export default function TransitionsPanel() {
                 className="block w-full text-left"
               >
                 <TransitionThumb type={t.id as TransitionType} onStill={(url) => setStills((prev) => (prev[t.id] === url ? prev : { ...prev, [t.id]: url }))} />
-                <span className="block truncate py-1 pl-7 pr-2 text-[11px] capitalize" title={t.id}>{middleTruncate(t.id)}</span>
+                <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={t.name}>{middleTruncate(t.name)}</span>
               </button>
-              <button type="button" onClick={() => applyTransition(t.id)} aria-label={`Apply transition ${t.id}`} title={`Apply transition ${t.id}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
-              <button type="button" onClick={() => toggleFavorite(t.id)} aria-pressed={favorites.includes(t.id)} aria-label={`Favorite ${t.id}`} className={`absolute right-1 top-1 rounded bg-black/50 p-0.5 ${favorites.includes(t.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
+              <button type="button" onClick={() => applyTransition(t.id)} aria-label={`Apply transition ${t.name}`} title={`Apply transition ${t.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
+              <button type="button" onClick={() => toggleFavorite(t.id)} aria-pressed={favorites.includes(t.id)} aria-label={`Favorite ${t.name}`} className={`absolute right-1 top-1 rounded bg-black/50 p-0.5 ${favorites.includes(t.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
               <button
                 type="button"
                 onClick={() => {
@@ -175,7 +220,7 @@ export default function TransitionsPanel() {
                   if (still) downloadDataUrlFile(`${t.id}-transition.png`, still);
                 }}
                 disabled={!stills[t.id]}
-                aria-label={`Download ${t.id} preview still as PNG`}
+                aria-label={`Download ${t.name} preview still as PNG`}
                 title="Download preview still (PNG)"
                 className="absolute bottom-1 right-1 rounded bg-black/50 px-1 py-0.5 text-[13px] text-zinc-300 hover:text-white disabled:opacity-40"
               >
@@ -184,14 +229,8 @@ export default function TransitionsPanel() {
             </div>
           ))}
           {results.length === 0 && <p className="col-span-full text-[11px] text-zinc-500">No transitions match “{query}”.</p>}
-          <button
-            type="button"
-            onClick={() => setTransition(null)}
-            className={`rounded-lg border px-2 py-2 text-left text-[11px] ${!tr ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'}`}
-          >
-            None
-          </button>
         </div>
+        )}
       </div>
       {tr && (
         <div className="mt-3 space-y-3">

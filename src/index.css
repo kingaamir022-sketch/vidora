@@ -119,3 +119,14 @@ body {
   --color-zinc-900: #ffffff;
   --color-zinc-950: #fafafa;
 }
+
+/* v1.0.14 (BUG-CF-159): scrolling announcement ticker (Marketing
+   Studio). The track holds the message twice, so a -50% loop is
+   seamless. */
+@keyframes vidora-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.vidora-ticker-track {
+  animation: vidora-ticker 30s linear infinite;
+}

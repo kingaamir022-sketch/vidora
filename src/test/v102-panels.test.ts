@@ -45,9 +45,14 @@ describe('v1.0.2 D5 — Details panel rules (CapCut v05/v06, #19/#04)', () => {
     expect(readSrc('PropertiesPanel.tsx')).not.toContain('Proxy files are not created in this build.');
   });
 
-  it('Resolution shows just "Adapted"', () => {
+  it('Details has NO Resolution row (removed in v1.0.14, CF-137 — Dec 3 frames show no Resolution row; it existed only in Nov 22 shot 04)', () => {
     const src = readSrc('PropertiesPanel.tsx');
-    expect(src).toContain('<dd>Adapted</dd>');
+    // The Details <dl> itself must not mention Resolution at all …
+    const dl = src.slice(src.indexOf('<dl'), src.indexOf('</dl>'));
+    expect(dl).not.toContain('Resolution');
+    // …and the old 'Adapted' value is gone with it. (Resolution width/
+    // height still live in the Modify dialog, outside the <dl>.)
+    expect(src).not.toContain('<dd>Adapted</dd>');
     expect(src).not.toContain('Adapted ({project');
   });
 

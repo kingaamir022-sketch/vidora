@@ -1,6 +1,6 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../../store/projectStore';
-import { searchTemplates, type TemplateDef } from '../../lib/templates';
+import { FEATURED_TEMPLATE_IDS, searchTemplates, type TemplateDef } from '../../lib/templates';
 import { hoverPopupGeometry } from '../../lib/templateHover';
 import TemplateThumb from '../TemplateThumb';
 import { GrayButton, TealButton } from './HomeDialogs';
@@ -48,16 +48,7 @@ const CATEGORY_CHIPS = [
   'Motivation',
 ] as const;
 
-const FEATURED_IDS = new Set([
-  'bold-open',
-  'neon-intro',
-  'reel-hook',
-  'sale-reel',
-  'product-launch',
-  'travel-vlog',
-  'sunrise-intro',
-  'dance-reel',
-]);
+const FEATURED_IDS = FEATURED_TEMPLATE_IDS;
 
 const USES_KEY = 'vidora.templateUses.v1';
 const FAVS_KEY = 'vidora.templateFavs.v1';
@@ -102,11 +93,23 @@ function chipMatches(t: TemplateDef, chip: string): boolean {
     case 'Velocity':
       return t.category === 'Intro';
     case 'AI':
-      return t.category === 'Social' || t.description.toLowerCase().includes('ai');
+      return t.category === 'AI' || t.description.toLowerCase().includes('ai');
     case 'Lyrics':
-      return t.category === 'Outro';
+      return t.category === 'Lyrics';
+    case 'Meme':
+      return t.category === 'Meme';
+    case 'School life':
+      return t.category === 'School';
     case 'Travel':
-      return t.category === 'Vlog' && /travel|wander|road|diary/i.test(`${t.name} ${t.description}`);
+      return t.category === 'Travel' || (t.category === 'Vlog' && /travel|wander|road|diary/i.test(`${t.name} ${t.description}`));
+    case 'Anniversary':
+      return t.category === 'Anniversary';
+    case 'Fashion':
+      return t.category === 'Fashion';
+    case 'Sports':
+      return t.category === 'Sports';
+    case 'Motivation':
+      return t.category === 'Motivation';
     default: {
       const q = chip.toLowerCase();
       return `${t.name} ${t.description} ${t.category}`.toLowerCase().includes(q);
@@ -115,6 +118,15 @@ function chipMatches(t: TemplateDef, chip: string): boolean {
 }
 
 export default function TemplatesPage() {
+  // v1.0.14 (BUG-CF-084): CapCut v13 shows a dark empty content area
+  // with a centred dark "Loading…" pill when Templates opens, before the
+  // grid renders. Local data loads fast, so this is a brief simulated
+  // load on mount (Dashboard remounts this page on every switch to it).
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const t = window.setTimeout(() => setLoading(false), 350);
+    return () => window.clearTimeout(t);
+  }, []);
   const [query, setQuery] = useState('');
   const [orientation, setOrientation] = useState<'All' | '16:9' | '9:16'>('All');
   const [clips, setClips] = useState('No limit');
@@ -206,6 +218,17 @@ export default function TemplatesPage() {
     useTemplate(t.id);
   };
 
+  if (loading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#141414]">
+        <div className="flex items-center gap-3 rounded-full bg-[#242424] px-5 py-2.5 text-sm font-medium text-[#F2F2F2] shadow-xl">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#3A3A3A] border-t-[#00D9D9]" aria-hidden="true" />
+          Loading…
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="relative">
@@ -225,8 +248,8 @@ export default function TemplatesPage() {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <label className="flex items-center gap-1 rounded-lg bg-[#242424] px-3 py-1.5 text-sm text-[#F2F2F2]">
-          Orientation:
+        <label className="flex items-center rounded-lg bg-[#242424] px-3 py-1.5 text-sm text-[#F2F2F2]">
+          Orientation
           <select
             value={orientation}
             onChange={(e) => setOrientation(e.target.value as 'All' | '16:9' | '9:16')}
@@ -238,8 +261,8 @@ export default function TemplatesPage() {
             <option value="9:16">Portrait (9:16)</option>
           </select>
         </label>
-        <label className="flex items-center gap-1 rounded-lg bg-[#242424] px-3 py-1.5 text-sm text-[#F2F2F2]">
-          Clips:
+        <label className="flex items-center rounded-lg bg-[#242424] px-3 py-1.5 text-sm text-[#F2F2F2]">
+          Clips
           <select
             value={clips}
             onChange={(e) => setClips(e.target.value)}
@@ -253,8 +276,8 @@ export default function TemplatesPage() {
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-1 rounded-lg bg-[#242424] px-3 py-1.5 text-sm text-[#F2F2F2]">
-          Duration:
+        <label className="flex items-center rounded-lg bg-[#242424] px-3 py-1.5 text-sm text-[#F2F2F2]">
+          Duration
           <select
             value={duration}
             onChange={(e) => setDuration(e.target.value)}

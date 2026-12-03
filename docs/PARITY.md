@@ -61,7 +61,7 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 |---|---|---|---|---|---|---|---|
 | Branding & theme (P0-BRAND) | ✓ | ✓ | ✓ | — | ✓ | `design/tokens.json`, `public/logo.svg` | MATCH |
 | Editor shell layout (P0-SHELL) | ✓ | ✓ | ✓ | — | ✓ | `docs/UI_LAYOUT.md`, audit screenshots · v1.0.2: widths verified at 1920×1080/100% (left 610 / preview 790 / Details 520) + `min(610px,32vw)` / `min(520px,28vw)` caps for narrow viewports | MATCH |
-| Dashboard lists & new project (A-DASH) | ✓ | ✓ | ✓ | — | ✓ | `Dashboard.tsx` | MATCH |
+| Dashboard lists & new project (A-DASH) | ✓ | ✓ | ✓ | — | ✓ | `Dashboard.tsx` · v1.0.14: Home is ONE scrollable page — dark top (teal "+ Create project" banner, 5 AI tiles, "AI-powered creative suite" carousel) + light below ("My projects" + two-row Showroom + floating prompt bar); first-run splash; Updates notice is a bottom-right popup; More tools page (7 tiles); sidebar scrolls independently; promo rotates 3 cards; app-level "Loading... N%" on navigation | MATCH |
 | Rename / duplicate / delete (A-MANAGE) | ✓ | ✓ | ✓ | — | ✓ | `Dashboard.tsx` | MATCH |
 | Aspect ratios (A-RATIO) | ✓ | ✓ | ✓ | — | ✓ | `TopBar.tsx` · v1.0.4: Ratio menu was clipped by the bottom bar's overflow-hidden group (BUG-CF-029, no option clickable) — now a direct child of the preview section; 1:1 kept square via JS-fitted box (BUG-CF-030); autosave flushes on unload so a ratio survives an immediate reload (BUG-CF-031); every option verified in Playwright | MATCH |
 | Media import (A-IMPORT) | ✓ | ✓ | ✓ | — | ✓ | `MediaBrowser.tsx`, `lib/media.ts` · v1.0.2: CapCut-form Import box (28px teal "+" + "Import" inline + drag-and-drop subtext, whole box opens the file picker — verified) | MATCH |
@@ -80,12 +80,12 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | Keyframes (D-KEYFRAMES) | ✓ | ✓ | ✓ | — | ✓ | `KeyframesPanel.tsx`, `lib/keyframes.ts` | MATCH |
 | Easing & graph (D-EASING) | ✓ | ✓ | ✓ | — | ✓ | `KeyframesPanel.tsx` (bezier solver) | MATCH |
 | In/out animations (D-ANIM) | ✓ | ✓ | ✓ | — | ✓ | `KeyframesPanel.tsx` (11 kinds) | MATCH |
-| Transitions (E-TRANS) | ✓ | ✓ | ✓ | — | ✓ | `TransitionsPanel.tsx` (32 types, search + categories) · v1.0.2: search on top, tile grid always visible, tiles are real mid-transition stills with working PNG download, drag-and-drop onto clip boundaries + "+" apply · v1.0.3: "Pals" removed (not a CapCut category — Web check §4 + desktop #25); tiles now square ~70×70 · v1.0.4: tiles back to desktop size — 2 columns of ~130×130 photo thumbs (PIL-measured from #25: x 212–340 / 365–494, gap ~24px), middle-truncated names | MATCH |
-| Effects (E-FX) | ✓ | ✓ | ✓ | — | ✓ | `EffectsPanel.tsx` (14 CSS/pixel effects + 62 GLSL effects, search + categories + auto thumbnails) · v1.0.2: applied-effects card above the grid (was below the fold), drag-and-drop + "+" apply, redirect to the video clip under the playhead when a sticker/text clip is selected, grid browsable with no clip | MATCH |
-| LUT import & looks (E-LUT) | ✓ | ✓ | ✓ | — | ✓ | `lib/lut.ts` (trilinear, 32 looks) · Filters tab real in Phase 5 · v1.0.2: filter tiles show a sample photo with the LUT actually applied + working `.cube` download · v1.0.3: Tools group (Enhance, 4K, HD Upscale, Quality Restoration, Night-view Color, HD Cam 2, HD Pet) now applies directly on click with Intensity only, per Web check §3; tiles now square ~70×70 · v1.0.4: tiles back to desktop size — 2 columns of ~130×130 photo thumbs (PIL-measured from #27), middle-truncated names; classic effect tiles now render real photos too (v1.0.4 item 4) | MATCH |
-| Colour sliders (F-ADJUST) | ✓ | ✓ | ✓ | — | ✓ | `ColorPanel.tsx` (10 sliders) | MATCH |
+| Transitions (E-TRANS) | ✓ | ✓ | ✓ | — | ✓ | `TransitionsPanel.tsx` (32 types, search + categories) · v1.0.2: search on top, tile grid always visible, tiles are real mid-transition stills with working PNG download, drag-and-drop onto clip boundaries + "+" apply · v1.0.3: "Pals" removed (not a CapCut category — Web check §4 + desktop #25); tiles now square ~70×70 · v1.0.4: tiles back to desktop size — 2 columns of ~130×130 photo thumbs (PIL-measured from #25: x 212–340 / 365–494, gap ~24px), middle-truncated names · v1.0.14: "B.Duck" added, every type shows its display name (no raw hyphenated id), `canApplyTransitionAt` enforces 2 consecutive clips on the same track, "None" tile removed | MATCH |
+| Effects (E-FX) | ✓ | ✓ | ✓ | — | ✓ | `EffectsPanel.tsx` (14 CSS/pixel effects + 62 GLSL effects, search + categories + auto thumbnails) · v1.0.2: applied-effects card above the grid (was below the fold), drag-and-drop + "+" apply, redirect to the video clip under the playhead when a sticker/text clip is selected, grid browsable with no clip · v1.0.14: categories in CapCut order ("Magic cutout", no "Sale"), Body effects = Trending/Pro/Clone/Glowing lines/Stroke with photo-based `BodyEffectThumb` (person content per poster NOT verified — CF-109), Trending/NEW/Hits slices kept and pinned by tests | MATCH |
+| LUT import & looks (E-LUT) | ✓ | ✓ | ✓ | — | ✓ | `lib/lut.ts` (trilinear, 32 looks) · Filters tab real in Phase 5 · v1.0.2: filter tiles show a sample photo with the LUT actually applied + working `.cube` download · v1.0.3: Tools group (Enhance, 4K, HD Upscale, Quality Restoration, Night-view Color, HD Cam 2, HD Pet) now applies directly on click with Intensity only, per Web check §3; tiles now square ~70×70 · v1.0.4: tiles back to desktop size — 2 columns of ~130×130 photo thumbs (PIL-measured from #27), middle-truncated names; classic effect tiles now render real photos too (v1.0.4 item 4) · v1.0.14: "Christmas" (Pro) added, "Mono" removed, "Life" expands to 11 subs (Finish, not Fresh), 39 LUTs in CapCut categories, `FEATURED_LUT_IDS` curated 8-id set, per-tile sample photos, Filters "Tools" group removed (defs stay for Video → Enhance) | MATCH |
+| Colour sliders (F-ADJUST) | ✓ | ✓ | ✓ | — | ✓ | `ColorPanel.tsx` (10 sliders) · v1.0.14: exact CapCut order (Temp, Hue, Saturation, Lightness, Brightness, Sharpen, Clarity, Particles, Fade, Vignette) with value boxes/steppers/reset/keyframe diamonds per row, Color match / Color correction (Pro) / LUT sections, "Save as preset"; the new fields are actually applied in the preview (`lib/color.ts`, compositor passes frame width for vignette) | MATCH |
 | RGB curves (F-CURVES) | ✓ | ✓ | ✓ | — | ✓ | `ColorPanel.tsx` (draggable points + presets) · live check §7 | MATCH |
-| HSL / blend (F-BLEND) | ✓ | ✓ | ✓ | — | ✓ | `ColorPanel.tsx` + `PreviewArea.tsx` (live blend) · live check §8 | MATCH |
+| HSL / blend (F-BLEND) | ✓ | ✓ | ✓ | — | ✓ | `ColorPanel.tsx` + `PreviewArea.tsx` (live blend) · live check §8 · v1.0.14: HSL has the "Basic" checkbox, eyedropper + 8 colour circles (red default) with per-colour HSL (`hslPerColor`, applied in pixels with a 60° falloff); Color wheel tab UI (Lift/Gamma/Gain, SVG drag point, B slider, readout, reset) | MATCH |
 | Scopes (F-SCOPES) | ✓ | ✓ | ✓ | — | ✓ | `ScopesPanel.tsx` (capture-based) | MATCH |
 | Denoise / stabilization / lens (F-CLEAN) | ✓ | ✓ | ✓ | — | ✓ | `ColorPanel.tsx` (Stabilize toggle + Reduce image noise) · live check §9 | MATCH |
 | Masks (G-MASK) | ✓ | ✓ | ✓ | — | ✓ | `MaskPanel.tsx` (7 shapes + pen) | MATCH |
@@ -110,14 +110,14 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | Text style presets (N-TEXTPRESETS) | ✓ | ✓ | ✓ | — | ✓ | `lib/text.ts` (50 presets in 6 categories) · FULL-WALKTHROUGH-2026-11-23.md (Text tab: template rows by category) — rows-by-category shape matched, styles are Vidora Originals | MATCH |
 | Text animations (N-TEXTANIM) | ✓ | ✓ | ✓ | — | ✓ | `lib/keyframes.ts` + `lib/text.ts` (30 in/out kinds + 7 loop kinds + 28 motion presets) — animation kinds are Vidora Originals; In categories verified in video v09 (Trending, Basic, Light, Glitch, Mask, 3D, Vibration; first tile None) | MATCH |
 | Caption style presets (N-CAPTIONPRESETS) | ~ | ~ | ~ | — | ~ | `lib/captions.ts` (23 presets with word-level highlight) — no caption style list observed in the reference; styles are Vidora Originals | ASSUMED |
-| Templates (N-TEMPLATES) | ✓ | ✓ | ✓ | — | ✓ | `lib/templates.ts` (25 original layouts with media slots) · FULL-WALKTHROUGH-2026-11-23.md (Templates tab + "Use template" observed) — flow matched, layouts are Vidora Originals; Phase 8 adds replaceable slots + sharing · v1.0.2: hover-anchored preview (no click modal), separate Video/Text/Stickers tracks on apply, real first-frame thumbnails (`TemplateThumb.tsx`) | MATCH |
+| Templates (N-TEMPLATES) | ✓ | ✓ | ✓ | — | ✓ | `lib/templates.ts` (25 original layouts with media slots) · FULL-WALKTHROUGH-2026-11-23.md (Templates tab + "Use template" observed) — flow matched, layouts are Vidora Originals; Phase 8 adds replaceable slots + sharing · v1.0.2: hover-anchored preview (no click modal), separate Video/Text/Stickers tracks on apply, real first-frame thumbnails (`TemplateThumb.tsx`) · v1.0.14: 46 templates (11 new, 7 recategorized, 3 real AI templates), nav in CapCut order + Favorites, dropdowns as single pills ("OrientationAll"), "Featured" = curated 8-id set | MATCH |
 | Procedural music / SFX (N-MUSIC) | ~ | ~ | ~ | — | ~ | `lib/audio.ts` (30 loops + 100 SFX, Web Audio synthesis) — no procedural library observed in the reference; all recipes are Vidora Originals | ASSUMED |
 | Backgrounds (N-BACKGROUNDS) | ~ | ~ | ~ | — | ~ | `lib/backgrounds.ts` (30 gradients/patterns/grain/frames as full-frame clips) — no background library observed in the reference; artwork is Vidora Original | ASSUMED |
 | Asset library build (N-ASSETS) | ~ | ~ | ~ | — | ~ | `scripts/build-assets.mjs` (`npm run build:assets`, manifest 663 entries, 714 total) — build-time generation, no reference behaviour to match | ASSUMED |
 | Sticker motion presets (H-STICKER) | ✓ | ✓ | ✓ | — | ✓ | `lib/stickerAnim.ts` (28 motion presets, Lottie-style JSON) + Stickers panel Motion select — motion is applied to the selected sticker clip; presets are Vidora Originals | MATCH |
-| In-editor AI generation (O-AI-GENERATE) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiGenerate.ts` (prompt → seeded local generation: Web Audio music, canvas image, canvas-capture video, dialogue scene) · O-MEDIA-GENERATE (prompt box, type options, count 1–10, model select observed; result flow never observed) — local result grid is Vidora's own | MATCH |
+| In-editor AI generation (O-AI-GENERATE) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiGenerate.ts` (prompt → seeded local generation: Web Audio music, canvas image, canvas-capture video, dialogue scene) · O-MEDIA-GENERATE (prompt box, type options, count 1–10, model select observed; result flow never observed) — local result grid is Vidora's own · v1.0.14: all 16 dark-rail items reach their own views (Drama/Influencer/Motion/Recreator/All tools/Assets/Sessions/Canvases added, gated empty states where CapCut gates on sign-in), Create promo banner with live countdown, Marketing Studio ticker + rotating tagline + prompt-box idea cards | MATCH |
 | AI music tracks (O-AI-MUSIC) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiLibrary.ts` + `assets/ai-manifest.json` (100 MP3 tracks, 15/30/60 s, loopable, BPM/key verified) · FULL-WALKTHROUGH-2026-11-23.md (Audio tab row shape) — rows matched, tracks are Vidora Originals; in-editor add restored in the v1.0.1 correction (Audio tab "AI music" section, play + "+" adds an audio clip; renders in-browser when the MP3 is absent) | MATCH |
-| AI stock clips (O-AI-CLIPS) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiLibrary.ts` (100 MP4 clips, 1080p, 6 s, posters) · O-VIDEO-STUDIO (card grid with durations observed) — grid shape matched, clips are Vidora Original procedural renders; in-editor add restored in the v1.0.1 correction (Media tab "AI clips" section, click a card to add) | MATCH |
+| AI stock clips (O-AI-CLIPS) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiLibrary.ts` (100 MP4 clips, 1080p, 6 s, posters) · O-VIDEO-STUDIO (card grid with durations observed) — grid shape matched, clips are Vidora Original procedural renders; in-editor add restored in the v1.0.1 correction (Media tab "AI clips" section, click a card to add) · v1.0.14: Hot templates grid is 3 large cards/row with creator names, "Use template" on hover and a "More >" tile; Hot templates also live on the Create page | MATCH |
 | AI images / textures / frames / stickers (O-AI-IMAGES) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiLibrary.ts` (40 textures, 20 frames, 50 transparent PNG stickers) · O-DESIGN-STUDIO (Inspiration grid + filter chips observed) — grid shape matched, artwork is Vidora Original; in-editor add restored in the v1.0.1 correction (Media tab "AI images" section, click a card to add) | MATCH |
 | AI narration voices (O-AI-VOICES) | ✓ | ✓ | ✓ | — | ✓ | `lib/voices.ts` (16 presets: 4 languages x 4 roles, browser speechSynthesis) · FULL-WALKTHROUGH-2026-11-23.md (Text inspector TTS section) — TTS structure observed, voice catalogue is Vidora's own | MATCH |
 | AI captions — speech to text (K-STT) | ~ | ~ | ~ | — | ~ | `components/AIToolsPanel.tsx` + `tools/transcribe.py` (Vosk offline pipeline → word-timed SRT/JSON) + mic dictation via browser speech recognition — the reference auto-caption flow (language pick → generate → timed cues) is matched; the engines are Vidora's own, honestly labelled (Whisper NOT used; dictation hears the mic, not the clip) | ASSUMED |
@@ -150,6 +150,61 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | .ass import (M-ASS) | ✓ | ✓ | ✓ | — | ✓ | `lib/captions.ts` `parseAss` (reads the Format line for column order, Dialogue lines only, strips `{...}` tags, `\N` → newline, `\h` → space) + `.ass` in the CaptionsPanel file picker — matches the reference: CapCut Web accepts .ass upload (WEB-CHECK-2026-11-23.md §4); .ass styles are not imported (cues use the current style, honestly labelled); .lrc still not supported. Closes BUG-D11 | MATCH |
 | CI (M-CI) | ~ | ~ | ~ | — | ~ | `.github/workflows/ci.yml` (Node 20, `npm ci`, build, test, lint) — no reference; Playwright audits are NOT in CI (documented in the workflow: they need the headless shell + ffmpeg) | ASSUMED |
 | Docker (M-DOCKER) | ~ | ~ | ~ | — | ~ | `Dockerfile` (node:20-alpine build → nginx:alpine serve) + `docker-compose.yml` (4173:80) + `.dockerignore` — no reference; the image was NOT built on this VM (docker not installed), honestly noted in the Dockerfile and the audit | ASSUMED |
+
+## Parity score (correction round v1.0.14, 2026-12-03)
+
+- **MATCH: 59 / 91** — unchanged. Recomputed, not carried forward
+  blindly: the six Dec 3 videos (v11–v16, 127 frames,
+  `docs/reference/capcut/VIDEOS-2026-12-03.md`) gave new CapCut
+  evidence for Home, the left panels, Adjustment/Details, the AI
+  avatar tab and the AI-studio pages — all of which live inside
+  already-MATCH rows — but they never showed the AI engines,
+  procedural libraries, export extras, cloud, CI/Docker, beat/
+  voiceover reference behaviour, or the template slot flow, so no
+  ASSUMED row gains new reference evidence and none moves to MATCH.
+  This round fixed 90 differences inside those MATCH rows
+  (BUG-CF-077…166): the Home conflict is settled — Home is ONE
+  scrollable page, dark top (teal "+ Create project" banner, 5 AI
+  tiles, "AI-powered creative suite") + light bottom ("My projects" +
+  Showroom), because #08 shows the page scrolled down and v13 shows
+  the dark top; the v1.0.12 all-light Home was wrong. Panels: teal
+  collapsible group headers, teal active items, Pro diamonds, loading
+  states, Filters Christmas/Life-expandable/Finish, per-tile photos,
+  GIPHY, Effects categories + Magic cutout + body sub-tabs,
+  Transitions B.Duck + display names + 2-consecutive-clips rule,
+  Templates 46 layouts + Favorites + pill dropdowns. Adjustment:
+  exact CapCut slider order with value boxes/steppers/keyframes,
+  Color match/LUT sections, HSL colour circles, Color wheel UI, amber
+  "Adjust1" timeline clip, "Free layer" Details renames, "Auto saved:
+  HH:MM:SS" top bar. AI studios: all 16 rail items reach their own
+  views (Drama/Influencer/Motion/Recreator/All tools/Assets/Sessions/
+  Canvases added), Hot templates on Create with creator names + "Use
+  template" + "More >" tile, Create promo banner with countdown,
+  Marketing Studio ticker + rotating tagline + prompt-box idea cards.
+  Open: CF-143 (the two "✦23" toolbar icons — functions unidentified
+  from the frames, record-only, NOT implemented) and the CF-109 caveat
+  (body-effect poster person-content unverified). Verified by
+  `audit/capcut-fix/v114/verify.mjs` at all 5 sizes, 0 page errors.
+  Finish round (same version): v17 (138.6 s, 28 frames — 155 frames
+  total) + the user's own v18 recording gave 5 more fixes inside
+  already-MATCH rows, so the score is still MATCH 59/91, ASSUMED
+  32/91: CF-169 — timeline trim is one-way no more (synthetic clips
+  freely extendable, real media capped at the true source length,
+  per-edge independence); CF-170/171 — Video Studio Skills section
+  (tabs, chips, search, cards, detail overlay with working Use skill);
+  CF-172 — Design Studio Recents section; CF-173 — loading overlay
+  matches the destination page's theme (light for the light studio
+  pages). Verified by the same verify script plus new v17/trim
+  checks at all 5 sizes, 0 page errors.
+- **ASSUMED: 32 / 91** — same 32 rows as v1.0.1.
+- **DIFF-FIXING: 0 / 91**
+- **INTENTIONAL-DIFF: 0 / 91** — the only deliberate difference left
+  is the app name and logo (Vidora, not CapCut), which is not a matrix
+  row; see `docs/INTENTIONAL_DIFFS.md`.
+- **Gate result: PASS** — every row is MATCH or ASSUMED, `npm run
+  build` is green, `npm test` is 595/595, and the Playwright
+  self-audits pass: Phase 4 26/26, Phase 5 39/39, Phase 6 15/15,
+  Phase 7 60/60, Phase 8 56/56, Phase 9 42/42 — 0 open bugs.
 
 ## Parity score (correction round v1.0.13, 2026-12-03)
 

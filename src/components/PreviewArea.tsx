@@ -828,8 +828,8 @@ export default function PreviewArea() {
           cause); play is a PLAIN gray triangle icon button — CapCut #19
           has no teal circle. Order verified vs #19. */}
       <div className="flex h-12 min-w-0 shrink-0 items-center justify-between gap-2 overflow-hidden border-t border-[#2E2E2E] bg-[#141414] px-3">
-        <span className="min-w-0 shrink-0 truncate font-mono text-xs whitespace-nowrap text-[#A8A8A8]" aria-label="Timecode">
-          {formatTimecode(playhead, fps)} / {formatTimecode(duration, fps)}
+        <span className="min-w-0 shrink-0 truncate font-mono text-xs whitespace-nowrap text-[#00D9D9]" aria-label="Timecode">
+          {formatTimecode(playhead, fps)}  {formatTimecode(duration, fps)}
         </span>
         <button type="button" onClick={() => setPlaying(!playing)} className="shrink-0 rounded-md p-2 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]" aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'}>
           {playing ? <IconPause size={18} /> : <IconPlay size={18} />}

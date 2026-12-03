@@ -24,6 +24,18 @@ export const FILTER_SAMPLE_SRC = '/ai-library/clips/posters/ai-clip-001.jpg';
 export const TRANSITION_FROM_SRC = '/ai-library/clips/posters/ai-clip-002.jpg';
 export const TRANSITION_TO_SRC = '/ai-library/clips/posters/ai-clip-001.jpg';
 
+/** v1.0.14 (BUG-CF-102): Filters + Effects tiles vary the per-tile
+ *  sample photo instead of sharing one photo for every tile. Twelve
+ *  of Vidora's own AI-library posters, picked deterministically from
+ *  a seed (tile id) so a tile always shows the same photo. */
+export const TILE_SAMPLE_SRCS: string[] = Array.from({ length: 12 }, (_, i) => `/ai-library/clips/posters/ai-clip-${String(i + 1).padStart(3, '0')}.jpg`);
+
+export function tileSampleSrc(seed: string): string {
+  let h = 5381;
+  for (let i = 0; i < seed.length; i += 1) h = ((h * 33) ^ seed.charCodeAt(i)) >>> 0;
+  return TILE_SAMPLE_SRCS[h % TILE_SAMPLE_SRCS.length];
+}
+
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
 
 /** Load a sample photo once per URL (shared by every tile). Resolves

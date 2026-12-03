@@ -14,19 +14,25 @@ import {
   IconClock,
   IconClose,
   IconEffects,
+  IconFlip,
+  IconFreeze,
   IconMedia,
-  IconSparkles,
   IconVolume,
 } from './icons';
 
 /**
- * Right inspector (CapCut-fix Q1–Q5, 2026-11-25).
- * Nothing selected → "Details" panel. Clip selected → vertical icon rail
- * (Basic, Background, Smart tools, Audio, Animation, Speed + X close)
- * with ONE sub-panel at a time. Near-black surfaces, teal #00D9D9 accent.
+ * Right inspector (v1.0.14, BUG-CF-120). CapCut's tab set: Video /
+ * Audio / Speed / Animation / Adjust; under Video the sub-tabs
+ * Basic / Cutout / Mask / Enhance. Nothing selected → "Details"
+ * panel. Clip selected → top tabs with ONE sub-panel at a time.
+ * The old Basic / Background / Smart tools rails are re-homed, not
+ * deleted: Background lives under Video → Basic, Smart tools under
+ * Video → Enhance, the colour sliders under the Adjust tab.
+ * Near-black surfaces, teal #00D9D9 accent.
  */
 
-type RailId = 'basic' | 'background' | 'smart' | 'audio' | 'animation' | 'speed';
+type RailId = 'video' | 'audio' | 'speed' | 'animation' | 'adjust';
+type VideoSub = 'basic' | 'cutout' | 'mask' | 'enhance';
 
 const TEAL = '#00D9D9';
 const BG = '#141414';
@@ -102,19 +108,19 @@ export function detailsAspectLabel(aspectRatio: AspectRatio): string {
 }
 
 function railFor(clip: Clip): RailId[] {
+  if (clip.type === 'adjustment') return ['adjust'];
   if (clip.type === 'audio') return ['audio', 'speed'];
-  if (clip.type === 'text') return ['basic', 'background', 'animation', 'speed'];
-  if (clip.type === 'image' || clip.type === 'sticker') return ['basic', 'background', 'smart', 'animation', 'speed'];
-  return ['basic', 'background', 'smart', 'audio', 'animation', 'speed'];
+  if (clip.type === 'text') return ['video', 'animation', 'speed'];
+  if (clip.type === 'image' || clip.type === 'sticker') return ['video', 'animation', 'speed', 'adjust'];
+  return ['video', 'audio', 'animation', 'speed', 'adjust'];
 }
 
 const RAIL_META: { id: RailId; label: string; icon: (p: { size?: number }) => React.ReactElement }[] = [
-  { id: 'basic', label: 'Basic', icon: IconAdjustment },
-  { id: 'background', label: 'Background', icon: IconMedia },
-  { id: 'smart', label: 'Smart tools', icon: IconSparkles },
+  { id: 'video', label: 'Video', icon: IconMedia },
   { id: 'audio', label: 'Audio', icon: IconAudio },
-  { id: 'animation', label: 'Animation', icon: IconEffects },
   { id: 'speed', label: 'Speed', icon: IconClock },
+  { id: 'animation', label: 'Animation', icon: IconEffects },
+  { id: 'adjust', label: 'Adjust', icon: IconAdjustment },
 ];
 
 export default function PropertiesPanel() {
@@ -126,6 +132,8 @@ export default function PropertiesPanel() {
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const selectClip = useProjectStore((s) => s.selectClip);
   const updateSelectedClip = useProjectStore((s) => s.updateSelectedClip);
+  const updateChromaKey = useProjectStore((s) => s.updateChromaKey);
+  const addKeyframeAtPlayhead = useProjectStore((s) => s.addKeyframeAtPlayhead);
   const updateAdjustment = useProjectStore((s) => s.updateAdjustment);
   const setClipSpeed = useProjectStore((s) => s.setClipSpeed);
   const setClipDuration = useProjectStore((s) => s.setClipDuration);
@@ -142,9 +150,9 @@ export default function PropertiesPanel() {
   const setBackground = useProjectStore((s) => s.setBackground);
   const applyBackgroundToAll = useProjectStore((s) => s.applyBackgroundToAll);
 
-  const [openPanel, setOpenPanel] = useState<RailId>('basic');
-  const [colorOpen, setColorOpen] = useState(false);
-  const [maskOpen, setMaskOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<RailId>('video');
+  const [videoSub, setVideoSub] = useState<VideoSub>('basic');
+  const [transformOpen, setTransformOpen] = useState(true);
   const [animTab, setAnimTab] = useState<'in' | 'out' | 'combo'>('in');
   const [animCategory, setAnimCategory] = useState<AnimCategory>('Trending');
   const [speedTab, setSpeedTab] = useState<'normal' | 'curve'>('normal');
@@ -168,14 +176,16 @@ export default function PropertiesPanel() {
   useEffect(() => {
     if (!clip) return;
     setOpenPanel(railFor(clip)[0]);
-    setColorOpen(false);
-    setMaskOpen(false);
+    setVideoSub('basic');
   }, [clipId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Cross-worker dependency (TimelineShell Crop button): open the Basic
-  // sub-panel for the selected clip when it fires.
+  // Cross-worker dependency (TimelineShell Crop button): open the Video
+  // → Basic sub-panel for the selected clip when it fires.
   useEffect(() => {
-    const openBasic = () => setOpenPanel('basic');
+    const openBasic = () => {
+      setOpenPanel('video');
+      setVideoSub('basic');
+    };
     window.addEventListener('vidora:open-inspector-basic', openBasic);
     return () => window.removeEventListener('vidora:open-inspector-basic', openBasic);
   }, []);
@@ -273,7 +283,7 @@ export default function PropertiesPanel() {
               <dd className="truncate font-medium">{project?.name ?? 'Untitled Project'}</dd>
             </div>
             <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Path</dt>
+              <dt className="text-[#A8A8A8]">Saved</dt>
               <dd>Browser storage (this computer)</dd>
             </div>
             {hasClips && (
@@ -283,26 +293,28 @@ export default function PropertiesPanel() {
               </div>
             )}
             <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Imported media</dt>
-              <dd>Stay in original location</dd>
+              <dt className="text-[#A8A8A8]">Import material</dt>
+              <dd>Keep in original place</dd>
             </div>
             <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Arrange layers</dt>
+              <dt className="text-[#A8A8A8]">
+                Free layer{' '}
+                <span title="When on, clips can be dragged freely between tracks; when off, the layer order is locked." className="cursor-help text-[#6E6E6E]">ⓘ</span>
+              </dt>
               <dd>{arrangeLayers ? 'Turned on' : 'Turned off'}</dd>
             </div>
             <div className="border-b pb-3" style={{ borderColor: BORDER }}>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#A8A8A8]">Proxy</dt>
+                <dt className="text-[#A8A8A8]">
+                  Proxy{' '}
+                  <span title="Proxy editing renders a lightweight copy for smoother playback. Vidora edits the original media directly, so proxies stay off." className="cursor-help text-[#6E6E6E]">ⓘ</span>
+                </dt>
                 <dd>Turned off</dd>
               </div>
             </div>
             <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Aspect ratio</dt>
+              <dt className="text-[#A8A8A8]">Ratio</dt>
               <dd>{detailsAspectLabel(aspectRatio)}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Resolution</dt>
-              <dd>Adapted</dd>
             </div>
           </dl>
           <div className="mt-4 flex justify-end">
@@ -363,11 +375,232 @@ export default function PropertiesPanel() {
 
   /* ---------------- Clip inspector: icon rail + one sub-panel ---------------- */
   const rail = railFor(clip);
-  const resetTransform = () => updateSelectedClip({ positionX: 0, positionY: 0, rotation: 0, scale: 1 });
+  const resetTransform = () => updateSelectedClip({ positionX: 0, positionY: 0, rotation: 0, scale: 1, scaleX: 1, scaleY: 1 });
+
+  const backgroundPanel = (
+          <div className="mt-4 space-y-4">
+            <div className="flex gap-2">
+              {([
+                { id: 'color', label: 'Color' },
+                { id: 'blur', label: 'Blur' },
+                { id: 'image', label: 'Image' },
+              ] as const).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={bgMode === m.id && clip.background.type === m.id}
+                  onClick={() => {
+                    setBgMode(m.id);
+                    setBackground({ type: m.id });
+                  }}
+                  className={`flex-1 rounded-md border px-2 py-2 text-xs ${clip.background.type === m.id ? activeCls : inactiveCls}`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] leading-relaxed text-[#8A8A8A]">
+              The background fills the clip&apos;s letterbox area (the canvas around the clip when it does not fill the frame).
+            </p>
+            {clip.background.type === 'image' ? (
+              <label className="block text-xs">
+                <span className="text-[#A8A8A8]">Background image URL</span>
+                <input
+                  type="text"
+                  value={clip.background.imageSrc ?? ''}
+                  onChange={(e) => setBackground({ imageSrc: e.target.value || undefined })}
+                  placeholder="https://… or media URL"
+                  className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
+                />
+              </label>
+            ) : (
+              <label className="flex items-center justify-between gap-2 text-xs">
+                Background color
+                <span className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={clip.background.color}
+                    onChange={(e) => applyBgColor(e.target.value)}
+                    aria-label="Background colour"
+                    className="h-6 w-10 cursor-pointer rounded border border-[#2E2E2E] bg-[#242424]"
+                  />
+                  <span className="font-mono">{clip.background.color}</span>
+                </span>
+              </label>
+            )}
+            {recents.length > 0 && (
+              <div>
+                <p className="text-[11px] font-semibold text-[#A8A8A8]">Recents</p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {recents.map((c) => (
+                    <button key={c} type="button" title={c} aria-label={`Recent colour ${c}`} onClick={() => applyBgColor(c)} className="h-7 w-7 rounded border border-[#2E2E2E]" style={{ backgroundColor: c }} />
+                  ))}
+                </div>
+              </div>
+            )}
+            <div>
+              <p className="text-[11px] font-semibold text-[#A8A8A8]">Brand Color</p>
+              <button
+                type="button"
+                title="Brand colour — applies as the background colour"
+                onClick={() => applyBgColor(brandColor)}
+                className="mt-1 flex items-center gap-2 rounded-md border border-[#2E2E2E] px-2 py-1.5 text-xs"
+              >
+                <span className="h-6 w-6 rounded" style={{ backgroundColor: brandColor }} />
+                <span className="font-mono">{brandColor}</span>
+              </button>
+              <input
+                type="color"
+                value={brandColor}
+                onChange={(e) => setBrandColor(e.target.value)}
+                aria-label="Brand colour"
+                className="mt-1 h-6 w-10 cursor-pointer rounded border border-[#2E2E2E] bg-[#242424]"
+              />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold text-[#A8A8A8]">Recommended</p>
+              <div className="mt-1 grid grid-cols-6 gap-1">
+                {RECOMMENDED_COLORS.map((c) => (
+                  <button key={c} type="button" title={c} aria-label={`Recommended colour ${c}`} onClick={() => applyBgColor(c)} className="h-8 w-full rounded border border-[#2E2E2E]" style={{ backgroundColor: c }} />
+                ))}
+              </div>
+            </div>
+            <button type="button" onClick={() => applyBackgroundToAll(clip.background)} className={`w-full rounded-md border px-2 py-1.5 text-xs ${inactiveCls}`}>
+              Apply to all
+            </button>
+          </div>
+        );
+
+  const smartPanel = (
+          <div className="mt-4 space-y-2">
+            {([
+              { id: 'auto-reframe', label: 'Auto reframe', pro: true, note: 'Change aspect ratios' },
+              { id: 'enhance', label: 'Retouch', pro: false, note: 'Beauty enhancement' },
+              { id: 'background-removal', label: 'Remove background', pro: true, note: 'Cut the subject out of the frame' },
+              { id: 'camera-tracking', label: 'Camera tracking', pro: true, note: 'Camera follows a selected subject' },
+              { id: 'enhance', label: 'Relight', pro: false, note: 'Enhance lighting' },
+              { id: 'ai-movement', label: 'AI movement', pro: false, note: 'Dynamic camera movements' },
+              { id: 'optical-flow', label: 'Optical flow', pro: false, note: 'Smoother motion with intermediate frames' },
+            ] as const).map((row) => (
+              <button
+                key={row.label}
+                type="button"
+                onClick={() => setAiToolsOverlay(row.id)}
+                className="flex w-full items-center justify-between gap-2 rounded-md border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-2.5 text-left text-xs hover:border-[#00D9D9]"
+              >
+                <span>
+                  <span className="block font-medium">{row.label}</span>
+                  <span className="block text-[11px] text-[#8A8A8A]">{row.note}</span>
+                </span>
+                {row.pro && (
+                  <span title="Included in this build — nothing is charged." className="shrink-0 text-[#00D9D9]" aria-label="Included in this build — nothing is charged.">◆</span>
+                )}
+              </button>
+            ))}
+            <section className="space-y-2 border-t pt-3" style={{ borderColor: BORDER }}>
+              <h3 className="text-xs font-semibold text-[#D8D8D8]">Camera tracking — manual track points</h3>
+              <p className="text-[11px] leading-relaxed text-[#8A8A8A]">
+                Manual tracking points — automatic detection is not in this build. Attach this clip to a video clip, then click “Add track points” and click on the preview at different playhead times; the clip’s position interpolates between your points.
+              </p>
+              <label className="block text-xs">
+                <span className="text-[#A8A8A8]">Follow clip</span>
+                <select
+                  value={clip.tracking?.targetClipId ?? ''}
+                  onChange={(e) => setTracking(e.target.value || null)}
+                  className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
+                  aria-label="Tracking target clip"
+                >
+                  <option value="">Not attached</option>
+                  {trackTargets.map((t) => (
+                    <option key={t.id} value={t.id}>{t.name}</option>
+                  ))}
+                </select>
+              </label>
+              {clip.tracking && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setTrackingMode(!trackingMode)}
+                    aria-pressed={trackingMode}
+                    className={`w-full rounded-md border px-2 py-1.5 text-xs ${trackingMode ? activeCls : inactiveCls}`}
+                  >
+                    {trackingMode ? 'Stop adding points (click again)' : 'Add track points'}
+                  </button>
+                  {trackingMode && <p className="text-[11px] text-[#8A8A8A]">Click on the preview to add a point at the current playhead time.</p>}
+                  {clip.tracking.points.length > 0 && (
+                    <ul className="space-y-0.5 text-[11px] text-[#A8A8A8]">
+                      {clip.tracking.points.map((pt, i) => (
+                        <li key={`${pt.time}-${i}`} className="font-mono">
+                          {pt.time.toFixed(2)}s → x {pt.x.toFixed(2)}, y {pt.y.toFixed(2)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <button type="button" onClick={clearTrackPoints} className={btnCls}>Clear track points</button>
+                </>
+              )}
+            </section>
+          </div>
+        );
   const applyBgColor = (color: string) => {
     setBackground({ color, type: 'color' });
     setRecents((r) => [color, ...r.filter((c) => c !== color)].slice(0, 8));
   };
+
+  /** CapCut-format value box with up/down steppers (BUG-CF-127/133). */
+  const stepperBox = (value: number, onCommit: (v: number) => void, ariaLabel: string, decimals = 0) => (
+    <span className="flex shrink-0 items-center">
+      <input
+        type="number"
+        value={decimals > 0 ? value.toFixed(decimals) : value}
+        onChange={(e) => {
+          const n = Number(e.target.value);
+          if (Number.isFinite(n)) onCommit(n);
+        }}
+        aria-label={ariaLabel}
+        className="w-14 rounded-l-md border border-[#2E2E2E] bg-[#242424] px-1 py-1 text-center text-xs outline-none"
+      />
+      <span className="flex flex-col rounded-r-md border border-l-0 border-[#2E2E2E] bg-[#242424]">
+        <button type="button" onClick={() => onCommit(value + 1)} aria-label={`Increase ${ariaLabel}`} className="px-1 text-[8px] leading-[11px] text-[#A8A8A8] hover:text-[#F2F2F2]">▲</button>
+        <button type="button" onClick={() => onCommit(value - 1)} aria-label={`Decrease ${ariaLabel}`} className="px-1 text-[8px] leading-[11px] text-[#A8A8A8] hover:text-[#F2F2F2]">▼</button>
+      </span>
+    </span>
+  );
+
+  /** Uniform scale ON (default) moves scale/scaleX/scaleY together;
+   * OFF, the Scale slider drives scale + scaleX (the preview renders
+   * `scale` only — see the note under the Scale X/Y rows). */
+  const setScale = (v: number) => {
+    const clamped = Math.min(10, Math.max(0.05, v));
+    if (!clip) return;
+    if (clip.uniformScale) updateSelectedClip({ scale: clamped, scaleX: clamped, scaleY: clamped });
+    else updateSelectedClip({ scale: clamped, scaleX: clamped });
+  };
+
+  /** Greyed-out toggle that shows its stored state but cannot change
+   * it (BUG-CF-142c): the feature is not rendered in this build. */
+  const deadToggle = (label: string, checked: boolean, note: string) => (
+    <div className="opacity-50">
+      <span className="flex items-center justify-between gap-2 text-xs">
+        <span>{label}</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          disabled
+          aria-label={`${label} — ${note}`}
+          title={`${label} — ${note}`}
+          className={`relative h-5 w-9 shrink-0 rounded-full ${checked ? 'bg-[#00D9D9]' : 'bg-[#3D3D3D]'}`}
+        >
+          <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white ${checked ? 'left-[18px]' : 'left-0.5'}`} />
+        </button>
+      </span>
+      <p className="mt-1 text-[11px] leading-relaxed text-[#8A8A8A]">{note}</p>
+    </div>
+  );
+
+  const flipBtnCls = (active: boolean) =>
+    `flex h-8 w-8 items-center justify-center rounded-md border ${active ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#2E2E2E] text-[#A8A8A8] hover:text-[#F2F2F2]'}`;
 
   return (
     <aside
@@ -413,9 +646,25 @@ export default function PropertiesPanel() {
           {clip.type} · {clip.duration.toFixed(2)}s · start {clip.start.toFixed(2)}s
         </p>
 
-        {openPanel === 'basic' && (
+        {openPanel === 'video' && (
           <div className="mt-4 space-y-4">
-            {isText && style && clip.text && (
+            {!isText && !isAudioClip && (
+              <div className="flex gap-1" role="tablist" aria-label="Video sub-tabs">
+                {(['basic', 'cutout', 'mask', 'enhance'] as const).map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    role="tab"
+                    aria-selected={videoSub === sub}
+                    onClick={() => setVideoSub(sub)}
+                    className={`rounded-md border px-3 py-1 text-xs capitalize ${videoSub === sub ? activeCls : inactiveCls}`}
+                  >
+                    {sub}
+                  </button>
+                ))}
+              </div>
+            )}
+            {videoSub === 'basic' && isText && style && clip.text && (
               <section className="space-y-2">
                 <h3 className="text-xs font-semibold text-[#D8D8D8]">Text</h3>
                 <label className="block text-xs">
@@ -569,34 +818,8 @@ export default function PropertiesPanel() {
               </section>
             )}
 
-            {!isText && !isAudioClip && (
+            {videoSub === 'basic' && !isText && !isAudioClip && (
               <>
-                <section className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => setMaskOpen((v) => !v)}
-                    aria-expanded={maskOpen}
-                    className="flex w-full items-center justify-between gap-2 rounded-md border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-2 text-xs"
-                  >
-                    <span className="text-[#A8A8A8]">Mask</span>
-                    <span>{clip.mask ? clip.mask.shape : 'None'}</span>
-                  </button>
-                  {maskOpen && <MaskPanel />}
-                </section>
-
-                <section className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => setColorOpen((v) => !v)}
-                    aria-expanded={colorOpen}
-                    className="flex w-full items-center justify-between gap-2 rounded-md border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-2 text-xs"
-                  >
-                    <span className="text-[#A8A8A8]">Color adjustment</span>
-                    <span>Basic, HSL, Curves</span>
-                  </button>
-                  {colorOpen && <ColorPanel />}
-                </section>
-
                 <section className="min-w-0 space-y-2 border-t pt-3" style={{ borderColor: BORDER }}>
                   <h3 className="text-xs font-semibold text-[#D8D8D8]">Blend</h3>
                   <label className="flex min-w-0 items-center justify-between gap-2 text-xs">
@@ -639,66 +862,165 @@ export default function PropertiesPanel() {
                   </label>
                   {adj && (
                     <>
-                      {toggle('Stabilize', adj.stabilization, (v) => updateAdjustment({ stabilization: v }), 'Flag for the render engine — real motion analysis is not in this build.')}
+                      {deadToggle('Stabilize', adj.stabilization, 'Not rendered in this build.')}
                       {toggle('Reduce image noise', adj.denoise > 0, (v) => updateAdjustment({ denoise: v ? 0.5 : 0 }), 'Applies a light spatial soften in the preview.')}
-                      {toggle('Remove flicker', clip.removeFlicker, (v) => updateSelectedClip({ removeFlicker: v }), 'Stored with the clip; flicker removal is not rendered in this build.')}
+                      {deadToggle('Remove flicker', clip.removeFlicker, 'Not rendered in this build.')}
                     </>
                   )}
                 </section>
 
                 <section className="space-y-2 border-t pt-3" style={{ borderColor: BORDER }}>
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-semibold text-[#D8D8D8]">Transform</h3>
-                    <button type="button" onClick={resetTransform} title="Reset scale, position and rotation" className={btnCls}>Reset</button>
+                    <button
+                      type="button"
+                      onClick={() => setTransformOpen((v) => !v)}
+                      aria-expanded={transformOpen}
+                      className="flex items-center gap-1 text-xs font-semibold text-[#D8D8D8]"
+                    >
+                      <span className={`inline-block text-[#A8A8A8] transition-transform ${transformOpen ? 'rotate-90' : ''}`}>›</span>
+                      Position &amp; Size
+                    </button>
+                    <span className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addKeyframeAtPlayhead('positionX');
+                          addKeyframeAtPlayhead('positionY');
+                          addKeyframeAtPlayhead('scale');
+                          addKeyframeAtPlayhead('rotation');
+                        }}
+                        title="Add keyframes for position, scale and rotation at the playhead"
+                        aria-label="Add transform keyframes"
+                        className={btnCls}
+                      >
+                        ◆
+                      </button>
+                      <button type="button" onClick={resetTransform} title="Reset scale, position and rotation" className={btnCls}>↻ Reset</button>
+                    </span>
                   </div>
-                  <label className="flex items-center gap-2 text-xs">
-                    <span className="w-16 shrink-0">Scale</span>
-                    <input
-                      type="range"
-                      min={0.05}
-                      max={10}
-                      step={0.05}
-                      value={clip.scale}
-                      onChange={(e) => updateSelectedClip({ scale: Number(e.target.value) })}
-                      className="flex-1"
-                      aria-label="Scale"
-                    />
-                    <input
-                      type="number"
-                      min={5}
-                      max={1000}
-                      step={1}
-                      value={Math.round(clip.scale * 100)}
-                      onChange={(e) => updateSelectedClip({ scale: Math.min(10, Math.max(0.05, Number(e.target.value) / 100)) })}
-                      aria-label="Scale percent"
-                      className="w-16 rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
-                    />
-                    <span className="text-[#A8A8A8]">%</span>
-                  </label>
-                  {num('Position X', clip.positionX, -100, 100, 1, (v) => updateSelectedClip({ positionX: v }))}
-                  {num('Position Y', clip.positionY, -100, 100, 1, (v) => updateSelectedClip({ positionY: v }))}
-                  {num('Rotate', clip.rotation, -360, 360, 1, (v) => updateSelectedClip({ rotation: v }))}
-                  <label className="flex items-center justify-between gap-2 text-xs">
-                    Fit / fill
-                    <select value={clip.fit} onChange={(e) => updateSelectedClip({ fit: e.target.value as 'fit' | 'fill' })} className="rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1">
-                      <option value="fit">Fit</option>
-                      <option value="fill">Fill</option>
-                    </select>
-                  </label>
-                  <div className="flex gap-2">
-                    <button type="button" onClick={() => updateSelectedClip({ flipH: !clip.flipH })} aria-pressed={clip.flipH} className={`flex-1 rounded-md border px-2 py-1.5 text-xs ${clip.flipH ? activeCls : inactiveCls}`}>
-                      Flip horizontal
-                    </button>
-                    <button type="button" onClick={() => updateSelectedClip({ flipV: !clip.flipV })} aria-pressed={clip.flipV} className={`flex-1 rounded-md border px-2 py-1.5 text-xs ${clip.flipV ? activeCls : inactiveCls}`}>
-                      Flip vertical
-                    </button>
-                    <button type="button" onClick={() => updateSelectedClip({ frozen: !clip.frozen })} aria-pressed={clip.frozen} className={`flex-1 rounded-md border px-2 py-1.5 text-xs ${clip.frozen ? activeCls : inactiveCls}`}>
-                      {clip.frozen ? 'Unfreeze' : 'Freeze'}
-                    </button>
-                  </div>
-                  <KeyframesPanel />
+                  {transformOpen && (
+                    <>
+                      <label className="flex items-center gap-2 text-xs">
+                        <span className="w-16 shrink-0">Scale</span>
+                        <input
+                          type="range"
+                          min={0.05}
+                          max={10}
+                          step={0.05}
+                          value={clip.scale}
+                          onChange={(e) => setScale(Number(e.target.value))}
+                          className="flex-1"
+                          aria-label="Scale"
+                        />
+                        {stepperBox(Math.round(clip.scale * 100), (n) => setScale(Math.min(10, Math.max(0.05, n / 100))), 'Scale percent')}
+                        <span className="text-[#A8A8A8]">%</span>
+                      </label>
+                      <label className="flex items-center justify-between gap-2 text-xs">
+                        <span>Uniform scale</span>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={clip.uniformScale}
+                          aria-label="Uniform scale"
+                          onClick={() => {
+                            if (clip.uniformScale) updateSelectedClip({ uniformScale: false });
+                            else updateSelectedClip({ scaleX: clip.scale, scaleY: clip.scale, uniformScale: true });
+                          }}
+                          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${clip.uniformScale ? 'bg-[#00D9D9]' : 'bg-[#3D3D3D]'}`}
+                        >
+                          <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${clip.uniformScale ? 'left-[18px]' : 'left-0.5'}`} />
+                        </button>
+                      </label>
+                      {!clip.uniformScale && (
+                        <>
+                          <label className="flex items-center gap-2 text-xs">
+                            <span className="w-16 shrink-0">Scale X</span>
+                            <input type="range" min={0.05} max={10} step={0.05} value={clip.scaleX} onChange={(e) => updateSelectedClip({ scale: Number(e.target.value), scaleX: Number(e.target.value) })} className="flex-1" aria-label="Scale X" />
+                            {stepperBox(Math.round(clip.scaleX * 100), (n) => updateSelectedClip({ scale: Math.min(10, Math.max(0.05, n / 100)), scaleX: Math.min(10, Math.max(0.05, n / 100)) }), 'Scale X percent')}
+                            <span className="text-[#A8A8A8]">%</span>
+                          </label>
+                          <label className="flex items-center gap-2 text-xs">
+                            <span className="w-16 shrink-0">Scale Y</span>
+                            <input type="range" min={0.05} max={10} step={0.05} value={clip.scaleY} onChange={(e) => updateSelectedClip({ scaleY: Number(e.target.value) })} className="flex-1" aria-label="Scale Y" />
+                            {stepperBox(Math.round(clip.scaleY * 100), (n) => updateSelectedClip({ scaleY: Math.min(10, Math.max(0.05, n / 100)) }), 'Scale Y percent')}
+                            <span className="text-[#A8A8A8]">%</span>
+                          </label>
+                          <p className="text-[11px] leading-relaxed text-[#8A8A8A]">Per-axis scale is stored with the clip; the preview renders the X scale (full per-axis render is not in this build).</p>
+                        </>
+                      )}
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="w-16 shrink-0">Position</span>
+                        <span className="flex items-center gap-1">
+                          <span className="text-[#A8A8A8]">X</span>
+                          {stepperBox(clip.positionX, (n) => updateSelectedClip({ positionX: n }), 'Position X')}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <span className="text-[#A8A8A8]">Y</span>
+                          {stepperBox(clip.positionY, (n) => updateSelectedClip({ positionY: n }), 'Position Y')}
+                        </span>
+                        <button type="button" onClick={() => addKeyframeAtPlayhead('positionX')} title="Add a Position keyframe at the playhead" aria-label="Keyframe position" className="rounded-md p-1 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#00D9D9]">◆</button>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="w-16 shrink-0">Rotate</span>
+                        <span className="flex shrink-0 items-center">
+                          <input
+                            type="number"
+                            value={clip.rotation.toFixed(2)}
+                            onChange={(e) => {
+                              const n = Number(e.target.value);
+                              if (Number.isFinite(n)) updateSelectedClip({ rotation: Math.min(360, Math.max(-360, n)) });
+                            }}
+                            aria-label="Rotate degrees"
+                            className="w-16 rounded-l-md border border-[#2E2E2E] bg-[#242424] px-1 py-1 text-center text-xs outline-none"
+                          />
+                          <span className="flex flex-col rounded-r-md border border-l-0 border-[#2E2E2E] bg-[#242424]">
+                            <button type="button" onClick={() => updateSelectedClip({ rotation: Math.min(360, clip.rotation + 1) })} aria-label="Increase rotation" className="px-1 text-[8px] leading-[11px] text-[#A8A8A8] hover:text-[#F2F2F2]">▲</button>
+                            <button type="button" onClick={() => updateSelectedClip({ rotation: Math.max(-360, clip.rotation - 1) })} aria-label="Decrease rotation" className="px-1 text-[8px] leading-[11px] text-[#A8A8A8] hover:text-[#F2F2F2]">▼</button>
+                          </span>
+                        </span>
+                        <span className="text-[#A8A8A8]">°</span>
+                        <button type="button" onClick={() => updateSelectedClip({ rotation: 0 })} title="Reset rotation to 0°" aria-label="Reset rotation" className="rounded-md p-1 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]">↻</button>
+                        <button type="button" onClick={() => addKeyframeAtPlayhead('rotation')} title="Add a Rotation keyframe at the playhead" aria-label="Keyframe rotation" className="rounded-md p-1 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#00D9D9]">◆</button>
+                      </div>
+                      <label className="flex items-center justify-between gap-2 text-xs">
+                        Fit / fill
+                        <select value={clip.fit} onChange={(e) => updateSelectedClip({ fit: e.target.value as 'fit' | 'fill' })} className="rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1">
+                          <option value="fit">Fit</option>
+                          <option value="fill">Fill</option>
+                        </select>
+                      </label>
+                      <div className="flex items-center gap-1 border-t pt-2" style={{ borderColor: BORDER }}>
+                        <button type="button" onClick={() => updateSelectedClip({ flipH: !clip.flipH })} aria-pressed={clip.flipH} title="Flip horizontal" aria-label="Flip horizontal" className={flipBtnCls(clip.flipH)}>
+                          <IconFlip size={16} />
+                        </button>
+                        <button type="button" onClick={() => updateSelectedClip({ flipV: !clip.flipV })} aria-pressed={clip.flipV} title="Flip vertical" aria-label="Flip vertical" className={flipBtnCls(clip.flipV)}>
+                          <span className="inline-block rotate-90"><IconFlip size={16} /></span>
+                        </button>
+                        <button type="button" onClick={() => updateSelectedClip({ positionX: -50 })} title="Align left" aria-label="Align left" className={flipBtnCls(false)}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="3" y1="4" x2="3" y2="20" /><rect x="7" y="7" width="12" height="10" rx="1" /></svg>
+                        </button>
+                        <button type="button" onClick={() => updateSelectedClip({ positionX: 0 })} title="Align center" aria-label="Align center" className={flipBtnCls(false)}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="12" y1="4" x2="12" y2="20" /><rect x="6" y="7" width="12" height="10" rx="1" /></svg>
+                        </button>
+                        <span className="mx-1 h-5 w-px bg-[#2E2E2E]" aria-hidden="true" />
+                        <button type="button" disabled title="Align right — not available in this build" aria-label="Align right — not available in this build" className="flex h-8 w-8 items-center justify-center rounded-md border border-[#2E2E2E] text-[#6E6E6E] opacity-50">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="21" y1="4" x2="21" y2="20" /><rect x="5" y="7" width="12" height="10" rx="1" /></svg>
+                        </button>
+                        <button type="button" disabled title="Align bottom — not available in this build" aria-label="Align bottom — not available in this build" className="flex h-8 w-8 items-center justify-center rounded-md border border-[#2E2E2E] text-[#6E6E6E] opacity-50">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="4" y1="21" x2="20" y2="21" /><rect x="7" y="5" width="10" height="12" rx="1" /></svg>
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span>Freeze frame</span>
+                        <button type="button" onClick={() => updateSelectedClip({ frozen: !clip.frozen })} aria-pressed={clip.frozen} className={`flex items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs ${clip.frozen ? activeCls : inactiveCls}`}>
+                          <IconFreeze size={14} />
+                          {clip.frozen ? 'Unfreeze' : 'Freeze'}
+                        </button>
+                      </div>
+                      <KeyframesPanel />
+                    </>
+                  )}
                 </section>
-
                 <section className="space-y-2 border-t pt-3" style={{ borderColor: BORDER }}>
                   <h3 className="text-xs font-semibold text-[#D8D8D8]">Crop (0–1)</h3>
                   <div className="grid grid-cols-2 gap-2">
@@ -724,7 +1046,70 @@ export default function PropertiesPanel() {
                     </button>
                   </div>
                 </section>
+                <section className="space-y-2 border-t pt-3" style={{ borderColor: BORDER }}>
+                  <h3 className="text-xs font-semibold text-[#D8D8D8]">Background</h3>
+                  {backgroundPanel}
+                </section>
               </>
+            )}
+
+            {videoSub === 'cutout' && !isText && !isAudioClip && (
+              <div className="space-y-3">
+                <section className="space-y-2">
+                  <h3 className="text-xs font-semibold text-[#D8D8D8]">Chroma key</h3>
+                  <label className="flex items-center gap-2 text-xs">
+                    <input type="checkbox" checked={clip.chromaKey.enabled} onChange={(e) => updateChromaKey({ enabled: e.target.checked })} /> Enable
+                    <input type="color" value={clip.chromaKey.color} onChange={(e) => updateChromaKey({ color: e.target.value })} aria-label="Key colour" className="h-6 w-8 rounded border border-[#2E2E2E] bg-[#242424]" />
+                    <span className="font-mono">{clip.chromaKey.color}</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-xs">
+                    Tolerance
+                    <input type="range" min={0} max={1} step={0.05} value={clip.chromaKey.tolerance} onChange={(e) => updateChromaKey({ tolerance: Number(e.target.value) })} className="flex-1" aria-label="Chroma tolerance" />
+                    <span className="w-10 text-right font-mono">{Math.round(clip.chromaKey.tolerance * 100)}%</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-xs">
+                    Smoothness
+                    <input type="range" min={0} max={1} step={0.05} value={clip.chromaKey.smoothness} onChange={(e) => updateChromaKey({ smoothness: Number(e.target.value) })} className="flex-1" aria-label="Chroma smoothness" />
+                    <span className="w-10 text-right font-mono">{Math.round(clip.chromaKey.smoothness * 100)}%</span>
+                  </label>
+                </section>
+                <section className="space-y-2 border-t pt-3" style={{ borderColor: BORDER }}>
+                  <h3 className="text-xs font-semibold text-[#D8D8D8]">Remove background</h3>
+                  <label className="flex items-center gap-2 text-xs">
+                    <input type="checkbox" checked={clip.aiBgRemove} onChange={(e) => updateSelectedClip({ aiBgRemove: e.target.checked })} />
+                    Remove background (heuristic)
+                  </label>
+                  {clip.aiBgRemove && (
+                    <label className="flex items-center gap-2 text-xs">
+                      Edge tolerance
+                      <input type="range" min={5} max={80} step={1} value={clip.aiBgThreshold} onChange={(e) => updateSelectedClip({ aiBgThreshold: Number(e.target.value) })} className="flex-1" aria-label="Background removal tolerance" />
+                      <span className="w-10 text-right font-mono">{clip.aiBgThreshold}</span>
+                    </label>
+                  )}
+                  <p className="text-[11px] leading-relaxed text-[#8A8A8A]">Heuristic background removal — it keys on the frame edges, so it works best on a plain background.</p>
+                </section>
+              </div>
+            )}
+
+            {videoSub === 'mask' && !isText && !isAudioClip && (
+              <MaskPanel />
+            )}
+
+            {videoSub === 'enhance' && !isText && !isAudioClip && (
+              <div className="space-y-3">
+                <section className="space-y-2">
+                  <h3 className="text-xs font-semibold text-[#D8D8D8]">Enhance</h3>
+                  {([['aiLowLight', 'Low light'], ['aiRetouch', 'Retouch'], ['aiRelight', 'Relight']] as const).map(([field, label]) => (
+                    <label key={field} className="flex items-center gap-2 text-xs">
+                      <span className="w-20 shrink-0">{label}</span>
+                      <input type="range" min={0} max={1} step={0.05} value={clip[field]} onChange={(e) => updateSelectedClip({ [field]: Number(e.target.value) } as Partial<Clip>)} className="flex-1" aria-label={label} />
+                      <span className="w-10 text-right font-mono">{Math.round(clip[field] * 100)}%</span>
+                    </label>
+                  ))}
+                  <p className="text-[11px] leading-relaxed text-[#8A8A8A]">Enhance amounts apply in the preview. Retouch smooths skin tones; Relight lifts the lighting.</p>
+                </section>
+                {smartPanel}
+              </div>
             )}
 
             {isAudioClip && (
@@ -735,169 +1120,9 @@ export default function PropertiesPanel() {
           </div>
         )}
 
-        {openPanel === 'background' && (
-          <div className="mt-4 space-y-4">
-            <div className="flex gap-2">
-              {([
-                { id: 'color', label: 'Color' },
-                { id: 'blur', label: 'Blur' },
-                { id: 'image', label: 'Image' },
-              ] as const).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={bgMode === m.id && clip.background.type === m.id}
-                  onClick={() => {
-                    setBgMode(m.id);
-                    setBackground({ type: m.id });
-                  }}
-                  className={`flex-1 rounded-md border px-2 py-2 text-xs ${clip.background.type === m.id ? activeCls : inactiveCls}`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-            <p className="text-[11px] leading-relaxed text-[#8A8A8A]">
-              The background fills the clip&apos;s letterbox area (the canvas around the clip when it does not fill the frame).
-            </p>
-            {clip.background.type === 'image' ? (
-              <label className="block text-xs">
-                <span className="text-[#A8A8A8]">Background image URL</span>
-                <input
-                  type="text"
-                  value={clip.background.imageSrc ?? ''}
-                  onChange={(e) => setBackground({ imageSrc: e.target.value || undefined })}
-                  placeholder="https://… or media URL"
-                  className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
-                />
-              </label>
-            ) : (
-              <label className="flex items-center justify-between gap-2 text-xs">
-                Background color
-                <span className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={clip.background.color}
-                    onChange={(e) => applyBgColor(e.target.value)}
-                    aria-label="Background colour"
-                    className="h-6 w-10 cursor-pointer rounded border border-[#2E2E2E] bg-[#242424]"
-                  />
-                  <span className="font-mono">{clip.background.color}</span>
-                </span>
-              </label>
-            )}
-            {recents.length > 0 && (
-              <div>
-                <p className="text-[11px] font-semibold text-[#A8A8A8]">Recents</p>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {recents.map((c) => (
-                    <button key={c} type="button" title={c} aria-label={`Recent colour ${c}`} onClick={() => applyBgColor(c)} className="h-7 w-7 rounded border border-[#2E2E2E]" style={{ backgroundColor: c }} />
-                  ))}
-                </div>
-              </div>
-            )}
-            <div>
-              <p className="text-[11px] font-semibold text-[#A8A8A8]">Brand Color</p>
-              <button
-                type="button"
-                title="Brand colour — applies as the background colour"
-                onClick={() => applyBgColor(brandColor)}
-                className="mt-1 flex items-center gap-2 rounded-md border border-[#2E2E2E] px-2 py-1.5 text-xs"
-              >
-                <span className="h-6 w-6 rounded" style={{ backgroundColor: brandColor }} />
-                <span className="font-mono">{brandColor}</span>
-              </button>
-              <input
-                type="color"
-                value={brandColor}
-                onChange={(e) => setBrandColor(e.target.value)}
-                aria-label="Brand colour"
-                className="mt-1 h-6 w-10 cursor-pointer rounded border border-[#2E2E2E] bg-[#242424]"
-              />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold text-[#A8A8A8]">Recommended</p>
-              <div className="mt-1 grid grid-cols-6 gap-1">
-                {RECOMMENDED_COLORS.map((c) => (
-                  <button key={c} type="button" title={c} aria-label={`Recommended colour ${c}`} onClick={() => applyBgColor(c)} className="h-8 w-full rounded border border-[#2E2E2E]" style={{ backgroundColor: c }} />
-                ))}
-              </div>
-            </div>
-            <button type="button" onClick={() => applyBackgroundToAll(clip.background)} className={`w-full rounded-md border px-2 py-1.5 text-xs ${inactiveCls}`}>
-              Apply to all
-            </button>
-          </div>
-        )}
-
-        {openPanel === 'smart' && (
-          <div className="mt-4 space-y-2">
-            {([
-              { id: 'auto-reframe', label: 'Auto reframe', pro: true, note: 'Change aspect ratios' },
-              { id: 'enhance', label: 'Retouch', pro: false, note: 'Beauty enhancement' },
-              { id: 'background-removal', label: 'Remove background', pro: true, note: 'Cut the subject out of the frame' },
-              { id: 'camera-tracking', label: 'Camera tracking', pro: true, note: 'Camera follows a selected subject' },
-              { id: 'enhance', label: 'Relight', pro: false, note: 'Enhance lighting' },
-              { id: 'ai-movement', label: 'AI movement', pro: false, note: 'Dynamic camera movements' },
-              { id: 'optical-flow', label: 'Optical flow', pro: false, note: 'Smoother motion with intermediate frames' },
-            ] as const).map((row) => (
-              <button
-                key={row.label}
-                type="button"
-                onClick={() => setAiToolsOverlay(row.id)}
-                className="flex w-full items-center justify-between gap-2 rounded-md border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-2.5 text-left text-xs hover:border-[#00D9D9]"
-              >
-                <span>
-                  <span className="block font-medium">{row.label}</span>
-                  <span className="block text-[11px] text-[#8A8A8A]">{row.note}</span>
-                </span>
-                {row.pro && (
-                  <span title="Included in this build — nothing is charged." className="shrink-0 text-[#00D9D9]" aria-label="Included in this build — nothing is charged.">◆</span>
-                )}
-              </button>
-            ))}
-            <section className="space-y-2 border-t pt-3" style={{ borderColor: BORDER }}>
-              <h3 className="text-xs font-semibold text-[#D8D8D8]">Camera tracking — manual track points</h3>
-              <p className="text-[11px] leading-relaxed text-[#8A8A8A]">
-                Manual tracking points — automatic detection is not in this build. Attach this clip to a video clip, then click “Add track points” and click on the preview at different playhead times; the clip’s position interpolates between your points.
-              </p>
-              <label className="block text-xs">
-                <span className="text-[#A8A8A8]">Follow clip</span>
-                <select
-                  value={clip.tracking?.targetClipId ?? ''}
-                  onChange={(e) => setTracking(e.target.value || null)}
-                  className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
-                  aria-label="Tracking target clip"
-                >
-                  <option value="">Not attached</option>
-                  {trackTargets.map((t) => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
-                  ))}
-                </select>
-              </label>
-              {clip.tracking && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setTrackingMode(!trackingMode)}
-                    aria-pressed={trackingMode}
-                    className={`w-full rounded-md border px-2 py-1.5 text-xs ${trackingMode ? activeCls : inactiveCls}`}
-                  >
-                    {trackingMode ? 'Stop adding points (click again)' : 'Add track points'}
-                  </button>
-                  {trackingMode && <p className="text-[11px] text-[#8A8A8A]">Click on the preview to add a point at the current playhead time.</p>}
-                  {clip.tracking.points.length > 0 && (
-                    <ul className="space-y-0.5 text-[11px] text-[#A8A8A8]">
-                      {clip.tracking.points.map((pt, i) => (
-                        <li key={`${pt.time}-${i}`} className="font-mono">
-                          {pt.time.toFixed(2)}s → x {pt.x.toFixed(2)}, y {pt.y.toFixed(2)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <button type="button" onClick={clearTrackPoints} className={btnCls}>Clear track points</button>
-                </>
-              )}
-            </section>
+        {openPanel === 'adjust' && (
+          <div className="mt-4">
+            <ColorPanel />
           </div>
         )}
 

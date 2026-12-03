@@ -18,9 +18,23 @@ export function resolveSticker(id: string): StickerDef | undefined {
   return stickerById(id) ?? STICKER_CATALOG.find((s) => s.id.startsWith(`${id}-`));
 }
 
-export type TemplateCategory = 'Intro' | 'Outro' | 'Social' | 'Promo' | 'Vlog';
+export type TemplateCategory = 'Intro' | 'Outro' | 'Social' | 'Promo' | 'Vlog' | 'AI' | 'Meme' | 'School' | 'Travel' | 'Anniversary' | 'Fashion' | 'Sports' | 'Motivation' | 'Lyrics';
 
-export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Intro', 'Outro', 'Social', 'Promo', 'Vlog'];
+export const TEMPLATE_CATEGORIES: TemplateCategory[] = ['Intro', 'Outro', 'Social', 'Promo', 'Vlog', 'AI', 'Meme', 'School', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation', 'Lyrics'];
+
+/** v1.0.14 (BUG-CF-118): 'Featured' is this explicit curated set —
+//  never the first N cards in list order. Shared by the editor panel
+//  and the Home Templates page (one source of truth). */
+export const FEATURED_TEMPLATE_IDS = new Set([
+  'bold-open',
+  'neon-intro',
+  'reel-hook',
+  'sale-reel',
+  'product-launch',
+  'travel-vlog',
+  'sunrise-intro',
+  'dance-reel',
+]);
 
 export interface TemplateClipItem {
   animationIn?: string;
@@ -102,11 +116,11 @@ export const TEMPLATE_CATALOG: TemplateDef[] = [
   { category: 'Outro', description: 'Slow credit roll on midnight.', duration: 8, id: 'credits-outro', items: [bgItem('midnight-sky', 0, 8), txt('quote-card', 'Made with Vidora', 0.5, 7, { animationIn: 'rise' }), stk('star', 1, 6, { motion: 'motion-star', positionX: -28, positionY: -20 })], name: 'Credits Outro', ratio: '16:9', slots: [] },
   // ---- Social (9:16) ----
   { category: 'Social', description: 'Hook line over your reel.', duration: 8, id: 'reel-hook', items: [txt('bold-title', 'Wait for it...', 0.3, 3, { animationIn: 'pop' }), txt('clean-subtitle', 'The ending is worth it', 4.5, 3, { positionY: 20 })], name: 'Reel Hook', ratio: '9:16', slots: [slot('main', 'Main clip', 0, 8)] },
-  { category: 'Social', description: 'Centred quote on rose dawn.', duration: 6, id: 'quote-reel', items: [bgItem('rose-dawn', 0, 6), txt('quote-card', '“Make it shine.”', 0.5, 5, { animationIn: 'fade' })], name: 'Quote Reel', ratio: '9:16', slots: [] },
+  { category: 'Lyrics', description: 'Centred quote on rose dawn.', duration: 6, id: 'quote-reel', items: [bgItem('rose-dawn', 0, 6), txt('quote-card', '“Make it shine.”', 0.5, 5, { animationIn: 'fade' })], name: 'Quote Reel', ratio: '9:16', slots: [] },
   { category: 'Social', description: 'Big sale banner for stories.', duration: 7, id: 'sale-reel', items: [bgItem('ember-glow', 0, 7), txt('bold-title', 'SALE', 0.4, 6.2, { animationIn: 'pop' }), txt('sunset-banner', '50% OFF', 2, 4.5, { positionY: 16 }), stk('bolt', 1, 5, { motion: 'motion-lightning', positionX: 28, positionY: -20 })], name: 'Sale Reel', ratio: '9:16', slots: [] },
   { category: 'Social', description: 'New-drop announcement.', duration: 6, id: 'story-promo', items: [bgItem('berry-blush', 0, 6), txt('bold-title', 'New drop', 0.4, 5.2, { animationIn: 'rise' }), txt('clean-subtitle', 'Out now', 2.4, 3, { positionY: 16 })], name: 'Story Promo', ratio: '9:16', slots: [] },
   { category: 'Social', description: 'How-to title over your clip.', duration: 10, id: 'tutorial-reel', items: [txt('bold-title', 'How to...', 0.3, 3.5, { animationIn: 'slide-left' }), txt('clean-subtitle', 'Step 1: watch closely', 4, 5.5, { positionY: 22 })], name: 'Tutorial Reel', ratio: '9:16', slots: [slot('main', 'Tutorial clip', 0, 10)] },
-  { category: 'Social', description: 'Playful POV opener.', duration: 5, id: 'meme-reel', items: [bgItem('checker-soft', 0, 5), txt('bold-title', 'POV:', 0.4, 4.2, { animationIn: 'pop' }), txt('clean-subtitle', 'when the edit is perfect', 2, 2.8, { positionY: 16 })], name: 'Meme Reel', ratio: '9:16', slots: [] },
+  { category: 'Meme', description: 'Playful POV opener.', duration: 5, id: 'meme-reel', items: [bgItem('checker-soft', 0, 5), txt('bold-title', 'POV:', 0.4, 4.2, { animationIn: 'pop' }), txt('clean-subtitle', 'when the edit is perfect', 2, 2.8, { positionY: 16 })], name: 'Meme Reel', ratio: '9:16', slots: [] },
   // ---- Promo (16:9) ----
   { category: 'Promo', description: 'Product reveal with your footage.', duration: 10, id: 'product-launch', items: [txt('bold-title', 'Introducing', 0.3, 3, { animationIn: 'fade' }), txt('clean-subtitle', 'Something new is here', 4, 5.5, { positionY: 18 })], name: 'Product Launch', ratio: '16:9', slots: [slot('product', 'Product clip', 0, 10)] },
   { category: 'Promo', description: 'Urgent flash-sale banner.', duration: 8, id: 'flash-sale', items: [bgItem('ember-glow', 0, 8), txt('bold-title', 'FLASH SALE', 0.4, 7.2, { animationIn: 'pop' }), stk('bolt', 0.8, 6.5, { motion: 'motion-lightning', positionX: 30, positionY: -18 }), txt('clean-subtitle', 'Ends tonight', 3.5, 4, { positionY: 18 })], name: 'Flash Sale', ratio: '16:9', slots: [] },
@@ -115,21 +129,40 @@ export const TEMPLATE_CATALOG: TemplateDef[] = [
   { category: 'Promo', description: 'App download call-to-action.', duration: 10, id: 'app-promo', items: [txt('bold-title', 'Download now', 0.4, 4, { animationIn: 'pop' }), txt('clean-subtitle', 'Free on every device', 4.5, 5, { positionY: 16 }), stk('balloon', 1, 8, { motion: 'motion-rocket', positionX: 32, positionY: -14 })], name: 'App Promo', ratio: '16:9', slots: [slot('app', 'App clip', 0, 10)] },
   // ---- Vlog (16:9) ----
   { category: 'Vlog', description: 'Day-in-my-life opener.', duration: 15, id: 'day-in-life', items: [txt('bold-title', 'A day in my life', 0.4, 4, { animationIn: 'fade' }), txt('clean-subtitle', 'Come along with me', 5, 4, { positionY: 18 })], name: 'Day In My Life', ratio: '16:9', slots: [slot('day', 'Day footage', 0, 15)] },
-  { category: 'Vlog', description: 'Wanderlust travel title.', duration: 12, id: 'travel-vlog', items: [txt('bold-title', 'Wander', 0.4, 4, { animationIn: 'rise' }), txt('clean-subtitle', 'Episode 1 — the coast', 4.5, 6, { positionY: 16 }), stk('sun', 1, 10, { motion: 'motion-sun', positionX: 32, positionY: -18 })], name: 'Travel Vlog', ratio: '16:9', slots: [slot('travel', 'Travel clip', 0, 12)] },
+  { category: 'Travel', description: 'Wanderlust travel title.', duration: 12, id: 'travel-vlog', items: [txt('bold-title', 'Wander', 0.4, 4, { animationIn: 'rise' }), txt('clean-subtitle', 'Episode 1 — the coast', 4.5, 6, { positionY: 16 }), stk('sun', 1, 10, { motion: 'motion-sun', positionX: 32, positionY: -18 })], name: 'Travel Vlog', ratio: '16:9', slots: [slot('travel', 'Travel clip', 0, 12)] },
   { category: 'Vlog', description: 'Tasty food title.', duration: 10, id: 'food-vlog', items: [txt('sunset-banner', 'Tasty', 0.4, 4, { animationIn: 'pop' }), txt('clean-subtitle', 'Today we cook...', 4.5, 5, { positionY: 18 })], name: 'Food Vlog', ratio: '16:9', slots: [slot('food', 'Food clip', 0, 10)] },
   { category: 'Vlog', description: 'Calm morning routine opener.', duration: 12, id: 'morning-routine', items: [bgItem('mint-breeze', 0, 3), txt('bold-title', 'Morning', 0.4, 4, { animationIn: 'fade' }), txt('clean-subtitle', 'Slow starts, good coffee', 5, 6, { positionY: 16 })], name: 'Morning Routine', ratio: '16:9', slots: [slot('morning', 'Morning clip', 3, 9)] },
-  { category: 'Vlog', description: 'High-energy workout title.', duration: 10, id: 'workout-vlog', items: [txt('bold-title', 'Train hard', 0.4, 4, { animationIn: 'pop' }), txt('clean-subtitle', 'No excuses today', 4.5, 5, { positionY: 18 }), stk('burst', 1, 8, { motion: 'motion-flame', positionX: 32, positionY: -16 })], name: 'Workout Vlog', ratio: '16:9', slots: [slot('workout', 'Workout clip', 0, 10)] },
+  { category: 'Sports', description: 'High-energy workout title.', duration: 10, id: 'workout-vlog', items: [txt('bold-title', 'Train hard', 0.4, 4, { animationIn: 'pop' }), txt('clean-subtitle', 'No excuses today', 4.5, 5, { positionY: 18 }), stk('burst', 1, 8, { motion: 'motion-flame', positionX: 32, positionY: -16 })], name: 'Workout Vlog', ratio: '16:9', slots: [slot('workout', 'Workout clip', 0, 10)] },
   // ---- Phase 8 additions (10 new, 2 per category) ----
   { category: 'Intro', description: 'Soft sunrise title over your footage.', duration: 6, id: 'sunrise-intro', items: [txt('sunset-banner', 'Good morning', 0.4, 5.2, { animationIn: 'rise' }), stk('sun', 1, 4.5, { motion: 'motion-sun', positionX: -30, positionY: -18 })], name: 'Sunrise Intro', ratio: '16:9', slots: [slot('main', 'Main clip', 0, 6)] },
-  { category: 'Intro', description: 'A quote to open with.', duration: 5, id: 'quote-intro', items: [bgItem('rose-dawn', 0, 5), txt('quote-card', '“Begin anywhere.”', 0.5, 4, { animationIn: 'fade' })], name: 'Quote Intro', ratio: '16:9', slots: [] },
+  { category: 'Lyrics', description: 'A quote to open with.', duration: 5, id: 'quote-intro', items: [bgItem('rose-dawn', 0, 5), txt('quote-card', '“Begin anywhere.”', 0.5, 4, { animationIn: 'fade' })], name: 'Quote Intro', ratio: '16:9', slots: [] },
   { category: 'Outro', description: 'Gentle wave goodbye.', duration: 5, id: 'wave-outro', items: [bgItem('slate-rain', 0, 5), txt('clean-subtitle', 'See you next time', 0.5, 4, { animationIn: 'rise' }), stk('heart', 1, 3.5, { motion: 'motion-heart', positionX: 0, positionY: 16 })], name: 'Wave Outro', ratio: '16:9', slots: [] },
   { category: 'Outro', description: 'Point at the next clip.', duration: 6, id: 'see-you-outro', items: [txt('bold-title', 'See you soon', 0.4, 4, { animationIn: 'pop' }), txt('clean-subtitle', 'Watch the next one', 3, 2.5, { positionY: 16 })], name: 'See You Outro', ratio: '16:9', slots: [slot('next', 'Next clip', 0, 6)] },
   { category: 'Social', description: 'Dance hook for your reel.', duration: 7, id: 'dance-reel', items: [txt('bold-title', 'Watch me', 0.3, 3, { animationIn: 'pop' }), stk('star', 1, 5, { motion: 'motion-sparkle', positionX: 26, positionY: -20 })], name: 'Dance Reel', ratio: '9:16', slots: [slot('main', 'Main clip', 0, 7)] },
   { category: 'Social', description: 'Tasty food teaser.', duration: 6, id: 'food-reel', items: [txt('sunset-banner', 'Yum', 0.4, 4.5, { animationIn: 'pop' }), txt('clean-subtitle', 'Recipe in the comments', 3, 2.5, { positionY: 18 })], name: 'Food Reel', ratio: '9:16', slots: [slot('food', 'Food clip', 0, 6)] },
   { category: 'Promo', description: 'Short teaser for a launch.', duration: 8, id: 'launch-teaser', items: [txt('bold-title', 'Coming soon', 0.3, 3, { animationIn: 'fade' }), txt('clean-subtitle', 'Stay tuned', 4, 3.5, { positionY: 18 })], name: 'Launch Teaser', ratio: '16:9', slots: [slot('product', 'Product clip', 0, 8)] },
   { category: 'Promo', description: 'Coupon code card.', duration: 6, id: 'coupon-promo', items: [bgItem('ember-glow', 0, 6), txt('bold-title', 'Use code VIDORA', 0.5, 5, { animationIn: 'pop' })], name: 'Coupon Promo', ratio: '16:9', slots: [] },
-  { category: 'Vlog', description: 'Travel diary opener.', duration: 12, id: 'travel-diary', items: [txt('bold-title', 'On the road', 0.4, 4, { animationIn: 'rise' }), txt('clean-subtitle', 'Day 1 — the journey begins', 5, 6, { positionY: 16 })], name: 'Travel Diary', ratio: '16:9', slots: [slot('travel', 'Travel clip', 0, 12)] },
-  { category: 'Vlog', description: 'Gym session opener.', duration: 10, id: 'gym-vlog', items: [txt('bold-title', 'Gym time', 0.4, 4, { animationIn: 'pop' }), txt('clean-subtitle', 'Warm up, then work', 4.5, 5, { positionY: 18 })], name: 'Gym Vlog', ratio: '16:9', slots: [slot('gym', 'Gym clip', 0, 10)] },
+  { category: 'Travel', description: 'Travel diary opener.', duration: 12, id: 'travel-diary', items: [txt('bold-title', 'On the road', 0.4, 4, { animationIn: 'rise' }), txt('clean-subtitle', 'Day 1 — the journey begins', 5, 6, { positionY: 16 })], name: 'Travel Diary', ratio: '16:9', slots: [slot('travel', 'Travel clip', 0, 12)] },
+  { category: 'Sports', description: 'Gym session opener.', duration: 10, id: 'gym-vlog', items: [txt('bold-title', 'Gym time', 0.4, 4, { animationIn: 'pop' }), txt('clean-subtitle', 'Warm up, then work', 4.5, 5, { positionY: 18 })], name: 'Gym Vlog', ratio: '16:9', slots: [slot('gym', 'Gym clip', 0, 10)] },
+  // ---- v1.0.14 (BUG-CF-115/116): AI + School life + Anniversary +
+  // Fashion + Motivation, so every CapCut nav category has real
+  // templates. All built only from Vidora's own assets. ----
+  // ---- AI (9:16 + 16:9) ----
+  { category: 'AI', description: 'AI avatar opener with a neon title.', duration: 6, id: 'ai-avatar-intro', items: [bgItem('midnight-sky', 0, 6), txt('neon-glow', 'AI AVATAR', 0.4, 5.2, { animationIn: 'pop' }), stk('star', 1, 4.5, { motion: 'motion-sparkle', positionX: 28, positionY: -18 })], name: 'AI Avatar Intro', ratio: '16:9', slots: [] },
+  { category: 'AI', description: 'AI voiceover hook over your clip.', duration: 8, id: 'ai-voiceover-reel', items: [txt('bold-title', 'AI Voiceover', 0.3, 3, { animationIn: 'pop' }), txt('clean-subtitle', 'Narrated by AI', 4, 3.5, { positionY: 20 })], name: 'AI Voiceover Reel', ratio: '9:16', slots: [slot('main', 'Main clip', 0, 8)] },
+  { category: 'AI', description: 'Let AI remix your story clips.', duration: 10, id: 'ai-story-remix', items: [txt('quote-card', 'Remixed by AI', 0.4, 4, { animationIn: 'rise' }), txt('clean-subtitle', 'Your moments, retold', 5, 4.5, { positionY: 16 })], name: 'AI Story Remix', ratio: '16:9', slots: [slot('story', 'Story clip', 0, 10)] },
+  // ---- School ----
+  { category: 'School', description: 'A day at school, told fast.', duration: 12, id: 'school-day-vlog', items: [txt('bold-title', 'School Day', 0.4, 4, { animationIn: 'fade' }), txt('clean-subtitle', 'Classes, friends, lunch', 5, 4, { positionY: 18 })], name: 'School Day Vlog', ratio: '16:9', slots: [slot('school', 'School footage', 0, 12)] },
+  { category: 'School', description: 'Quiet study session opener.', duration: 10, id: 'study-with-me', items: [bgItem('paper-grain', 0, 10), txt('clean-subtitle', 'Study with me', 0.5, 4, { animationIn: 'rise' }), txt('quote-card', 'Focus time', 5, 4, { positionY: 14 })], name: 'Study With Me', ratio: '16:9', slots: [] },
+  // ---- Anniversary ----
+  { category: 'Anniversary', description: 'Soft anniversary card.', duration: 8, id: 'anniversary-card', items: [bgItem('rose-dawn', 0, 8), txt('quote-card', 'Happy Anniversary', 0.5, 7, { animationIn: 'fade' }), stk('heart', 1, 6, { motion: 'motion-heart', positionX: 0, positionY: 18 })], name: 'Anniversary Card', ratio: '16:9', slots: [] },
+  { category: 'Anniversary', description: 'Years together, in pictures.', duration: 10, id: 'years-together', items: [txt('bold-title', 'Years Together', 0.4, 4, { animationIn: 'rise' }), txt('clean-subtitle', 'And still counting', 5, 4.5, { positionY: 16 })], name: 'Years Together', ratio: '16:9', slots: [slot('memories', 'Memory clips', 0, 10)] },
+  // ---- Fashion ----
+  { category: 'Fashion', description: 'Lookbook opener for your fits.', duration: 8, id: 'fashion-lookbook', items: [txt('bold-title', 'Lookbook', 0.4, 3.5, { animationIn: 'pop' }), txt('clean-subtitle', 'Today’s fit', 4.5, 3, { positionY: 18 })], name: 'Fashion Lookbook', ratio: '9:16', slots: [slot('look', 'Look clip', 0, 8)] },
+  { category: 'Fashion', description: 'Bold style statement card.', duration: 7, id: 'style-edit', items: [bgItem('berry-blush', 0, 7), txt('sunset-banner', 'STYLE', 0.4, 6.2, { animationIn: 'pop' })], name: 'Style Edit', ratio: '9:16', slots: [] },
+  // ---- Motivation ----
+  { category: 'Motivation', description: 'Morning push to start the day.', duration: 6, id: 'morning-motivation', items: [bgItem('violet-dusk', 0, 6), txt('bold-title', 'You can do it', 0.5, 5, { animationIn: 'fade' })], name: 'Morning Motivation', ratio: '16:9', slots: [] },
+  { category: 'Motivation', description: 'Keep going — short and punchy.', duration: 7, id: 'keep-going-reel', items: [txt('sunset-banner', 'Keep Going', 0.4, 3, { animationIn: 'pop' }), txt('clean-subtitle', 'One step at a time', 4, 2.5, { positionY: 18 }), stk('bolt', 1, 5, { motion: 'motion-lightning', positionX: 28, positionY: -20 })], name: 'Keep Going Reel', ratio: '9:16', slots: [slot('main', 'Main clip', 0, 7)] },
 ];
 
 export function templateDef(id: string): TemplateDef | undefined {
@@ -167,7 +200,11 @@ export function applyTemplateWithSlots(
     clip.duration = dur;
     clip.mediaId = media.id;
     clip.name = media.name;
-    clip.sourceDuration = media.duration ?? dur;
+    // BUG-CF-169: a still image has no source length (it stretches
+    // freely); real video keeps the true media duration as the cap —
+    // never the slot length.
+    if (!isImage && media.duration !== undefined && media.duration > 0) clip.sourceDuration = media.duration;
+    else delete clip.sourceDuration;
     clip.sourceStart = 0;
     clip.src = media.src;
     clip.type = isImage ? 'image' : 'video';

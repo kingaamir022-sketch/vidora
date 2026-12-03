@@ -95,6 +95,9 @@ export function applyWheel(value: number, lift: number, gamma: number, gain: num
 
 /** Is an adjustment a no-op (apart from the labelled stubs)? */
 export function isAdjustmentIdentity(a: Adjustment): boolean {
+  const hslPerColorIdentity = Object.values(a.hslPerColor ?? {}).every(
+    (e) => e.hue === 0 && e.saturation === 0 && e.brightness === 0,
+  );
   return (
     a.brightness === 0 &&
     a.contrast === 0 &&
@@ -110,6 +113,12 @@ export function isAdjustmentIdentity(a: Adjustment): boolean {
     a.hslHue === 0 &&
     a.hslSaturation === 0 &&
     a.hslLightness === 0 &&
+    a.lightness === 0 &&
+    a.clarity === 0 &&
+    a.particles === 0 &&
+    a.fade === 0 &&
+    a.vignette === 0 &&
+    hslPerColorIdentity &&
     a.curves.r.length === 2 &&
     a.curves.g.length === 2 &&
     a.curves.b.length === 2 &&
@@ -119,7 +128,13 @@ export function isAdjustmentIdentity(a: Adjustment): boolean {
   );
 }
 
-/** CSS filter string for the fast-path adjustments (ctx.filter). */
+/** CSS filter string for the fast-path adjustments (ctx.filter).
+ * NOTE: particles (film grain) and vignette (edge darkening) have no CSS
+ * filter equivalent, so they are left out here and applied only by the
+ * per-pixel pass; hslPerColor likewise has no CSS form — the CSS path
+ * keeps the existing behaviour where ColorPanel mirrors the selected
+ * colour into the legacy global hslHue/hslSaturation/hslLightness
+ * fields, which the pixel pass below applies. */
 export function cssFilterForAdjustment(a: Adjustment): string {
   const parts: string[] = [];
   if (a.brightness !== 0) parts.push(`brightness(${(1 + a.brightness).toFixed(3)})`);
@@ -127,6 +142,15 @@ export function cssFilterForAdjustment(a: Adjustment): string {
   if (a.saturation !== 0) parts.push(`saturate(${(1 + a.saturation).toFixed(3)})`);
   if (a.hue !== 0) parts.push(`hue-rotate(${a.hue}deg)`);
   if (a.exposure !== 0) parts.push(`brightness(${(Math.pow(2, a.exposure)).toFixed(3)})`);
+  // CapCut Basic "Lightness": a level offset, same shape as brightness.
+  if (a.lightness !== 0) parts.push(`brightness(${(1 + a.lightness).toFixed(3)})`);
+  // Clarity: micro-contrast, approximated as a contrast boost (0–1 → up to 1.5x).
+  if (a.clarity !== 0) parts.push(`contrast(${(1 + a.clarity * 0.5).toFixed(3)})`);
+  // Fade: lifted blacks / washed look — less contrast, slightly brighter.
+  if (a.fade !== 0) {
+    parts.push(`contrast(${(1 - a.fade * 0.3).toFixed(3)})`);
+    parts.push(`brightness(${(1 + a.fade * 0.1).toFixed(3)})`);
+  }
   if (a.denoise > 0) parts.push(`blur(${(a.denoise * 1.5).toFixed(2)}px)`);
   return parts.length > 0 ? parts.join(' ') : 'none';
 }
@@ -159,17 +183,53 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   return [rgb[0] + m, rgb[1] + m, rgb[2] + m];
 }
 
+/** Hue centre (degrees) of each HSL colour circle, from the hex values in
+ * ColorPanel's HSL_COLORS (CapCut order: red, orange, yellow, green,
+ * teal, blue, purple, magenta). Unknown names are ignored by the
+ * per-colour pass. */
+const HSL_COLOR_HUES: Record<string, number> = {
+  blue: 222,
+  green: 145,
+  magenta: 320,
+  orange: 29,
+  purple: 263,
+  red: 4,
+  teal: 180,
+  yellow: 51,
+};
+
+/** Deterministic pseudo-random grain in [0, 1) for a pixel position —
+ * a hash of (x, y), so the same frame always gets the same grain and
+ * the texture is stable frame-to-frame (no flicker). */
+function grainNoise(x: number, y: number): number {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return s - Math.floor(s);
+}
+
+/** Circular hue distance in degrees (0–180). */
+function hueDistance(h1: number, h2: number): number {
+  const d = Math.abs(h1 - h2) % 360;
+  return d > 180 ? 360 - d : d;
+}
+
 /**
  * Full per-pixel adjustment pass (curves, wheels, temperature/tint,
  * highlights/shadows, HSL). Run on the compositor's offscreen frame when
  * any of these are non-default; the CSS fast path covers the rest.
+ * `width` is the frame width in pixels: vignette needs pixel coordinates,
+ * so it is applied only when width > 0; particles is seeded by pixel
+ * position (by index when width is unknown) and always applies.
  */
-export function applyAdjustmentToPixels(pixels: Uint8ClampedArray, a: Adjustment): void {
+export function applyAdjustmentToPixels(pixels: Uint8ClampedArray, a: Adjustment, width = 0): void {
   const rLut = buildCurveLookup(a.curves.r);
   const gLut = buildCurveLookup(a.curves.g);
   const bLut = buildCurveLookup(a.curves.b);
   const warm = a.temperature;
   const tint = a.tint;
+  const hasPerColorHsl = Object.values(a.hslPerColor ?? {}).some(
+    (e) => e.hue !== 0 || e.saturation !== 0 || e.brightness !== 0,
+  );
+  const height = width > 0 ? pixels.length / 4 / width : 0;
   for (let i = 0; i < pixels.length; i += 4) {
     let r = rLut[pixels[i]] / 255;
     let g = gLut[pixels[i + 1]] / 255;
@@ -178,6 +238,32 @@ export function applyAdjustmentToPixels(pixels: Uint8ClampedArray, a: Adjustment
     r = applyWheel(r, a.lift.r, a.gamma.r, a.gain.r);
     g = applyWheel(g, a.lift.g, a.gamma.g, a.gain.g);
     b = applyWheel(b, a.lift.b, a.gamma.b, a.gain.b);
+    // Lightness: a plain level shift (additive, so midtones move most
+    // visibly and blacks/whites clip only at the extremes).
+    if (a.lightness !== 0) {
+      const shift = a.lightness * 0.5;
+      r = clamp01(r + shift);
+      g = clamp01(g + shift);
+      b = clamp01(b + shift);
+    }
+    // Clarity: micro-contrast — contrast pivoted on the midtones.
+    // (A touch of sharpening would need the neighbourhood; the
+    // separate sharpenPixels pass owns that, so this is contrast only.)
+    if (a.clarity !== 0) {
+      const f = 1 + a.clarity * 0.6;
+      r = clamp01((r - 0.5) * f + 0.5);
+      g = clamp01((g - 0.5) * f + 0.5);
+      b = clamp01((b - 0.5) * f + 0.5);
+    }
+    // Fade: mix each channel toward a light grey — lifts blacks and
+    // lowers whites slightly for the washed look.
+    if (a.fade !== 0) {
+      const mix = a.fade * 0.5;
+      const grey = 0.75;
+      r = clamp01(r + (grey - r) * mix);
+      g = clamp01(g + (grey - g) * mix);
+      b = clamp01(b + (grey - b) * mix);
+    }
     // Temperature (warm = +red, -blue) and tint (green/magenta).
     if (warm !== 0) {
       r = clamp01(r + warm * 0.12);
@@ -202,13 +288,62 @@ export function applyAdjustmentToPixels(pixels: Uint8ClampedArray, a: Adjustment
       g = clamp01(g + f);
       b = clamp01(b + f);
     }
-    // HSL shift.
+    // HSL shift (legacy global fields — still applied for old projects
+    // and for the colour ColorPanel mirrors the selection into).
     if (a.hslHue !== 0 || a.hslSaturation !== 0 || a.hslLightness !== 0) {
       const [h, s, l] = rgbToHsl(r, g, b);
       const h2 = (((h + a.hslHue) % 360) + 360) % 360;
       const s2 = clamp01(s * (1 + a.hslSaturation));
       const l2 = clamp01(l + a.hslLightness * 0.3);
       [r, g, b] = hslToRgb(h2, s2, l2);
+    }
+    // Per-colour HSL: shift only pixels whose hue is near the entry's
+    // colour, weighted by hue distance (60° falloff) and by the pixel's
+    // own saturation, so grey pixels are untouched. The legacy global
+    // HSL above still applies (ColorPanel mirrors the selected colour
+    // into it), so the two compose.
+    if (hasPerColorHsl) {
+      const [h, s, l] = rgbToHsl(r, g, b);
+      let hShift = 0;
+      let sMult = 1;
+      let lShift = 0;
+      for (const [name, e] of Object.entries(a.hslPerColor ?? {})) {
+        const centre = HSL_COLOR_HUES[name];
+        if (centre === undefined) continue;
+        if (e.hue === 0 && e.saturation === 0 && e.brightness === 0) continue;
+        const w = Math.max(0, 1 - hueDistance(h, centre) / 60) * s;
+        if (w === 0) continue;
+        hShift += e.hue * w;
+        sMult *= 1 + e.saturation * w;
+        lShift += e.brightness * 0.3 * w;
+      }
+      if (hShift !== 0 || sMult !== 1 || lShift !== 0) {
+        const h2 = (((h + hShift) % 360) + 360) % 360;
+        [r, g, b] = hslToRgb(h2, clamp01(s * sMult), clamp01(l + lShift));
+      }
+    }
+    // Particles (film grain) and vignette need the pixel's position.
+    if (a.particles !== 0 || a.vignette !== 0) {
+      const pxIndex = i / 4;
+      const px = width > 0 ? pxIndex % width : pxIndex;
+      const py = width > 0 ? Math.floor(pxIndex / width) : 0;
+      if (a.particles !== 0) {
+        // Subtle deterministic grain: ±8% of full scale at particles = 1.
+        const n = (grainNoise(px, py) - 0.5) * 2 * a.particles * 0.08;
+        r = clamp01(r + n);
+        g = clamp01(g + n);
+        b = clamp01(b + n);
+      }
+      if (a.vignette !== 0 && width > 0) {
+        // Radial falloff: 1 at the centre, darkening toward the corners.
+        const nx = ((px + 0.5) / width) * 2 - 1;
+        const ny = ((py + 0.5) / height) * 2 - 1;
+        const d2 = (nx * nx + ny * ny) / 2;
+        const fall = 1 - a.vignette * 0.75 * d2;
+        r *= fall;
+        g *= fall;
+        b *= fall;
+      }
     }
     pixels[i] = clamp255(r * 255);
     pixels[i + 1] = clamp255(g * 255);

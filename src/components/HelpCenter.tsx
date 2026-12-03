@@ -34,8 +34,8 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Vidora now updates itself: Menu → Check for updates, or Help Center → Updates. Download and restart — no more re-downloading the installer.',
-  'The Windows installer is now Vidora-Setup-1.0.13.exe — install this one once, and every update after it comes from inside the app.',
+  'Vidora now matches CapCut more closely across the whole app: Home is one scrollable page (dark top, light projects below), the panels use CapCut’s teal headers and categories, and Adjustment has CapCut’s exact sliders.',
+  'The Windows installer is now Vidora-Setup-1.0.14.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -49,7 +49,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.13</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.14</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

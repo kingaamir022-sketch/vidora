@@ -24,6 +24,7 @@ import { importFile } from '../lib/media';
 import { addKeyframe, removeKeyframe, updateKeyframe } from '../lib/keyframes';
 import { anyEffectDef, defaultEffectParams } from '../lib/effects';
 import { BUILTIN_LUTS, parseCube } from '../lib/lut';
+import { lutExtension, parse3dl } from '../lib/lutImport';
 import { DEFAULT_SHORTCUTS, loadShortcuts, saveShortcuts, type ShortcutAction } from '../lib/shortcuts';
 import { canShowEffects } from '../lib/panelDrag';
 import {
@@ -32,6 +33,7 @@ import {
   addClipToStickerTrack,
   addClipToTextTrack,
   addClipToVideoTrack,
+  clipSourceLength,
   deleteClip,
   detachAudio,
   duplicateClip,
@@ -176,6 +178,9 @@ function baseClip(type: Clip['type'], name: string, duration: number, start: num
     reversed: false,
     rotation: 0,
     scale: 1,
+    scaleX: 1,
+    scaleY: 1,
+    uniformScale: true,
     smoothSlowMo: false,
     aiLowLight: 0,
     aiRetouch: 0,
@@ -189,7 +194,13 @@ function baseClip(type: Clip['type'], name: string, duration: number, start: num
     aiMovement: 'none',
     aiOpticalFlow: false,
     aiVocalMode: 'none',
-    sourceDuration: duration,
+    // BUG-CF-169: only real timed media gets a source length. Free
+    // clips (text, sticker, image, adjustment) have no source to run
+    // out of — baking their creation length here would cap later trims
+    // at that length, so a sticker could never be stretched past the
+    // 3 s it was added with. Callers that add real media overwrite
+    // this with the true media duration right after baseClip.
+    ...(type === 'video' || type === 'audio' ? { sourceDuration: duration } : {}),
     sourceStart: 0,
     speed: 1,
     speedCurve: 'none',
@@ -288,8 +299,10 @@ interface ProjectState {
   setPlayhead: (t: number) => void;
   setPlaying: (v: boolean) => void;
   setRipple: (v: boolean) => void;
-  setTrackProp: (trackId: string, patch: Partial<{ hidden: boolean; locked: boolean; muted: boolean; name: string; solo: boolean; volume: number }>) => void;
+  setTrackProp: (trackId: string, patch: Partial<{ coverSrc: string | undefined; hidden: boolean; locked: boolean; muted: boolean; name: string; solo: boolean; volume: number }>) => void;
   setZoom: (z: number) => void;
+  /** v1.0.14 (BUG-CF-140): delete a whole track and its clips. */
+  deleteTrack: (trackId: string) => void;
   splitAtPlayhead: () => void;
   trimSelected: (edge: 'start' | 'end', delta: number) => void;
   updateSelectedClip: (patch: Partial<Clip>) => void;
@@ -313,6 +326,11 @@ interface ProjectState {
   setLut: (lut: Lut | null) => void;
   setBuiltinLut: (name: string, clipId?: string) => { status: 'applied' | 'blocked' | 'no-clip' | 'redirected'; targetName?: string };
   importLutFile: (file: File) => Promise<string | null>;
+  /** v1.0.14 (BUG-CF-121/122/124): create (or select, if one already
+   * spans the same range) an amber adjustment clip on the adjustment
+   * track above the video track, spanning the selected clip. Returns
+   * the clip id, or null when there is no project. */
+  addAdjustmentClip: () => string | null;
   // Phase 2 — colour & adjustment
   updateAdjustment: (patch: Partial<Adjustment>) => void;
   // Phase 2 — masks / chroma / layout / background
@@ -673,6 +691,9 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         reversed: false,
         rotation: 0,
         scale: 1,
+        scaleX: 1,
+        scaleY: 1,
+        uniformScale: true,
         smoothSlowMo: false,
         aiLowLight: 0,
         aiRetouch: 0,
@@ -686,7 +707,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         aiMovement: 'none',
         aiOpticalFlow: false,
         aiVocalMode: 'none',
-        sourceDuration: duration,
+        // BUG-CF-169: still images get no source length (they stretch
+        // freely); real video/audio keep the true media duration as
+        // the trim cap — never the 5 s fallback duration.
+        ...(media.kind !== 'image' && media.kind !== 'gif' && media.duration !== undefined && media.duration > 0
+          ? { sourceDuration: media.duration }
+          : {}),
         sourceStart: 0,
         speed: 1,
         speedCurve: 'none',
@@ -795,8 +821,14 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const clip = findClip(s.project, id)?.clip;
       if (!clip) return;
       const clamped = Math.min(100, Math.max(0.1, speed));
-      const source = clip.sourceDuration ?? clip.duration * clip.speed;
-      commit((p) => updateClip(p, id, { duration: durationAtSpeed(source, clamped), sourceDuration: source, speed: clamped }));
+      // BUG-CF-169: only persist a source length when one is truly
+      // known (real media). For a free clip the "source" is just its
+      // current length — persisting it would cap later trims.
+      const known = clipSourceLength(s.project, clip);
+      const source = known ?? clip.duration * clip.speed;
+      const patch: Partial<Clip> = { duration: durationAtSpeed(source, clamped), speed: clamped };
+      if (known !== null) patch.sourceDuration = known;
+      commit((p) => updateClip(p, id, patch));
     },
     setClipDuration: (seconds) => {
       const s = get();
@@ -804,9 +836,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const id = s.selectedClipIds[0];
       const clip = findClip(s.project, id)?.clip;
       if (!clip) return;
-      const source = clip.sourceDuration ?? clip.duration * clip.speed;
+      const known = clipSourceLength(s.project, clip);
+      const source = known ?? clip.duration * clip.speed;
       const speed = speedForDuration(source, seconds);
-      commit((p) => updateClip(p, id, { duration: durationAtSpeed(source, speed), sourceDuration: source, speed }));
+      const patch: Partial<Clip> = { duration: durationAtSpeed(source, speed), speed };
+      if (known !== null) patch.sourceDuration = known;
+      commit((p) => updateClip(p, id, patch));
     },
     setMagnetic: (v) => set({ magnetic: v }),
     setPreviewAxis: (v) => set({ previewAxis: v }),
@@ -818,6 +853,18 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const s = get();
       if (!s.project) return;
       applyProject({ ...s.project, tracks: s.project.tracks.map((t) => (t.id === trackId ? { ...t, ...patch } : t)) });
+    },
+    deleteTrack: (trackId) => {
+      const s = get();
+      if (!s.project) return;
+      const track = s.project.tracks.find((t) => t.id === trackId);
+      if (!track) return;
+      const removedIds = new Set(track.clips.map((c) => c.id));
+      applyProject({ ...s.project, tracks: s.project.tracks.filter((t) => t.id !== trackId) });
+      set({
+        selectedClipIds: s.selectedClipIds.filter((id) => !removedIds.has(id)),
+        selectedTrackId: s.selectedTrackId === trackId ? null : s.selectedTrackId,
+      });
     },
     setZoom: (z) => set({ zoom: Math.min(120, Math.max(8, z)) }),
     splitAtPlayhead: () => {
@@ -965,17 +1012,59 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     importLutFile: async (file) => {
       const s = get();
       if (!s.project || s.selectedClipIds.length === 0) return 'Select a clip first.';
-      let parsed;
+      const ext = lutExtension(file.name);
+      let parsed: { data: number[]; size: number; title: string };
       try {
-        parsed = parseCube(await file.text());
+        const text = await file.text();
+        if (ext === '3dl') {
+          parsed = parse3dl(text, file.name.replace(/\.3dl$/i, ''));
+        } else if (ext === 'cube') {
+          parsed = parseCube(text);
+        } else {
+          return 'Only .cube and .3dl LUT files are supported.';
+        }
       } catch (err) {
-        return err instanceof Error ? err.message : 'Could not parse this .cube file.';
+        return err instanceof Error ? err.message : `Could not parse this .${ext || 'lut'} file.`;
       }
       const id = s.selectedClipIds[0];
       commit((p) =>
         updateClip(p, id, { lut: { data: parsed.data, intensity: 1, name: parsed.title, size: parsed.size, source: 'imported' } }),
       );
       return null;
+    },
+    addAdjustmentClip: () => {
+      const s = get();
+      if (!s.project) return null;
+      const project = s.project;
+      // Span: the selected clip when there is one, else the whole project.
+      const selected = s.selectedClipIds.length > 0 ? findClip(project, s.selectedClipIds[0])?.clip ?? null : null;
+      const spanStart = selected ? selected.start : 0;
+      const spanDuration = selected ? selected.duration : Math.max(1, projectDuration(project));
+      // Re-select an adjustment clip that already spans this exact range.
+      const existing = project.tracks
+        .flatMap((t) => t.clips)
+        .find((c) => c.type === 'adjustment' && c.start === spanStart && c.duration === spanDuration);
+      if (existing) {
+        set({ selectedClipIds: [existing.id], selectedTrackId: existing.trackId });
+        return existing.id;
+      }
+      const count = project.tracks.flatMap((t) => t.clips).filter((c) => c.type === 'adjustment').length;
+      const name = `Adjust${count + 1}`;
+      let tracks = project.tracks;
+      let track = tracks.find((t) => t.kind === 'adjustment' && !t.locked);
+      if (!track) {
+        track = { clips: [], hidden: false, id: newId('track'), kind: 'adjustment', locked: false, muted: false, name: 'Adjustment', solo: false, volume: 1 };
+        // The adjustment track sits ABOVE the video track (first).
+        tracks = [track, ...tracks];
+      }
+      const base = baseClip('adjustment', name, spanDuration, spanStart);
+      const clip: Clip = { ...base, trackId: track.id };
+      applyProject({
+        ...project,
+        tracks: tracks.map((t) => (t.id === track!.id ? { ...t, clips: [...t.clips, clip] } : t)),
+      });
+      set({ selectedClipIds: [clip.id], selectedTrackId: track.id });
+      return clip.id;
     },
 
     // ---- Phase 2: colour & adjustment ----
@@ -1411,7 +1500,14 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const duration = media.kind === 'image' || media.kind === 'gif' ? 5 : media.duration && media.duration > 0 ? media.duration : 5;
       const type = media.kind === 'image' || media.kind === 'gif' ? 'image' : 'video';
       const base = baseClip(type, media.name, duration, s.playhead);
-      const clip: Clip = { ...base, mediaId: media.id, src: media.src, sourceDuration: duration };
+      // BUG-CF-169: still images get no source length (they stretch
+      // freely); real video keeps its true media duration as the cap.
+      const clip: Clip = {
+        ...base,
+        mediaId: media.id,
+        src: media.src,
+        ...(type === 'video' && media.duration !== undefined && media.duration > 0 ? { sourceDuration: media.duration } : {}),
+      };
       commit((p) => addClipToVideoTrack(p, clip));
       set({ selectedClipIds: [clip.id] });
     },
@@ -1508,7 +1604,9 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
           };
           mediaItems.push(item);
           const base = baseClip('image', item.name, scene.duration, t);
-          videoClips.push({ ...base, mediaId: item.id, src: item.src, sourceDuration: scene.duration });
+          // BUG-CF-169: a still image has no source length — it
+          // stretches freely, so no sourceDuration is baked in.
+          videoClips.push({ ...base, mediaId: item.id, src: item.src });
         }
         const style = defaultTextStyle(scene.line);
         const base = baseClip('text', `Scene ${i + 1} text`, scene.duration, t);

@@ -934,6 +934,639 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   loading the dashboard when it is present. Re-ran the full sweep
   after the fix (see SPEC.md Phase 9 verification).
 
+- BUG-CF-077 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 —
+  Vidora's Home was still the v1.0.12 all-light page; CapCut's current
+  Home (Dec 3 videos v13/v14) is ONE scrollable page: dark top, light
+  bottom. The v1.0.12 all-light rebuild was wrong — it followed only
+  screenshot #08, which shows the page scrolled down. Fix: Home is
+  dark at the top (banner + AI tiles + creative suite) and light below
+  the fold ("My projects" + Showroom). The Home conflict decision and
+  its evidence are recorded in
+  `docs/reference/capcut/VIDEOS-2026-12-03.md`.
+- BUG-CF-078 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — No
+  "+ Create project" banner: v13 shows a full-width teal-gradient
+  "+ Create project" banner spanning the content width. Fix: banner
+  added at the top of the dark section, same action as the dashed
+  "Create new project" card below.
+- BUG-CF-079 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — The
+  AI tools row was missing. v13 shows FIVE tiles in order: AI image
+  "Turn ideas into imagery" (orange "GPT Image" pill badge), Extend
+  video "Seamlessly extend any clip", AI edit "Edit videos by
+  describing it", Enhance quality "Get sharper results instantly", AI
+  remove "Remove anything unwanted". (v02, Nov 25, had SIX tiles
+  including "AI video" first — Dec 3 wins, 5 tiles.) Fix: five tiles
+  with the exact subtitles; the badge reads the original "Vidora
+  Image", never "GPT Image".
+- BUG-CF-080 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — The
+  AI tiles were unwired/dead. Fix: AI image opens the Create image
+  tab, AI edit opens the ScriptDialog, Extend video / Enhance quality
+  / AI remove show an honest NoteDialog (those engines are not in
+  this build).
+- BUG-CF-081/082 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 —
+  The "AI-powered creative suite" carousel was missing. Fix: carousel
+  with Video Studio, Design Studio, AI ad maker, Long video to shorts,
+  Text to speech, a ">" chevron at the right edge that scrolls, the
+  4th card cut off at the edge, each card wired to its AIStudios view.
+- BUG-CF-083 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — The
+  sidebar "Create with AI" item reused the `video-studio` view id, so
+  two nav items highlighted at once. Fix: it has its own view id
+  `'create-ai'`.
+- BUG-CF-084 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 —
+  Clicking Templates showed the content instantly with no loading
+  state; v13 frame_020 shows a dark content area with a centred
+  "Loading..." pill. Fix: Templates shows the loading pill first
+  (350 ms simulated).
+- BUG-CF-085 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — The
+  "My projects" filter pills and the grid/list toggle are Vidora-only
+  (CapCut has neither). Fix: both removed.
+- BUG-CF-086 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — The
+  Showroom was a single portrait row; CapCut #08/v13 shows two 16:9
+  rows, "Short films" and "AI drama", with a clip-count badge, a
+  chevron, and a floating prompt bar. Fix: two rows reusing the
+  exported `ShowroomRow` + `FloatingPromptBar` from AIStudios; the
+  prompt opens the Create video tab prefilled.
+- BUG-CF-087 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — The
+  bottom sidebar promo was a static button; CapCut rotates promo
+  cards. Fix: rotating slot (6 s): "Try Video Studio" + the original
+  "Try Vidora Voice" card (CF-165 adds the third card).
+- BUG-CF-088 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — The
+  Updates notice was a centred modal; CapCut (v14) shows a
+  bottom-right popup "Manage software updates — Automatic updates are
+  on…" with OK on the LEFT, "Go to Settings" on the RIGHT, and a ×.
+  Fix: non-modal bottom-right popup, OK-left / Go-to-Settings-right +
+  ×, text "in Settings".
+- BUG-CF-089 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — No
+  "You're up to date" tooltip and no window controls on the Home top
+  bar (v10 shows the update-check tooltip "You're up to date / Your
+  current version: 9.8.0"). Fix: Home top bar with window controls
+  and an update icon whose tooltip comes from `getAppVersion()`
+  (never hardcoded).
+- BUG-CF-090 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — The
+  sidebar nav buttons had no visible keyboard focus outline (v13
+  frames 013–014 show a yellow/amber focus outline on "Video
+  Studio"). Fix: amber `:focus-visible` outline on sidebar buttons.
+- BUG-CF-091 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — No
+  first-run splash; v14 frame_001 shows the onboarding splash "Get
+  started with our professional and AI-powered video editor" + big
+  teal "New project" button + "Close" top-left. Fix: first-run splash
+  shown once (via `vidora.onboarding.v1`), after Terms + Updates are
+  dismissed.
+- BUG-CF-092 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — No
+  7-tile More tools destination (v14 shows Video translator, Long
+  video to shorts, AI ad maker, AI dialogue scene, Text to speech, AI
+  fashion model, AI video). Fix: new `MoreToolsPage.tsx` with the 7
+  tiles in order; 5 wired to real tools, 2 show an honest NoteDialog.
+- BUG-CF-093 | CapCut-fix v1.0.14 | Home | FIXED 2026-12-03 — The
+  AIStudios header comment still said "NOT wired into the Dashboard
+  yet" (it is wired). Fix: comment corrected; `ShowroomRow`,
+  `FloatingPromptBar`, `SHOWROOM_SHORT`/`DRAMA` exported for the Home
+  Showroom; `initialTab`/`initialPrompt` threading through so Home
+  tiles land prefilled. (The v1.0.12 light Home work — the "My
+  projects" heading and the dashed "Create new project" card — is
+  kept as the light section below the fold; the correction is dark top
+  + light bottom, not dark instead of light.)
+
+- BUG-CF-094 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Sub-nav group headers were grey static text; CapCut shows them teal
+  and collapsible (^). Fix: teal collapsible `^` group headers in
+  `PanelShell.tsx`, expanded by default for the active group.
+- BUG-CF-095 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  The selected sub-nav item rendered as a white-on-grey pill; CapCut
+  shows teal text. Fix: active item is teal text, no pill.
+- BUG-CF-096 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 — No
+  Pro diamonds anywhere. Fix: purple ◆ `ProDiamond` on Pro tiles +
+  Pro badge on Pro nav items; clicking a Pro item shows the honest
+  note (Pro features are included free in this build).
+- BUG-CF-097 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 — No
+  "Loading..." state when switching panel categories; CapCut shows
+  one (Templates, Transitions, Filters category switch, Adjust tab
+  switch). Fix: 250 ms `PanelLoading` on Filters / Transitions /
+  Templates switches. (Stickers/Effects show none in CapCut — none
+  added there.)
+- BUG-CF-098 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Filters nav was missing "Christmas" (Pro, v15) and had an extra
+  "Mono" (not a CapCut category). Fix: "Christmas" added, "Mono"
+  removed.
+- BUG-CF-099 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Filters "Life" was a flat category; v15 shows it EXPANDING into
+  Natural / Creamy / Digital / Mobile / Film / Sundown / Beach /
+  Action / Early 2000s / Finish / Flash. Fix: expandable group with
+  the 11 sub-items in CapCut order ("Finish", not "Fresh" — the 640w
+  frames misread it; the full-res crop settles it).
+- BUG-CF-100 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  LUTs were mapped to invented categories and "Featured" was a
+  first-12 slice. Fix: LUTs re-curated to CapCut categories (7 new
+  originals, 39 total); `FEATURED_LUT_IDS` is an explicit 8-id curated
+  set.
+- BUG-CF-101 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Search placeholders were generic; CapCut shows per-tab trending
+  hints. Fix: exact placeholders — Filters "People are searching 8k",
+  Stickers "People are searching follow", Effects "People are
+  searching Retro", Transitions "People are searching terrible zoom",
+  Templates "Search for templates".
+- BUG-CF-102 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Filter tiles shared one sample photo. Fix: per-tile sample photos
+  via `tileSampleSrc` (deterministic hash over 12 own posters), so
+  each tile shows a different image with the filter applied.
+- BUG-CF-103/104 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Filters had a Vidora-only "Tools" group, an "Applied tools" card
+  and a ".cube import" section (CapCut has none of these in Filters).
+  Fix: all three removed (the tool defs stay in `lib/effects.ts` for
+  Video → Enhance); the "Applied filter" intensity card is KEPT as an
+  accepted extra.
+- BUG-CF-105 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Stickers had no GIPHY group at all; v15 shows GIPHY expanded into
+  GIFs / Stickers with a "Search GIPHY" box at the content top. Fix:
+  GIPHY group added (GIF tiles are 12 original Vidora AI-library
+  posters; clicking one fetches it into the media library).
+- BUG-CF-106 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Sticker categories were wrong per v15: "Sale" should be "Black
+  Friday"; Christmas, Vision Board (Pro), Plog, Cyber, Stylish, Food,
+  Pumpkin Spice (Pro) were missing; "Animal Meme" and "Squad" are not
+  CapCut categories. Fix: renamed/added/removed to match v15.
+- BUG-CF-107 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Sticker tiles were small centred SVGs with a 64-item cap and
+  duplicate Shapes picker + Draw + Motion sections below the grid.
+  Fix: full-bleed tiles, 64-cap removed, Shapes picker / Draw /
+  Motion sections removed.
+- BUG-CF-108 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Effects categories were missing 8 (New Year, Intro & Outro, Wild
+  Pics, Party, Motion, 3D, Light, Edits), "Cutout" should be "Magic
+  cutout", and "Sale" is not a CapCut category. Fix: categories in
+  CapCut order, "Magic cutout" renamed, "Sale" removed.
+- BUG-CF-109 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Body effects had an extra "Hits" sub-tab and keyword-guessed GLSL
+  tiles instead of person thumbnails. Fix: sub-tabs are Trending /
+  Pro / Clone / Glowing lines / Stroke; `BodyEffectThumb` renders the
+  GLSL over varied own-poster photos with an honest no-detection
+  note. CAVEAT: person content per poster was NOT verified — the
+  posters are Vidora's own AI-library images, not verified to show a
+  person.
+- BUG-CF-110 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Effects Trending / NEW / Hits were arbitrary slices. Fix: kept and
+  pinned by tests — Trending = first 12 GLSL, NEW = last 12, Hits =
+  Light category. CapCut's specific effect names are content, not
+  reproducible, so the slices are the honest equivalent; recorded
+  here, not hidden.
+- BUG-CF-111 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Transitions nav was missing "B.Duck" (v15: Favorites / Transitions
+  / Trending / Classic / NEW / Hits / B.Duck / Overlay / Light). Fix:
+  "B.Duck" added between Hits and Overlay.
+- BUG-CF-112 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Transition tiles showed raw hyphenated ids. Fix: every one of the
+  32 types now renders its display `name` field.
+- BUG-CF-113 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Transitions could be dropped anywhere; CapCut applies them only
+  between 2 consecutive clips (drag-and-drop) with a toast otherwise.
+  Fix: `canApplyTransitionAt(project, clipId)` exported — true only
+  when the clip directly follows another on the same track with no
+  gap and is not first; the click path refuses with a note, and the
+  drag paths in TimelineShell/PreviewArea can use the helper.
+- BUG-CF-114 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Transitions had a Vidora-only "None" tile. Fix: removed. The
+  Duration / Direction controls are kept as an accepted extra.
+- BUG-CF-115 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Editor Templates nav was missing 7 categories + Favorites (v11:
+  Favorites / Templates / For you / Pro / Daily life / Selfie /
+  Velocity / AI / Lyrics / Meme / School life / Travel / Anniversary
+  / Fashion / Sports / Motivation). Fix: nav in CapCut order with
+  Favorites (★ toggle, localStorage).
+- BUG-CF-116 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  The Templates "AI" category was empty by construction. Fix: 3 real
+  AI templates added (AI Avatar Intro, AI Voiceover Reel, AI Story
+  Remix); templates total 46 (11 new, 7 recategorized).
+- BUG-CF-117 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Templates dropdowns rendered the label outside the select; CapCut
+  runs label and value together ("OrientationAll"). Fix: each dropdown
+  is a single pill with label+value run together.
+- BUG-CF-118 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  "Featured" was stamped on the first 3 cards in list order. Fix:
+  "Featured" = curated `FEATURED_TEMPLATE_IDS` 8-id set.
+- BUG-CF-119 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  Template category filtering used an invented Intro/Outro/Promo/
+  Social/Vlog map. Fix: `templateNavFilter` follows the CapCut
+  categories.
+
+- BUG-CF-120 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  The Adjustment panel had no "Custom adjustment" tile; v11 shows it
+  first (Yours / LUT rows, "Custom adjustment" tile). Fix: the tile is
+  first in the Adjustment panel and creates/selects a timeline
+  adjustment clip.
+- BUG-CF-121 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  "+ Add adjustment" saved a preset instead of creating a timeline
+  clip. Fix: rewired to `addAdjustmentClip()`; preset-saving is a
+  separate action.
+- BUG-CF-122 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  The LUT view had no big Import tile. Fix: Import tile reading
+  "Supports.cube/.3dl", wired through the store import path.
+- BUG-CF-123 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  `.3dl` LUT files could not be imported at all. Fix: new parser
+  `src/lib/lutImport.ts` (`parse3dl`, 10-bit/12-bit detection).
+- BUG-CF-124 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  No adjustment clip existed on the timeline at all; v11/v12 show an
+  amber "Adjust1" clip above the video clip once an adjustment exists.
+  Fix: `clipTypeSchema`/`trackKindSchema` gained 'adjustment';
+  `addAdjustmentClip()` creates an amber `#C9A227` "Adjust1" clip on
+  an "Adjustment" track at `tracks[0]` and re-selects an existing clip
+  spanning the same range instead of duplicating it. The compositor
+  safely skips adjustment clips (`frameFor` returns null for type
+  'adjustment').
+- BUG-CF-125 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  The inspector rail was Basic / Background / Smart tools / Audio /
+  Animation / Speed; CapCut's is Video / Audio / Speed / Animation /
+  Adjust, with Video sub-tabs Basic / Cutout / Mask / Enhance. Fix:
+  rail restructured; Background / Smart-tools re-homed, nothing
+  deleted; Adjust is a top-level tab, no longer buried in a collapsed
+  accordion.
+- BUG-CF-126 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  Switching into the Adjust tab showed no loading state; CapCut shows
+  "Loading..." spinners when switching in. Fix: 300 ms "Loading..."
+  spinners on Adjust tab switches. (Schema fields added in this round:
+  `scaleX`/`scaleY`/`uniformScale`, `hslPerColor`.)
+- BUG-CF-127 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  "Transform" should be "Position & Size" (v11), with per-section
+  reset/keyframe icons. Fix: renamed, with collapse chevron +
+  per-section reset ↻ and keyframe ◆ icons.
+- BUG-CF-128 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  No Uniform scale toggle and no scaleX/scaleY. Fix: Scale + "100%" +
+  "Uniform scale" toggle ON, backed by `scaleX`/`scaleY`/
+  `uniformScale` schema fields. Approximation: non-uniform scale
+  preview renders X scale only (the compositor does not do per-axis
+  scale in this build).
+- BUG-CF-129 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  Position/Rotate lacked steppers, "0.00°" formatting and per-row
+  reset/keyframe diamonds. Fix: Position X/Y boxes with steppers + ◆,
+  Rotate "0.00°" + stepper + ◆.
+- BUG-CF-130 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  Flip was text buttons; CapCut shows a 6-icon row with the last 2
+  disabled. Fix: icon-only flip/align row (Flip H, Flip V, Align
+  left/center → positionX −50/0, last 2 disabled). Approximation:
+  Align uses Vidora's own positionX units.
+- BUG-CF-131 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  The Basic sliders were the wrong set and the new ones were not
+  applied in the preview at all. Fix: exact CapCut order — Temp, Hue,
+  Saturation, Lightness, Brightness, Sharpen, Clarity, Particles,
+  Fade, Vignette; the 5 extras (Contrast/Exposure/Highlights/Shadows/
+  Tint) were removed from the UI ONLY (kept in the schema because
+  `lib/color.ts` still applies them for old projects/presets); the
+  color worker then made the new fields real in the preview —
+  `isAdjustmentIdentity` accounts for them, `cssFilterForAdjustment`
+  maps lightness→brightness, clarity→contrast, fade→contrast+
+  brightness, and `applyAdjustmentToPixels` applies lightness,
+  clarity, fade, particles (deterministic grain) and vignette
+  (compositor passes the frame width so vignette has coordinates).
+  Honest approximations: clarity is contrast-only (no
+  micro-sharpening); particles ±8% chosen; fade/vignette curves
+  chosen, not measured; vignette is skipped when called without a
+  width (only the compositor passes one).
+- BUG-CF-132 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  Slider rows had no value box, steppers or keyframe diamond. Fix:
+  `adjustRow` helper — gradient tracks, value box + ▲▼ steppers,
+  per-row reset ↻, keyframe diamond ◆ (keyframe works only for
+  Brightness).
+- BUG-CF-133 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  The "Color match" / "Color correction" / "LUT" sections were missing
+  and there was no "Save as preset" in Adjust. Fix: Color match (Pro
+  ◆, unchecked), Color correction (Pro ◆, unchecked), LUT (default on,
+  teal, Name dropdown "None" + greyed Strength) sections added; teal
+  "Save as preset" bottom-right wired to `saveAdjustmentPreset`.
+- BUG-CF-134 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  HSL had no colour circles, eyedropper or per-colour targeting (v11:
+  "Basic" checkbox checked, eyedropper + 8 colour circles with red
+  selected, per-colour Hue/Saturation/Brightness sliders with
+  gradient tracks + value boxes + keyframe diamonds). Fix: "Basic"
+  checkbox, eyedropper (colour sampling from the preview is not in
+  this build — the button is present and labelled), 8 colour circles
+  (red default, white ring), per-colour HSL in `adj.hslPerColor[color]`
+  mirrored into the legacy fields. The color worker applies
+  `hslPerColor` in pixels with hue centres from the ColorPanel hex
+  values and a 60° falloff (chosen, not measured); grey pixels are
+  untouched.
+- BUG-CF-135 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  The Color wheel tab had a schema but no UI. Fix: Color wheel tab UI
+  (Lift/Gamma/Gain, SVG drag point, B slider, readout, reset).
+- BUG-CF-136 | CapCut-fix v1.0.14 | Adjustment | FIXED 2026-12-03 —
+  Mask was not under Adjust. Fix: the Mask tab renders the existing
+  `<MaskPanel />` under Adjust.
+- BUG-CF-137 | CapCut-fix v1.0.14 | Details | FIXED 2026-12-03 —
+  Details rows used old labels: "Path" (CapCut: "Saved"), "Imported
+  media" / "Stay in original location" (CapCut: "Import material" /
+  "Keep in original place"), "Arrange layers" (Dec 3: "Free layer" +
+  ⓘ), no ⓘ on Free layer or Proxy, "Aspect ratio" (CapCut: "Ratio"),
+  and a "Resolution: Adapted" row that CapCut does not show. Fix: all
+  renames applied; Resolution row removed. (This intentionally broke
+  2 stale tests — `v102-panels.test.ts` and `v112-parity.test.ts` —
+  updated to the Dec 3 evidence.)
+- BUG-CF-138 | CapCut-fix v1.0.14 | TopBar | FIXED 2026-12-03 —
+  "Auto saved: HH:MM:SS" was missing entirely from the top bar (v11
+  shows it next to the project title), and "Check for updates" called
+  onShowHelp instead of opening Updates. Fix: "Auto saved: HH:MM:SS"
+  from `lastSavedAt` (only when set; `saveNow` stamps it); "Check for
+  updates" opens the local Updates dialog.
+- BUG-CF-139 | CapCut-fix v1.0.14 | AI avatar | FIXED 2026-12-03 —
+  No "Talk or sing" / "React" pills; the dialogue section was a
+  different two-avatar scripted flow. Fix: pills added; dialogue
+  rebuilt to CapCut's layout (Upload character photo tile, "Enter
+  dialogue *", voice dropdown, "Or add audio", "Loading..." /
+  "Preview voice", "Join Pro to use this voice" + teal Generate,
+  disabled until photo+text); the two-avatar scripted flow is gone;
+  the React pill shows an honest note (its content was never shown on
+  video).
+- BUG-CF-140 | CapCut-fix v1.0.14 | AI avatar | FIXED 2026-12-03 —
+  The translator was a different feature: no "Detect source language",
+  no "Translate to" dropdown defaulting to Arabic, no Lip sync toggle,
+  and the button did not translate. Fix: rebuilt — Detect source
+  language + Translate-to default Arabic + Lip sync ON +
+  disabled-until-ready Translate. Honest fallback: it adds the text
+  as narration in the target voice, labelled as such (no real
+  translation engine in this build).
+- BUG-CF-141 | CapCut-fix v1.0.14 | Panels | FIXED 2026-12-03 —
+  The step header showed on all AI avatar sections (CapCut shows it
+  only in the library section), and the preview timecode was joined
+  with " / " (CapCut: space-separated). Fix: step header only in the
+  library section; preview timecodes space-separated, teal `#00D9D9`.
+- BUG-CF-142 | CapCut-fix v1.0.14 | Timeline | FIXED 2026-12-03 —
+  Track headers lacked lock/eye/Cover/"…", and clips were dark-grey
+  with a single thumbnail; CapCut shows teal clip bodies with
+  filmstrip thumbnails and a white name/duration label. Fix: headers
+  wired to `setTrackProp` (hidden/locked/muted/solo/name) +
+  `deleteTrack` + `coverSrc`; clips are teal `#0F766E` with
+  filmstrip thumbnails (repeat-x) and a white name/duration label.
+  Dead buttons fixed in the same pass: the link toggle (display-only)
+  is REMOVED, "Download clip" is now one honest "Export project
+  (whole timeline)" entry, and Stabilize + "Remove flicker" are greyed
+  with an honest "not rendered in this build" label.
+- BUG-CF-143 | CapCut-fix v1.0.14 | Timeline toolbar | RECORD ONLY
+  2026-12-03 — The full-res toolbar crops show TWO sparkle icons
+  each with an "✦23" badge (first looks like a bracket/expand icon,
+  second like a magic wand/pen) in the left cluster. Their functions
+  could NOT be identified from the frames. NOT implemented — do not
+  guess. Also recorded: NO ">>" overflow chevron is visible in the
+  full-res crop — do not add one.
+
+- BUG-CF-144 | CapCut-fix v1.0.14 | AI Studios rail | FIXED
+  2026-12-03 — The dark left rail was missing "Drama Studio" and
+  "Canvases" and did not follow the v16 order. Fix: rail items in the
+  v16 order (Create, Explore, Marketing Studio, Influencer Studio,
+  Motion Studio, Drama Studio [New, 🎭], AI Image, AI Video, AI Audio
+  [New], Vidora Image 2.0 [New], Video recreator [New], Canvas [Pro],
+  All tools, Assets & Elements, Generative sessions, Canvases), each
+  mapping to its own destination.
+- BUG-CF-145 | CapCut-fix v1.0.14 | AI Studios rail | FIXED
+  2026-12-03 — Badges were wrong: Canvas had no Pro badge, Marketing
+  carried "New", Influencer and Motion carried "Beta" (CapCut: none),
+  and AI Audio had no "New" (its Seedream equivalent, Vidora Image
+  2.0, has one). Fix: Canvas "◆ Pro" (purple), AI Audio "New",
+  Vidora Image 2.0 "New"; Marketing / Influencer / Motion carry no
+  badge; no "Beta" anywhere.
+- BUG-CF-146 | CapCut-fix v1.0.14 | AI Studios rail | FIXED
+  2026-12-03 — Five rail items (Influencer, Motion, All tools, Assets
+  & Elements, Generative sessions) dead-ended to the Create agent tab.
+  Fix: each maps to its own view with its own content
+  (`DarkStudioPage` shell + dedicated pages).
+- BUG-CF-147 | CapCut-fix v1.0.14 | AI Studios | FIXED 2026-12-03 —
+  Rail tab switches did nothing while already on Create: the initial
+  tab/prompt were props, read once at mount. Fix: `useEffect` syncs in
+  `CreatePage` (`if (initialTab) setTab(...)`, `if (initialPrompt)
+  setPrompt(...)` — a prompt is only applied when one is actually
+  passed, so a draft the user is typing is never cleared).
+- BUG-CF-148 | CapCut-fix v1.0.14 | AI Studios rail | FIXED
+  2026-12-03 — The rail highlight lied after a dead-end navigation
+  (it showed Create). Fix: the highlight follows `active === it.id`,
+  and every item now has its own `active` value.
+- BUG-CF-149 | CapCut-fix v1.0.14 | AI Studios | FIXED 2026-12-03 —
+  "Generative sessions" had no "Sign in to start creating" gating and
+  opened Create instead of a gated list (v16: the rail shows the sub
+  "Sign in to start creating" under both Generative sessions and
+  Canvases). Fix: `GatedEmptyState` — "Sign in to start creating" +
+  "Vidora has no accounts yet — anything you generate on this computer
+  will appear here." + "Start creating" → Create.
+- BUG-CF-150 | CapCut-fix v1.0.14 | AI Studios | FIXED 2026-12-03 —
+  The eight new dark studio views had no shell branches (the union
+  had the ids, nothing rendered them). Fix: `AIStudios` renders
+  DramaStudioPage, InfluencerStudioPage, MotionStudioPage,
+  RecreatorPage, AllToolsPage, AssetsPage, SessionsPage and
+  CanvasesPage, and the `dark` shell check includes all of them.
+- BUG-CF-151 | CapCut-fix v1.0.14 | AI Studios | FIXED 2026-12-03 —
+  The shell's `navigate(v, tab?)` could not carry a prompt, so
+  template/idea-card CTAs could not prefill Create. Fix:
+  `navigate(v, tab?, prompt?)` with `createPrompt` state; CreatePage
+  gets `initialPrompt={createPrompt}` and a remount key
+  `${createTab}:${createPrompt}`.
+- BUG-CF-152 | CapCut-fix v1.0.14 | Create page | FIXED 2026-12-03 —
+  No rotating promo banner; CapCut shows one (Black Friday countdown
+  ↔ Seed Audio deal). Fix: `CreatePromoBanner` above the header — two
+  original offers rotating every 6 s (offer A "Creator Week — new
+  templates and voices, free all week." with a live DD:HH:MM:SS
+  countdown + "Browse templates" → Explore; offer B "Vidora Voice
+  1.5 — new voices, more tones, still free." + "Try a voice" → Create
+  audio), × dismiss.
+- BUG-CF-153 | CapCut-fix v1.0.14 | AI Studios | FIXED 2026-12-03 —
+  No product header; CapCut shows logo + "Create in your AI agent" +
+  "70% OFF Upgrade" + avatar + Sign in, while Vidora's `DarkTopRight`
+  had only the "Local · no credits" pill + bell + "V" avatar. Fix:
+  `DarkHeader({tagline})` — "✦ Vidora Create" + tagline on the left;
+  "◆ Pro included" informational pill (tooltip: "Pro features are
+  included in this build. Nothing is charged."), the local pill, bell
+  and avatar on the right. `DarkTopRight` is gone.
+- BUG-CF-154 | CapCut-fix v1.0.14 | Create page | FIXED 2026-12-03 —
+  Hot templates lived only on Explore; CapCut shows them on the
+  Create page itself. Fix: a "Hot templates" section after Recent
+  generations (`<HotTemplatesGrid limit={6} />`).
+- BUG-CF-155 | CapCut-fix v1.0.14 | Explore grid | FIXED 2026-12-03 —
+  Density was wrong: up to 6 narrow cards per row at 1792 px, while
+  CapCut shows 3 large cards. Fix: shared `HotTemplatesGrid` —
+  `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3` (cap 3 large cards/row).
+- BUG-CF-156 | CapCut-fix v1.0.14 | Explore grid | FIXED 2026-12-03 —
+  No creator names under the titles; CapCut shows a creator name
+  under each template. Fix: 18 original creator handles
+  ('studio.north', 'cut.and.co', … 'startrail.studio') under the
+  titles.
+- BUG-CF-157 | CapCut-fix v1.0.14 | Explore grid | FIXED 2026-12-03 —
+  No "Use template" button on hover; CapCut shows it bottom-right on
+  hover. Fix: "Use template" teal button, bottom-right, appears on
+  hover (also keyboard-focusable), → Create video tab.
+- BUG-CF-158 | CapCut-fix v1.0.14 | Explore grid | FIXED 2026-12-03 —
+  No "More >" tile. Fix: when the grid is truncated (`limit` set and
+  templates exceed it), a "More" tile (› + More) → Explore.
+- BUG-CF-159 | CapCut-fix v1.0.14 | Marketing Studio | FIXED
+  2026-12-03 — No scrolling ticker; CapCut (Pippit page) has a purple
+  scrolling ticker ("Meet Dreamina Seedance 2.5… Try Now! ×"). Fix:
+  purple ticker banner above the pill nav with original copy
+  (repeating, × dismiss), driven by `@keyframes vidora-ticker` +
+  `.vidora-ticker-track` in `src/index.css`.
+- BUG-CF-160 | CapCut-fix v1.0.14 | Marketing Studio | FIXED
+  2026-12-03 — The hero tagline was static ("✦ The Simplest Video
+  Agent"); CapCut rotates two taglines. Fix: rotates every 6 s
+  between '✦ The Simplest Video Agent' and '✦ Ideas in, videos out'
+  (original — NOT "Your Intelligent Content Engine", which is Pippit
+  copy).
+- BUG-CF-161 | CapCut-fix v1.0.14 | Marketing Studio | FIXED
+  2026-12-03 — Idea cards were uniform with no prompt box or per-card
+  CTA; CapCut shows distinct cards (Sale Handbag with a prompt box,
+  Reference Video, Image Agent). Fix: cards restructured — the first
+  shows its prompt box, each has its own CTA ("Use this prompt" /
+  "Try it now" / "Create similar") → Create video with the prompt
+  prefilled.
+- BUG-CF-162 | CapCut-fix v1.0.14 | Marketing Studio | FIXED
+  2026-12-03 — Solutions / Products / Templates / Pricing nav items
+  were dead (only Home + Vidora Video 2.5 had onClick). Fix: working
+  pill-nav dropdowns — Solutions (For small shops / For creators /
+  For agencies → Create), Products (Vidora Video 2.5 → video, Vidora
+  Image 2.0 → Create image, Vidora Voice → Create audio), Templates
+  → Explore, Pricing → local dismissible note ("Vidora has no paid
+  plans — Pro features are included free.").
+- BUG-CF-163 | CapCut-fix v1.0.14 | Marketing Studio | FIXED
+  2026-12-03 — No dark/empty transition while navigating; CapCut's
+  content area goes dark/empty while navigating. Fix: `go` helper
+  with a 300 ms dark loading overlay ("✦ Vidora" + "Loading..."),
+  timer cleared on unmount.
+- BUG-CF-164 | CapCut-fix v1.0.14 | Dashboard | FIXED 2026-12-03 —
+  The sidebar did not scroll independently: `<aside>` had
+  `overflow-y-auto` but no height constraint (parent was `flex
+  min-h-screen`). Fix: outer div is now `flex h-screen
+  overflow-hidden`, so the sidebar scrolls on its own (the main
+  already had overflow-y-auto for home/other views, overflow-hidden
+  for studio views).
+- BUG-CF-165 | CapCut-fix v1.0.14 | Dashboard | FIXED 2026-12-03 —
+  The rotating sidebar promo had only two cards ("Try Video Studio" +
+  "Try Vidora Voice"); CapCut's promo slot also rotates a
+  Marketing-Studio (Pippit-equivalent) card. Fix: rotation `% 2` →
+  `% 3` with a third card ("Try Marketing Studio" / "Create ads that
+  sell", ◈ icon, → `setView('marketing')`).
+- BUG-CF-166 | CapCut-fix v1.0.14 | Dashboard | FIXED 2026-12-03 —
+  No app-level "Loading... N%" screen on navigation (only the
+  TemplatesPage 350 ms pill); v16 shows the CapCut loading screen
+  (dark content + centred logo + "Loading... N%"). Fix: `loadingPct`
+  state + `useEffect` on `view` (climbs +9 every 60 ms to 100, then
+  dismisses after 120 ms; cleanup clears the interval; no side
+  effects inside a state updater — StrictMode double-invokes them);
+  overlay `fixed inset-y-0 right-0 z-30` with
+  `left: 'clamp(232px, 22vw, 290px)'` (sidebar stays visible),
+  centred logo + "Loading... {pct}%". z-30 sits below the first-run
+  splash (z-40) and modals; content stays mounted underneath (visual
+  only).
+
+- BUG-CF-167 | CapCut-fix v1.0.14 | Dashboard / AI studios | FIXED 2026-12-03 —
+  Found by the v1.0.14 Playwright verify (not in the videos): from
+  Marketing Studio, the Dashboard sidebar "Create with AI" did
+  NOTHING — the user stayed on the Marketing page. Cause: the
+  sidebar items called plain `setView(id)`, a no-op when already on
+  that view, while AIStudios keeps its own internal `view` state;
+  Marketing Studio has no left rail, so there was no way back except
+  the shell's top "Create" tab. Same trap for Video Studio, Design
+  Studio and Marketing tools when entered from inside the studio.
+  Fix: new `openStudio(id)` in `Dashboard.tsx` — 'create-ai' routes
+  through `openCreate('agent')`, the others bump `aiNavNonce`, which
+  remounts AIStudios at its initial view (the key already includes
+  the nonce); all four studio sidebar items now pass an explicit
+  onClick to `navItem` (which honours an override). Test:
+  `src/test/v114-v16.test.ts` CF-167 (source-level) + verify
+  check "sidebar Create with AI returns from Marketing".
+
+- BUG-CF-168 | CapCut-fix v1.0.14 | Updater | FIXED 2026-12-03 —
+  The v1.0.14 version bump missed `APP_VERSION` in
+  `src/lib/updater.ts` (still '1.0.13' while package.json was
+  '1.0.14'), so the Updates panel would have shown the wrong
+  current version and the updater's version comparison would have
+  been off by one release. Fix: bumped to '1.0.14'; the per-release
+  version tests in `v111-electron.test.ts` / `v113-updater.test.ts`
+  (current-version, HelpCenter, audit expectation) bumped to
+  1.0.14 as well. The workflow-file assertion ('name:
+  Vidora-Setup-1.0.13') and the CHANGELOG v1.0.13 entry stay
+  1.0.13 — the workflow is updated via the website at EXE ship
+  time, and the CHANGELOG entry is history.
+
+- BUG-CF-169 | CapCut-fix v1.0.14 | Timeline trim (user's own
+  recording v18) | FIXED 2026-12-03 — The user dragged a clip's
+  right edge left to shorten it, then dragged it right again — it
+  only got shorter, never longer. Same for a sticker: it applied
+  but could not be stretched to the point she wanted. Root cause:
+  `trimClip` in `src/lib/timeline.ts` capped the end edge at
+  `clip.sourceDuration ?? clip.duration` — and template
+  background/sticker/text items (e.g. `bgItem('violet-dusk', 0, 5)`)
+  never set `sourceDuration`, so the cap fell back to the CURRENT
+  duration and shrank with every trim. The same bake-the-current-
+  duration pattern was in `splitClipAt` (timeline.ts:122) and
+  `setClipSpeed` / `setClipDuration` / `baseClip` /
+  `addMediaToTimeline` / `addAiMediaClip` / `buildScriptProject` in
+  `src/store/projectStore.ts`, and `applyTemplateWithSlots` in
+  `src/lib/templates.ts`. Fix: new `isFreeClip(clip)` (text /
+  sticker / adjustment / image, or video/audio with no mediaId —
+  no real timed source, never capped) and `clipSourceLength(project,
+  clip)` (true source length: `clip.sourceDuration`, else the media
+  item's duration via `mediaId`, else null = fail open; NEVER the
+  current duration). `trimClip` rewritten: free clips have no cap on
+  either edge; real media caps at
+  `(sourceCap − sourceStart)/speed` (the old formula ignored
+  `sourceStart`, so a start-trimmed real clip kept its full end
+  room); the start edge clamps so `sourceStart` never goes below 0
+  (max left-extension = current `sourceStart / speed`); each edge
+  trims INDEPENDENTLY — dragging the end never moves the start and
+  vice versa (user clarification 2026-12-03). `setClipSpeed` /
+  `splitClipAt` no longer bake a source length onto free clips.
+  Tests: `src/test/v114-trim.test.ts` (12 tests: 5s Violet Dusk
+  5→2→5→8, sticker 3→2→7, text 4→2→8, image 5→15, real video caps
+  at its true source length, media-duration lookup, start-edge stop
+  at sourceStart 0, per-edge independence both ways, start-trimmed
+  real video loses that much end room, split/speed bake nothing)
+  + Playwright trim round-trip in `audit/capcut-fix/v114/verify.mjs`
+  at all 5 sizes.
+
+- BUG-CF-170 | CapCut-fix v1.0.14 | Video Studio "📖 Skills"
+  button dead | FIXED 2026-12-03 — On the Video Studio page the
+  "📖 Skills" button in the prompt row had NO onClick — it did
+  nothing at all (found by the v17 probe; the functional-parity
+  rule says dead buttons are a failure). Fix: it now scrolls the
+  page to the new Skills section (CF-171).
+
+- BUG-CF-171 | CapCut-fix v1.0.14 | Video Studio has no Skills
+  section | FIXED 2026-12-03 — CapCut v17 f019–f024 shows "Skills |
+  Inspiration" tabs on the Video Studio page: category chips (All /
+  Productivity / Marketing / Education / Filmmaking / Lifestyle),
+  a "Search skills" box, skill cards (image, title, description,
+  creator, count) and a dark detail overlay with a preview, title /
+  creator / count, "Use skill", prev/next chevrons and an error
+  state ("Something went wrong. Try again." + Retry). Vidora had
+  none of it — only a "📖 Skills" button (CF-170) and a separate
+  Inspiration rail view. Fix: new `src/lib/skills.ts` (9 Vidora
+  Original skills — original titles, descriptions and creator
+  names, never CapCut's; `filterSkills` + real local use counts
+  in localStorage, starting at 0, same rule as Templates) and a
+  Skills section in `VideoStudioPage` (tabs Skills | Inspiration —
+  Inspiration navigates to the Inspiration page; chips; search;
+  cards; dark detail overlay with prev/next and "Use skill", which
+  really works: it records the use, fills the prompt with the
+  skill and generates locally; the share button copies the skill
+  to the clipboard; if the preview image fails to load, the
+  overlay shows the error state with a Retry button — a real
+  trigger, not a fake). Tests: `src/test/v114-v17.test.ts`
+  (8 tests) + Playwright checks in `verify.mjs`.
+
+- BUG-CF-172 | CapCut-fix v1.0.14 | Design Studio has no Recents
+  section | FIXED 2026-12-03 — CapCut v17 f025 shows a "Recents"
+  section between the model chips and Inspiration: a "Create new"
+  dashed card plus recent design cards. Vidora's Design Studio
+  jumped straight from the model chips to Inspiration. Fix: a
+  Recents section in `DesignStudioPage` — "Create new" dashed card
+  (creates a new project and opens the editor) plus up to 4 recent
+  project cards from the store (name + edited date; clicking one
+  opens it in the editor), or an honest empty note when there are
+  none. Verified in `verify.mjs` at all 5 sizes.
+
+- BUG-CF-173 | CapCut-fix v1.0.14 | Loading overlay is dark for
+  light pages | FIXED 2026-12-03 — CapCut v17 f016 shows a WHITE
+  loading screen ("Loading... 40%") when opening the (light)
+  Video Studio page, while v16's Dreamina (dark) page loads dark —
+  the loading screen matches the destination. Vidora's app-level
+  "Loading... N%" overlay (CF-166) was always dark. Fix: in
+  `Dashboard.tsx` the overlay is now light (`#F5F7F8`, dark text)
+  when the destination view is Video Studio or Design Studio, dark
+  otherwise (Inspiration is reached inside the studio shell, where
+  the Dashboard view stays video-studio, so it is light too).
+  Verified in `verify.mjs` (overlay background read mid-load) at
+  all 5 sizes.
+
 ## Deferred (not bugs — scheduled engine work, honestly labelled in the UI)
 
 - BUG-D2 | Phase 2 → Phase 9 | Colour | FIXED 2026-11-24 (v1.0.0) —

@@ -109,20 +109,39 @@ export function TermsDialog({
   );
 }
 
-/** First-run updates notice (shot 03), shown right after agreeing to the terms. */
+/**
+ * First-run updates notice (CapCut v14, first-run variant) — a NON-MODAL
+ * popup pinned to the bottom-right of the screen, shown once right after
+ * agreeing to the terms. OK (teal) sits LEFT, Go to Settings (grey)
+ * RIGHT, with a × close at the top-right. v1.0.14 (BUG-CF-088): was a
+ * centred modal with the buttons reversed and no ×. Updater behaviour
+ * is untouched — this only changes where the notice appears.
+ */
 export function UpdatesDialog({ onOk, onGoToSettings }: { onGoToSettings: () => void; onOk: () => void }) {
   return (
-    <HomeModal>
-      <h2 className="text-lg font-semibold">Manage software updates</h2>
+    <div
+      role="dialog"
+      aria-label="Manage software updates"
+      className="fixed right-4 bottom-4 z-50 w-full max-w-md rounded-xl border border-[#2E2E2E] bg-[#242424] p-6 text-[#F2F2F2] shadow-2xl"
+    >
+      <button
+        type="button"
+        onClick={onOk}
+        aria-label="Close updates notice"
+        className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-lg text-[#A8A8A8] hover:bg-[#3A3A3A] hover:text-[#F2F2F2]"
+      >
+        ×
+      </button>
+      <h2 className="pr-8 text-lg font-semibold">Manage software updates</h2>
       <p className="mt-3 text-sm leading-relaxed text-[#A8A8A8]">
         Automatic updates are on, giving you early access to the latest features. You can change this anytime in
-        Settings &gt; General.
+        Settings.
       </p>
-      <div className="mt-6 flex justify-end gap-2">
-        <GrayButton onClick={onGoToSettings}>Go to Settings</GrayButton>
+      <div className="mt-6 flex items-center justify-between gap-2">
         <TealButton onClick={onOk}>OK</TealButton>
+        <GrayButton onClick={onGoToSettings}>Go to Settings</GrayButton>
       </div>
-    </HomeModal>
+    </div>
   );
 }
 

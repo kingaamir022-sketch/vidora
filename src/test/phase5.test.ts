@@ -20,19 +20,19 @@ const unique = (xs: string[]): boolean => new Set(xs).size === xs.length;
 const finiteState = (s: object): boolean => Object.values(s).every((v) => typeof v === 'number' && Number.isFinite(v));
 
 describe('Phase 5 catalog floors (SPEC N)', () => {
-  it('ships 62 GLSL effects, 32 transitions, 32 LUTs, 232 stickers, 40 fonts', () => {
+  it('ships 62 GLSL effects, 32 transitions, 39 LUTs, 232 stickers, 40 fonts', () => {
     expect(GLSL_EFFECT_CATALOG.length).toBe(62);
     expect(TRANSITION_TYPES.length).toBe(32);
-    expect(BUILTIN_LUTS.length).toBe(32);
+    expect(BUILTIN_LUTS.length).toBe(39);
     expect(STICKER_CATALOG.length).toBe(232);
     expect(FONT_CATALOG.length).toBe(40);
   });
 
-  it('ships 50 text presets, 23 caption presets, 35 templates, 30 loops, 100 SFX, 30 backgrounds', () => {
+  it('ships 50 text presets, 23 caption presets, 46 templates, 30 loops, 100 SFX, 30 backgrounds', () => {
     expect(TEXT_STYLE_PRESETS.length).toBe(50);
     // CapCut-fix (2026-11-25, K5): 20 + 3 word-by-word highlight styles.
     expect(CAPTION_STYLE_PRESETS.length).toBe(23);
-    expect(TEMPLATE_CATALOG.length).toBe(35);
+    expect(TEMPLATE_CATALOG.length).toBe(46);
     expect(ORIGINAL_LOOPS.length).toBe(30);
     expect(ORIGINAL_SFX.length).toBe(100);
     expect(BACKGROUND_CATALOG.length).toBe(30);
@@ -153,9 +153,9 @@ describe('LUTs (N-LUTS, 32)', () => {
     }
   });
 
-  it('categories are Warm/Cool/Film/Mono/Vivid/Soft and ids are kebab-case', () => {
+  it('categories are CapCut Filters nav categories (v1.0.14) and ids are kebab-case', () => {
     for (const lut of BUILTIN_LUTS) {
-      expect(['Warm', 'Cool', 'Film', 'Mono', 'Vivid', 'Soft']).toContain(lut.category);
+      expect(['Christmas', 'NEW', 'Hits', 'Natural', 'Creamy', 'Digital', 'Mobile', 'Film', 'Sundown', 'Beach', 'Action', 'Early 2000s', 'Finish', 'Flash', 'Landscape', 'Portrait']).toContain(lut.category);
       expect(lut.id).toMatch(/^[a-z0-9-]+$/);
     }
   });

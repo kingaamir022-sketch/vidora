@@ -8,7 +8,7 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
   it('CF-052/055: Transitions search has no filter funnel (PanelSearch showFilter={false}) so the placeholder fits at 150%', () => {
     const src = read('src/components/TransitionsPanel.tsx');
     expect(src).toContain('showFilter={false}');
-    expect(src).toContain('People are searching transitions');
+    expect(src).toContain('People are searching terrible zoom');
   });
 
   it('CF-053: no instruction paragraphs under the headings (Transitions/Effects/Filters/Stickers)', () => {
@@ -27,7 +27,12 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
     const shell = read('src/components/PanelShell.tsx');
     expect(shell).toContain('showFilter = true');
     expect(read('src/components/EffectsPanel.tsx')).toContain('showFilter={false}');
-    expect(read('src/components/StickersPanel.tsx')).not.toContain('showFilter={false}');
+    // v1.0.14 (CF-105): the Stickers main search still has its funnel;
+    // the ONE showFilter={false} in the file is the second "Search
+    // GIPHY" box, which CapCut shows without a funnel.
+    const stickers = read('src/components/StickersPanel.tsx');
+    expect(stickers.match(/showFilter=\{false\}/g)?.length).toBe(1);
+    expect(stickers).toContain('Search GIPHY');
     expect(read('src/components/CaptionsPanel.tsx')).not.toContain('showFilter={false}');
     expect(read('src/components/FiltersPanel.tsx')).not.toContain('showFilter={false}');
   });
@@ -68,10 +73,13 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
     expect(read('src/components/MediaBrowser.tsx')).not.toContain('>Create ⌄<');
   });
 
-  it('CF-070: Details rows have no info icons (CapCut #04)', () => {
+  it('CF-070 SUPERSEDED by v1.0.14 CF-137 (Dec 3 evidence: the label is "Free layer" with an info icon, and Proxy also has one)', () => {
     const src = read('src/components/PropertiesPanel.tsx');
-    expect(src).not.toContain('ⓘ');
-    expect(src).toContain('Arrange layers');
+    expect(src).toContain('Free layer');
+    expect(src).not.toContain('Arrange layers');
+    // Info icons on both the Free layer and the Proxy rows.
+    const icons = src.match(/ⓘ/g) ?? [];
+    expect(icons.length).toBeGreaterThanOrEqual(2);
     expect(src).toContain('Proxy');
   });
 
@@ -86,7 +94,7 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
     const src = read('src/components/EffectsPanel.tsx');
     expect(src).not.toContain('Video effects —');
     expect(src).not.toContain('Body effects —');
-    expect(src).toContain('<SubNavGroup title="Body effects" collapsible defaultOpen={effectNav.group === \'body\'}>');
+    expect(src).toContain('<SubNavGroup title="Body effects" collapsible defaultOpen={effectNav.group === \'body\'} active={effectNav.group === \'body\'}>');
     expect(read('src/components/PanelShell.tsx')).toContain('collapsible');
   });
 
@@ -97,11 +105,11 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
     expect(read('src/components/PanelShell.tsx')).toContain('footer?: ReactNode');
   });
 
-  it('CF-061/062: editor Templates tab dropdowns wrap; no instruction paragraph; no card star; no Favorites sub-nav', () => {
+  it('CF-061/062: editor Templates tab dropdowns wrap; no instruction paragraph; no card star; Favorites sub-nav (v1.0.14 CF-115 SUPERSEDES the old "no Favorites" rule — CapCut v11 shows Favorites first)', () => {
     const src = read('src/components/TemplatesPanel.tsx');
     expect(src).toContain('flex flex-wrap gap-1');
     expect(src).not.toContain('Original Vidora layouts');
-    expect(src).not.toContain('onToggleFavorite');
+    expect(src).toContain('onToggleFavorite');
     expect(src).not.toContain("title=\"Yours\"");
   });
 
@@ -114,15 +122,17 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
     expect(src).toMatch(/hovered\?\.id === t\.id[\s\S]*?☆/);
   });
 
-  it('CF-075: Home is light (CapCut #08) — white content, "Create new project" dashed card, Vidora Showroom; no AI tool cards or AI-suite sections', () => {
+  it('CF-075 SUPERSEDED by v1.0.14 CF-077 (Dec 3 evidence: v13 dark top + #08 light below on scroll): Home is ONE scrollable page — dark top (teal banner, AI tiles, creative suite) + light My projects + Showroom below', () => {
     const src = read('src/components/Dashboard.tsx');
-    expect(src).toContain("view === 'home' ? 'min-w-0 flex-1 overflow-y-auto bg-white");
+    expect(src).toContain("view === 'home'");
+    expect(src).toContain("bg-[#141414]");
+    expect(src).toContain('+ Create project');
     expect(src).toContain('Create new project');
     expect(src).toContain('border-dashed');
     expect(src).toContain('Vidora Showroom');
+    expect(src).toContain('AI-powered creative suite');
     expect(src).not.toContain('AI_CARDS');
     expect(src).not.toContain('SUITE_CARDS');
-    expect(src).not.toContain('>AI-powered creative suite<');
     expect(src).not.toContain('handleAiCard');
   });
 });

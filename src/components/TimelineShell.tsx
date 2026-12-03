@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip, projectDuration, snapTime, snapToFrame } from '../lib/timeline';
+import { formatTimecode } from '../lib/renderFrame';
 import { canShowEffects, decodePanelDrag } from '../lib/panelDrag';
 import { formatCommentTime } from '../lib/collab';
 import { importFile } from '../lib/media';
@@ -25,9 +26,45 @@ import {
   IconUndo,
   IconVolume,
   IconVolumeOff,
-  IconLink,
+  IconDots,
+  IconAdjustment,
+  IconAudio,
+  IconMedia,
+  IconStickers,
+  IconText,
   IconPlus,
 } from './icons';
+
+/** Small lock / eye / cover glyphs (icons.tsx has none) — inline SVGs,
+ * same precedent as the filmstrip icon in the empty state below. */
+function LockIcon({ locked, size = 14 }: { locked: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d={locked ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.5-2'} />
+    </svg>
+  );
+}
+
+function EyeIcon({ off, size = 14 }: { off: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+      {off && <line x1="3" y1="3" x2="21" y2="21" />}
+    </svg>
+  );
+}
+
+function CoverIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="M21 15l-5-5-9 9" />
+    </svg>
+  );
+}
 
 type Drag = {
   clipId: string;
@@ -73,6 +110,7 @@ export default function TimelineShell() {
   const pasteClipboard = useProjectStore((s) => s.pasteClipboard);
   const addTrack = useProjectStore((s) => s.addTrack);
   const setTrackProp = useProjectStore((s) => s.setTrackProp);
+  const deleteTrack = useProjectStore((s) => s.deleteTrack);
   const detachAudio = useProjectStore((s) => s.detachAudio);
   const moveSelected = useProjectStore((s) => s.moveSelected);
   const trimSelected = useProjectStore((s) => s.trimSelected);
@@ -143,15 +181,16 @@ export default function TimelineShell() {
   const [subMenu, setSubMenu] = useState<string | null>(null);
   const [toolMenu, setToolMenu] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
-  // Per-track audio/video link state. No store field exists for this, so it
-  // is local-only: it changes only this icon's appearance, not clip behaviour.
-  const [linkedTracks, setLinkedTracks] = useState<Record<string, boolean>>({});
+  // Track header "…" menu (BUG-CF-140): hide / lock / mute / solo /
+  // rename / clear cover / delete, all wired to setTrackProp.
+  const [trackMenu, setTrackMenu] = useState<{ x: number; y: number; trackId: string } | null>(null);
   const [fileTarget, setFileTarget] = useState<{ kind: 'replace' | 'overlay'; clipId: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<Drag | null>(null);
   const duration = project ? projectDuration(project) : 0;
   const totalWidth = Math.max(duration + 10, 30) * zoom;
   const menuClip = menu && project ? findClip(project, menu.clipId)?.clip ?? null : null;
+  const menuTrack = trackMenu ? tracks.find((t) => t.id === trackMenu.trackId) ?? null : null;
   const selectedClip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
   const hasClips = tracks.some((t) => t.clips.length > 0);
   const hasSelection = selectedClipIds.length > 0;
@@ -213,9 +252,9 @@ export default function TimelineShell() {
     deleteSelected();
   };
 
-  /** "Download clip" has no single-clip export in this build (the export
-   * queue exports the whole project), so both submenu entries open the
-   * Export panel, which exports the full timeline. Gap, reported honestly. */
+  /** BUG-CF-142b: there is no single-clip export in this build — the
+   * export queue exports the whole project — so the button is labelled
+   * "Export project" and opens the Export panel for the full timeline. */
   const openExportForClip = () => setExportOpen(true);
 
   const openSplitScene = () => setAiToolsOverlay('smart-cut');
@@ -254,6 +293,7 @@ export default function TimelineShell() {
     setMenu(null);
     setSubMenu(null);
     setToolMenu(null);
+    setTrackMenu(null);
   };
 
   if (collapsed) {
@@ -362,25 +402,9 @@ export default function TimelineShell() {
         <button type="button" onClick={() => setActiveTab('Media')} className={iconBtn} title="Create from reference" aria-label="Create from reference">
           <IconReference size={18} />
         </button>
-        <div className="relative">
-          <button type="button" onClick={() => setToolMenu(toolMenu === 'download' ? null : 'download')} disabled={!hasSelection} className={iconBtn} title="Download clip" aria-label="Download clip" aria-haspopup="menu">
-            <IconDownload size={18} />
-            <IconChevronDown size={12} />
-          </button>
-          {toolMenu === 'download' && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setToolMenu(null)} />
-              <div role="menu" className="absolute left-0 top-9 z-50 w-40 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 text-xs shadow-2xl">
-                <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { openExportForClip(); setToolMenu(null); }}>
-                  This clip
-                </button>
-                <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { openExportForClip(); setToolMenu(null); }}>
-                  This track
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+        <button type="button" onClick={openExportForClip} disabled={!hasSelection} className={iconBtn} title="Export project (whole timeline)" aria-label="Export project">
+          <IconDownload size={18} />
+        </button>
         <button type="button" onClick={() => setActiveTab('Audio')} className={iconBtn} title="Voiceover" aria-label="Voiceover">
           <IconMic size={18} />
         </button>
@@ -445,29 +469,81 @@ export default function TimelineShell() {
             {tracks
               .filter((t) => t.clips.length > 0)
               .map((track) => {
-                const linked = linkedTracks[track.id] ?? true;
+                const firstThumb = track.clips
+                  .map((c) => project?.media.find((m) => m.id === c.mediaId)?.thumbnail)
+                  .find(Boolean);
+                const TrackIcon =
+                  track.kind === 'adjustment' ? IconAdjustment
+                  : track.kind === 'audio' ? IconAudio
+                  : track.kind === 'text' ? IconText
+                  : track.kind === 'sticker' ? IconStickers
+                  : IconMedia;
                 return (
-                  <div key={track.id} className="flex h-14 flex-col justify-center border-b border-[#2E2E2E] px-2" onClick={() => selectTrack(track.id)}>
-                    <span className="truncate text-xs font-medium text-zinc-200">{track.name}</span>
-                    <span className="mt-1 flex gap-1">
+                  <div key={track.id} className="flex h-14 flex-col justify-center gap-0.5 border-b border-[#2E2E2E] px-2 py-1" onClick={() => selectTrack(track.id)}>
+                    <span className="flex min-w-0 items-center gap-1">
+                      {track.coverSrc && <img src={track.coverSrc} alt="" className="h-4 w-4 shrink-0 rounded object-cover" />}
+                      <span className="shrink-0 text-zinc-400" title={track.kind}>
+                        <TrackIcon size={13} />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-xs font-medium text-zinc-200">{track.name}</span>
                       <button
                         type="button"
-                        onClick={(e) => { e.stopPropagation(); setTrackProp(track.id, { muted: !track.muted }); }}
-                        className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-300 hover:bg-[#2E2E2E]"
-                        title={track.muted ? 'Unmute track' : 'Mute track'}
-                        aria-label={track.muted ? 'Unmute track' : 'Mute track'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setTrackMenu({ x: e.clientX, y: e.clientY, trackId: track.id });
+                        }}
+                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-zinc-300 hover:bg-[#2E2E2E]"
+                        title="Track options"
+                        aria-label={`Track options for ${track.name}`}
+                        aria-haspopup="menu"
                       >
-                        {track.muted ? <IconVolumeOff size={16} /> : <IconVolume size={16} />}
+                        <IconDots size={14} />
+                      </button>
+                    </span>
+                    <span className="flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setTrackProp(track.id, { locked: !track.locked }); }}
+                        className={`flex h-5 w-5 items-center justify-center rounded-md hover:bg-[#2E2E2E] ${track.locked ? 'text-[#00D9D9]' : 'text-zinc-400'}`}
+                        title={track.locked ? 'Unlock track' : 'Lock track'}
+                        aria-label={track.locked ? 'Unlock track' : 'Lock track'}
+                        aria-pressed={track.locked}
+                      >
+                        <LockIcon size={13} locked={track.locked} />
                       </button>
                       <button
                         type="button"
-                        onClick={(e) => { e.stopPropagation(); setLinkedTracks((prev) => ({ ...prev, [track.id]: !linked })); }}
-                        className={`flex h-6 w-6 items-center justify-center rounded-md hover:bg-[#2E2E2E] ${linked ? 'text-[#00D9D9]' : 'text-zinc-500'}`}
-                        title={linked ? 'Unlink audio and video (local display only — no linked-audio state exists in this build)' : 'Link audio and video (local display only — no linked-audio state exists in this build)'}
-                        aria-label={linked ? 'Unlink audio and video' : 'Link audio and video'}
-                        aria-pressed={linked}
+                        onClick={(e) => { e.stopPropagation(); setTrackProp(track.id, { hidden: !track.hidden }); }}
+                        className={`flex h-5 w-5 items-center justify-center rounded-md hover:bg-[#2E2E2E] ${track.hidden ? 'text-zinc-500' : 'text-zinc-300'}`}
+                        title={track.hidden ? 'Show track' : 'Hide track'}
+                        aria-label={track.hidden ? 'Show track' : 'Hide track'}
+                        aria-pressed={!track.hidden}
                       >
-                        <IconLink size={16} />
+                        <EyeIcon size={14} off={track.hidden} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setTrackProp(track.id, { muted: !track.muted }); }}
+                        className="flex h-5 w-5 items-center justify-center rounded-md text-zinc-300 hover:bg-[#2E2E2E]"
+                        title={track.muted ? 'Unmute track' : 'Mute track'}
+                        aria-label={track.muted ? 'Unmute track' : 'Mute track'}
+                      >
+                        {track.muted ? <IconVolumeOff size={14} /> : <IconVolume size={14} />}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!firstThumb && !track.coverSrc}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setTrackProp(track.id, { coverSrc: track.coverSrc ? undefined : firstThumb });
+                        }}
+                        className="ml-0.5 flex h-5 items-center gap-1 rounded-md border border-[#3D3D3D] px-1.5 text-[10px] text-zinc-300 hover:bg-[#2E2E2E] disabled:opacity-40"
+                        title={track.coverSrc ? 'Cover set — click to clear it' : firstThumb ? 'Set this track’s cover to the first clip’s thumbnail' : 'No thumbnail on this track yet'}
+                        aria-label={track.coverSrc ? 'Clear track cover' : 'Set track cover'}
+                        aria-pressed={Boolean(track.coverSrc)}
+                      >
+                        <CoverIcon size={11} />
+                        Cover
                       </button>
                     </span>
                   </div>
@@ -475,7 +551,6 @@ export default function TimelineShell() {
               })}
           </div>
         )}
-
         <div
           className="min-w-0 flex-1 overflow-x-auto overflow-y-auto"
           onClick={(e) => {
@@ -543,6 +618,7 @@ export default function TimelineShell() {
                     {track.clips.map((clip) => {
                       const selected = selectedClipIds.includes(clip.id);
                       const media = project?.media.find((m) => m.id === clip.mediaId);
+                      const isAdjustment = clip.type === 'adjustment';
                       return (
                         <div
                           key={clip.id}
@@ -568,20 +644,29 @@ export default function TimelineShell() {
                           onKeyDown={(e) => {
                             if (e.key === 'Delete') deleteSelected();
                           }}
-                          className={`absolute top-2 bottom-2 flex cursor-grab items-center overflow-hidden rounded-md bg-[#262626] px-2 text-xs select-none ${
-                            dragOverClipId === clip.id ? 'ring-2 ring-[#00D9D9] brightness-125' : selected ? 'ring-2 ring-[#00D9D9]' : 'ring-1 ring-[#3A3A3A]'
+                          className={`absolute top-2 bottom-2 flex cursor-grab flex-col overflow-hidden rounded-md text-xs select-none ${
+                            isAdjustment
+                              ? 'bg-[#C9A227]'
+                              : 'bg-[#0F766E]'
+                          } ${
+                            dragOverClipId === clip.id ? 'ring-2 ring-[#00D9D9] brightness-125' : selected ? 'ring-2 ring-white' : 'ring-1 ring-[#0B5E5C]'
                           }`}
                           style={{
                             left: clip.start * zoom,
                             width: Math.max(clip.duration * zoom, 12),
-                            ...(media?.thumbnail
-                              ? { backgroundImage: `url(${media.thumbnail})`, backgroundPosition: 'center', backgroundSize: 'cover' }
-                              : {}),
                           }}
                           title={`${clip.name} · ${clip.duration.toFixed(2)}s · ${clip.speed}×${clip.reversed ? ' · reversed' : ''}${clip.frozen ? ' · frozen' : ''}${clip.groupId ? ' · grouped' : ''}`}
                         >
-                          {media?.thumbnail && <span className="pointer-events-none absolute inset-0 bg-black/45" aria-hidden="true" />}
-                          <span data-edge="start" className="absolute top-0 left-0 h-full w-2 cursor-ew-resize bg-white/30" title="Drag to trim start" />
+                          <span className="relative shrink-0 truncate px-1 pt-0.5 text-[11px] font-medium text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]">
+                            {isAdjustment ? clip.name : `${clip.name}  ${formatTimecode(clip.duration, fps)}`}
+                          </span>
+                          {!isAdjustment && media?.thumbnail && (
+                            <span
+                              className="pointer-events-none min-h-0 flex-1"
+                              style={{ backgroundImage: `url(${media.thumbnail})`, backgroundPosition: 'left center', backgroundRepeat: 'repeat-x', backgroundSize: 'auto 100%' }}
+                              aria-hidden="true"
+                            />
+                          )}
                           {clip.type === 'audio' && media?.peaks && media.peaks.length > 0 && (
                             <span className="pointer-events-none absolute inset-x-1 bottom-0.5 flex h-5 items-end gap-px opacity-80" aria-hidden="true">
                               {media.peaks.map((p, i) => (
@@ -589,9 +674,7 @@ export default function TimelineShell() {
                               ))}
                             </span>
                           )}
-                          <span className="relative truncate px-1 text-zinc-100 drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]">
-                            {clip.name} · {clip.duration.toFixed(1)}s{clip.speed !== 1 ? ` · ${clip.speed}×` : ''}
-                          </span>
+                          <span data-edge="start" className="absolute top-0 left-0 h-full w-2 cursor-ew-resize bg-white/30" title="Drag to trim start" />
                           <span data-edge="end" className="absolute top-0 right-0 h-full w-2 cursor-ew-resize bg-white/30" title="Drag to trim end" />
                         </div>
                       );
@@ -605,6 +688,50 @@ export default function TimelineShell() {
         </div>
       </div>
       <input ref={fileInputRef} type="file" accept="video/*,image/*,audio/*" className="hidden" aria-hidden="true" tabIndex={-1} onChange={onFilePicked} />
+      {trackMenu && menuTrack && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setTrackMenu(null)} />
+          <div
+            role="menu"
+            aria-label="Track options"
+            className="fixed z-50 w-44 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 text-xs text-zinc-100 shadow-2xl"
+            style={{ left: Math.min(trackMenu.x, window.innerWidth - 180), top: Math.min(trackMenu.y, window.innerHeight - 280) }}
+          >
+            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { hidden: !menuTrack.hidden }); setTrackMenu(null); }}>
+              {menuTrack.hidden ? 'Show track' : 'Hide track'}
+            </button>
+            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { locked: !menuTrack.locked }); setTrackMenu(null); }}>
+              {menuTrack.locked ? 'Unlock track' : 'Lock track'}
+            </button>
+            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { muted: !menuTrack.muted }); setTrackMenu(null); }}>
+              {menuTrack.muted ? 'Unmute track' : 'Mute track'}
+            </button>
+            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { solo: !menuTrack.solo }); setTrackMenu(null); }}>
+              {menuTrack.solo ? 'Unsolo track' : 'Solo track'}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]"
+              onClick={() => {
+                const next = window.prompt('Rename track', menuTrack.name);
+                if (next && next.trim()) setTrackProp(menuTrack.id, { name: next.trim().slice(0, 80) });
+                setTrackMenu(null);
+              }}
+            >
+              Rename track
+            </button>
+            {menuTrack.coverSrc && (
+              <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { coverSrc: undefined }); setTrackMenu(null); }}>
+                Clear cover
+              </button>
+            )}
+            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left text-red-300 hover:bg-[#2E2E2E]" onClick={() => { deleteTrack(menuTrack.id); setTrackMenu(null); }}>
+              Delete track
+            </button>
+          </div>
+        </>
+      )}
       {menu && (
         <>
           <div className="fixed inset-0 z-40" onClick={closeMenus} onContextMenu={(e) => { e.preventDefault(); closeMenus(); }} />
@@ -615,7 +742,7 @@ export default function TimelineShell() {
             style={{ left: Math.min(menu.x, window.innerWidth - 240), top: Math.min(menu.y, window.innerHeight - 480) }}
           >
             {/* CapCut order (R6): Split, Copy, Cut, Paste, Duplicate, Delete,
-                Replace, Download clip ⌄, Transcript-based editing, Separate
+                Replace, Export project, Transcript-based editing, Separate
                 audio, Split scene, Freeze, Crop, Flip ⌄, Overlay ⌄, Add overlay. */}
             {[
               { key: 'split', label: 'Split (Ctrl B)', disabled: false, run: () => splitAtPlayhead() },
@@ -638,22 +765,11 @@ export default function TimelineShell() {
                 {item.label}
               </button>
             ))}
-            {/* Download clip (submenu) */}
-            <div className="relative" onMouseEnter={() => setSubMenu('download')} onMouseLeave={() => setSubMenu(null)}>
-              <button type="button" role="menuitem" aria-haspopup="menu" className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => setSubMenu(subMenu === 'download' ? null : 'download')}>
-                Download clip <span aria-hidden="true">›</span>
-              </button>
-              {subMenu === 'download' && (
-                <div role="menu" className="absolute top-0 left-full z-50 w-40 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
-                  <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { openExportForClip(); closeMenus(); }}>
-                    This clip
-                  </button>
-                  <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { openExportForClip(); closeMenus(); }}>
-                    This track
-                  </button>
-                </div>
-              )}
-            </div>
+            {/* BUG-CF-142b: no single-clip export exists — one honest
+                "Export project" entry (whole timeline), not "This clip". */}
+            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { openExportForClip(); closeMenus(); }} title="Exports the whole timeline">
+              Export project (whole timeline)
+            </button>
             {[
               { key: 'transcript', label: 'Transcript-based editing', disabled: false, run: () => setActiveTab('Captions') },
               {

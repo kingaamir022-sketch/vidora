@@ -297,7 +297,7 @@ export function renderClipFrame(
       applyLutToPixels(img.data, clip.lut.data, clip.lut.size, clip.lut.intensity);
     }
     if (!isAdjustmentIdentity({ ...clip.adjustment, brightness: ev.brightness })) {
-      applyAdjustmentToPixels(img.data, { ...clip.adjustment, brightness: ev.brightness });
+      applyAdjustmentToPixels(img.data, { ...clip.adjustment, brightness: ev.brightness }, w);
     }
     if (clip.adjustment.sharpen > 0) {
       sharpenPixels(img.data, w, h, clip.adjustment.sharpen);

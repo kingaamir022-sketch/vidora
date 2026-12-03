@@ -11,10 +11,10 @@ import { z } from 'zod';
 export const aspectRatioSchema = z.enum(['9:16', '16:9', '1:1', '4:5', '21:9', '4:3', '2:1', '3:4', 'custom']);
 export type AspectRatio = z.infer<typeof aspectRatioSchema>;
 
-export const clipTypeSchema = z.enum(['video', 'audio', 'image', 'text', 'sticker']);
+export const clipTypeSchema = z.enum(['video', 'audio', 'image', 'text', 'sticker', 'adjustment']);
 export type ClipType = z.infer<typeof clipTypeSchema>;
 
-export const trackKindSchema = z.enum(['video', 'audio', 'text', 'sticker']);
+export const trackKindSchema = z.enum(['video', 'audio', 'text', 'sticker', 'adjustment']);
 export type TrackKind = z.infer<typeof trackKindSchema>;
 
 export const mediaKindSchema = z.enum(['video', 'image', 'audio', 'gif']);
@@ -352,6 +352,16 @@ export const colorWheelSchema = z.object({
 });
 export type ColorWheel = z.infer<typeof colorWheelSchema>;
 
+/** Per-colour HSL values for the Adjust > HSL tab (CapCut v1.0.14,
+ * BUG-CF-130): one Hue/Saturation/Brightness triple per colour circle
+ * (red, orange, yellow, green, teal, blue, purple, magenta). */
+export const hslColorSchema = z.object({
+  brightness: z.number().min(-1).max(1).default(0),
+  hue: z.number().min(-180).max(180).default(0),
+  saturation: z.number().min(-1).max(1).default(0),
+});
+export type HslColor = z.infer<typeof hslColorSchema>;
+
 export const blendModeSchema = z.enum([
   'normal',
   'multiply',
@@ -371,21 +381,37 @@ export type BlendMode = z.infer<typeof blendModeSchema>;
 export const adjustmentSchema = z.object({
   blendMode: blendModeSchema.default('normal'),
   brightness: z.number().min(-1).max(1).default(0),
+  /** CapCut Basic sliders (v1.0.14, BUG-CF-126): Contrast, Exposure,
+   * Highlights, Shadows and Tint are NOT in CapCut's Basic list, so
+   * the Adjust UI no longer offers them — but the fields stay in the
+   * schema: lib/color.ts still applies them in the preview for old
+   * projects/presets, and removing them would break that file.
+   * The five fields below are CapCut's missing Basic sliders. */
+  clarity: z.number().min(0).max(1).default(0),
   contrast: z.number().min(-1).max(1).default(0),
   curves: curvesSchema.default({ b: [{ x: 0, y: 0 }, { x: 1, y: 1 }], g: [{ x: 0, y: 0 }, { x: 1, y: 1 }], r: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }),
   denoise: z.number().min(0).max(1).default(0),
   exposure: z.number().min(-2).max(2).default(0),
+  fade: z.number().min(0).max(1).default(0),
   gain: colorWheelSchema.default({ b: 0, g: 0, r: 0 }),
   gamma: colorWheelSchema.default({ b: 0, g: 0, r: 0 }),
   highlights: z.number().min(-1).max(1).default(0),
   hslHue: z.number().min(-180).max(180).default(0),
   hslLightness: z.number().min(-1).max(1).default(0),
   hslSaturation: z.number().min(-1).max(1).default(0),
+  /** Per-colour HSL (BUG-CF-130) — keyed by colour name. The legacy
+   * hslHue/hslSaturation/hslLightness fields mirror the selected
+   * colour so the existing preview pass shows its values. */
+  hslPerColor: z.record(z.string(), hslColorSchema).default({}),
   hue: z.number().min(-180).max(180).default(0),
   /** Lens correction (Phase 9, M-LENS): real generic radial correction; strength −1…1, 0 = no change. No camera profiles. */
   lensCorrection: z.boolean().default(false),
   lensStrength: z.number().min(-1).max(1).default(0),
   lift: colorWheelSchema.default({ b: 0, g: 0, r: 0 }),
+  /** CapCut Basic "Lightness" (BUG-CF-126). Stored with the clip;
+   * the preview pass for it lives in lib/color.ts (not wired yet). */
+  lightness: z.number().min(-1).max(1).default(0),
+  particles: z.number().min(0).max(1).default(0),
   saturation: z.number().min(-1).max(1).default(0),
   shadows: z.number().min(-1).max(1).default(0),
   sharpen: z.number().min(0).max(1).default(0),
@@ -393,6 +419,7 @@ export const adjustmentSchema = z.object({
   stabilization: z.boolean().default(false),
   temperature: z.number().min(-1).max(1).default(0),
   tint: z.number().min(-1).max(1).default(0),
+  vignette: z.number().min(0).max(1).default(0),
 });
 export type Adjustment = z.infer<typeof adjustmentSchema>;
 
@@ -400,26 +427,32 @@ export function defaultAdjustment(): Adjustment {
   return {
     blendMode: 'normal',
     brightness: 0,
+    clarity: 0,
     contrast: 0,
     curves: { b: [{ x: 0, y: 0 }, { x: 1, y: 1 }], g: [{ x: 0, y: 0 }, { x: 1, y: 1 }], r: [{ x: 0, y: 0 }, { x: 1, y: 1 }] },
     denoise: 0,
     exposure: 0,
+    fade: 0,
     gain: { b: 0, g: 0, r: 0 },
     gamma: { b: 0, g: 0, r: 0 },
     highlights: 0,
     hslHue: 0,
     hslLightness: 0,
     hslSaturation: 0,
+    hslPerColor: {},
     hue: 0,
     lensCorrection: false,
     lensStrength: 0,
     lift: { b: 0, g: 0, r: 0 },
+    lightness: 0,
+    particles: 0,
     saturation: 0,
     shadows: 0,
     sharpen: 0,
     stabilization: false,
     temperature: 0,
     tint: 0,
+    vignette: 0,
   };
 }
 
@@ -561,6 +594,14 @@ export const clipSchema = z.object({
   reversed: z.boolean().default(false),
   rotation: z.number().min(-360).max(360).default(0),
   scale: z.number().min(0.05).max(10).default(1),
+  /** CapCut "Position & Size" (v1.0.14, BUG-CF-133): per-axis scale.
+   * `uniformScale` ON (default) keeps scaleX/scaleY locked to `scale`;
+   * OFF lets them diverge. The preview/compositor renders `scale`
+   * only, so when uniform is OFF `scale` tracks scaleX (see
+   * PropertiesPanel) and the panel says so honestly. */
+  scaleX: z.number().min(0.05).max(10).default(1),
+  scaleY: z.number().min(0.05).max(10).default(1),
+  uniformScale: z.boolean().default(true),
   sourceDuration: z.number().positive().optional(),
   sourceStart: z.number().min(0).default(0),
   /** Timeline length in seconds. sourceDuration / speed = duration when speed changes. */
@@ -592,6 +633,9 @@ export type Clip = z.infer<typeof clipSchema>;
 
 export const trackSchema = z.object({
   clips: z.array(clipSchema).default([]),
+  /** CapCut timeline track header "Cover" (v1.0.14, BUG-CF-140): a
+   * thumbnail (media thumbnail URL) shown as this track's cover. */
+  coverSrc: z.string().optional(),
   hidden: z.boolean().default(false),
   id: z.string().min(1),
   kind: trackKindSchema,
@@ -787,6 +831,9 @@ export const SAMPLE_PROJECT: VidoraProject = {
           reversed: false,
           rotation: 0,
           scale: 1,
+          scaleX: 1,
+          scaleY: 1,
+          uniformScale: true,
           smoothSlowMo: false,
           aiLowLight: 0,
           aiRetouch: 0,

@@ -1,4 +1,4 @@
-import type { TransitionType } from '../schema/project';
+import type { Clip, TransitionType, VidoraProject } from '../schema/project';
 
 /** Transitions (Phase 2, SPEC E). Pure progress math + canvas drawing. */
 
@@ -6,49 +6,70 @@ export type TransitionCategory = 'Fade' | 'Slide' | 'Wipe' | 'Shape' | 'Pixel' |
 
 export const TRANSITION_CATEGORIES: TransitionCategory[] = ['Fade', 'Slide', 'Wipe', 'Shape', 'Pixel', 'Camera'];
 
-export const TRANSITION_TYPES: { category: TransitionCategory; description: string; id: TransitionType }[] = [
-  { category: 'Fade', description: 'Cross-fade to the new clip.', id: 'fade' },
-  { category: 'Fade', description: 'Soft dissolve.', id: 'dissolve' },
-  { category: 'Fade', description: 'Dip to black, then reveal.', id: 'dip-black' },
-  { category: 'Fade', description: 'Dip to white, then reveal.', id: 'dip-white' },
-  { category: 'Fade', description: 'White flash at the cut.', id: 'flash' },
-  { category: 'Slide', description: 'New clip slides in.', id: 'slide' },
-  { category: 'Slide', description: 'New clip pushes the old one out.', id: 'push' },
-  { category: 'Slide', description: 'Slide in with a blur.', id: 'slide-blur' },
-  { category: 'Slide', description: 'Rotate like a cube face.', id: 'cube' },
-  { category: 'Slide', description: 'Flip over like a card.', id: 'flip' },
-  { category: 'Slide', description: 'Two halves split apart.', id: 'split' },
-  { category: 'Wipe', description: 'A wipe edge sweeps across.', id: 'wipe' },
-  { category: 'Wipe', description: 'Diagonal wipe sweep.', id: 'diagonal' },
-  { category: 'Wipe', description: 'Venetian slats open.', id: 'venetian' },
-  { category: 'Wipe', description: 'Vertical bars sweep in.', id: 'bars' },
-  { category: 'Wipe', description: 'Shutter strips open.', id: 'shutter' },
-  { category: 'Shape', description: 'Circle iris opens.', id: 'circle' },
-  { category: 'Shape', description: 'Diamond iris opens.', id: 'diamond' },
-  { category: 'Shape', description: 'Clock-hand sweep.', id: 'clock' },
-  { category: 'Shape', description: 'Rounded-rect iris opens.', id: 'iris' },
-  { category: 'Shape', description: 'Heart-shaped reveal.', id: 'heart' },
-  { category: 'Shape', description: 'Star-shaped reveal.', id: 'star' },
-  { category: 'Pixel', description: 'Checkerboard cells flip in.', id: 'checker' },
-  { category: 'Pixel', description: 'Pixels dissolve in.', id: 'pixel-dissolve' },
-  { category: 'Pixel', description: 'Horizontal blinds flip open.', id: 'blinds' },
-  { category: 'Camera', description: 'Zoom from the old frame into the new.', id: 'zoom' },
-  { category: 'Camera', description: 'Spin into the new clip.', id: 'spin' },
-  { category: 'Camera', description: 'Blur through the cut.', id: 'blur' },
-  { category: 'Camera', description: 'Zoom and rotate in.', id: 'zoom-rotate' },
-  { category: 'Camera', description: 'Water ripple across the cut.', id: 'ripple' },
-  { category: 'Camera', description: 'Wave sweep across the cut.', id: 'wave' },
-  { category: 'Camera', description: 'Glitch slices, then clean cut.', id: 'glitch-cut' },
+export const TRANSITION_TYPES: { category: TransitionCategory; description: string; id: TransitionType; name: string }[] = [
+  { category: 'Fade', description: 'Cross-fade to the new clip.', id: 'fade', name: 'Fade' },
+  { category: 'Fade', description: 'Soft dissolve.', id: 'dissolve', name: 'Dissolve' },
+  { category: 'Fade', description: 'Dip to black, then reveal.', id: 'dip-black', name: 'Dip to Black' },
+  { category: 'Fade', description: 'Dip to white, then reveal.', id: 'dip-white', name: 'Dip to White' },
+  { category: 'Fade', description: 'White flash at the cut.', id: 'flash', name: 'Flash' },
+  { category: 'Slide', description: 'New clip slides in.', id: 'slide', name: 'Slide' },
+  { category: 'Slide', description: 'New clip pushes the old one out.', id: 'push', name: 'Push' },
+  { category: 'Slide', description: 'Slide in with a blur.', id: 'slide-blur', name: 'Slide Blur' },
+  { category: 'Slide', description: 'Rotate like a cube face.', id: 'cube', name: 'Cube' },
+  { category: 'Slide', description: 'Flip over like a card.', id: 'flip', name: 'Flip' },
+  { category: 'Slide', description: 'Two halves split apart.', id: 'split', name: 'Split' },
+  { category: 'Wipe', description: 'A wipe edge sweeps across.', id: 'wipe', name: 'Wipe' },
+  { category: 'Wipe', description: 'Diagonal wipe sweep.', id: 'diagonal', name: 'Diagonal' },
+  { category: 'Wipe', description: 'Venetian slats open.', id: 'venetian', name: 'Venetian' },
+  { category: 'Wipe', description: 'Vertical bars sweep in.', id: 'bars', name: 'Bars' },
+  { category: 'Wipe', description: 'Shutter strips open.', id: 'shutter', name: 'Shutter' },
+  { category: 'Shape', description: 'Circle iris opens.', id: 'circle', name: 'Circle' },
+  { category: 'Shape', description: 'Diamond iris opens.', id: 'diamond', name: 'Diamond' },
+  { category: 'Shape', description: 'Clock-hand sweep.', id: 'clock', name: 'Clock' },
+  { category: 'Shape', description: 'Rounded-rect iris opens.', id: 'iris', name: 'Iris' },
+  { category: 'Shape', description: 'Heart-shaped reveal.', id: 'heart', name: 'Heart' },
+  { category: 'Shape', description: 'Star-shaped reveal.', id: 'star', name: 'Star' },
+  { category: 'Pixel', description: 'Checkerboard cells flip in.', id: 'checker', name: 'Checker' },
+  { category: 'Pixel', description: 'Pixels dissolve in.', id: 'pixel-dissolve', name: 'Pixel Dissolve' },
+  { category: 'Pixel', description: 'Horizontal blinds flip open.', id: 'blinds', name: 'Blinds' },
+  { category: 'Camera', description: 'Zoom from the old frame into the new.', id: 'zoom', name: 'Zoom' },
+  { category: 'Camera', description: 'Spin into the new clip.', id: 'spin', name: 'Spin' },
+  { category: 'Camera', description: 'Blur through the cut.', id: 'blur', name: 'Blur' },
+  { category: 'Camera', description: 'Zoom and rotate in.', id: 'zoom-rotate', name: 'Zoom Rotate' },
+  { category: 'Camera', description: 'Water ripple across the cut.', id: 'ripple', name: 'Ripple' },
+  { category: 'Camera', description: 'Wave sweep across the cut.', id: 'wave', name: 'Wave' },
+  { category: 'Camera', description: 'Glitch slices, then clean cut.', id: 'glitch-cut', name: 'Glitch Cut' },
 ];
 
-export function transitionDef(id: string): { category: TransitionCategory; description: string; id: TransitionType } | undefined {
+export function transitionDef(id: string): { category: TransitionCategory; description: string; id: TransitionType; name: string } | undefined {
   return TRANSITION_TYPES.find((t) => t.id === id);
 }
 
-export function searchTransitions(query: string): { category: TransitionCategory; description: string; id: TransitionType }[] {
+export function searchTransitions(query: string): { category: TransitionCategory; description: string; id: TransitionType; name: string }[] {
   const q = query.trim().toLowerCase();
   if (!q) return TRANSITION_TYPES;
-  return TRANSITION_TYPES.filter((t) => t.id.includes(q) || t.description.toLowerCase().includes(q) || t.category.toLowerCase().includes(q));
+  return TRANSITION_TYPES.filter((t) => t.id.includes(q) || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || t.category.toLowerCase().includes(q));
+}
+
+/**
+ * v1.0.14 (BUG-CF-113): a transition can only be applied at the START
+ * of a clip that directly follows another clip on the SAME track — a
+ * transition sits BETWEEN two consecutive clips. The first clip on a
+ * track, a clip after a gap, and an unknown clip all return false.
+ * Pure (takes the project) so the panel click path and the timeline /
+ * preview drag paths can share the one check.
+ */
+export function canApplyTransitionAt(project: VidoraProject, clipId: string): boolean {
+  for (const track of project.tracks) {
+    const sorted = [...track.clips].sort((a, b) => a.start - b.start);
+    const idx = sorted.findIndex((c: Clip) => c.id === clipId);
+    if (idx === -1) continue;
+    if (idx === 0) return false;
+    const prev = sorted[idx - 1];
+    const clip = sorted[idx];
+    return Math.abs(prev.start + prev.duration - clip.start) < 1e-6;
+  }
+  return false;
 }
 
 /** Deterministic pseudo-random from an integer seed (0..1). */

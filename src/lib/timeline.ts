@@ -89,9 +89,40 @@ export const SPEED_PRESETS = [0.25, 0.5, 1, 1.5, 2, 4, 8] as const;
 export function setClipSpeed(project: VidoraProject, clipId: string, speed: number): VidoraProject {
   const s = clampSpeed(speed);
   return updateClip(project, clipId, (clip) => {
-    const source = clip.sourceDuration ?? clip.duration * clip.speed;
-    return { ...clip, speed: s, duration: durationAtSpeed(source, s), sourceDuration: source };
+    // BUG-CF-169: never bake a source length onto a free clip — its
+    // "source" is just its current length, and persisting it would cap
+    // later trims at the length it happened to have when sped up.
+    const known = clipSourceLength(project, clip);
+    const source = known ?? clip.duration * clip.speed;
+    const patch: Partial<Clip> = { duration: durationAtSpeed(source, s), speed: s };
+    if (known !== null) patch.sourceDuration = known;
+    return patch;
   });
+}
+
+/**
+ * Clips with no real timed source behind them (text, stickers, shapes,
+ * adjustments, still images, and template slots with no media yet).
+ * CapCut stretches these to any length — there is no source to run out
+ * of — so they are never capped by sourceDuration. (BUG-CF-169)
+ */
+export function isFreeClip(clip: Clip): boolean {
+  if (clip.type === 'text' || clip.type === 'sticker' || clip.type === 'adjustment' || clip.type === 'image') return true;
+  return !clip.mediaId;
+}
+
+/**
+ * True source length (seconds of source media) a clip may draw from,
+ * or null when the clip is free or its source length is unknown.
+ * NEVER the current timeline duration: trimming must not shrink the
+ * cap, or a clip could never be lengthened again (BUG-CF-169).
+ */
+export function clipSourceLength(project: VidoraProject, clip: Clip): number | null {
+  if (isFreeClip(clip)) return null;
+  if (clip.sourceDuration !== undefined && clip.sourceDuration > 0) return clip.sourceDuration;
+  const media = clip.mediaId ? project.media.find((m) => m.id === clip.mediaId) : undefined;
+  if (media?.duration !== undefined && media.duration > 0) return media.duration;
+  return null;
 }
 
 export function updateClip(
@@ -119,13 +150,19 @@ export function splitClipAt(project: VidoraProject, clipId: string, at: number):
   const { clip, trackIndex } = found;
   const offset = at - clip.start;
   if (offset <= 0.01 || offset >= clip.duration - 0.01) return null;
-  const left: Clip = { ...clip, duration: offset, sourceDuration: (clip.sourceDuration ?? clip.duration) * (offset / clip.duration) };
+  // BUG-CF-169: a free clip has no source length to split — baking one
+  // (proportional to the current length) would cap later trims of both
+  // halves at the lengths they were split at. Real media splits its
+  // true source length proportionally, as before.
+  const srcLen = clip.sourceDuration;
+  const leftSource = srcLen !== undefined ? srcLen * (offset / clip.duration) : undefined;
+  const left: Clip = { ...clip, duration: offset, ...(leftSource !== undefined ? { sourceDuration: leftSource } : {}) };
   const right: Clip = {
     ...clip,
     id: newId('clip'),
     duration: clip.duration - offset,
     name: `${clip.name} (2)`,
-    sourceDuration: (clip.sourceDuration ?? clip.duration) - left.sourceDuration!,
+    ...(srcLen !== undefined && leftSource !== undefined ? { sourceDuration: srcLen - leftSource } : {}),
     sourceStart: clip.sourceStart + offset * clip.speed,
     start: at,
   };
@@ -139,29 +176,51 @@ export function splitClipAt(project: VidoraProject, clipId: string, at: number):
   return { ...project, tracks };
 }
 
-/** Trim a clip edge. `edge` start/end, `delta` seconds (positive = shrink from start / extend end). */
+/**
+ * Trim a clip edge. `edge` start/end, `delta` seconds (positive = shrink
+ * from start / extend end). Each edge trims INDEPENDENTLY — dragging the
+ * start edge moves only the start, dragging the end edge moves only the
+ * end (user 2026-12-03). BUG-CF-169: the old end-edge cap fell back to
+ * the CURRENT duration when sourceDuration was unset, so a clip could
+ * only ever get shorter, never longer again. Free clips (text, sticker,
+ * image, adjustment, empty slot) have no source to run out of and are
+ * never capped; real media is capped at its ORIGINAL source length
+ * minus what the start trim already consumed — never the current
+ * duration.
+ */
 export function trimClip(project: VidoraProject, clipId: string, edge: 'start' | 'end', delta: number): VidoraProject | null {
   const found = findClip(project, clipId);
   if (!found) return null;
   const { clip } = found;
   if (edge === 'start') {
-    const newStart = clip.start + delta;
-    const newDuration = clip.duration - delta;
-    if (newDuration < 0.1 || newStart < 0) return null;
+    // Front edge: only the start moves. For real media the start may
+    // not pass the source head (max left-extension = sourceStart / speed).
+    let d = delta;
+    if (!isFreeClip(clip)) {
+      const minDelta = -clip.sourceStart / clip.speed;
+      if (d < minDelta) d = minDelta;
+    }
+    const newStart = clip.start + d;
+    const newDuration = clip.duration - d;
+    if (d === 0 || newDuration < 0.1 || newStart < 0) return null;
     return updateClip(project, clipId, {
       duration: newDuration,
-      sourceStart: Math.max(0, clip.sourceStart + delta * clip.speed),
+      sourceStart: Math.max(0, clip.sourceStart + d * clip.speed),
       start: newStart,
     });
   }
+  // Back edge: only the end moves; the start stays exactly where it was.
   const newDuration = clip.duration + delta;
   if (newDuration < 0.1) return null;
-  const sourceCap = clip.sourceDuration ?? clip.duration;
-  if (clip.sourceStart + newDuration * clip.speed > sourceCap + clip.sourceStart) {
-    // Cannot extend past the source media; clamp to source length.
-    const maxDuration = (sourceCap - (clip.sourceStart - 0)) / clip.speed;
+  const sourceCap = clipSourceLength(project, clip);
+  if (sourceCap !== null) {
+    // Cannot extend past the source media; the cap is the original
+    // source length minus what the start trim already consumed.
+    const maxDuration = (sourceCap - clip.sourceStart) / clip.speed;
     if (maxDuration < 0.1) return null;
-    return updateClip(project, clipId, { duration: Math.min(newDuration, maxDuration) });
+    if (newDuration > maxDuration) {
+      return updateClip(project, clipId, { duration: maxDuration });
+    }
   }
   return updateClip(project, clipId, { duration: newDuration });
 }

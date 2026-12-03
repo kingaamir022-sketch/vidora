@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
 import { BUILTIN_LUTS, lutThumbnail } from '../lib/lut';
@@ -7,14 +7,13 @@ import { newId } from '../schema/project';
 import PanelShell, { SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /**
- * Adjustment tab (CapCut-fix 2026-11-25, M1/M2). The tab is now the
- * presets library, not the colour sliders: "Add adjustment" saves the
- * selected clip's current colour adjustment as a named preset; Yours
- * lists saved presets (Brand presets = the brand kit on the Spaces
- * page); LUT holds the .cube import + the 32 Vidora looks. Content
- * header: "<space>'s space" + refresh + settings icons; preset cards
- * show a thumbnail + truncated name. The colour sliders themselves
- * live in the inspector: Basic → "Color adjustment" (Q3/M2).
+ * Adjustment tab (v1.0.14, BUG-CF-121/122/123). CapCut behaviour:
+ * "Add adjustment" and the "Custom adjustment" tile create/select an
+ * amber adjustment clip on the timeline (the colour sliders live in
+ * the inspector's Adjust tab). Saving the current colours as a named
+ * preset is a separate button. Yours lists saved presets (Brand
+ * presets = the brand kit on the Spaces page); LUT holds the .cube /
+ * .3dl import tile + the built-in Vidora looks.
  */
 export default function AdjustmentPanel() {
   const project = useProjectStore((s) => s.project);
@@ -23,6 +22,7 @@ export default function AdjustmentPanel() {
   const setLut = useProjectStore((s) => s.setLut);
   const importLutFile = useProjectStore((s) => s.importLutFile);
   const updateAdjustment = useProjectStore((s) => s.updateAdjustment);
+  const addAdjustmentClip = useProjectStore((s) => s.addAdjustmentClip);
   const setSettingsOpen = useProjectStore((s) => s.setSettingsOpen);
   const [section, setSection] = useState<'yours' | 'lut'>('yours');
   const [presets, setPresets] = useState(() => loadAdjustmentPresets());
@@ -30,6 +30,7 @@ export default function AdjustmentPanel() {
   const [saving, setSaving] = useState(false);
   const [lutError, setLutError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
+  const lutFileRef = useRef<HTMLInputElement>(null);
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
   const spaceName = `${project?.name ?? 'Untitled'}'s space`;
@@ -65,13 +66,24 @@ export default function AdjustmentPanel() {
         <SubNavItem active={section === 'lut'} onClick={() => setSection('lut')}>LUT</SubNavItem>
       </>}
     >
-      <button
-        type="button"
-        onClick={() => setSaving((v) => !v)}
-        className="rounded-full border border-[#2E2E2E] bg-[#242424] px-3 py-1.5 text-xs text-[#F2F2F2] hover:bg-[#2E2E2E]"
-      >
-        + Add adjustment
-      </button>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => addAdjustmentClip()}
+          title="Add an adjustment clip to the timeline (or select the one already there)"
+          className="rounded-full border border-[#2E2E2E] bg-[#242424] px-3 py-1.5 text-xs text-[#F2F2F2] hover:bg-[#2E2E2E]"
+        >
+          + Add adjustment
+        </button>
+        <button
+          type="button"
+          onClick={() => setSaving((v) => !v)}
+          title="Save the selected clip's current colour adjustment as a named preset"
+          className="rounded-full border border-[#2E2E2E] bg-[#242424] px-3 py-1.5 text-xs text-[#A8A8A8] hover:bg-[#2E2E2E]"
+        >
+          Save current as preset
+        </button>
+      </div>
       <div className="mt-2 flex items-center justify-between gap-2">
         <h3 className="truncate text-sm font-semibold" title={spaceName}>{spaceName}</h3>
         <span className="flex shrink-0 items-center gap-1">
@@ -79,6 +91,19 @@ export default function AdjustmentPanel() {
           <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Settings" title="Settings" className="rounded-md p-1.5 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]">⚙</button>
         </span>
       </div>
+
+      {/* BUG-CF-121: the "Custom adjustment" tile is the FIRST content
+          tile — a grey tile with a teal + that opens the Adjust panel
+          and creates the timeline adjustment clip. */}
+      <button
+        type="button"
+        onClick={() => addAdjustmentClip()}
+        title="Open the Adjust panel and add an adjustment clip to the timeline"
+        className="mt-3 flex h-28 w-full flex-col items-center justify-center gap-2 rounded-lg bg-[#3D3D3D] text-[#A8A8A8] hover:bg-[#454545] hover:text-[#F2F2F2]"
+      >
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00D9D9] text-xl font-bold text-[#062A2A]">+</span>
+        <span className="text-xs font-semibold">Custom adjustment</span>
+      </button>
 
       {saving && (
         <div className="mt-3 rounded-md border border-[#2E2E2E] bg-[#242424] p-2">
@@ -124,7 +149,7 @@ export default function AdjustmentPanel() {
             </div>
           )}
           <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-            Brand presets from the Spaces page’s Brand kit appear here too. Colour sliders live in the inspector: select a clip → Basic → Color adjustment.
+            Brand presets from the Spaces page’s Brand kit appear here too. Colour sliders live in the inspector: select a clip → Adjust tab.
           </p>
         </>
       )}
@@ -132,7 +157,31 @@ export default function AdjustmentPanel() {
       {section === 'lut' && (
         <>
           <SectionHeading>LUT</SectionHeading>
-          <p className="mt-1 text-[11px] text-zinc-500">Import a .cube file or pick a built-in Vidora look. Intensity blends the look in.</p>
+          <p className="mt-1 text-[11px] text-zinc-500">Import a .cube or .3dl file or pick a built-in Vidora look. Intensity blends the look in.</p>
+          {/* BUG-CF-123: the large grey Import tile, first in the LUT view. */}
+          <input
+            ref={lutFileRef}
+            type="file"
+            accept=".cube,.3dl"
+            className="hidden"
+            aria-hidden="true"
+            tabIndex={-1}
+            onChange={(e) => {
+              void onImportLut(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => lutFileRef.current?.click()}
+            title="Import a LUT file (.cube or .3dl)"
+            className="mt-2 flex h-28 w-full flex-col items-center justify-center gap-2 rounded-lg bg-[#3D3D3D] text-[#A8A8A8] hover:bg-[#454545] hover:text-[#F2F2F2]"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00D9D9] text-xl font-bold text-[#062A2A]">+</span>
+            <span className="text-xs font-semibold">Import</span>
+            <span className="text-[11px]">Supports .cube/.3dl</span>
+          </button>
+          {lutError && <p className="mt-2 text-[11px] text-red-400">{lutError}</p>}
           <div className="mt-2 grid grid-cols-2 gap-2">
             {BUILTIN_LUTS.map((lut) => {
               const thumb = lutThumbnail(lut);
@@ -172,11 +221,6 @@ export default function AdjustmentPanel() {
               <span className="w-10 text-right font-mono">{clip.lut.name} · {Math.round(clip.lut.intensity * 100)}%</span>
             </label>
           )}
-          <label className="mt-3 block text-xs">
-            <span className="text-zinc-400">Import .cube file</span>
-            <input type="file" accept=".cube" onChange={(e) => void onImportLut(e.target.files?.[0])} className="mt-1 block w-full text-[11px] text-zinc-400" />
-          </label>
-          {lutError && <p className="text-[11px] text-red-400">{lutError}</p>}
           {!clip && <p className="mt-2 text-[11px] text-zinc-500">Select a clip on the timeline to apply a LUT.</p>}
         </>
       )}

@@ -1,27 +1,35 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { formatDate } from '../lib/i18n';
+import { getAppVersion } from '../lib/updater';
+import { AI_CLIPS, withBase } from '../lib/aiLibrary';
 import type { VidoraProject } from '../schema/project';
 import TemplatesPage from './home/TemplatesPage';
-import TemplateThumb from './TemplateThumb';
-import { searchTemplates } from '../lib/templates';
 import LibraryPage from './home/LibraryPage';
 import SpacesPage from './home/SpacesPage';
-import AIStudios, { type AIStudioView } from './home/AIStudios';
+import AIStudios, {
+  FloatingPromptBar,
+  SHOWROOM_DRAMA,
+  SHOWROOM_SHORT,
+  ShowroomRow,
+  type AIStudioView,
+} from './home/AIStudios';
+import MoreToolsPage, { type MoreToolsTarget } from './home/MoreToolsPage';
 import { InviteDialog, NoteDialog, ScriptDialog, TermsDialog, UpdatesDialog } from './home/HomeDialogs';
 
 /**
- * Dashboard / home (CapCut desktop shot 08, v1.0.12 BUG-CF-075).
- * Left sidebar stays dark; the home content is LIGHT (white bg, black
- * text) like CapCut #08: "My projects" with a "Create new project"
- * dashed card first, then a "Vidora Showroom" carousel of our own
- * templates (title + author, click to open in the editor). The dark
- * marketing page (teal "Create project" banner, 6 AI tool cards,
- * "AI-powered creative suite" gradient cards) is gone — the AI tools
- * stay reachable from the sidebar ("Create with AI"). Templates /
- * Library / Spaces are sidebar views. First run shows the Terms dialog,
- * then the Updates notice. No auth, no tour, no theme toggle (removed —
- * see diff Y).
+ * Dashboard / home (CapCut v13/v14, Dec 3 2026 — v1.0.14 BUG-CF-077…093).
+ * Home is ONE scrollable page (v13 = steady state, #08 = same page
+ * scrolled down): a DARK top section first — full-width teal
+ * "+ Create project" banner, the 5-tile AI tools row, the
+ * "AI-powered creative suite" carousel — then the LIGHT My projects +
+ * Vidora Showroom sections below it on scroll. (v1.0.12 rebuilt Home
+ * all-light; that was wrong — the dark top is restored here.)
+ * Left sidebar stays dark. Templates / Library / Spaces / More tools
+ * are sidebar views; the AI studios live under "Create with AI".
+ * First run shows the Terms dialog, then the Updates popup (bottom-
+ * right, non-modal), then the one-time onboarding splash. No auth, no
+ * tour, no theme toggle.
  */
 
 type DashboardView =
@@ -29,18 +37,22 @@ type DashboardView =
   | 'templates'
   | 'library'
   | 'spaces'
+  | 'more-tools'
   | 'video-studio'
   | 'design-studio'
-  | 'marketing';
-
-type ProjectFilter = 'All' | 'Video' | 'Image' | 'Effects';
+  | 'marketing'
+  | 'create-ai';
 
 const TEAL = '#00D9D9';
 
-const STUDIO_INITIAL: Record<Exclude<DashboardView, 'home' | 'templates' | 'library' | 'spaces'>, AIStudioView> = {
+const STUDIO_INITIAL: Record<
+  Exclude<DashboardView, 'home' | 'templates' | 'library' | 'spaces' | 'more-tools'>,
+  AIStudioView
+> = {
   'design-studio': 'design',
   marketing: 'marketing',
   'video-studio': 'video',
+  'create-ai': 'create',
 };
 
 const CARD_GRADIENTS = [
@@ -70,6 +82,8 @@ function formatClock(totalSeconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2';
+
 export default function Dashboard({
   updateAvailable,
   onShowUpdates,
@@ -91,17 +105,74 @@ export default function Dashboard({
   const [note, setNote] = useState<{ body: string; title: string } | null>(null);
   const [showInvite, setShowInvite] = useState(false);
   const [showScript, setShowScript] = useState(false);
-  const [projectFilter, setProjectFilter] = useState<ProjectFilter>('All');
-  const [gridView, setGridView] = useState(true);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [pendingDelete, setPendingDelete] = useState<VidoraProject | null>(null);
+  // v1.0.14 (BUG-CF-080/082): which Create tab the next AIStudio visit
+  // lands on, the prompt the Home prompt bar prefilled, and a nonce so
+  // re-entering Create remounts with the new tab/prompt.
+  const [aiCreateTab, setAiCreateTab] = useState('agent');
+  const [pendingPrompt, setPendingPrompt] = useState('');
+  const [aiNavNonce, setAiNavNonce] = useState(0);
+  // v1.0.14 (BUG-CF-087): rotating bottom-sidebar promo slot.
+  const [promoIndex, setPromoIndex] = useState(0);
+  useEffect(() => {
+    // v1.0.14 (BUG-CF-165): three cards now rotate (Video Studio /
+    // Vidora Voice / Marketing Studio).
+    const t = window.setInterval(() => setPromoIndex((i) => (i + 1) % 3), 6000);
+    return () => window.clearInterval(t);
+  }, []);
+  // v1.0.14 (BUG-CF-166): brief app-level loading screen on navigation
+  // (CapCut shows "Loading... N%" while a page loads). The percentage
+  // climbs in the effect body only — never inside a state updater
+  // (StrictMode double-invokes updaters).
+  const [loadingPct, setLoadingPct] = useState<number | null>(null);
+  const loadingTimer = useRef<number | null>(null);
+  useEffect(() => {
+    let pct = 0;
+    setLoadingPct(0);
+    const id = window.setInterval(() => {
+      pct += 9;
+      if (pct >= 100) {
+        window.clearInterval(id);
+        setLoadingPct(100);
+        if (loadingTimer.current !== null) window.clearTimeout(loadingTimer.current);
+        loadingTimer.current = window.setTimeout(() => setLoadingPct(null), 120);
+      } else {
+        setLoadingPct(pct);
+      }
+    }, 60);
+    return () => {
+      window.clearInterval(id);
+      if (loadingTimer.current !== null) window.clearTimeout(loadingTimer.current);
+    };
+  }, [view]);
+  // v1.0.14 (BUG-CF-089): Home top-bar version, from the updater bridge
+  // (never hardcoded) — the web build falls back to the bundled version.
+  const [appVersion, setAppVersion] = useState('');
+  useEffect(() => {
+    let alive = true;
+    getAppVersion().then((v) => {
+      if (alive) setAppVersion(v);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  // v1.0.14 (BUG-CF-091): first-run onboarding splash, shown once.
+  const [splashSeen, setSplashSeen] = useState(() => {
+    try {
+      return localStorage.getItem('vidora.onboarding.v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const suiteRef = useRef<HTMLDivElement>(null);
 
   const projects = useProjectStore((s) => s.projects);
   const openProject = useProjectStore((s) => s.openProject);
   const createProject = useProjectStore((s) => s.createProject);
-  const useTemplate = useProjectStore((s) => s.useTemplate);
   const renameProject = useProjectStore((s) => s.renameProject);
   const duplicateProject = useProjectStore((s) => s.duplicateProject);
   const deleteProject = useProjectStore((s) => s.deleteProject);
@@ -114,13 +185,33 @@ export default function Dashboard({
     () => [...projects].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()),
     [projects],
   );
-  const showroomTemplates = useMemo(() => searchTemplates('').slice(0, 8), []);
-  const shownProjects = useMemo(() => {
-    if (projectFilter === 'All') return sorted;
-    if (projectFilter === 'Video') return sorted.filter((p) => p.tracks.some((t) => t.clips.some((c) => c.type === 'video')));
-    if (projectFilter === 'Image') return sorted.filter((p) => p.tracks.some((t) => t.clips.some((c) => c.type === 'image')));
-    return sorted.filter((p) => p.tracks.some((t) => t.clips.some((c) => c.effects.length > 0)));
-  }, [sorted, projectFilter]);
+  const showroomPosters = useMemo(() => AI_CLIPS.slice(0, 12).map((c) => withBase(c.poster)), []);
+
+  const openCreate = (tab: string, prompt?: string) => {
+    setAiCreateTab(tab);
+    setPendingPrompt(prompt ?? '');
+    setAiNavNonce((n) => n + 1);
+    setView('create-ai');
+  };
+
+  // v1.0.14 (BUG-CF-167): the studio sidebar items must RESET the studio
+  // when clicked while already there. AIStudios keeps its own view state,
+  // so a plain setView(id) is a no-op and the user stays stuck on a
+  // sub-view — Marketing Studio has no left rail, so from there the
+  // sidebar "Create with AI" did nothing at all. Bumping aiNavNonce
+  // remounts AIStudios at its initial view (the key already includes it).
+  const openStudio = (id: DashboardView) => {
+    if (id === 'create-ai') { openCreate('agent'); return; }
+    setAiNavNonce((n) => n + 1);
+    setView(id);
+  };
+
+  const openMoreToolsTarget = (target: MoreToolsTarget) => {
+    if (target === 'video-studio' || target === 'design-studio' || target === 'marketing') setView(target);
+    else if (target === 'create-video') openCreate('video');
+    else if (target === 'create-audio') openCreate('audio');
+    else openCreate('agent');
+  };
 
   const agreeTerms = () => {
     try {
@@ -143,13 +234,27 @@ export default function Dashboard({
     }
     setShowUpdates(false);
   };
+  const dismissSplash = () => {
+    try {
+      localStorage.setItem('vidora.onboarding.v1', '1');
+    } catch {
+      /* session-only */
+    }
+    setSplashSeen(true);
+  };
+  const showSplash = !splashSeen && termsState === 'done' && !showUpdates;
 
-  const navItem = (id: DashboardView, label: string, icon: string) => (
+  const notAvailableNote = (title: string) => ({
+    body: `${title} isn’t available in this build yet. Your projects stay on this computer — nothing is uploaded.`,
+    title,
+  });
+
+  const navItem = (id: DashboardView, label: string, icon: string, onClick?: () => void) => (
     <button
       key={id}
       type="button"
-      onClick={() => setView(id)}
-      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] ${
+      onClick={() => (onClick ? onClick() : setView(id))}
+      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] ${FOCUS_RING} ${
         view === id ? 'bg-[#242424] font-medium text-[#F2F2F2]' : 'text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2]'
       }`}
     >
@@ -158,7 +263,86 @@ export default function Dashboard({
     </button>
   );
 
-  const isStudioView = view === 'video-studio' || view === 'design-studio' || view === 'marketing';
+  // v1.0.14 (BUG-CF-079/080): the five v13 AI tiles, in CapCut's order.
+  // AI image's orange pill carries an ORIGINAL label ("Vidora Image"),
+  // never CapCut's model name. Extend / Enhance / AI remove have no
+  // engine in this build, so they open the honest NoteDialog stand-in.
+  const aiTiles: { badge?: string; icon: string; onClick: () => void; sub: string; title: string }[] = [
+    {
+      badge: 'Vidora Image',
+      icon: '🖼',
+      onClick: () => openCreate('image'),
+      sub: 'Turn ideas into imagery',
+      title: 'AI image',
+    },
+    {
+      icon: '↔',
+      onClick: () => setNote(notAvailableNote('Extend video')),
+      sub: 'Seamlessly extend any clip',
+      title: 'Extend video',
+    },
+    {
+      icon: '✎',
+      onClick: () => setShowScript(true),
+      sub: 'Edit clips by describing it',
+      title: 'AI edit',
+    },
+    {
+      icon: '✧',
+      onClick: () => setNote(notAvailableNote('Enhance quality')),
+      sub: 'Get sharper results instantly',
+      title: 'Enhance quality',
+    },
+    {
+      icon: '⌫',
+      onClick: () => setNote(notAvailableNote('AI remove')),
+      sub: 'Remove anything unwanted',
+      title: 'AI remove',
+    },
+  ];
+
+  // v1.0.14 (BUG-CF-081/082): "AI-powered creative suite" carousel.
+  // Original art only (gradients + icons); the 4th card is partially
+  // cut off at the viewport edge and ">" scrolls the row.
+  const suiteCards: { grad: string; icon: string; onClick: () => void; sub: string; title: string }[] = [
+    {
+      grad: 'linear-gradient(135deg,#0E7490,#164E63)',
+      icon: '▶',
+      onClick: () => setView('video-studio'),
+      sub: 'Create sounds, voiceovers, dubbing, and more',
+      title: 'Video Studio',
+    },
+    {
+      grad: 'linear-gradient(135deg,#7C3AED,#312E81)',
+      icon: '🖼',
+      onClick: () => setView('design-studio'),
+      sub: 'Bring your imagination to life in the easiest way',
+      title: 'Design Studio',
+    },
+    {
+      grad: 'linear-gradient(135deg,#DB2777,#4C1D95)',
+      icon: '📣',
+      onClick: () => setView('marketing'),
+      sub: 'Create winning ads, scale fast with variants',
+      title: 'AI ad maker',
+    },
+    {
+      grad: 'linear-gradient(135deg,#059669,#134E4A)',
+      icon: '✂',
+      onClick: () => openCreate('video'),
+      sub: 'Turn a long video into short clips',
+      title: 'Long video to shorts…',
+    },
+    {
+      grad: 'linear-gradient(135deg,#EA580C,#7C2D12)',
+      icon: '🔊',
+      onClick: () => openCreate('audio'),
+      sub: 'Turn text into natural speech',
+      title: 'Text to speech',
+    },
+  ];
+
+  const isStudioView = view === 'video-studio' || view === 'design-studio' || view === 'marketing' || view === 'create-ai';
 
   if (termsState === 'declined') {
     return (
@@ -182,10 +366,16 @@ export default function Dashboard({
   }
 
   const studio =
-    view === 'video-studio' || view === 'design-studio' || view === 'marketing' ? STUDIO_INITIAL[view] : null;
+    view === 'video-studio' || view === 'design-studio' || view === 'marketing' || view === 'create-ai'
+      ? STUDIO_INITIAL[view]
+      : null;
+
+  const updateTooltip = updateAvailable
+    ? `Update available: v${updateAvailable}\nYour current version: ${appVersion}`
+    : `You're up to date\nYour current version: ${appVersion}`;
 
   return (
-    <div className="flex min-h-screen bg-[#0A0A0A] text-[#F2F2F2]">
+    <div className="flex h-screen overflow-hidden bg-[#0A0A0A] text-[#F2F2F2]">
       {/* ---- Left sidebar: v1.0.7 (BUG-CF-042, auto-fit) fluid —
           clamp(232px,22vw,290px): exactly 290px at 1920, 232px at 1024. ---- */}
       <aside className="flex w-[clamp(232px,22vw,290px)] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[#2E2E2E] bg-[#141414] px-3 py-4">
@@ -205,7 +395,7 @@ export default function Dashboard({
                 title: 'Sign in',
               })
             }
-            className="flex w-full items-center gap-3 text-left"
+            className={`flex w-full items-center gap-3 text-left ${FOCUS_RING} rounded-lg`}
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2E2E2E] text-lg text-[#A8A8A8]">
               ○
@@ -220,7 +410,7 @@ export default function Dashboard({
                 title: 'Vidora Pro',
               })
             }
-            className="mt-3 w-full rounded-lg py-2 text-sm font-semibold text-[#062A2A]"
+            className={`mt-3 w-full rounded-lg py-2 text-sm font-semibold text-[#062A2A] ${FOCUS_RING}`}
             style={{ background: 'linear-gradient(90deg,#F9A8D4 0%,#67E8F9 100%)' }}
           >
             Join Pro
@@ -234,13 +424,20 @@ export default function Dashboard({
 
         <div className="mx-2 my-3 h-px bg-[#2E2E2E]" />
         <p className="px-3 pb-1 text-xs text-[#6E6E6E]">Create with AI</p>
-        {navItem('video-studio', 'Video Studio', '▶')}
-        {navItem('design-studio', 'Design Studio', '✦')}
+        {navItem('video-studio', 'Video Studio', '▶', () => openStudio('video-studio'))}
+        {navItem('design-studio', 'Design Studio', '✦', () => openStudio('design-studio'))}
         <button
           type="button"
-          onClick={() => setMoreToolsOpen((v) => !v)}
+          onClick={() => {
+            // v1.0.14 (BUG-CF-092): the header opens the More tools page;
+            // the chevron still expands/collapses the children.
+            setView('more-tools');
+            setMoreToolsOpen((v) => !v);
+          }}
           aria-expanded={moreToolsOpen}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2]"
+          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2] ${FOCUS_RING} ${
+            view === 'more-tools' ? 'bg-[#242424] font-medium text-[#F2F2F2]' : ''
+          }`}
         >
           <span className="w-5 text-center text-base">⊞</span>
           More tools
@@ -248,8 +445,12 @@ export default function Dashboard({
         </button>
         {moreToolsOpen && (
           <div className="ml-5 border-l border-[#2E2E2E] pl-2">
-            {navItem('video-studio', 'Create with AI', '✦')}
-            {navItem('marketing', 'Marketing tools', '◈')}
+            {/* v1.0.14 (BUG-CF-083): "Create with AI" had its own view —
+                it reused 'video-studio', so both items highlighted and it
+                opened Video Studio. It now opens Create ("Create anything
+                you imagine"). */}
+            {navItem('create-ai', 'Create with AI', '✦', () => openStudio('create-ai'))}
+            {navItem('marketing', 'Marketing tools', '◈', () => openStudio('marketing'))}
           </div>
         )}
 
@@ -264,7 +465,7 @@ export default function Dashboard({
             onClick={onShowUpdates}
             data-testid="update-available-pill"
             title={`Update v${updateAvailable} is ready — click to install`}
-            className="flex w-full items-center gap-3 rounded-lg bg-[#00D9D9] px-3 py-2.5 text-left text-[15px] font-semibold text-[#062A2A] hover:opacity-90"
+            className={`flex w-full items-center gap-3 rounded-lg bg-[#00D9D9] px-3 py-2.5 text-left text-[15px] font-semibold text-[#062A2A] hover:opacity-90 ${FOCUS_RING}`}
           >
             <span className="w-5 text-center text-base">↓</span>
             Update available
@@ -274,31 +475,70 @@ export default function Dashboard({
         <button
           type="button"
           onClick={() => setShowInvite(true)}
-          className="mt-3 flex w-full items-center gap-3 rounded-lg border border-[#2E2E2E] px-3 py-2.5 text-left text-[15px] text-[#F2F2F2] hover:bg-[#1E1E1E]"
+          className={`mt-3 flex w-full items-center gap-3 rounded-lg border border-[#2E2E2E] px-3 py-2.5 text-left text-[15px] text-[#F2F2F2] hover:bg-[#1E1E1E] ${FOCUS_RING}`}
         >
           <span className="w-5 text-center text-base">➤</span>
           Invite friends
           <span className="ml-auto rounded bg-[#FACC15] px-1.5 py-0.5 text-[10px] font-bold text-[#422006]">New</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setView('video-studio')}
-          className="mt-auto block rounded-xl p-4 text-left"
-          style={{ background: 'linear-gradient(160deg,#0E7490 0%,#083344 100%)' }}
-        >
-          <span className="block text-base font-bold" style={{ color: '#00D9D9' }}>
-            Try Video Studio
-          </span>
-          <span className="mt-0.5 block text-sm" style={{ color: '#00D9D9' }}>
-            Generate 4K videos
-          </span>
-        </button>
+        {/* v1.0.14 (BUG-CF-087): rotating promo slot (thumbnail + text
+            card), not a bare button. Card 1 is the #08 "Try Video
+            Studio" slot; card 2 is an original "Seed Audio"-equivalent
+            ("Vidora Voice"). Rotates every 6 s. */}
+        <div className="mt-auto pt-3">
+          {promoIndex === 0 ? (
+            <button
+              type="button"
+              onClick={() => setView('video-studio')}
+              className={`block w-full rounded-xl p-4 text-left ${FOCUS_RING}`}
+              style={{ background: 'linear-gradient(160deg,#0E7490 0%,#083344 100%)' }}
+            >
+              <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">▶</span>
+              <span className="block text-base font-bold" style={{ color: '#00D9D9' }}>
+                Try Video Studio
+              </span>
+              <span className="mt-0.5 block text-sm" style={{ color: '#00D9D9' }}>
+                Generate 4K videos
+              </span>
+            </button>
+          ) : promoIndex === 1 ? (
+            <button
+              type="button"
+              onClick={() => openCreate('audio')}
+              className={`block w-full rounded-xl p-4 text-left ${FOCUS_RING}`}
+              style={{ background: 'linear-gradient(160deg,#6D28D9 0%,#2E1065 100%)' }}
+            >
+              <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">♪</span>
+              <span className="block text-base font-bold text-violet-200">Try Vidora Voice</span>
+              <span className="mt-0.5 block text-sm text-violet-200">New voices. More tones.</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setView('marketing')}
+              className={`block w-full rounded-xl p-4 text-left ${FOCUS_RING}`}
+              style={{ background: 'linear-gradient(160deg,#B45309 0%,#451A03 100%)' }}
+            >
+              <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">◈</span>
+              <span className="block text-base font-bold text-amber-200">Try Marketing Studio</span>
+              <span className="mt-0.5 block text-sm text-amber-200">Create ads that sell</span>
+            </button>
+          )}
+        </div>
       </aside>
 
       {/* ---- Main content: v1.0.7 (BUG-CF-042) padding is px-4 below xl, px-8 at 1280+ (exactly as before at 1920). ---- */}
-      <main className={isStudioView ? 'min-w-0 flex-1 overflow-hidden' : view === 'home' ? 'min-w-0 flex-1 overflow-y-auto bg-white px-4 py-6 text-[#111111] xl:px-8' : 'min-w-0 flex-1 overflow-y-auto px-4 py-6 xl:px-8'}>
-        {recoveredNotice && (
+      <main
+        className={
+          isStudioView
+            ? 'min-w-0 flex-1 overflow-hidden'
+            : view === 'home'
+              ? 'min-w-0 flex-1 overflow-y-auto bg-[#141414] text-[#F2F2F2]'
+              : 'min-w-0 flex-1 overflow-y-auto px-4 py-6 xl:px-8'
+        }
+      >
+        {view !== 'home' && !isStudioView && recoveredNotice && (
           <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#00D9D9]/50 bg-[#00D9D9]/10 px-4 py-3 text-sm" role="status">
             <span>{recoveredNotice}</span>
             <button type="button" onClick={dismissRecovery} className="rounded-md border border-[#2E2E2E] px-2 py-1 text-xs">
@@ -306,61 +546,146 @@ export default function Dashboard({
             </button>
           </div>
         )}
-
         {view === 'home' && (
           <>
-            <div className="mt-10 flex flex-wrap items-center gap-2">
-              <h2 className="mr-2 text-xl font-bold">My projects</h2>
-              {(['All', 'Video', 'Image', 'Effects'] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setProjectFilter(f)}
-                  className={`rounded-full px-3.5 py-1.5 text-sm ${
-                    projectFilter === f
-                      ? 'border border-[#00D9D9] text-[#111111]'
-                      : 'bg-[#F2F2F2] text-[#666666] hover:text-[#111111]'
-                  }`}
-                >
-                  {f}
-                </button>
-              ))}
+            {/* v1.0.14 (BUG-CF-089): Home top bar — update icon (hover
+                tooltip from getAppVersion(), never hardcoded) + window
+                controls. Sticky, so it stays put while Home scrolls. */}
+            <div className="sticky top-0 z-30 flex h-11 items-center justify-between border-b border-[#2E2E2E] bg-[#141414] px-4 xl:px-8">
               <button
                 type="button"
-                onClick={() => setGridView((v) => !v)}
-                className="ml-auto rounded-lg bg-[#F2F2F2] px-3 py-1.5 text-sm text-[#666666] hover:text-[#111111]"
-                aria-label={gridView ? 'Switch to list view' : 'Switch to grid view'}
+                aria-label="Check for updates"
+                title={updateTooltip}
+                onClick={() => {
+                  if (updateAvailable && onShowUpdates) onShowUpdates();
+                  else
+                    setNote({
+                      body: `You're up to date. Your current version: ${appVersion}.`,
+                      title: 'Software updates',
+                    });
+                }}
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-lg text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2] ${FOCUS_RING}`}
               >
-                {gridView ? '▦ Grid' : '☰ List'}
+                ↻
               </button>
-            </div>
-
-            {pendingDelete && (
-              <div className="mt-4 flex items-center gap-3 rounded-lg border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm" role="alert">
-                <span>
-                  Delete &ldquo;{pendingDelete.name}&rdquo;? This can&rsquo;t be undone.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    deleteProject(pendingDelete.id);
-                    setPendingDelete(null);
-                  }}
-                  className="ml-auto rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white"
-                >
-                  Delete
+              <div className="flex items-center gap-1 text-lg text-[#A8A8A8]">
+                <button type="button" aria-label="Minimise" title="Minimise" className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#242424] hover:text-[#F2F2F2]">
+                  –
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setPendingDelete(null)}
-                  className="rounded-lg border border-[#2E2E2E] px-3 py-1.5 text-xs"
-                >
-                  Cancel
+                <button type="button" aria-label="Maximise" title="Maximise" className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#242424] hover:text-[#F2F2F2]">
+                  ▢
+                </button>
+                <button type="button" aria-label="Close" title="Close" className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#242424] hover:text-[#F2F2F2]">
+                  ✕
                 </button>
               </div>
-            )}
+            </div>
 
-            {gridView ? (
+            {/* ---- Dark top: banner + AI tiles + creative suite ---- */}
+            <div className="px-4 pt-4 pb-8 xl:px-8">
+              {recoveredNotice && (
+                <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#00D9D9]/50 bg-[#00D9D9]/10 px-4 py-3 text-sm" role="status">
+                  <span>{recoveredNotice}</span>
+                  <button type="button" onClick={dismissRecovery} className="rounded-md border border-[#2E2E2E] px-2 py-1 text-xs">
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
+              {/* v1.0.14 (BUG-CF-078): full-width teal-gradient banner. */}
+              <button
+                type="button"
+                onClick={() => createProject()}
+                className={`w-full rounded-2xl py-4 text-center text-lg font-bold text-[#062A2A] ${FOCUS_RING}`}
+                style={{ background: 'linear-gradient(90deg,#00D9D9 0%,#67E8F9 50%,#00D9D9 100%)' }}
+              >
+                + Create project
+              </button>
+
+              {/* v1.0.14 (BUG-CF-079/080): five AI tiles, v13 order. */}
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {aiTiles.map((t) => (
+                  <button
+                    key={t.title}
+                    type="button"
+                    onClick={t.onClick}
+                    className={`relative rounded-2xl bg-[#1E1E1E] p-4 text-left ring-1 ring-[#2E2E2E] transition hover:bg-[#242424] hover:ring-[#00D9D9] ${FOCUS_RING}`}
+                  >
+                    {t.badge && (
+                      <span className="absolute top-3 right-3 rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                        {t.badge}
+                      </span>
+                    )}
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2E2E2E] text-xl text-[#F2F2F2]">
+                      {t.icon}
+                    </span>
+                    <span className="mt-3 block text-[15px] font-bold text-white">{t.title}</span>
+                    <span className="mt-1 block min-h-10 text-[13px] leading-snug text-[#A8A8A8]">{t.sub}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* v1.0.14 (BUG-CF-081/082): creative suite carousel. */}
+              <h2 className="mt-8 text-xl font-bold">AI-powered creative suite</h2>
+              <div className="relative mt-4">
+                <div
+                  ref={suiteRef}
+                  className="flex gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  {suiteCards.map((c) => (
+                    <button
+                      key={c.title}
+                      type="button"
+                      onClick={c.onClick}
+                      className={`w-64 shrink-0 rounded-2xl p-5 text-left text-white shadow-lg transition hover:brightness-110 sm:w-72 ${FOCUS_RING}`}
+                      style={{ background: c.grad }}
+                    >
+                      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-black/25 text-2xl">{c.icon}</span>
+                      <span className="mt-4 block text-lg font-bold">{c.title}</span>
+                      <span className="mt-1 block min-h-10 text-sm leading-snug text-white/85">{c.sub}</span>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-label="Scroll creative suite"
+                  onClick={() => suiteRef.current?.scrollBy({ behavior: 'smooth', left: 320 })}
+                  className="absolute top-1/2 -right-2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-2xl text-gray-700 shadow-lg ring-1 ring-black/5 hover:bg-gray-50"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+
+            {/* ---- Light below the fold: My projects + Showroom (#08) ---- */}
+            <div className="bg-white px-4 py-6 text-[#111111] xl:px-8">
+              <h2 className="text-xl font-bold">My projects</h2>
+
+              {pendingDelete && (
+                <div className="mt-4 flex items-center gap-3 rounded-lg border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm" role="alert">
+                  <span>
+                    Delete &ldquo;{pendingDelete.name}&rdquo;? This can&rsquo;t be undone.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      deleteProject(pendingDelete.id);
+                      setPendingDelete(null);
+                    }}
+                    className="ml-auto rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white"
+                  >
+                    Delete
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingDelete(null)}
+                    className="rounded-lg border border-[#2E2E2E] px-3 py-1.5 text-xs"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+
               <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
                 <button
                   type="button"
@@ -370,7 +695,7 @@ export default function Dashboard({
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111111] text-xl text-white">+</span>
                   <span className="text-sm font-medium">Create new project</span>
                 </button>
-                {shownProjects.map((p) => (
+                {sorted.map((p) => (
                   <article key={p.id} className="relative">
                     <button
                       type="button"
@@ -468,68 +793,19 @@ export default function Dashboard({
                   </article>
                 ))}
               </div>
-            ) : (
-              <ul className="mt-4 space-y-2">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => createProject()}
-                    className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-[#BDBDBD] p-3 text-left text-[#111111] hover:border-[#00D9D9]"
-                  >
-                    <span className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg bg-[#111111] text-xl text-white">+</span>
-                    <span className="text-sm font-medium">Create new project</span>
-                  </button>
-                </li>
-                {shownProjects.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 rounded-xl border border-[#E5E5E5] bg-white p-3">
-                    <button type="button" onClick={() => openProject(p)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                      <span
-                        className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg text-lg font-bold text-white/80"
-                        style={{ background: gradientFor(p.id) }}
-                      >
-                        {p.name.charAt(0).toUpperCase()}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium">{p.name}</span>
-                        <span className="block text-xs text-[#6E6E6E]">
-                          {p.aspectRatio} · {p.fps} fps · {projectClips(p)} clips · updated {formatDate('en', new Date(p.updatedAt))}
-                        </span>
-                      </span>
-                    </button>
-                    <span className="flex shrink-0 gap-1">
-                      <button type="button" onClick={() => { setRenamingId(p.id); setRenameValue(p.name); }} className="rounded-md border border-[#D4D4D4] px-2 py-1 text-xs hover:bg-[#F2F2F2]">
-                        Rename
-                      </button>
-                      <button type="button" onClick={() => duplicateProject(p.id)} className="rounded-md border border-[#D4D4D4] px-2 py-1 text-xs hover:bg-[#F2F2F2]">
-                        Duplicate
-                      </button>
-                      <button type="button" onClick={() => setPendingDelete(p)} className="rounded-md border border-[#D4D4D4] px-2 py-1 text-xs text-red-500 hover:bg-[#F2F2F2]">
-                        Delete
-                      </button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
 
-            <h2 className="mt-10 text-xl font-bold">Vidora Showroom</h2>
-            <p className="mt-1 text-sm text-[#6E6E6E]">Original Vidora templates — open one to start editing.</p>
-            <div className="mt-4 flex gap-4 overflow-x-auto pb-2">
-              {showroomTemplates.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => useTemplate(t.id)}
-                  className="w-40 shrink-0 text-left"
-                  aria-label={`Open template ${t.name}`}
-                >
-                  <span className="relative block aspect-[9/16] w-full overflow-hidden rounded-xl">
-                    <TemplateThumb def={t} className="absolute inset-0" />
-                  </span>
-                  <span className="mt-2 block truncate text-sm font-medium">{t.name}</span>
-                  <span className="block text-xs text-[#6E6E6E]">Vidora</span>
-                </button>
-              ))}
+              {/* v1.0.14 (BUG-CF-086): Showroom as TWO rows (Short films +
+                  AI drama), 16:9 cards, creator under title, clip-count
+                  badge, ">" chevron — reusing AIStudios' ShowroomRow —
+                  plus the floating prompt bar. */}
+              <h2 className="mt-10 text-xl font-bold">Vidora Showroom</h2>
+              <p className="mt-1 text-sm text-[#6E6E6E]">Original Vidora templates — open one to start editing.</p>
+              <ShowroomRow heading="Short films" items={SHOWROOM_SHORT} posters={showroomPosters} />
+              <ShowroomRow heading="AI drama" items={SHOWROOM_DRAMA} posters={showroomPosters.slice(4)} />
+              <FloatingPromptBar
+                placeholder="Describe a video to create…"
+                onGenerate={(prompt) => openCreate('video', prompt)}
+              />
             </div>
           </>
         )}
@@ -546,9 +822,17 @@ export default function Dashboard({
             }
           />
         )}
+        {view === 'more-tools' && (
+          <MoreToolsPage onOpen={openMoreToolsTarget} onNote={(title, body) => setNote({ body, title })} />
+        )}
         {studio && (
           <div className="h-screen">
-            <AIStudios key={view} initialView={studio} />
+            <AIStudios
+              key={`${view}:${aiCreateTab}:${aiNavNonce}`}
+              initialView={studio}
+              initialTab={aiCreateTab}
+              initialPrompt={pendingPrompt}
+            />
           </div>
         )}
       </main>
@@ -564,6 +848,41 @@ export default function Dashboard({
           }}
         />
       )}
+      {/* v1.0.14 (BUG-CF-091): first-run onboarding splash (v14
+          frame_001), once only — dimmed Home behind, big teal
+          "New project" banner, centred teal text, "Close" pill
+          top-left. The Terms dialog stays separate. */}
+      {showSplash && (
+        <div
+          role="dialog"
+          aria-label="Welcome to Vidora"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 px-6"
+        >
+          <button
+            type="button"
+            onClick={dismissSplash}
+            className="absolute top-4 left-4 rounded-full border border-[#3A3A3A] bg-[#242424] px-5 py-2 text-sm font-medium text-[#F2F2F2] hover:bg-[#2E2E2E]"
+          >
+            Close
+          </button>
+          <div className="w-full max-w-2xl text-center">
+            <p className="text-2xl leading-snug font-semibold" style={{ color: TEAL }}>
+              Get started with our professional and AI-powered video editor
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                dismissSplash();
+                createProject();
+              }}
+              className="mt-8 w-full rounded-2xl py-5 text-xl font-bold text-[#062A2A]"
+              style={{ background: 'linear-gradient(90deg,#00D9D9 0%,#67E8F9 50%,#00D9D9 100%)' }}
+            >
+              New project
+            </button>
+          </div>
+        </div>
+      )}
       {note && <NoteDialog title={note.title} body={note.body} onClose={() => setNote(null)} />}
       {showInvite && <InviteDialog onClose={() => setShowInvite(false)} />}
       {showScript && (
@@ -574,6 +893,33 @@ export default function Dashboard({
             buildScriptProject('Untitled Project', lines.map((line) => ({ duration: 3, imageDataUrl: null, line })), false);
           }}
         />
+      )}
+      {/* v1.0.14 (BUG-CF-166, CF-173): app-level loading screen on navigation.
+          The sidebar stays visible (left offset = sidebar width); the
+          overlay sits below the first-run splash (z-40) and modals.
+          CF-173 (CapCut v17 f016): the overlay matches the destination —
+          CapCut shows a WHITE loading screen for its light pages (Video
+          Studio) and dark for its dark AI pages. Vidora's light
+          Dashboard views are Video Studio and Design Studio (Inspiration
+          is reached inside the studio shell, where the view stays
+          video-studio, so it is light too). */}
+      {loadingPct !== null && (
+        <div
+          className={`fixed inset-y-0 right-0 z-30 flex flex-col items-center justify-center gap-4 ${
+            view === 'video-studio' || view === 'design-studio' ? 'bg-[#F5F7F8]' : 'bg-[#0A0A0A]'
+          }`}
+          style={{ left: 'clamp(232px, 22vw, 290px)' }}
+          aria-hidden="true"
+        >
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="h-16 w-16" />
+          <span
+            className={`text-sm ${
+              view === 'video-studio' || view === 'design-studio' ? 'text-[#6E6E6E]' : 'text-[#A8A8A8]'
+            }`}
+          >
+            Loading... {loadingPct}%
+          </span>
+        </div>
       )}
     </div>
   );

@@ -1,38 +1,64 @@
 import { useMemo, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { findClip } from '../lib/timeline';
-import { searchStickers, SHAPE_DEFS, shapeSvg } from '../lib/stickers';
+import { GIPHY_GIFS, searchStickers } from '../lib/stickers';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
-import { LOOP_ANIMATION_LABELS } from '../lib/text';
-import type { LoopAnimationKind } from '../schema/project';
-import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /**
- * Stickers panel (Phase 3, SPEC H — H-STICKER, H-SHAPE, H-DRAW).
- * CapCut-fix (2026-11-25, H1/H2): sub-nav Yours (Favorites) +
- * Stickers (Trending, Sale, Classic, NEW, Animal Meme, Squad, Shapes).
- * "Sale" is the original name in CapCut's "Black Friday" slot and
- * "Squad" is the original name in the "Free Fire" slot (a game brand —
- * never used). All sticker artwork is ORIGINAL procedural SVG
- * (src/lib/stickers.ts). 2-col dark cards (D3) with a ◆ badge on
- * featured items and a download icon that saves the sticker SVG.
+ * Stickers panel (Phase 3, SPEC H — H-STICKER, H-SHAPE).
+ * CapCut-fix (2026-11-25, H1/H2; v1.0.14, BUG-CF-105–107): sub-nav
+ * Yours (Favorites) + Stickers (Trending, Black Friday, Christmas,
+ * Vision Board ◆ Pro, Classic, NEW, Plog, Cyber, Stylish, Food,
+ * Pumpkin Spice ◆ Pro, Shapes) + GIPHY ^ (GIFs, Stickers).
+ * All sticker artwork is ORIGINAL procedural SVG (src/lib/stickers.ts).
+ * 2-col dark cards (D3) with a purple ◆ Pro diamond top-left on
+ * Pro-category tiles and a download icon that saves the sticker SVG.
+ * Tiles are full-bleed artwork filling the tile (CF-107) — no small
+ * centred icon. There is no result cap: the grid scrolls (the old
+ * 64-result cap and "Showing 64 of N" note are gone).
+ *
+ * GIPHY (CF-105): when GIFs / Stickers under GIPHY is active, a
+ * second search box ("Search GIPHY") sits at the top of the content
+ * area. GIF tiles are Vidora's own AI-library posters (original
+ * stills); clicking one adds it to the media library. GIPHY Sticker
+ * tiles are cut-outs from the procedural catalog.
+ *
+ * The old Shapes picker, Draw section and Motion section below the
+ * grid are removed (CF-107) — Shapes stays as a nav item only, and
+ * shape/motion editing lives where the selected clip is inspected.
+ * "Sale" is renamed "Black Friday" and "Animal Meme" / "Squad" are
+ * removed (CF-106, no frame counterpart in v15).
  */
-export const STICKER_NAV = ['Trending', 'Sale', 'Classic', 'NEW', 'Animal Meme', 'Squad', 'Shapes'] as const;
+export const STICKER_NAV = ['Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes'] as const;
+
+/** v1.0.14 (BUG-CF-096): Pro-badged nav items — badge is display-only,
+ *  clicking shows the honest note (Vidora has no paid tier). */
+export const STICKER_PRO_NAV = new Set(['Vision Board', 'Pumpkin Spice']);
 
 function stickerNavFilter(nav: string): (s: { category: string }) => boolean {
   switch (nav) {
     case 'Trending':
       return (s) => s.category === 'Faces' || s.category === 'Badges';
-    case 'Sale':
-      return (s) => s.category === 'Celebration' || s.category === 'Badges';
+    case 'Black Friday':
+      return (s) => s.category === 'Badges' || s.category === 'Celebration';
+    case 'Christmas':
+      return (s) => s.category === 'Celebration' || s.category === 'Nature';
+    case 'Vision Board':
+      return (s) => s.category === 'Symbols' || s.category === 'Faces';
     case 'Classic':
       return (s) => s.category === 'Faces' || s.category === 'Symbols';
     case 'NEW':
       return (s) => s.category === 'Celebration' || s.category === 'Nature';
-    case 'Animal Meme':
-      return (s) => s.category === 'Nature';
-    case 'Squad':
-      return (s) => s.category === 'Arrows' || s.category === 'Speech';
+    case 'Plog':
+      return (s) => s.category === 'Nature' || s.category === 'Faces';
+    case 'Cyber':
+      return (s) => s.category === 'Symbols' || s.category === 'Arrows';
+    case 'Stylish':
+      return (s) => s.category === 'Badges' || s.category === 'Speech';
+    case 'Food':
+      return (s) => s.category === 'Nature' || s.category === 'Celebration';
+    case 'Pumpkin Spice':
+      return (s) => s.category === 'Celebration' || s.category === 'Badges';
     case 'Shapes':
       return (s) => s.category === 'Shapes';
     default:
@@ -50,23 +76,17 @@ function downloadSvg(svg: string, name: string) {
   URL.revokeObjectURL(url);
 }
 
+const GIPHY_NAV = ['giphy-gifs', 'giphy-stickers'] as const;
+
 export default function StickersPanel() {
   const addStickerClip = useProjectStore((s) => s.addStickerClip);
-  const addShapeClip = useProjectStore((s) => s.addShapeClip);
-  const updateSelectedClip = useProjectStore((s) => s.updateSelectedClip);
-  const drawMode = useProjectStore((s) => s.drawMode);
-  const setDrawMode = useProjectStore((s) => s.setDrawMode);
-  const drawColor = useProjectStore((s) => s.drawColor);
-  const setDrawColor = useProjectStore((s) => s.setDrawColor);
-  const drawWidth = useProjectStore((s) => s.drawWidth);
-  const setDrawWidth = useProjectStore((s) => s.setDrawWidth);
-  const clearDrawing = useProjectStore((s) => s.clearDrawing);
-  const project = useProjectStore((s) => s.project);
-  const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
+  const addMediaFiles = useProjectStore((s) => s.addMediaFiles);
 
   const [query, setQuery] = useState('');
+  const [giphyQuery, setGiphyQuery] = useState('');
   const [category, setCategory] = useState<string>('Trending');
-  const [shapeFill, setShapeFill] = useState('#7C3AED');
+  const [proNote, setProNote] = useState<string | null>(null);
+  const [giphyNote, setGiphyNote] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem('vidora.sticker-favorites.v1') ?? '[]') as string[];
@@ -83,151 +103,169 @@ export default function StickersPanel() {
     });
   };
 
+  const isGiphy = (GIPHY_NAV as readonly string[]).includes(category);
+  const isProCategory = STICKER_PRO_NAV.has(category);
+
+  const selectCategory = (nav: string) => {
+    setCategory(nav);
+    setProNote(STICKER_PRO_NAV.has(nav) ? PRO_NOTE : null);
+    setGiphyNote(null);
+  };
+
   const results = useMemo(() => {
     const found = searchStickers(query);
     if (query) return found;
     if (category === 'Favorites') return found.filter((s) => favorites.includes(s.id));
-    if (category === 'Trending') return found.filter(stickerNavFilter('Trending')).slice(0, 32);
-    if (category === 'NEW') return found.filter(stickerNavFilter('NEW')).slice(-32);
+    if (category === 'Trending') return found.filter(stickerNavFilter('Trending'));
+    if (category === 'NEW') return found.filter(stickerNavFilter('NEW'));
     return found.filter(stickerNavFilter(category));
   }, [query, category, favorites]);
-  const selectedClip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
-  const hasDrawing = Boolean(selectedClip?.drawing);
+
+  const giphyGifs = useMemo(() => {
+    const q = giphyQuery.trim().toLowerCase();
+    return GIPHY_GIFS.filter((g) => !q || g.name.toLowerCase().includes(q));
+  }, [giphyQuery]);
+
+  // GIPHY Stickers: cut-out style stickers from the procedural catalog.
+  const giphyStickers = useMemo(() => {
+    const q = giphyQuery.trim().toLowerCase();
+    return searchStickers('')
+      .filter((s) => s.category === 'Faces' || s.category === 'Shapes')
+      .filter((s) => !q || s.name.toLowerCase().includes(q));
+  }, [giphyQuery]);
+
+  const giphyResults = category === 'giphy-gifs' ? giphyGifs : giphyStickers;
+
+  /** A GIF tile adds its (original Vidora) poster to the media library
+   *  — drag it onto the timeline from Media afterwards. */
+  const addGifToMedia = async (src: string, name: string) => {
+    try {
+      const res = await fetch(src);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const file = new File([blob], `${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.jpg`, { type: blob.type || 'image/jpeg' });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      await addMediaFiles(dt.files);
+      setGiphyNote(`“${name}” is now in your media — drag it onto the timeline from Media.`);
+    } catch {
+      setGiphyNote(`Couldn't fetch “${name}” — try again.`);
+    }
+  };
+
+  const heading = query && !isGiphy ? `Results for "${query}"` : category === 'giphy-gifs' ? 'GIFs' : category === 'giphy-stickers' ? 'Stickers' : category;
 
   return (
     <PanelShell
       subNav={<>
         <SubNavGroup title="Yours">
-          <SubNavItem active={category === 'Favorites'} onClick={() => setCategory('Favorites')}>Favorites</SubNavItem>
+          <SubNavItem active={category === 'Favorites'} onClick={() => selectCategory('Favorites')}>Favorites</SubNavItem>
         </SubNavGroup>
-        <SubNavGroup title="Stickers">
+        <SubNavGroup title="Stickers" active={!isGiphy}>
           {STICKER_NAV.map((n) => (
-            <SubNavItem key={n} active={category === n} onClick={() => setCategory(n)}>{n}</SubNavItem>
+            <SubNavItem key={n} active={category === n} pro={STICKER_PRO_NAV.has(n)} onClick={() => selectCategory(n)}>{n}</SubNavItem>
           ))}
+        </SubNavGroup>
+        <SubNavGroup title="GIPHY" active={isGiphy}>
+          <SubNavItem active={category === 'giphy-gifs'} onClick={() => selectCategory('giphy-gifs')}>GIFs</SubNavItem>
+          <SubNavItem active={category === 'giphy-stickers'} onClick={() => selectCategory('giphy-stickers')}>Stickers</SubNavItem>
         </SubNavGroup>
       </>}
     >
-      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching stickers" />
-
-      <section className="mt-3">
-        <SectionHeading>
-          {query ? `Results for "${query}"` : category}
-        </SectionHeading>
-        <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
-          {results.slice(0, 64).map((sticker) => (
-            <div
-              key={sticker.id}
-              draggable
-              onDragStart={(e) => {
-                const payload = encodePanelDrag({ id: sticker.id, kind: 'sticker' });
-                e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
-                e.dataTransfer.setData('text/plain', payload);
-                e.dataTransfer.effectAllowed = 'copy';
-              }}
-              className="group relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 hover:border-[#00D9D9]"
-            >
-              <button
-                type="button"
-                onClick={() => addStickerClip(sticker.id)}
-                title={sticker.name}
-                aria-label={`Add sticker ${sticker.name}`}
-                className="block w-full p-2"
-              >
-                <img src={`data:image/svg+xml;utf8,${encodeURIComponent(sticker.svg)}`} alt={sticker.name} className="mx-auto h-16 w-16" draggable={false} />
-              </button>
-              <button type="button" onClick={() => addStickerClip(sticker.id)} aria-label={`Add sticker ${sticker.name}`} title={`Add ${sticker.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
-              <button type="button" onClick={() => toggleFavorite(sticker.id)} aria-pressed={favorites.includes(sticker.id)} aria-label={`Favorite ${sticker.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(sticker.id) ? 'text-[#FFD34D]' : 'text-zinc-500 opacity-0 hover:text-zinc-200 group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
-              <button type="button" onClick={() => downloadSvg(sticker.svg, sticker.name)} aria-label={`Download ${sticker.name} as SVG`} title="Download SVG" className="absolute bottom-1 right-1 rounded p-0.5 text-zinc-400 hover:text-zinc-100">⭳</button>
-            </div>
-          ))}
-        </div>
-        {results.length > 64 && <p className="mt-1 text-[11px] text-zinc-500">Showing 64 of {results.length} — refine your search to see more.</p>}
-        {results.length === 0 && <p className="mt-2 text-[11px] text-zinc-500">No stickers match. Try another word.</p>}
-      </section>
-
-      {selectedClip?.type === 'sticker' && selectedClip.sticker && (
-        <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
-          <h3 className="text-xs font-semibold text-zinc-300">Motion — “{selectedClip.name}”</h3>
-          <label className="flex items-center gap-2 text-xs">
-            Animated motion
-            <select
-              value={selectedClip.animationLoop?.kind ?? 'none'}
-              onChange={(e) => updateSelectedClip({ animationLoop: { duration: selectedClip.animationLoop?.duration ?? 2, kind: e.target.value as LoopAnimationKind } })}
-              aria-label="Sticker motion"
-              className="min-w-0 flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1"
-            >
-              <option value="none">None</option>
-              {(Object.keys(LOOP_ANIMATION_LABELS) as LoopAnimationKind[])
-                .filter((k) => k.startsWith('motion-'))
-                .map((k) => (
-                  <option key={k} value={k}>{LOOP_ANIMATION_LABELS[k]}</option>
-                ))}
-            </select>
-          </label>
-          <p className="text-[11px] leading-relaxed text-zinc-500">28 original motion presets, generated as Lottie-style JSON by <span className="font-mono">npm run build:assets</span>. The same motions are available on text clips in the Properties panel.</p>
-        </section>
+      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching follow" />
+      {proNote && (
+        <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
+          {proNote}
+        </p>
       )}
 
-      <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
-        <h3 className="text-xs font-semibold text-zinc-300">Shapes</h3>
-        <label className="flex items-center gap-2 text-xs">
-          Fill colour
-          <input type="color" value={shapeFill} onChange={(e) => setShapeFill(e.target.value)} aria-label="Shape fill colour" className="h-6 w-10 cursor-pointer rounded border border-zinc-700 bg-zinc-900" />
-          <span className="font-mono text-[11px] text-zinc-400">{shapeFill}</span>
-        </label>
-        <div className="grid grid-cols-5 gap-1.5">
-          {SHAPE_DEFS.map((shape) => (
-            <button
-              key={shape.id}
-              type="button"
-              draggable
-              onDragStart={(e) => {
-                const payload = encodePanelDrag({ fill: shapeFill, id: shape.id, kind: 'shape' });
-                e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
-                e.dataTransfer.setData('text/plain', payload);
-                e.dataTransfer.effectAllowed = 'copy';
-              }}
-              onClick={() => addShapeClip(shape.id, shapeFill)}
-              title={`${shape.name} — ${shape.description}`}
-              aria-label={`Add shape ${shape.name}`}
-              className="rounded-md border border-zinc-800 bg-zinc-900 p-1 hover:border-violet-500"
-            >
-              <img src={`data:image/svg+xml;utf8,${encodeURIComponent(shapeSvg(shape.id, shapeFill))}`} alt={shape.name} className="h-10 w-10" draggable={false} />
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
-        <h3 className="text-xs font-semibold text-zinc-300">Draw</h3>
-        <button
-          type="button"
-          onClick={() => setDrawMode(!drawMode)}
-          aria-pressed={drawMode}
-          className={`w-full rounded-md border px-2 py-1.5 text-xs ${drawMode ? 'border-violet-500 bg-[#00D9D9]/10' : 'border-zinc-700'}`}
-        >
-          {drawMode ? 'Stop drawing (click again)' : 'Draw on the preview'}
-        </button>
-        {drawMode && (
-          <>
-            <label className="flex items-center gap-2 text-xs">
-              Pen colour
-              <input type="color" value={drawColor} onChange={(e) => setDrawColor(e.target.value)} aria-label="Pen colour" className="h-6 w-10 cursor-pointer rounded border border-zinc-700 bg-zinc-900" />
-            </label>
-            <label className="flex items-center gap-2 text-xs">
-              Pen width
-              <input type="range" min={1} max={40} step={1} value={drawWidth} onChange={(e) => setDrawWidth(Number(e.target.value))} className="flex-1" aria-label="Pen width" />
-              <span className="w-8 text-right font-mono">{drawWidth}px</span>
-            </label>
-            <p className="text-[11px] leading-relaxed text-zinc-500">Drag on the preview to draw freehand strokes. They are stored on a drawing clip (5s at the playhead, or on the selected drawing clip).</p>
-          </>
-        )}
-        {hasDrawing && (
-          <button type="button" onClick={clearDrawing} className="w-full rounded-md border border-zinc-700 px-2 py-1.5 text-xs">
-            Clear drawing strokes
-          </button>
-        )}
-      </section>
+      {isGiphy ? (
+        <section className="mt-3">
+          {/* Second search box while GIPHY is active (v15). */}
+          <PanelSearch value={giphyQuery} onChange={setGiphyQuery} placeholder="Search GIPHY" showFilter={false} />
+          {giphyNote && (
+            <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
+              {giphyNote}
+            </p>
+          )}
+          <SectionHeading>{heading}</SectionHeading>
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+            {category === 'giphy-gifs'
+              ? giphyGifs.map((gif) => (
+                  <div key={gif.id} className="group relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 hover:border-[#00D9D9]">
+                    <button type="button" onClick={() => void addGifToMedia(gif.src, gif.name)} title={`${gif.name} — add to media`} aria-label={`Add ${gif.name} to media`} className="block w-full text-left">
+                      <img src={gif.src} alt={gif.name} className="aspect-square w-full object-cover" draggable={false} />
+                    </button>
+                    <button type="button" onClick={() => void addGifToMedia(gif.src, gif.name)} aria-label={`Add ${gif.name} to media`} title={`Add ${gif.name} to media`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
+                  </div>
+                ))
+              : giphyStickers.map((sticker) => (
+                  <div
+                    key={sticker.id}
+                    draggable
+                    onDragStart={(e) => {
+                      const payload = encodePanelDrag({ id: sticker.id, kind: 'sticker' });
+                      e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
+                      e.dataTransfer.setData('text/plain', payload);
+                      e.dataTransfer.effectAllowed = 'copy';
+                    }}
+                    className="group relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 hover:border-[#00D9D9]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => addStickerClip(sticker.id)}
+                      title={sticker.name}
+                      aria-label={`Add sticker ${sticker.name}`}
+                      className="block w-full"
+                    >
+                      <img src={`data:image/svg+xml;utf8,${encodeURIComponent(sticker.svg)}`} alt={sticker.name} className="aspect-square w-full object-cover" draggable={false} />
+                    </button>
+                    <button type="button" onClick={() => addStickerClip(sticker.id)} aria-label={`Add sticker ${sticker.name}`} title={`Add ${sticker.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
+                    <button type="button" onClick={() => downloadSvg(sticker.svg, sticker.name)} aria-label={`Download ${sticker.name} as SVG`} title="Download SVG" className="absolute bottom-1 right-1 rounded p-0.5 text-zinc-400 hover:text-zinc-100">⭳</button>
+                  </div>
+                ))}
+          </div>
+          {giphyResults.length === 0 && <p className="mt-2 text-[11px] text-zinc-500">No GIPHY results match. Try another word.</p>}
+        </section>
+      ) : (
+        <section className="mt-3">
+          <SectionHeading>{heading}</SectionHeading>
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+            {results.map((sticker) => (
+              <div
+                key={sticker.id}
+                draggable
+                onDragStart={(e) => {
+                  const payload = encodePanelDrag({ id: sticker.id, kind: 'sticker' });
+                  e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
+                  e.dataTransfer.setData('text/plain', payload);
+                  e.dataTransfer.effectAllowed = 'copy';
+                }}
+                className="group relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 hover:border-[#00D9D9]"
+              >
+                <button
+                  type="button"
+                  onClick={() => addStickerClip(sticker.id)}
+                  title={sticker.name}
+                  aria-label={`Add sticker ${sticker.name}`}
+                  className="block w-full"
+                >
+                  <img src={`data:image/svg+xml;utf8,${encodeURIComponent(sticker.svg)}`} alt={sticker.name} className="aspect-square w-full object-cover" draggable={false} />
+                </button>
+                {isProCategory && (
+                  <span className="absolute left-1 top-1">
+                    <ProDiamond />
+                  </span>
+                )}
+                <button type="button" onClick={() => addStickerClip(sticker.id)} aria-label={`Add sticker ${sticker.name}`} title={`Add ${sticker.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
+                <button type="button" onClick={() => toggleFavorite(sticker.id)} aria-pressed={favorites.includes(sticker.id)} aria-label={`Favorite ${sticker.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(sticker.id) ? 'text-[#FFD34D]' : 'text-zinc-500 opacity-0 hover:text-zinc-200 group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
+                <button type="button" onClick={() => downloadSvg(sticker.svg, sticker.name)} aria-label={`Download ${sticker.name} as SVG`} title="Download SVG" className="absolute bottom-1 right-1 rounded p-0.5 text-zinc-400 hover:text-zinc-100">⭳</button>
+              </div>
+            ))}
+          </div>
+          {results.length === 0 && <p className="mt-2 text-[11px] text-zinc-500">No stickers match. Try another word.</p>}
+        </section>
+      )}
     </PanelShell>
   );
 }

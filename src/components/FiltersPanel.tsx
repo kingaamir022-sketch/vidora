@@ -1,32 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
-import { BUILTIN_LUTS, lutToCubeText, type BuiltinLut } from '../lib/lut';
-import { toolEffectDef } from '../lib/effects';
-import { FILTER_SAMPLE_SRC, downloadTextFile, loadSampleImage, lutPhotoDataUrl, middleTruncate } from '../lib/tileThumbs';
+import {
+  BUILTIN_LUTS,
+  FEATURED_LUT_IDS,
+  LANDSCAPE_LUT_IDS,
+  LIFE_SUBCATEGORIES,
+  PORTRAIT_LUT_IDS,
+  lutToCubeText,
+  type BuiltinLut,
+} from '../lib/lut';
+import { downloadTextFile, loadSampleImage, lutPhotoDataUrl, middleTruncate, tileSampleSrc } from '../lib/tileThumbs';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
-import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /**
- * Filters tab (CapCut-fix 2026-11-25, L1–L3). Dedicated panel (it used
- * to reuse the Effects panel with lutFocus). Sub-nav: Favorites,
- * Filters ^ (Featured, NEW, Hits, Life, Landscape, Portrait, Mono),
- * Tools (Enhance, 4K, HD Upscale, Quality Restoration, Night-view
- * Color, HD Cam 2, HD Pet). 2-col grid of the 32 Vidora looks (D3).
+ * Filters tab (CapCut-fix 2026-11-25, L1–L3; v1.0.14, BUG-CF-098–104).
+ * Sub-nav: Favorites, Filters ^ (Featured, Christmas ◆ Pro, NEW, Hits,
+ * Life ^ [Natural, Creamy, Digital, Mobile, Film, Sundown, Beach,
+ * Action, Early 2000s, Finish, Flash], Landscape, Portrait).
+ * 2-col grid of the 39 Vidora looks (D3).
  *
- * v1.0.3 (Web check 2026-11-25 §3): the Tools entries apply DIRECTLY
- * on a single click — no dialog, no AI-tools overlay. Each tool is a
- * clip effect (`tool-*` in lib/effects.ts, CSS lift, Intensity only)
- * on the selected video clip (redirects to the video clip under the
- * playhead, like filters/effects). The preview changes at once and
- * the tool shows in the "Applied tools" card above the grid with ONLY
- * an Intensity slider (100), like CapCut Web's Basic panel. The full
- * Enhance/Upscale engines still live in the AI tools overlay
- * (inspector → Smart tools tab). One documented
- * divergence: CapCut Web puts a marker segment on a track above the
- * clip at the playhead; Vidora applies the tool to the whole clip
- * (clip-level effects, like everything else) — there are no segment
- * tracks in this build.
+ * v1.0.14: "Mono" is gone (no frame counterpart) and "Christmas" is a
+ * Pro-badged nav item (CF-098). "Life" is an expandable group whose 11
+ * sub-items each filter the grid (CF-099, v15/f026). LUT home
+ * categories follow CapCut's nav (CF-100, see src/lib/lut.ts);
+ * "Featured" is the explicit curated FEATURED_LUT_IDS order, not the
+ * first-12 slice. The Tools group is REMOVED — CapCut desktop has no
+ * Tools group here; those tools belong under Video → Enhance
+ * (CF-103). The "Applied tools" card and the "Import .cube file"
+ * section are removed too (CF-104); LUT import lives in the Adjust
+ * LUT view. The "Applied filter" intensity card stays — it is the
+ * only intensity control (accepted Vidora extra).
  *
  * v1.0.2 (W4, D14): the applied-filter card (name + intensity + Clear)
  * renders ABOVE the tile grid — it used to sit below the grid, below
@@ -40,10 +45,11 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from
  * v1.0.2 (W4, D16): every tile shows a SAMPLE PHOTO with the filter
  * actually applied (the LUT sampled over one of Vidora's own AI-library
  * posters through the same sampleLut the compositor uses) — CapCut #25
- * shows real photo thumbnails, never a flat gradient. The download
- * icon at bottom-right is REAL: it downloads the look as a .cube
- * preset. There is NO Pro badge — Vidora has no paid tier and every
- * look is included, so a Pro diamond would be misleading.
+ * shows real photo thumbnails, never a flat gradient. v1.0.14
+ * (CF-102): the photo varies per tile (tileSampleSrc) instead of one
+ * shared photo for all tiles. The download icon at bottom-right is
+ * REAL: it downloads the look as a .cube preset. Pro looks carry the
+ * purple ◆ diamond (CF-096) — display-only, Vidora has no paid tier.
  *
  * v1.0.4 (desktop wins): tiles are desktop's larger 2-column photo
  * tiles — measured from CapCut #27: photo ~130×130, 2 columns, 24px
@@ -51,52 +57,45 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from
  * `repeat(2, minmax(0, clamp(72px, 6.8vw, 130px)))` so tiles are 130px at 1920 and scale down with the viewport (v1.0.12, BUG-CF-057)
  * and shrink gracefully on narrow panels.
  */
-export const FILTER_NAV = ['Featured', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait', 'Mono'] as const;
-export const FILTER_TOOLS: { label: string; tool: string; note: string; effectId: string }[] = [
-  { label: 'Enhance', note: 'Low-light + retouch (local enhancement)', tool: 'enhance', effectId: 'tool-enhance' },
-  { label: '4K', note: 'Upscale to 3840×2160 (resample + sharpen)', tool: 'upscale', effectId: 'tool-4k' },
-  { label: 'HD Upscale', note: 'Upscale to 1920×1080 (resample + sharpen)', tool: 'upscale', effectId: 'tool-hd-upscale' },
-  { label: 'Quality Restoration', note: 'Denoise + sharpen (no detail recovery)', tool: 'enhance', effectId: 'tool-quality-restoration' },
-  { label: 'Night-view Color', note: 'Low-light colour lift', tool: 'enhance', effectId: 'tool-night-view' },
-  { label: 'HD Cam 2', note: 'Upscale + sharpen (resample, no detail recovery)', tool: 'upscale', effectId: 'tool-hd-cam-2' },
-  { label: 'HD Pet', note: 'Pet-photo enhancement (local enhancement)', tool: 'enhance', effectId: 'tool-hd-pet' },
-];
+export const FILTER_NAV = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait'] as const;
 
-function filterNavFilter(nav: string): (l: { category: string }) => boolean {
+const LIFE_SET = new Set<string>(LIFE_SUBCATEGORIES);
+
+function filterNavFilter(nav: string): (l: { category: string; id: string }) => boolean {
   switch (nav) {
     case 'NEW':
-      return (l) => l.category === 'Cool' || l.category === 'Soft';
     case 'Hits':
-      return (l) => l.category === 'Vivid';
+    case 'Christmas':
+      return (l) => l.category === nav;
     case 'Life':
-      return (l) => l.category === 'Warm';
+      return (l) => LIFE_SET.has(l.category);
     case 'Landscape':
-      return (l) => l.category === 'Film';
+      return (l) => l.category === 'Landscape' || LANDSCAPE_LUT_IDS.has(l.id);
     case 'Portrait':
-      return (l) => l.category === 'Soft';
-    case 'Mono':
-      return (l) => l.category === 'Mono';
+      return (l) => l.category === 'Portrait' || PORTRAIT_LUT_IDS.has(l.id);
     default:
-      return () => true;
+      // A Life sub-category, or an unknown nav value (show all).
+      return (l) => (LIFE_SET.has(nav) ? l.category === nav : true);
   }
 }
 
-/** One tile's photo thumbnail: the sample photo with this LUT applied. */
-function FilterPhotoThumb({ lut }: { lut: BuiltinLut }) {
-  const [src, setSrc] = useState<string | null>(null);
+/** One tile's photo thumbnail: the sample photo with this LUT applied.
+ *  `src` varies per tile (CF-102) — one of Vidora's own posters. */
+function FilterPhotoThumb({ lut, src }: { lut: BuiltinLut; src: string }) {
+  const [thumb, setThumb] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    void loadSampleImage(FILTER_SAMPLE_SRC).then((img) => {
-      if (live && img) setSrc(lutPhotoDataUrl(lut, img));
+    void loadSampleImage(src).then((img) => {
+      if (live && img) setThumb(lutPhotoDataUrl(lut, img));
     });
     return () => {
       live = false;
     };
-  }, [lut]);
-  if (!src) {
+  }, [lut, src]);
+  if (!thumb) {
     return <span className="flex aspect-square w-full items-center justify-center bg-[#1A1A1A] text-[11px] text-zinc-500">Loading photo…</span>;
   }
-  return <img src={src} alt={`${lut.name} preview`} className="aspect-square w-full object-cover" />;
+  return <img src={thumb} alt={`${lut.name} preview`} className="aspect-square w-full object-cover" />;
 }
 
 export default function FiltersPanel() {
@@ -104,16 +103,13 @@ export default function FiltersPanel() {
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const setBuiltinLut = useProjectStore((s) => s.setBuiltinLut);
   const setLut = useProjectStore((s) => s.setLut);
-  const importLutFile = useProjectStore((s) => s.importLutFile);
-  const addEffect = useProjectStore((s) => s.addEffect);
-  const removeEffect = useProjectStore((s) => s.removeEffect);
-  const updateEffect = useProjectStore((s) => s.updateEffect);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('Featured');
-  const [lutError, setLutError] = useState<string | null>(null);
+  const [lifeOpen, setLifeOpen] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [proNote, setProNote] = useState<string | null>(null);
   const [applyNote, setApplyNote] = useState<string | null>(null);
   const appliedRef = useRef<HTMLDivElement>(null);
-  const toolsRef = useRef<HTMLDivElement>(null);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem('vidora.filter-favorites.v1') ?? '[]') as string[];
@@ -130,19 +126,34 @@ export default function FiltersPanel() {
     });
   };
 
+  const isLife = category === 'Life' || LIFE_SET.has(category);
+  const inFiltersGroup = (FILTER_NAV as readonly string[]).includes(category) || isLife;
+
+  /** v1.0.14 (CF-097): CapCut shows a Loading... spinner when a
+   *  Filters category is switched (v15/f024) — brief simulated load. */
+  useEffect(() => {
+    setLoading(true);
+    const t = window.setTimeout(() => setLoading(false), 250);
+    return () => window.clearTimeout(t);
+  }, [category]);
+
+  /** v1.0.14 (CF-096): Christmas is Pro-badged — the badge is display
+   *  only; clicking shows the honest note (Vidora has no paid tier). */
+  const selectCategory = (nav: string) => {
+    setCategory(nav);
+    setProNote(nav === 'Christmas' ? PRO_NOTE : null);
+  };
+
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
   const results = useMemo(() => {
     const found = BUILTIN_LUTS.filter((l) => !query || `${l.name} ${l.category}`.toLowerCase().includes(query.toLowerCase()));
     if (category === 'Favorites') return found.filter((l) => favorites.includes(l.id));
-    if (category === 'Featured') return found.slice(0, 12);
+    if (category === 'Featured') {
+      const order = new Map<string, number>(FEATURED_LUT_IDS.map((id, i) => [id, i]));
+      return found.filter((l) => order.has(l.id)).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+    }
     return found.filter(filterNavFilter(category));
   }, [query, category, favorites]);
-
-  const onImportLut = async (file: File | undefined) => {
-    if (!file) return;
-    const err = await importLutFile(file);
-    setLutError(err);
-  };
 
   const applyFilter = (lutName: string) => {
     const res = setBuiltinLut(lutName);
@@ -156,25 +167,6 @@ export default function FiltersPanel() {
     requestAnimationFrame(() => appliedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
   };
 
-  /** v1.0.3: a Tools click applies directly (Web check §3) — no dialog.
-   * Same redirect/blocked handling as filters/effects. */
-  const applyTool = (effectId: string, label: string) => {
-    const res = addEffect(effectId);
-    if (res.status === 'redirected') {
-      setApplyNote(`“${clip?.name ?? ''}” can't show “${label}” — applied to the video clip “${res.targetName ?? ''}” under the playhead instead.`);
-    } else if (res.status === 'blocked') {
-      setApplyNote('This clip can’t show this tool, and there is no video clip under the playhead to apply it to.');
-    } else if (res.status === 'already') {
-      setApplyNote(`“${label}” is already on this clip — adjust its Intensity below.`);
-    } else {
-      setApplyNote(null);
-    }
-    requestAnimationFrame(() => toolsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
-  };
-
-  /** Tools applied to the selected clip (Intensity only, like CapCut Web's Basic panel). */
-  const appliedTools = (clip?.effects ?? []).filter((e) => toolEffectDef(e.name));
-
   const downloadLut = (lut: BuiltinLut) => {
     const safe = lut.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
     downloadTextFile(`${safe}.cube`, lutToCubeText(lut.name, lut.size, lut.data));
@@ -183,26 +175,58 @@ export default function FiltersPanel() {
   return (
     <PanelShell
       subNav={<>
-        <SubNavItem active={category === 'Favorites'} onClick={() => setCategory('Favorites')}>Favorites</SubNavItem>
-        <SubNavGroup title="Filters">
-          {FILTER_NAV.map((n) => (
-            <SubNavItem key={n} active={category === n} onClick={() => setCategory(n)}>{n}</SubNavItem>
+        <SubNavItem active={category === 'Favorites'} onClick={() => selectCategory('Favorites')}>Favorites</SubNavItem>
+        <SubNavGroup title="Filters" active={inFiltersGroup}>
+          {FILTER_NAV.filter((n) => n !== 'Life' && n !== 'Landscape' && n !== 'Portrait').map((n) => (
+            <SubNavItem key={n} active={category === n} pro={n === 'Christmas'} onClick={() => selectCategory(n)}>{n}</SubNavItem>
           ))}
-        </SubNavGroup>
-        <SubNavGroup title="Tools">
-          {FILTER_TOOLS.map((t) => (
-            <SubNavItem key={t.label} active={appliedTools.some((e) => e.name === t.effectId)} onClick={() => applyTool(t.effectId, t.label)}>{t.label}</SubNavItem>
-          ))}
+          {/* Life is its own expandable group inside Filters (v15/f026):
+              the header selects "all Life" and toggles the 11 subs. */}
+          <div className="mt-1">
+            <button
+              type="button"
+              onClick={() => {
+                selectCategory('Life');
+                setLifeOpen((v) => !v);
+              }}
+              aria-expanded={lifeOpen}
+              className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs ${
+                isLife ? 'text-[#00D9D9]' : 'text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]'
+              }`}
+            >
+              <span>Life</span>
+              <span aria-hidden="true" className={lifeOpen ? '' : 'inline-block rotate-180'}>
+                ^
+              </span>
+            </button>
+            {lifeOpen && (
+              <div className="pl-3">
+                {LIFE_SUBCATEGORIES.map((sub) => (
+                  <SubNavItem key={sub} active={category === sub} onClick={() => selectCategory(sub)}>
+                    {sub}
+                  </SubNavItem>
+                ))}
+              </div>
+            )}
+          </div>
+          <SubNavItem active={category === 'Landscape'} onClick={() => selectCategory('Landscape')}>Landscape</SubNavItem>
+          <SubNavItem active={category === 'Portrait'} onClick={() => selectCategory('Portrait')}>Portrait</SubNavItem>
         </SubNavGroup>
       </>}
     >
-      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching filters" />
+      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching 8k" />
+      {proNote && (
+        <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
+          {proNote}
+        </p>
+      )}
       {applyNote && (
         <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
           {applyNote}
         </p>
       )}
-      {/* D14: the applied-filter card sits ABOVE the grid. */}
+      {/* D14: the applied-filter card sits ABOVE the grid. Kept as the
+          only intensity control (accepted Vidora extra, CF-104). */}
       {clip?.lut && (
         <div ref={appliedRef} className="mt-3 rounded-md border border-zinc-800 bg-zinc-900 p-2 text-xs" aria-label="Applied filter">
           <div className="flex items-center justify-between gap-2">
@@ -227,77 +251,41 @@ export default function FiltersPanel() {
           </label>
         </div>
       )}
-      {/* v1.0.3: applied Tools — ONLY an Intensity slider, like CapCut
-          Web's Basic panel for a selected tool marker. */}
-      {appliedTools.length > 0 && (
-        <div ref={toolsRef} className="mt-3 space-y-2 rounded-md border border-zinc-800 bg-zinc-900 p-2 text-xs" aria-label="Applied tools">
-          <h3 className="text-xs font-semibold text-zinc-300">Applied tools</h3>
-          {appliedTools.map((effect) => {
-            const def = toolEffectDef(effect.name);
+      <SectionHeading>{query ? `Results for "${query}"` : category}</SectionHeading>
+      {loading ? (
+        <PanelLoading />
+      ) : (
+        <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-6">
+          {results.map((lut) => {
             return (
-              <div key={effect.id}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">{def?.name ?? effect.name}</span>
-                  <button type="button" onClick={() => removeEffect(effect.id)} aria-label={`Remove ${def?.name ?? effect.name}`} className="rounded border border-zinc-700 px-1.5 text-zinc-400">×</button>
-                </div>
-                <label className="mt-1.5 flex items-center gap-2">
-                  Intensity
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={effect.intensity}
-                    onChange={(e) => updateEffect(effect.id, { intensity: Number(e.target.value) })}
-                    className="flex-1"
-                    aria-label={`${def?.name ?? effect.name} intensity`}
-                  />
-                  <span className="w-10 text-right font-mono">{Math.round(effect.intensity * 100)}</span>
-                </label>
-                <p className="mt-1 text-[11px] text-zinc-500">Local enhancement — no detail recovery.</p>
+              <div
+                key={lut.id}
+                draggable
+                onDragStart={(e) => {
+                  const payload = encodePanelDrag({ id: lut.name, kind: 'filter' });
+                  e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
+                  e.dataTransfer.setData('text/plain', payload);
+                  e.dataTransfer.effectAllowed = 'copy';
+                }}
+                className={`group relative overflow-hidden rounded-lg border ${clip?.lut?.name === lut.name ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
+              >
+                <button type="button" onClick={() => clip && applyFilter(lut.name)} disabled={!clip} title={lut.name} className="block w-full text-left disabled:opacity-60">
+                  <FilterPhotoThumb lut={lut} src={tileSampleSrc(lut.id)} />
+                  <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={lut.name}>{middleTruncate(lut.name)}{clip?.lut?.name === lut.name ? ' ✓' : ''}</span>
+                </button>
+                {lut.pro && <span className="absolute left-1 top-1"><ProDiamond /></span>}
+                <button type="button" onClick={() => clip && applyFilter(lut.name)} disabled={!clip} aria-label={`Apply filter ${lut.name}`} title={`Apply filter ${lut.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
+                <button type="button" onClick={() => toggleFavorite(lut.id)} aria-pressed={favorites.includes(lut.id)} aria-label={`Favorite ${lut.name}`} className={`absolute right-1 top-1 rounded bg-black/50 px-1 text-[13px] ${favorites.includes(lut.id) ? 'text-[#FFD34D]' : 'text-zinc-300 opacity-0 hover:text-white group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
+                <button type="button" onClick={() => downloadLut(lut)} aria-label={`Download ${lut.name} as a .cube file`} title="Download as .cube" className="absolute bottom-1 right-1 rounded bg-black/50 px-1 py-0.5 text-[13px] text-zinc-300 hover:text-white">⭳</button>
               </div>
             );
           })}
+          {results.length === 0 && <p className="col-span-full text-[11px] text-zinc-500">No filters match.</p>}
         </div>
       )}
-      <SectionHeading>{query ? `Results for "${query}"` : category}</SectionHeading>
-      <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-6">
-        {results.map((lut) => {
-          return (
-            <div
-              key={lut.id}
-              draggable
-              onDragStart={(e) => {
-                const payload = encodePanelDrag({ id: lut.name, kind: 'filter' });
-                e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
-                e.dataTransfer.setData('text/plain', payload);
-                e.dataTransfer.effectAllowed = 'copy';
-              }}
-              className={`group relative overflow-hidden rounded-lg border ${clip?.lut?.name === lut.name ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
-            >
-              <button type="button" onClick={() => clip && applyFilter(lut.name)} disabled={!clip} title={lut.name} className="block w-full text-left disabled:opacity-60">
-                <FilterPhotoThumb lut={lut} />
-                <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={lut.name}>{middleTruncate(lut.name)}{clip?.lut?.name === lut.name ? ' ✓' : ''}</span>
-              </button>
-              <button type="button" onClick={() => clip && applyFilter(lut.name)} disabled={!clip} aria-label={`Apply filter ${lut.name}`} title={`Apply filter ${lut.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
-              <button type="button" onClick={() => toggleFavorite(lut.id)} aria-pressed={favorites.includes(lut.id)} aria-label={`Favorite ${lut.name}`} className={`absolute right-1 top-1 rounded bg-black/50 px-1 text-[13px] ${favorites.includes(lut.id) ? 'text-[#FFD34D]' : 'text-zinc-300 opacity-0 hover:text-white group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
-              <button type="button" onClick={() => downloadLut(lut)} aria-label={`Download ${lut.name} as a .cube file`} title="Download as .cube" className="absolute bottom-1 right-1 rounded bg-black/50 px-1 py-0.5 text-[13px] text-zinc-300 hover:text-white">⭳</button>
-            </div>
-          );
-        })}
-        {results.length === 0 && <p className="col-span-full text-[11px] text-zinc-500">No filters match.</p>}
-      </div>
-      <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
-        <h3 className="text-xs font-semibold text-zinc-300">Import .cube file</h3>
-        <label className="block text-xs">
-          <span className="text-zinc-400">Import a .cube LUT to use as a filter</span>
-          <input type="file" accept=".cube" onChange={(e) => void onImportLut(e.target.files?.[0])} className="mt-1 block w-full text-[11px] text-zinc-400" />
-        </label>
-        {lutError && <p className="text-[11px] text-red-400">{lutError}</p>}
-        <p className="text-[11px] leading-relaxed text-zinc-500">
-          All {BUILTIN_LUTS.length} looks are original Vidora designs. The Tools above apply directly to the selected video clip (Intensity only) — a local enhancement, no detail recovery. The full Enhance and Upscale engines live in the AI tools overlay (inspector → Smart tools).
-        </p>
-      </section>
+      <p className="mt-4 border-t border-zinc-800 pt-3 text-[11px] leading-relaxed text-zinc-500">
+        All {BUILTIN_LUTS.length} looks are original Vidora designs.
+      </p>
     </PanelShell>
   );
 }

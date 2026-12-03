@@ -113,6 +113,34 @@ export function searchStickers(query: string): StickerDef[] {
   return STICKER_CATALOG.filter((s) => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q));
 }
 
+// ---- GIPHY (v1.0.14, BUG-CF-105) ----
+// CapCut's Stickers tab ends with an expandable GIPHY group (GIFs /
+// Stickers). Vidora has no GIPHY account, so the GIF tiles are
+// Vidora's own AI-library posters (original stills, never CapCut's
+// art) and the GIPHY Sticker tiles are cut-outs from the procedural
+// catalog above. Clicking a GIF adds its poster to the media library.
+
+export interface GiphyGifDef {
+  id: string;
+  name: string;
+  src: string;
+}
+
+export const GIPHY_GIFS: GiphyGifDef[] = [
+  { id: 'giphy-golden-hour', name: 'Golden Hour Loop', src: '/ai-library/clips/posters/ai-clip-001.jpg' },
+  { id: 'giphy-ocean-wave', name: 'Ocean Wave Loop', src: '/ai-library/clips/posters/ai-clip-002.jpg' },
+  { id: 'giphy-city-lights', name: 'City Lights Loop', src: '/ai-library/clips/posters/ai-clip-003.jpg' },
+  { id: 'giphy-forest-mist', name: 'Forest Mist Loop', src: '/ai-library/clips/posters/ai-clip-004.jpg' },
+  { id: 'giphy-desert-dusk', name: 'Desert Dusk Loop', src: '/ai-library/clips/posters/ai-clip-005.jpg' },
+  { id: 'giphy-neon-night', name: 'Neon Night Loop', src: '/ai-library/clips/posters/ai-clip-006.jpg' },
+  { id: 'giphy-morning-coffee', name: 'Morning Coffee Loop', src: '/ai-library/clips/posters/ai-clip-007.jpg' },
+  { id: 'giphy-mountain-air', name: 'Mountain Air Loop', src: '/ai-library/clips/posters/ai-clip-008.jpg' },
+  { id: 'giphy-rainy-window', name: 'Rainy Window Loop', src: '/ai-library/clips/posters/ai-clip-009.jpg' },
+  { id: 'giphy-sunset-drive', name: 'Sunset Drive Loop', src: '/ai-library/clips/posters/ai-clip-010.jpg' },
+  { id: 'giphy-winter-calm', name: 'Winter Calm Loop', src: '/ai-library/clips/posters/ai-clip-011.jpg' },
+  { id: 'giphy-festival-glow', name: 'Festival Glow Loop', src: '/ai-library/clips/posters/ai-clip-012.jpg' },
+];
+
 // ---- Shapes (H-SHAPE) ----
 
 export interface ShapeDef {

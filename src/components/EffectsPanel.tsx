@@ -2,23 +2,25 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
 import { EFFECT_CATALOG, anyEffectDef, type EffectDef } from '../lib/effects';
-import { GLSL_EFFECT_CATALOG, searchGlslEffects } from '../lib/glslEffects';
-import { glslThumbnail, isGlslSupported } from '../lib/glsl';
-import { FILTER_SAMPLE_SRC, downloadDataUrlFile, effectPhotoDataUrl, loadSampleImage, middleTruncate } from '../lib/tileThumbs';
+import { GLSL_EFFECT_CATALOG, searchGlslEffects, type GlslEffectDef } from '../lib/glslEffects';
+import { glslThumbnail, isGlslSupported, renderGlslFrame } from '../lib/glsl';
+import { downloadDataUrlFile, effectPhotoDataUrl, loadSampleImage, middleTruncate, tileSampleSrc } from '../lib/tileThumbs';
 import { canShowEffects, encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
-import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /** One tile's photo thumbnail: the sample photo with this classic
  * effect actually applied (v1.0.4 — the gradient + name tile is gone;
- * CapCut #23 shows real photos on effect tiles too). */
-function EffectPhotoThumb({ def, onStill }: { def: EffectDef; onStill: (url: string) => void }) {
-  const [src, setSrc] = useState<string | null>(null);
+ * CapCut #23 shows real photos on effect tiles too). v1.0.14
+ * (CF-102): the photo varies per tile (tileSampleSrc) instead of one
+ * shared photo for all tiles. */
+function EffectPhotoThumb({ def, onStill, src }: { def: EffectDef; onStill: (url: string) => void; src: string }) {
+  const [thumb, setThumb] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
-    void loadSampleImage(FILTER_SAMPLE_SRC).then((img) => {
+    void loadSampleImage(src).then((img) => {
       if (live && img) {
         const url = effectPhotoDataUrl(def, img);
-        setSrc(url);
+        setThumb(url);
         onStill(url);
       }
     });
@@ -26,32 +28,73 @@ function EffectPhotoThumb({ def, onStill }: { def: EffectDef; onStill: (url: str
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def.id]);
-  if (!src) {
+  }, [def.id, src]);
+  if (!thumb) {
     return <span className="flex aspect-square w-full items-center justify-center bg-[#1A1A1A] text-[11px] text-zinc-500">Loading photo…</span>;
   }
-  return <img src={src} alt={`${def.name} preview`} className="aspect-square w-full object-cover" />;
+  return <img src={thumb} alt={`${def.name} preview`} className="aspect-square w-full object-cover" />;
+}
+
+/** Body-effect tile: the GLSL effect rendered over a real photo
+ *  (v1.0.14, BUG-CF-109 — CapCut's body-effect tiles show a person
+ *  with the effect applied). Vidora has no person-photo set, so the
+ *  tile uses one of Vidora's own AI-library posters, varied per tile,
+ *  with the shader run over it through the same WebGL chain the
+ *  compositor uses. Falls back to the plain poster when WebGL is
+ *  unavailable. */
+function BodyEffectThumb({ def, src }: { def: GlslEffectDef; src: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadSampleImage(src).then((img) => {
+      if (!live || !img) return;
+      const c = document.createElement('canvas');
+      c.width = 130;
+      c.height = 130;
+      const ctx = c.getContext('2d');
+      if (!ctx) return;
+      const s = Math.max(130 / img.naturalWidth, 130 / img.naturalHeight);
+      const dw = img.naturalWidth * s;
+      const dh = img.naturalHeight * s;
+      ctx.drawImage(img, (130 - dw) / 2, (130 - dh) / 2, dw, dh);
+      const out = renderGlslFrame(
+        c,
+        [{ body: def.body, intensity: 1, p1: def.p1?.default ?? 0, p2: def.p2?.default ?? 0 }],
+        0.6,
+      );
+      if (live) setUrl(out ? out.toDataURL('image/png') : c.toDataURL('image/png'));
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [def.id, src]);
+  if (!url) {
+    return <span className="flex aspect-square w-full items-center justify-center bg-[#1A1A1A] text-[11px] text-zinc-500">Loading photo…</span>;
+  }
+  return <img src={url} alt={`${def.name} preview`} className="aspect-square w-full object-cover" />;
 }
 
 /**
  * Effects panel (Phase 2, SPEC E; Phase 5: 62 GLSL effects).
- * CapCut-fix (2026-11-25, I1/I2): sub-nav Favorites + Video effects
- * (Trending, Sale, Classic, Cutout, NEW, Hits) + Body effects
- * (Trending, Pro, Hits, Clone, Glowing lines, Stroke). "Sale" is the
- * original name in CapCut's "Black Friday" slot and "Cutout" is the
- * original name in the "Magic cutout" slot. Body effects apply to the
- * WHOLE clip in this build — there is no body-detection engine, and
- * the panel says so honestly. LUT filters moved to the Filters tab
+ * CapCut-fix (2026-11-25, I1/I2; v1.0.14, BUG-CF-108–110): sub-nav
+ * Favorites + Video effects (Trending, New Year, Classic, Magic
+ * cutout, NEW, Hits, Intro & Outro, Wild Pics, Party, Motion, 3D,
+ * Light, Edits) + Body effects (Trending, Pro, Clone, Glowing lines,
+ * Stroke). "Cutout" is renamed "Magic cutout" and "Sale" is removed
+ * (CF-108); Body "Hits" is removed (CF-109 — CapCut's Body effects
+ * are Trending / Pro / Clone / Glowing lines / Stroke only).
+ * Trending = first 12 GLSL, NEW = last 12, Hits = the Light category
+ * (CF-110 — not arbitrary slices). Body effects apply to the WHOLE
+ * clip in this build — there is no body-detection engine, and the
+ * panel says so honestly. LUT filters moved to the Filters tab
  * (L1). 2-col card grid (D3) with thumbnails + names below. Effect
  * names stay Vidora Originals.
  *
  * v1.0.4 (desktop wins): tiles are desktop's larger 2-column photo
  * tiles — measured from CapCut #23/#25/#27: photo ~130×130, 2 columns,
  * 24px gap, name below (middle-truncated like CapCut), ◆ Pro diamond
- * top-left and download ↓ bottom-right on CapCut. Vidora has no paid
- * tier, so no Pro diamond is shown (a badge would mislead); the ★
- * favorite stays top-right and the download icon saves the tile's
- * preview PNG (same pattern as Transitions). The grid is
+ * top-left and download ↓ bottom-right on CapCut. The grid is
  * `repeat(2, minmax(0, clamp(72px, 6.8vw, 130px)))` so tiles are 130px at 1920 and scale down with the viewport (v1.0.12, BUG-CF-057)
  * and shrink gracefully on narrow panels. Classic effects now render
  * a real photo thumb (effectPhotoDataUrl) instead of a gradient.
@@ -60,7 +103,8 @@ function EffectPhotoThumb({ def, onStill }: { def: EffectDef; onStill: (url: str
  * grid (it used to sit below the fold — rect y 836–938 while the panel
  * ends ~792 — so clicking a tile showed nothing) and applying an
  * effect scrolls it into view. GLSL effects with no p1/p2 say so
- * honestly ("No additional settings — Intensity only").
+ * honestly ("No additional settings — Intensity only"). The card is
+ * an accepted Vidora extra (it stays).
  *
  * v1.0.2 (W4, D15): every tile is draggable onto a timeline clip or
  * the preview, and carries a visible "+" apply button (whole-tile
@@ -71,8 +115,8 @@ function EffectPhotoThumb({ def, onStill }: { def: EffectDef; onStill: (url: str
  * playhead instead and says so, and ✓ never appears for a clip that
  * cannot show the effect.
  */
-export const VIDEO_EFFECT_NAV = ['Trending', 'Sale', 'Classic', 'Cutout', 'NEW', 'Hits'] as const;
-export const BODY_EFFECT_NAV = ['Trending', 'Pro', 'Hits', 'Clone', 'Glowing lines', 'Stroke'] as const;
+export const VIDEO_EFFECT_NAV = ['Trending', 'New Year', 'Classic', 'Magic cutout', 'NEW', 'Hits', 'Intro & Outro', 'Wild Pics', 'Party', 'Motion', '3D', 'Light', 'Edits'] as const;
+export const BODY_EFFECT_NAV = ['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke'] as const;
 
 type EffectNav = { category: string; group: 'video' | 'body' | 'favorites' };
 
@@ -90,6 +134,7 @@ export default function EffectsPanel() {
   const [query, setQuery] = useState('');
   const [effectNav, setEffectNav] = useState<EffectNav>({ category: 'Trending', group: 'video' });
   const [applyNote, setApplyNote] = useState<string | null>(null);
+  const [proNote, setProNote] = useState<string | null>(null);
   const appliedRef = useRef<HTMLDivElement>(null);
   const [stills, setStills] = useState<Record<string, string>>({});
   const [favorites, setFavorites] = useState<string[]>(() => {
@@ -106,6 +151,13 @@ export default function EffectsPanel() {
       localStorage.setItem('vidora.effect-favorites.v1', JSON.stringify(next));
       return next;
     });
+  };
+
+  /** v1.0.14 (CF-096): Body "Pro" is Pro-badged — display-only, the
+   *  click shows the honest note (Vidora has no paid tier). */
+  const selectNav = (nav: EffectNav) => {
+    setEffectNav(nav);
+    setProNote(nav.group === 'body' && nav.category === 'Pro' ? PRO_NOTE : null);
   };
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
@@ -148,8 +200,6 @@ export default function EffectsPanel() {
       switch (effectNav.category) {
         case 'Pro':
           return { classic: [], glsl: byCat('Stylize') };
-        case 'Hits':
-          return { classic: [], glsl: byCat('Motion') };
         case 'Clone':
           return { classic: [], glsl: keywordFilter(/mirror|clone|duplic/i, 'Distort') };
         case 'Glowing lines':
@@ -161,16 +211,30 @@ export default function EffectsPanel() {
       }
     }
     switch (effectNav.category) {
-      case 'Sale':
-        return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Retro') };
+      case 'New Year':
+        return { classic: [], glsl: keywordFilter(/sparkle|star|burst|firework|celebrat|glow/i, 'Light') };
       case 'Classic':
         return { classic: EFFECT_CATALOG, glsl: [] };
-      case 'Cutout':
+      case 'Magic cutout':
         return { classic: [], glsl: keywordFilter(/key|mask|cutout|alpha/i, 'Stylize') };
       case 'NEW':
         return { classic: [], glsl: GLSL_EFFECT_CATALOG.slice(-12) };
       case 'Hits':
         return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Light') };
+      case 'Intro & Outro':
+        return { classic: [], glsl: keywordFilter(/zoom|spin|drift|pulse|fade|flash/i, 'Motion') };
+      case 'Wild Pics':
+        return { classic: [], glsl: keywordFilter(/kaleido|swirl|fisheye|mirror|wild/i, 'Distort') };
+      case 'Party':
+        return { classic: [], glsl: keywordFilter(/party|neon|glow|disco|sparkle|confetti/i, 'Light') };
+      case 'Motion':
+        return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Motion') };
+      case '3D':
+        return { classic: [], glsl: keywordFilter(/tilt|depth|perspect|cube|3d/i, 'Distort') };
+      case 'Light':
+        return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Light') };
+      case 'Edits':
+        return { classic: [], glsl: keywordFilter(/edge|sketch|comic|mask|cut|emboss/i, 'Stylize') };
       default:
         return { classic: [], glsl: GLSL_EFFECT_CATALOG.slice(0, 12) };
     }
@@ -188,23 +252,25 @@ export default function EffectsPanel() {
     e.dataTransfer.effectAllowed = 'copy';
   };
 
+  const isBodyPro = effectNav.group === 'body' && effectNav.category === 'Pro';
+
   return (
     <PanelShell
       subNav={<>
-        <SubNavItem active={effectNav.group === 'favorites'} onClick={() => setEffectNav({ category: 'All', group: 'favorites' })}>Favorites</SubNavItem>
-        <SubNavGroup title="Video effects">
+        <SubNavItem active={effectNav.group === 'favorites'} onClick={() => selectNav({ category: 'All', group: 'favorites' })}>Favorites</SubNavItem>
+        <SubNavGroup title="Video effects" active={effectNav.group === 'video'}>
           {VIDEO_EFFECT_NAV.map((n) => (
-            <SubNavItem key={n} active={effectNav.group === 'video' && effectNav.category === n} onClick={() => setEffectNav({ category: n, group: 'video' })}>{n}</SubNavItem>
+            <SubNavItem key={n} active={effectNav.group === 'video' && effectNav.category === n} onClick={() => selectNav({ category: n, group: 'video' })}>{n}</SubNavItem>
           ))}
         </SubNavGroup>
-        <SubNavGroup title="Body effects" collapsible defaultOpen={effectNav.group === 'body'}>
+        <SubNavGroup title="Body effects" collapsible defaultOpen={effectNav.group === 'body'} active={effectNav.group === 'body'}>
           {BODY_EFFECT_NAV.map((n) => (
-            <SubNavItem key={n} active={effectNav.group === 'body' && effectNav.category === n} onClick={() => setEffectNav({ category: n, group: 'body' })}>{n}</SubNavItem>
+            <SubNavItem key={n} active={effectNav.group === 'body' && effectNav.category === n} pro={n === 'Pro'} onClick={() => selectNav({ category: n, group: 'body' })}>{n}</SubNavItem>
           ))}
         </SubNavGroup>
       </>}
     >
-      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching effects" showFilter={false} />
+      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching Retro" showFilter={false} />
       {clip && !showsEffects && (
         <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]">
           “{clip.name}” is a {clip.type} clip and can’t show effects. Clicking a tile applies it to the video clip under the playhead instead — or drag a tile onto a video clip to put it there.
@@ -213,6 +279,11 @@ export default function EffectsPanel() {
       {effectNav.group === 'body' && (
         <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]">
           Body effects apply to the whole clip in this build — there is no body-detection engine.
+        </p>
+      )}
+      {proNote && (
+        <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
+          {proNote}
         </p>
       )}
       {applyNote && (
@@ -326,7 +397,7 @@ export default function EffectsPanel() {
                       title={def.description}
                       className="block w-full text-left disabled:opacity-60"
                     >
-                      <EffectPhotoThumb def={def} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
+                      <EffectPhotoThumb def={def} src={tileSampleSrc(def.id)} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
                       <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={def.name}>
                         {middleTruncate(def.name)}
                         {active && ' ✓'}
@@ -349,7 +420,7 @@ export default function EffectsPanel() {
               })}
               {results.glsl.map((def) => {
                 const active = showsEffects && Boolean(clip?.effects.some((e) => e.name === def.id));
-                const thumb = glslSupported ? glslThumbnail(def.body, def.p1?.default ?? 0, def.p2?.default ?? 0) : null;
+                const thumb = effectNav.group === 'body' ? null : glslSupported ? glslThumbnail(def.body, def.p1?.default ?? 0, def.p2?.default ?? 0) : null;
                 return (
                   <div
                     key={def.id}
@@ -364,7 +435,9 @@ export default function EffectsPanel() {
                       title={def.description}
                       className="block w-full text-left disabled:opacity-60"
                     >
-                      {thumb ? (
+                      {effectNav.group === 'body' ? (
+                        <BodyEffectThumb def={def} src={tileSampleSrc(def.id)} />
+                      ) : thumb ? (
                         <img src={thumb} alt="" className="aspect-square w-full object-cover" />
                       ) : (
                         <span className="flex aspect-square w-full items-center justify-center bg-gradient-to-br from-[#3D3D3D] via-[#242424] to-[#141414] px-1 text-center text-[11px] font-bold leading-tight text-[#F2F2F2]">{def.name}</span>
@@ -374,6 +447,11 @@ export default function EffectsPanel() {
                         {active && ' ✓'}
                       </span>
                     </button>
+                    {isBodyPro && (
+                      <span className="absolute left-1 top-1">
+                        <ProDiamond />
+                      </span>
+                    )}
                     <button type="button" onClick={() => applyEffect(def.id)} disabled={active || !glslSupported || !clip} aria-label={`Apply ${def.name}`} title={`Apply ${def.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
                     <button type="button" onClick={() => toggleFavorite(def.id)} aria-pressed={favorites.includes(def.id)} aria-label={`Favorite ${def.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(def.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
                     <button

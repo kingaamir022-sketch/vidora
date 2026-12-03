@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IconFilter, IconPro, IconSearch } from './icons';
 
 /**
@@ -22,15 +22,35 @@ import { IconFilter, IconPro, IconSearch } from './icons';
  *   column so tiles stay big and usable instead of ~55px slivers.
  */
 
+/** Purple Pro diamond, CapCut's Pro mark. Display-only: Vidora has
+ *  no paid tier, so a Pro badge never gates anything — clicking a Pro
+ *  item shows the honest note instead (v1.0.14, BUG-CF-096). */
+export function ProDiamond({ title }: { title?: string }) {
+  return (
+    <span
+      aria-label="Pro"
+      title={title ?? 'Marked Pro in CapCut — Vidora has no paid tier, so this is included free.'}
+      className="shrink-0 text-[13px] leading-none text-[#A78BFA]"
+    >
+      ◆
+    </span>
+  );
+}
+
+export const PRO_NOTE = 'Marked Pro in CapCut — Vidora has no paid tier, so this is included free.';
+
 export function SubNavItem({
   active,
   children,
   onClick,
+  pro,
   suffix,
 }: {
   active?: boolean;
   children: ReactNode;
   onClick?: () => void;
+  /** v1.0.14 (BUG-CF-096): purple ◆ Pro badge on Pro nav items. */
+  pro?: boolean;
   suffix?: ReactNode;
 }) {
   return (
@@ -39,24 +59,43 @@ export function SubNavItem({
       onClick={onClick}
       aria-current={active ? true : undefined}
       className={`flex w-full items-center justify-between gap-1 rounded-md px-2.5 py-1.5 text-left text-xs ${
-        active ? 'bg-[#2E2E2E] font-semibold text-[#F2F2F2]' : 'text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]'
+        // v1.0.14 (BUG-CF-095): the selected item is teal text —
+        // CapCut shows no dark-grey pill behind it.
+        active ? 'text-[#00D9D9]' : 'text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]'
       }`}
     >
       <span className="truncate">{children}</span>
-      {suffix}
+      {pro ? <ProDiamond /> : suffix}
     </button>
   );
 }
 
-export function SubNavGroup({ children, collapsible = false, defaultOpen = true, title }: { children: ReactNode; collapsible?: boolean; defaultOpen?: boolean; title: string }) {
-  const [open, setOpen] = useState(defaultOpen);
-  // v1.0.12 (BUG-CF-073): CapCut #23 shows "Body effects" COLLAPSED —
-  // a single row, expanding only when opened. Collapsible groups keep
-  // their state locally; non-collapsible groups render as before.
+export function SubNavGroup({
+  active,
+  children,
+  collapsible = true,
+  defaultOpen,
+  title,
+}: {
+  /** v1.0.14 (BUG-CF-094): the group holding the selected item starts
+   *  expanded (and re-opens if its item becomes active later). */
+  active?: boolean;
+  children: ReactNode;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
+  title: string;
+}) {
+  // v1.0.14 (BUG-CF-094): every group header is teal text with a "^"
+  // chevron and collapses — CapCut's sub-nav headers are teal and
+  // collapsible ("Filters ^", "Body effects ^"), never static grey.
+  const [open, setOpen] = useState(active ?? defaultOpen ?? true);
+  useEffect(() => {
+    if (active) setOpen(true);
+  }, [active]);
   if (!collapsible) {
     return (
       <div className="mt-1">
-        <p className="px-2.5 pb-0.5 pt-2 text-[11px] font-semibold text-[#6E6E6E]">{title}</p>
+        <p className="px-2.5 pb-0.5 pt-2 text-[11px] font-semibold text-[#00D9D9]">{title}</p>
         {children}
       </div>
     );
@@ -67,12 +106,27 @@ export function SubNavGroup({ children, collapsible = false, defaultOpen = true,
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[11px] font-semibold text-[#6E6E6E] hover:text-[#F2F2F2]"
+        className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[11px] font-semibold text-[#00D9D9] hover:text-[#00E5E5]"
       >
         <span>{title}</span>
-        <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+        <span aria-hidden="true" className={open ? '' : 'inline-block rotate-180'}>
+          ^
+        </span>
       </button>
       {open && children}
+    </div>
+  );
+}
+
+/** Content-area loading state (v1.0.14, BUG-CF-097): CapCut shows a
+ *  "Loading..." spinner when a tab is opened or a category is switched
+ *  (Templates v11, Transitions v15, Filters v15). Local data loads
+ *  instantly, so panels show this briefly on a category switch. */
+export function PanelLoading({ label = 'Loading...' }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-8 text-xs text-[#A8A8A8]" role="status" aria-label={label}>
+      <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-[#2E2E2E] border-t-[#00D9D9]" />
+      <span>{label}</span>
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { SAMPLE_PROJECT } from '../schema/project';
 import { TOOL_EFFECT_DEFS, anyEffectDef, cssFilterForEffects, toolEffectDef } from '../lib/effects';
-import { FILTER_TOOLS } from '../components/FiltersPanel';
 import { TRANSITION_NAV } from '../components/TransitionsPanel';
 import { useProjectStore } from '../store/projectStore';
 
@@ -28,11 +29,15 @@ describe('v1.0.3 Tools — the 7 Web tools exist as direct-apply effects', () =>
     expect(TOOL_EFFECT_DEFS.map((d) => d.name).sort()).toEqual([...TOOL_LABELS].sort());
   });
 
-  it('FILTER_TOOLS lists the same 7 labels, each with a resolvable effectId', () => {
-    expect(FILTER_TOOLS.map((t) => t.label).sort()).toEqual([...TOOL_LABELS].sort());
-    for (const t of FILTER_TOOLS) {
-      expect(toolEffectDef(t.effectId)?.name).toBe(t.label);
-      expect(anyEffectDef(t.effectId)?.name).toBe(t.label);
+  it('v1.0.14 (BUG-CF-103): the Tools group is GONE from the Filters panel — CapCut desktop has no Tools group here; the 7 tool defs still live in lib/effects.ts for Video → Enhance', () => {
+    const src = readFileSync(join(process.cwd(), 'src/components/FiltersPanel.tsx'), 'utf8');
+    expect(src).not.toContain('FILTER_TOOLS');
+    expect(src).not.toContain('title="Tools"');
+    expect(src).not.toContain('aria-label="Applied tools"');
+    expect(src).not.toContain('applyTool');
+    for (const def of TOOL_EFFECT_DEFS) {
+      expect(toolEffectDef(def.id)?.name).toBe(def.name);
+      expect(anyEffectDef(def.id)?.name).toBe(def.name);
     }
   });
 
@@ -98,6 +103,6 @@ describe('v1.0.3 Tools — store apply / intensity / remove', () => {
 describe('v1.0.3 Transitions — no Pals category', () => {
   it('TRANSITION_NAV has no Pals', () => {
     expect([...TRANSITION_NAV]).not.toContain('Pals');
-    expect([...TRANSITION_NAV]).toEqual(['Trending', 'Classic', 'NEW', 'Hits', 'Overlay', 'Light']);
+    expect([...TRANSITION_NAV]).toEqual(['Trending', 'Classic', 'NEW', 'Hits', 'B.Duck', 'Overlay', 'Light']);
   });
 });
