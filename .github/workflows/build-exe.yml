@@ -1,6 +1,6 @@
-# Vidora — Windows desktop EXE build (v1.0.13).
+# Vidora — Windows desktop EXE build (v1.0.14).
 # Builds the Electron wrapper on a Windows runner and uploads the NSIS
-# installer (Vidora-Setup-1.0.13.exe) as an Actions artifact. The installer
+# installer (Vidora-Setup-1.0.14.exe) as an Actions artifact. The installer
 # is then saved to Google Drive (All softwares / Vidora) and installed on
 # the user's PC.
 #
@@ -46,6 +46,6 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: Vidora-Setup-1.0.13
+          name: Vidora-Setup-1.0.14
           path: release/Vidora-Setup-*.exe
           if-no-files-found: error
