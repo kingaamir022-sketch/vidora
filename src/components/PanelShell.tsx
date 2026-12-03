@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { IconFilter, IconPro, IconSearch } from './icons';
 
 /**
@@ -47,11 +48,31 @@ export function SubNavItem({
   );
 }
 
-export function SubNavGroup({ children, title }: { children: ReactNode; title: string }) {
+export function SubNavGroup({ children, collapsible = false, defaultOpen = true, title }: { children: ReactNode; collapsible?: boolean; defaultOpen?: boolean; title: string }) {
+  const [open, setOpen] = useState(defaultOpen);
+  // v1.0.12 (BUG-CF-073): CapCut #23 shows "Body effects" COLLAPSED —
+  // a single row, expanding only when opened. Collapsible groups keep
+  // their state locally; non-collapsible groups render as before.
+  if (!collapsible) {
+    return (
+      <div className="mt-1">
+        <p className="px-2.5 pb-0.5 pt-2 text-[11px] font-semibold text-[#6E6E6E]">{title}</p>
+        {children}
+      </div>
+    );
+  }
   return (
     <div className="mt-1">
-      <p className="px-2.5 pb-0.5 pt-2 text-[11px] font-semibold text-[#6E6E6E]">{title}</p>
-      {children}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[11px] font-semibold text-[#6E6E6E] hover:text-[#F2F2F2]"
+      >
+        <span>{title}</span>
+        <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+      </button>
+      {open && children}
     </div>
   );
 }
@@ -59,10 +80,16 @@ export function SubNavGroup({ children, title }: { children: ReactNode; title: s
 export function PanelSearch({
   onChange,
   placeholder,
+  showFilter = true,
   value,
 }: {
   onChange: (v: string) => void;
   placeholder: string;
+  /** v1.0.12 (BUG-CF-055): CapCut shows NO filter funnel beside the
+   *  search on Transitions/Effects — only on Stickers/Captions/
+   *  Filters. Hiding it also widens the input so the placeholder
+   *  ("People are searching transitions") stops truncating at 150%. */
+  showFilter?: boolean;
   value: string;
 }) {
   return (
@@ -81,9 +108,11 @@ export function PanelSearch({
           className="min-w-0 flex-1 bg-transparent text-xs text-[#F2F2F2] outline-none placeholder:text-[#6E6E6E]"
         />
       </label>
-      <button type="button" aria-label="Filter" title="Filter" className="shrink-0 rounded-md border border-[#2E2E2E] bg-[#242424] p-1.5 text-[#A8A8A8] hover:text-[#F2F2F2]">
-        <IconFilter size={14} />
-      </button>
+      {showFilter && (
+        <button type="button" aria-label="Filter" title="Filter" className="shrink-0 rounded-md border border-[#2E2E2E] bg-[#242424] p-1.5 text-[#A8A8A8] hover:text-[#F2F2F2]">
+          <IconFilter size={14} />
+        </button>
+      )}
     </div>
   );
 }
@@ -97,9 +126,12 @@ export function SectionHeading({ action, children }: { action?: ReactNode; child
   );
 }
 
-/** 2-col card grid (D3). */
+/** 2-col card grid (D3). Tiles scale with the viewport — see the
+ *  TILE_MAX note on PanelCard: CapCut is a native app, so its 130px
+ *  tiles shrink with the display scale; a fixed 130px CSS tile is
+ *  50% too wide at the user's 150% zoom (v1.0.12, BUG-CF-057). */
 export function CardGrid({ children }: { children: ReactNode }) {
-  return <div className="mt-2 grid grid-cols-2 gap-2">{children}</div>;
+  return <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">{children}</div>;
 }
 
 /** One card in the 2-col grid: thumbnail on top, name below, ◆ Pro
@@ -147,9 +179,14 @@ export function PanelCard({
 
 export default function PanelShell({
   children,
+  footer,
   subNav,
 }: {
   children: ReactNode;
+  /** v1.0.12 (BUG-CF-074): a fixed bottom bar (CapCut #30: the AI avatar
+   *  "Next" button sits fixed at the panel's bottom-right, not in the
+   *  scroll flow). Rendered only when provided. */
+  footer?: ReactNode;
   subNav?: ReactNode;
 }) {
   return (
@@ -159,7 +196,10 @@ export default function PanelShell({
           {subNav}
         </nav>
       )}
-      <div className="panel-content h-full min-w-0 w-full flex-1 max-w-[400px] overflow-y-auto p-3 text-[#F2F2F2]">{children}</div>
+      <div className="flex h-full min-w-0 w-full flex-1 max-w-[400px] flex-col">
+        <div className="panel-content min-h-0 flex-1 overflow-y-auto p-3 text-[#F2F2F2]">{children}</div>
+        {footer && <div className="shrink-0 border-t border-[#2E2E2E] bg-[#1E1E1E] px-3 py-3">{footer}</div>}
+      </div>
     </div>
   );
 }

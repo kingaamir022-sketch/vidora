@@ -308,7 +308,7 @@ export default function TemplatesPage() {
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 xl:gap-x-7">
+        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 tpl-grid-5">
           {shown.map((t) => (
             <article
               key={t.id}

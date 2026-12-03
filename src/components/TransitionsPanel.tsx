@@ -33,7 +33,7 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from
  * v1.0.4 (desktop wins): tiles are desktop's larger 2-column photo
  * tiles — measured from CapCut #25: photo ~130×130, 2 columns, 24px
  * gap, name below (middle-truncated like CapCut). The grid is
- * `repeat(2, minmax(0, 130px))` so tiles are exactly 130px at 1920
+ * `repeat(2, minmax(0, clamp(72px, 6.8vw, 130px)))` so tiles are 130px at 1920 and scale down with the viewport (v1.0.12, BUG-CF-057)
  * and shrink gracefully on narrow panels.
  *
  * v1.0.2 (W4, D15): every tile is draggable onto a timeline clip
@@ -142,10 +142,9 @@ export default function TransitionsPanel() {
       </>}
     >
       <div className="mt-3 space-y-3">
-        <PanelSearch value={query} onChange={setQuery} placeholder="People are searching transitions" />
+        <PanelSearch value={query} onChange={setQuery} placeholder="People are searching transitions" showFilter={false} />
         <SectionHeading>{query ? `Results for "${query}"` : category}</SectionHeading>
-        <p className="text-[11px] text-zinc-500">Click a tile or its + to apply it to the selected clip — or drag a tile onto a clip on the timeline to put the transition at its start.</p>
-        <div className="grid grid-cols-[repeat(2,minmax(0,130px))] gap-6">
+        <div className="grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-6">
           {results.map((t) => (
             <div
               key={t.id}
@@ -156,7 +155,7 @@ export default function TransitionsPanel() {
                 e.dataTransfer.setData('text/plain', payload);
                 e.dataTransfer.effectAllowed = 'copy';
               }}
-              className={`relative overflow-hidden rounded-lg border ${tr?.type === t.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
+              className={`group relative overflow-hidden rounded-lg border ${tr?.type === t.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
             >
               <button
                 type="button"
@@ -168,7 +167,7 @@ export default function TransitionsPanel() {
                 <span className="block truncate py-1 pl-7 pr-2 text-[11px] capitalize" title={t.id}>{middleTruncate(t.id)}</span>
               </button>
               <button type="button" onClick={() => applyTransition(t.id)} aria-label={`Apply transition ${t.id}`} title={`Apply transition ${t.id}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
-              <button type="button" onClick={() => toggleFavorite(t.id)} aria-pressed={favorites.includes(t.id)} aria-label={`Favorite ${t.id}`} className={`absolute right-1 top-1 rounded bg-black/50 p-0.5 ${favorites.includes(t.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] hover:text-[#F2F2F2]'}`}>★</button>
+              <button type="button" onClick={() => toggleFavorite(t.id)} aria-pressed={favorites.includes(t.id)} aria-label={`Favorite ${t.id}`} className={`absolute right-1 top-1 rounded bg-black/50 p-0.5 ${favorites.includes(t.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
               <button
                 type="button"
                 onClick={() => {

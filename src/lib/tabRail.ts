@@ -20,7 +20,7 @@
  * chevrons step exactly one page (pageTabs tabs) per click. The
  * initial position then shows exactly pageTabs whole tabs plus a
  * 24px peek of the next tab (the one-chevron difference) — the
- * CapCut #04 "Fi" hint, kept. The clamp(60px,5vw,80px) width stays
+ * CapCut #04 "Fi" hint, kept. The clamp(48px,4vw,80px) width stays
  * as the pre-measure fallback and as the source of pageTabs (the
  * count of tabs that fit at the clamp width); the measured width is
  * applied by LeftTabs once measured (useLayoutEffect, before paint).
@@ -29,7 +29,7 @@
  * LeftTabs.tsx wires them to the live DOM.
  */
 
-/** Round to 2 decimals — tab widths like 5vw of 1366px are fractional. */
+/** Round to 2 decimals — tab widths like 4vw of 1366px are fractional. */
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Width (px) of one chevron button; each chevron takes this much of
@@ -68,19 +68,24 @@ export function railGeometry(args: {
 
 /**
  * The clamp width the tabs use before measurement — mirrors the CSS
- * `w-[clamp(60px,5vw,80px)]` fallback class on the tab buttons, so
+ * `w-[clamp(48px,4vw,80px)]` fallback class on the tab buttons, so
  * the JS and the stylesheet never disagree about the pre-measure
- * width. 5vw is of the viewport (CSS) width.
+ * width. 4vw is of the viewport (CSS) width.
+ * v1.0.12 (BUG-CF-050): was 5vw/min 60px — at the user's 150% zoom
+ * (CSS 1280x720) that gave 64px tabs, 6 whole tabs + "Cap" clipped,
+ * while CapCut #04 shows 7 whole tabs + a "Fi" peek at every size.
+ * CapCut's pitch is ~77px at 1920 = 4.0vw, so 4vw reproduces it:
+ * 7 tabs fit at 1920/1366/1280, 6 at 1024.
  */
 export function clampTabWidth(viewportWidth: number): number {
-  return Math.min(80, Math.max(60, viewportWidth * 0.05));
+  return Math.min(80, Math.max(48, viewportWidth * 0.04));
 }
 
 /**
  * How many tabs fit whole at scrollLeft = 0, where only the right
  * chevron shows (viewport = railWidth − 24). This is the page size:
- * the v1.0.7 counts — 7 at 1920, 6 at 1366/1280, 5 at 1024 — are
- * exactly this number, so the paged rail keeps them.
+ * the v1.0.12 counts — 7 at 1920/1366/1280, 6 at 1024 — are exactly
+ * this number, so the paged rail keeps them.
  */
 export function initialFullTabs(args: { railWidth: number; tabWidth: number }): number {
   const { railWidth, tabWidth } = args;
@@ -95,11 +100,11 @@ export function initialFullTabs(args: { railWidth: number; tabWidth: number }): 
  * The initial viewport (railWidth − 24) then holds the same pageTabs
  * whole tabs plus exactly a 24px peek of the next tab — the CapCut
  * #04 hint. Measured per size (railWidth from the live DOM):
- * 1920 → 80.14 (7 tabs), 1366 → 64.69 (6), 1280 → 60.10 (6),
- * 1024 → 55.73 (5). Only ~0–7% narrower than the clamp width, and
- * the longest label ("Adjustment", 53px at 10px / 62px at 11px)
- * still fits inside every tab once the button padding goes
- * responsive (px-0 below 1100px, px-0.5 to 1440px, px-1 above).
+ * 1920 → 80.14 (7 tabs), 1366 → 55.57 (7), 1280 → 51.57 (7),
+ * 1024 → 46.67 (6). The longest label ("Adjustment", ~48px at 9px /
+ * ~43px at 8px) still fits inside every tab because the label font
+ * is now 9px below 1440px and 8px below 1100px, with px-0 padding
+ * below 1440px (see LeftTabs).
  */
 export function dividingTabWidth(args: { railWidth: number; pageTabs: number }): number {
   const { railWidth, pageTabs } = args;

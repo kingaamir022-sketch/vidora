@@ -164,7 +164,7 @@ export default function TextPanel() {
       {isText && clip && (
         <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
           <h3 className="text-xs font-semibold text-zinc-300">Animation</h3>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
             <label className="block text-[11px] text-zinc-400">
               In
               <select

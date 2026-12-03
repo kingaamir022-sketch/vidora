@@ -80,6 +80,20 @@ body,
   }
 }
 
+/* v1.0.12 (BUG-CF-058): the Templates grid goes 5 columns at 1200px so a
+   classic 15px scrollbar (layout ~1265 at 1280 CSS) cannot drop it to 4.
+   Plain CSS, NOT a Tailwind min-[1200px]: variant — in Tailwind v4 the
+   arbitrary variant sorts BEFORE the named lg: breakpoint in the
+   stylesheet, so lg:grid-cols-4 won at every width and the grid stayed
+   4 columns (caught by audit/capcut-fix/v112/verify.mjs). Unlayered
+   author CSS beats Tailwind's layered utilities, so this rule wins. */
+@media (min-width: 1200px) {
+  .tpl-grid-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 1.75rem;
+  }
+}
+
 body {
   margin: 0;
   background: #141414;

@@ -51,8 +51,8 @@ import {
  * of the next tab, whatever the step. So the geometry changed: the
  * tab width is now MEASURED so it divides the viewport —
  * tabWidth = (railWidth − 48) / pageTabs, where pageTabs is the
- * count of tabs that fit at the clamp width (7/6/6/6/5, unchanged)
- * — and the chevrons step exactly one page (pageTabs tabs) per click.
+ * count of tabs that fit at the clamp width (7/7/7/7/6 at
+ * 1920/1366/1280/1024 since v1.0.12's 4vw clamp) — and the chevrons step exactly one page (pageTabs tabs) per click.
  * The both-chevrons viewport then holds exactly pageTabs whole tabs
  * (remainder 0) at every rest position, and the initial viewport
  * holds the same pageTabs whole tabs plus exactly a 24px peek of
@@ -209,16 +209,23 @@ export default function LeftTabs({
           CapCut #04 shows 7 tabs + "Fi" + ">" with no left chevron
           until scrolled. With it hidden, Filters peeks ~26px ("Fi").
           v1.0.7 (BUG-CF-038, auto-fit): tab buttons are fluid —
-          clamp(60px,5vw,80px) — exactly 80px at 1920 but 64px at
-          1280 CSS px (6 tabs fully visible instead of 4 + a cut-off
-          "Effe") and 60px at 1024 (5 tabs). Labels are 10px below
-          1440px viewports so they still fit the narrower buttons. */}
+          clamp(48px,4vw,80px) since v1.0.12 (was 5vw/min 60px, which
+          showed only 6 tabs + "Cap" at the user's 150% zoom) — 80px
+          at 1920, ~52px at 1280 CSS px (7 tabs + peek), ~47px at
+          1024 (6 tabs). Labels are 9px below 1440px viewports and
+          8px below 1100px so the longest label still fits.
+          v1.0.12 (BUG-CF-049): NO underline bar under the active tab
+          — CapCut #04's active tab is teal icon + teal label only. */}
       {canLeft && (
         <button
           type="button"
           onClick={() => scrollBy(-1)}
           aria-label="Scroll tabs left"
-          className="w-6 shrink-0 text-[#A8A8A8] hover:text-[#F2F2F2]"
+          // v1.0.12 (BUG-CF-051): CapCut's chevron is a small
+          // rounded-square button with a subtle background, not a bare
+          // ">" glyph. 24px square (CHEVRON_W) so the rail geometry
+          // is unchanged; vertically centred in the 64px rail.
+          className="my-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#242424] text-[#A8A8A8] hover:bg-[#2E2E2E] hover:text-[#F2F2F2]"
         >
           <IconChevronLeft size={16} />
         </button>
@@ -238,14 +245,16 @@ export default function LeftTabs({
               onClick={() => onSelect(tab)}
               // The clamp class sizes the tabs before the first
               // measure; the measured dividing width (inline style)
-              // wins after that. Padding is responsive so the longest
-              // label ("Adjustment", 53px at 10px) still fits the
-              // narrower dividing width at small sizes — px-0 below
-              // 1100px (1024: 55.73px tab, 0px padding), px-0.5 to
-              // 1440px (1280: 60.10px tab, 4px padding), px-1 above.
+              // wins after that. v1.0.12 (BUG-CF-049/050): no
+              // underline bar (CapCut has none — teal text only);
+              // clamp(48px,4vw,80px) so 7 tabs + peek fit at
+              // 1920/1366/1280; labels 8px below 1100px, 9px to
+              // 1440px, 11px above, px-0 below 1440px so
+              // "Adjustment" (~48px at 9px, ~43px at 8px) fits the
+              // ~52px / ~47px dividing widths.
               style={measuredTabW ? { width: measuredTabW } : undefined}
-              className={`flex w-[clamp(60px,5vw,80px)] shrink-0 snap-start flex-col items-center justify-center gap-1 border-b-2 px-0 text-[10px] leading-none min-[1100px]:px-0.5 min-[1440px]:px-1 min-[1440px]:text-[11px] ${
-                active ? 'border-[#00D9D9] text-[#00D9D9]' : 'border-transparent text-[#A8A8A8] hover:text-[#F2F2F2]'
+              className={`flex w-[clamp(48px,4vw,80px)] shrink-0 snap-start flex-col items-center justify-center gap-1 px-0 text-[8px] leading-none min-[1100px]:text-[9px] min-[1440px]:px-1 min-[1440px]:text-[11px] ${
+                active ? 'text-[#00D9D9]' : 'text-[#A8A8A8] hover:text-[#F2F2F2]'
               }`}
             >
               <Icon size={20} />
@@ -264,7 +273,8 @@ export default function LeftTabs({
           type="button"
           onClick={() => scrollBy(1)}
           aria-label="Scroll tabs right"
-          className="w-6 shrink-0 text-[#A8A8A8] hover:text-[#F2F2F2]"
+          // v1.0.12 (BUG-CF-051): rounded-square chevron, as above.
+          className="my-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#242424] text-[#A8A8A8] hover:bg-[#2E2E2E] hover:text-[#F2F2F2]"
         >
           <IconChevronRight size={16} />
         </button>

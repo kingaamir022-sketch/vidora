@@ -31,9 +31,9 @@ describe('v1.0.7 auto-fit: 1920x1080 stays exactly CapCut', () => {
 });
 
 describe('v1.0.7 auto-fit: tab rail fits more tabs on narrow screens', () => {
-  it('tab buttons are fluid clamp(60px,5vw,80px) — 80px exact at 1920, 64px at 1280 CSS px so 6 tabs show', () => {
+  it('tab buttons are fluid clamp(48px,4vw,80px) — 76.8px at 1920, 51.2px at 1280 CSS px so 7 tabs show (v1.0.12, BUG-CF-050)', () => {
     const tabs = read('src/components/LeftTabs.tsx');
-    expect(tabs).toContain('clamp(60px,5vw,80px)');
+    expect(tabs).toContain('clamp(48px,4vw,80px)');
     expect(tabs).not.toContain('w-[80px]');
   });
 

@@ -32,10 +32,18 @@ describe('v1.0.10 neighbour titles stay readable under the hover popup (BUG-CF-0
     expect(neighbourTitleOverlap(178, 16, 12)).toBeLessThanOrEqual(0);
   });
 
-  it('TemplatesPage code shape: xl grid gap 28px and title inset 12px', () => {
+  it('TemplatesPage code shape: 28px grid gap and title inset 12px (v1.0.12, BUG-CF-058: 5-col breakpoint is 1200px, not xl 1280px, so a classic scrollbar cannot drop the grid to 4 cols)', () => {
     const src = read('src/components/home/TemplatesPage.tsx');
     expect(src).toContain('BUG-CF-045');
-    expect(src).toContain('xl:gap-x-7');
+    expect(src).toContain('tpl-grid-5');
+    expect(src).not.toContain('xl:grid-cols-5');
+    expect(src).not.toContain('min-[1200px]:grid-cols-5');
     expect(src).toContain('truncate pl-3 text-sm');
+    // Plain CSS in index.css (not a Tailwind variant): in Tailwind v4 the
+    // min-[1200px]: variant sorts before lg:, so lg:grid-cols-4 won.
+    const css = read('src/index.css');
+    expect(css).toContain('.tpl-grid-5');
+    expect(css).toContain('@media (min-width: 1200px)');
+    expect(css).toContain('repeat(5, minmax(0, 1fr))');
   });
 });

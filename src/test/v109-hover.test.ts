@@ -71,9 +71,33 @@ describe('v1.0.9 template hover popup geometry (BUG-CF-044)', () => {
     expect(320 + g.top).toBeGreaterThanOrEqual(HOVER_POPUP_MARGIN);
   });
 
-  it('viewport shorter than the popup unit: top clamps to the margin (unit cannot shrink)', () => {
+  it('viewport shorter than the popup unit: shrinks to the 0.9x floor, top clamps to the margin', () => {
     const g = hoverPopupGeometry(article(100, 100, 300, 564), card(100, 100, 300, 534), 500, 400);
+    expect(g.width).toBeCloseTo(300 * 0.9, 1); // floor: never smaller than 0.9x the card
     expect(g.top).toBe(8 - 100); // top(vp) = margin, relative to article top 100
     expect(g.left).toBeGreaterThanOrEqual(8 - 100);
+  });
+
+  it('v1.0.12 (BUG-CF-059): her 150% case — low card, popup shrinks so it stays centred on the card', () => {
+    // Her EXE at 150%: viewport 1280x672 CSS, card 223 wide, card image
+    // centre y 460 (68% down). Old code: 1.25x unit 540 tall, clamped —
+    // popup centre 367, ~93px above the card centre. New code: shrink.
+    const g = hoverPopupGeometry(article(600, 313, 223, 323), card(600, 313, 223, 294), 1280, 672);
+    // maxCentredUnit = 2*min(452, 204) = 408 -> fitWidth = (408-44)*9/16 = 204.75.
+    expect(g.width).toBeCloseTo(204.75, 1);
+    expect(g.width / 223).toBeLessThan(1); // smaller than the card — centred beats big
+    // Popup unit centre == card centre (460), whole unit inside the viewport.
+    const unitCentre = 313 + g.top + g.unitHeight / 2;
+    expect(unitCentre).toBeCloseTo(460, 0);
+    expect(313 + g.top).toBeGreaterThanOrEqual(HOVER_POPUP_MARGIN);
+    expect(313 + g.top + g.unitHeight).toBeLessThanOrEqual(672 - HOVER_POPUP_MARGIN);
+  });
+
+  it('v1.0.12 (BUG-CF-059): mid-screen card keeps the full 1.25x ratio', () => {
+    // Same 150% viewport, card centre 360: the 1.25x unit (433) fits centred.
+    const g = hoverPopupGeometry(article(314, 206, 174, 339), card(314, 206, 174, 309), 1280, 720);
+    expect(g.width).toBeCloseTo(174 * 1.25, 1);
+    const unitCentre = 206 + g.top + g.unitHeight / 2;
+    expect(unitCentre).toBeCloseTo(360.5, 0);
   });
 });

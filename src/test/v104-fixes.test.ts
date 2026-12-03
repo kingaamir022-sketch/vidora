@@ -42,10 +42,10 @@ describe('v1.0.4 preview / ratio fixes', () => {
     expect(preview).toContain('availW / baseW');
   });
 
-  it('desktop tiles: Effects / Filters / Transitions grids are 2 columns of 130px photo thumbs', () => {
+  it('desktop tiles: Effects / Filters / Transitions grids are 2 columns of 130px photo thumbs at 1920, scaling with the viewport (v1.0.12, BUG-CF-057)', () => {
     for (const panel of ['src/components/EffectsPanel.tsx', 'src/components/FiltersPanel.tsx', 'src/components/TransitionsPanel.tsx']) {
       const src = read(panel);
-      expect(src).toContain('repeat(2,minmax(0,130px))');
+      expect(src).toContain('repeat(2,minmax(0,clamp(72px,6.8vw,130px)))');
     }
   });
 

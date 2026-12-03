@@ -46,26 +46,11 @@ export default function TemplatesPanel() {
   const [usedId, setUsedId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [slotMedia, setSlotMedia] = useState<Record<string, Record<string, string>>>({});
-  const [favorites, setFavorites] = useState<string[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('vidora.template-favorites.v1') ?? '[]') as string[];
-    } catch {
-      return [];
-    }
-  });
   const fileRef = useRef<HTMLInputElement>(null);
-
-  const toggleFavorite = (id: string) => {
-    setFavorites((f) => {
-      const next = f.includes(id) ? f.filter((x) => x !== id) : [...f, id];
-      localStorage.setItem('vidora.template-favorites.v1', JSON.stringify(next));
-      return next;
-    });
-  };
 
   const results = useMemo(() => {
     const found = searchTemplates(query);
-    const byNav = category === 'Favorites' ? found.filter((t) => favorites.includes(t.id)) : found.filter(templateNavFilter(category));
+    const byNav = found.filter(templateNavFilter(category));
     return byNav.filter(
       (t) =>
         (orientation === 'All' || t.ratio === orientation) &&
@@ -78,7 +63,7 @@ export default function TemplatesPanel() {
           (duration === '15–30s' && t.duration >= 15 && t.duration <= 30) ||
           (duration === 'Over 30s' && t.duration > 30)),
     );
-  }, [query, category, favorites, orientation, clips, duration]);
+  }, [query, category, orientation, clips, duration]);
 
   const media = (project?.media ?? []).filter((m) => m.kind === 'video' || m.kind === 'image' || m.kind === 'gif');
 
@@ -91,9 +76,6 @@ export default function TemplatesPanel() {
   return (
     <PanelShell
       subNav={<>
-        <SubNavGroup title="Yours">
-          <SubNavItem active={category === 'Favorites'} onClick={() => setCategory('Favorites')}>Favorites</SubNavItem>
-        </SubNavGroup>
         <SubNavGroup title="Templates">
           {TEMPLATE_NAV.map((n) => (
             <SubNavItem key={n} active={category === n} onClick={() => setCategory(n)}>{n}</SubNavItem>
@@ -102,8 +84,8 @@ export default function TemplatesPanel() {
       </>}
     >
       <PanelSearch value={query} onChange={setQuery} placeholder="Search for templates" />
-      <div className="mt-2 flex gap-1">
-        <label className="flex min-w-0 flex-1 items-center gap-1 text-[11px] text-zinc-400">
+      <div className="mt-2 flex flex-wrap gap-1">
+        <label className="flex min-w-[160px] flex-1 items-center gap-1 text-[11px] text-zinc-400">
           Orientation
           <select value={orientation} onChange={(e) => setOrientation(e.target.value)} aria-label="Orientation filter" className="min-w-0 flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-1 py-1 text-xs text-zinc-100">
             {['All', '9:16', '16:9', '1:1'].map((o) => (
@@ -111,7 +93,7 @@ export default function TemplatesPanel() {
             ))}
           </select>
         </label>
-        <label className="flex min-w-0 flex-1 items-center gap-1 text-[11px] text-zinc-400">
+        <label className="flex min-w-[160px] flex-1 items-center gap-1 text-[11px] text-zinc-400">
           Clips
           <select value={clips} onChange={(e) => setClips(e.target.value)} aria-label="Clip count filter" className="min-w-0 flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-1 py-1 text-xs text-zinc-100">
             {['No limit', '1', '2–3', '4+'].map((o) => (
@@ -119,7 +101,7 @@ export default function TemplatesPanel() {
             ))}
           </select>
         </label>
-        <label className="flex min-w-0 flex-1 items-center gap-1 text-[11px] text-zinc-400">
+        <label className="flex min-w-[160px] flex-1 items-center gap-1 text-[11px] text-zinc-400">
           Duration
           <select value={duration} onChange={(e) => setDuration(e.target.value)} aria-label="Duration filter" className="min-w-0 flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-1 py-1 text-xs text-zinc-100">
             {['No limit', 'Under 15s', '15–30s', 'Over 30s'].map((o) => (
@@ -128,9 +110,6 @@ export default function TemplatesPanel() {
           </select>
         </label>
       </div>
-      <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
-        Original Vidora layouts. “Use template” starts a new project from the template — your current project is kept. Templates with media slots let you pick your own clip for each slot first.
-      </p>
       <input
         ref={fileRef}
         type="file"
@@ -149,8 +128,6 @@ export default function TemplatesPanel() {
             key={def.id}
             def={def}
             featured={i < 3 && category === 'For you'}
-            favorite={favorites.includes(def.id)}
-            onToggleFavorite={() => toggleFavorite(def.id)}
             onUse={() => onUse(def)}
             used={usedId === def.id}
             hasProject={Boolean(project)}
@@ -173,8 +150,6 @@ export default function TemplatesPanel() {
 function TemplateCard({
   def,
   featured,
-  favorite,
-  onToggleFavorite,
   onUse,
   used,
   hasProject,
@@ -187,8 +162,6 @@ function TemplateCard({
 }: {
   def: TemplateDef;
   featured?: boolean;
-  favorite?: boolean;
-  onToggleFavorite?: () => void;
   onUse: () => void;
   used: boolean;
   hasProject: boolean;
@@ -204,9 +177,6 @@ function TemplateCard({
     <div className="relative rounded-md border border-zinc-800 bg-zinc-900 p-2">
       {featured && (
         <span className="absolute left-2 top-2 z-10 rounded bg-[#00D9D9] px-1.5 py-0.5 text-[10px] font-semibold text-[#062A2A]">Featured</span>
-      )}
-      {onToggleFavorite && (
-        <button type="button" onClick={onToggleFavorite} aria-pressed={favorite} aria-label={`Favorite ${def.name}`} className={`absolute right-2 top-2 z-10 rounded bg-black/50 px-1 text-[13px] ${favorite ? 'text-[#FFD34D]' : 'text-zinc-300 hover:text-white'}`}>★</button>
       )}
       <button type="button" onClick={onToggleExpand} className="block w-full text-left" aria-expanded={expanded} aria-label={`${def.name} details`}>
         <TemplateThumb def={def} className={`relative w-full rounded ${def.ratio === '9:16' ? 'aspect-[232/160]' : 'aspect-[232/130]'}`} />

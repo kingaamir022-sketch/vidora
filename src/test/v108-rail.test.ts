@@ -127,26 +127,27 @@ describe('v1.0.8 label-clip detection', () => {
 });
 
 describe('v1.0.8 COMPLETION: viewport-dividing tab widths (BUG-CF-043)', () => {
-  it('clampTabWidth mirrors the CSS clamp(60px,5vw,80px) fallback', () => {
-    expect(clampTabWidth(1920)).toBe(80);
-    expect(clampTabWidth(1366)).toBeCloseTo(68.3, 1);
-    expect(clampTabWidth(1280)).toBe(64);
-    expect(clampTabWidth(1024)).toBe(60);
-    expect(clampTabWidth(800)).toBe(60);
+  it('clampTabWidth mirrors the CSS clamp(48px,4vw,80px) fallback', () => {
+    expect(clampTabWidth(1920)).toBeCloseTo(76.8, 1);
+    expect(clampTabWidth(2000)).toBe(80);
+    expect(clampTabWidth(1366)).toBeCloseTo(54.64, 1);
+    expect(clampTabWidth(1280)).toBeCloseTo(51.2, 1);
+    expect(clampTabWidth(1024)).toBe(48);
+    expect(clampTabWidth(800)).toBe(48);
   });
 
-  it('initialFullTabs keeps the v1.0.7 counts: 7/6/6/5', () => {
-    expect(initialFullTabs({ railWidth: 609, tabWidth: 80 })).toBe(7);
-    expect(initialFullTabs({ railWidth: 436, tabWidth: 68.3 })).toBe(6);
-    expect(initialFullTabs({ railWidth: 409, tabWidth: 64 })).toBe(6);
-    expect(initialFullTabs({ railWidth: 327, tabWidth: 60 })).toBe(5);
+  it('initialFullTabs keeps the v1.0.12 counts: 7/7/7/6 (CapCut pitch ~4vw)', () => {
+    expect(initialFullTabs({ railWidth: 609, tabWidth: 76.8 })).toBe(7);
+    expect(initialFullTabs({ railWidth: 436, tabWidth: 54.64 })).toBe(7);
+    expect(initialFullTabs({ railWidth: 409, tabWidth: 51.2 })).toBe(7);
+    expect(initialFullTabs({ railWidth: 327, tabWidth: 48 })).toBe(6);
   });
 
   it('dividingTabWidth: (railWidth − 48) / pageTabs per size', () => {
     expect(dividingTabWidth({ railWidth: 609, pageTabs: 7 })).toBeCloseTo(80.14, 1);
-    expect(dividingTabWidth({ railWidth: 436, pageTabs: 6 })).toBeCloseTo(64.67, 1);
-    expect(dividingTabWidth({ railWidth: 409, pageTabs: 6 })).toBeCloseTo(60.17, 1);
-    expect(dividingTabWidth({ railWidth: 327, pageTabs: 5 })).toBeCloseTo(55.8, 1);
+    expect(dividingTabWidth({ railWidth: 436, pageTabs: 7 })).toBeCloseTo(55.43, 1);
+    expect(dividingTabWidth({ railWidth: 409, pageTabs: 7 })).toBeCloseTo(51.57, 1);
+    expect(dividingTabWidth({ railWidth: 327, pageTabs: 6 })).toBeCloseTo(46.5, 1);
   });
 
   it('the dividing width makes the both-chevrons viewport hold exactly pageTabs whole tabs', () => {
@@ -154,9 +155,9 @@ describe('v1.0.8 COMPLETION: viewport-dividing tab widths (BUG-CF-043)', () => {
     // hundredths of railW − 48 — not exactly 0 remainder by %.
     const cases = [
       { railW: 609, m: 7 },
-      { railW: 436, m: 6 },
-      { railW: 409, m: 6 },
-      { railW: 327, m: 5 },
+      { railW: 436, m: 7 },
+      { railW: 409, m: 7 },
+      { railW: 327, m: 6 },
     ];
     for (const { railW, m } of cases) {
       const tabW = dividingTabWidth({ railWidth: railW, pageTabs: m });
@@ -166,22 +167,22 @@ describe('v1.0.8 COMPLETION: viewport-dividing tab widths (BUG-CF-043)', () => {
     }
   });
 
-  it('the longest label still fits inside the dividing width (responsive padding)', () => {
+  it('the longest label still fits inside the dividing width (responsive font)', () => {
     // "Adjustment" is the longest label: 62px at 11px (1920, px-1),
-    // 53px at 10px (all smaller sizes).
+    // ~48px at 9px (1366/1280, px-0), ~43px at 8px (1024, px-0).
     expect(dividingTabWidth({ railWidth: 609, pageTabs: 7 }) - 8).toBeGreaterThanOrEqual(62);
-    expect(dividingTabWidth({ railWidth: 436, pageTabs: 6 }) - 4).toBeGreaterThanOrEqual(53);
-    expect(dividingTabWidth({ railWidth: 409, pageTabs: 6 }) - 4).toBeGreaterThanOrEqual(53);
-    expect(dividingTabWidth({ railWidth: 327, pageTabs: 5 }) - 0).toBeGreaterThanOrEqual(53);
+    expect(dividingTabWidth({ railWidth: 436, pageTabs: 7 }) - 0).toBeGreaterThanOrEqual(48);
+    expect(dividingTabWidth({ railWidth: 409, pageTabs: 7 }) - 0).toBeGreaterThanOrEqual(48);
+    expect(dividingTabWidth({ railWidth: 327, pageTabs: 6 }) - 0).toBeGreaterThanOrEqual(43);
   });
 
   it('with dividing widths the end spacer is ~24px at every size (the initial peek)', () => {
     const g1920 = railGeometry({ contentWidth: 11 * 80.14, clientWidthAtMax: 585, tabWidth: 80.14 });
     expect(g1920.spacer).toBeCloseTo(24, 0);
     expect(g1920.alignedMax).toBeCloseTo(320.6, 0);
-    const g1024 = railGeometry({ contentWidth: 11 * 55.8, clientWidthAtMax: 303, tabWidth: 55.8 });
+    const g1024 = railGeometry({ contentWidth: 11 * 46.5, clientWidthAtMax: 303, tabWidth: 46.5 });
     expect(g1024.spacer).toBeCloseTo(24, 0);
-    expect(g1024.alignedMax).toBeCloseTo(334.8, 0);
+    expect(g1024.alignedMax).toBeCloseTo(232.5, 0);
   });
 });
 
@@ -192,25 +193,23 @@ describe('v1.0.8 COMPLETION: paged chevron steps (BUG-CF-043)', () => {
     expect(nextRailTarget({ scrollLeft: 320.56, dir: -1, ...opts })).toBe(0);
   });
 
-  it('1366: one page (6 tabs) reaches full-right, back returns to 0', () => {
-    const opts = { tabWidth: 64.67, stepTabs: 6 as const, alignedMax: 323.35 };
-    expect(nextRailTarget({ scrollLeft: 0, dir: 1, ...opts })).toBeCloseTo(323.35, 1);
-    expect(nextRailTarget({ scrollLeft: 323.35, dir: -1, ...opts })).toBe(0);
+  it('1366: one page (7 tabs) reaches full-right, back returns to 0', () => {
+    const opts = { tabWidth: 55.43, stepTabs: 7 as const, alignedMax: 221.72 };
+    expect(nextRailTarget({ scrollLeft: 0, dir: 1, ...opts })).toBeCloseTo(221.72, 1);
+    expect(nextRailTarget({ scrollLeft: 221.72, dir: -1, ...opts })).toBe(0);
   });
 
-  it('1024: two pages to the end (0 → 279 → 334.8); back visits the whole-tab 55.8, then 0', () => {
-    const opts = { tabWidth: 55.8, stepTabs: 5 as const, alignedMax: 334.8 };
-    expect(nextRailTarget({ scrollLeft: 0, dir: 1, ...opts })).toBeCloseTo(279, 1);
-    expect(nextRailTarget({ scrollLeft: 279, dir: 1, ...opts })).toBeCloseTo(334.8, 1);
-    expect(nextRailTarget({ scrollLeft: 334.8, dir: -1, ...opts })).toBeCloseTo(55.8, 1);
-    expect(nextRailTarget({ scrollLeft: 55.8, dir: -1, ...opts })).toBe(0);
+  it('1024: one page (6 tabs) reaches full-right, back returns to 0', () => {
+    const opts = { tabWidth: 46.5, stepTabs: 6 as const, alignedMax: 232.5 };
+    expect(nextRailTarget({ scrollLeft: 0, dir: 1, ...opts })).toBeCloseTo(232.5, 1);
+    expect(nextRailTarget({ scrollLeft: 232.5, dir: -1, ...opts })).toBe(0);
   });
 
   it('active-tab reveal still lands on tab boundaries with dividing widths', () => {
-    // 1024 Templates (right edge 10 × 55.8, viewport-after-scroll 279) → 279.
-    expect(revealTargetRight({ tabRight: 558, clientWidthAfterScroll: 279, tabWidth: 55.8, alignedMax: 334.8 })).toBeCloseTo(279, 1);
-    // 1024 AI avatar (right edge 11 × 55.8) → aligned max 334.8.
-    expect(revealTargetRight({ tabRight: 613.8, clientWidthAfterScroll: 279, tabWidth: 55.8, alignedMax: 334.8 })).toBeCloseTo(334.8, 1);
+    // 1024 Templates (right edge 10 × 46.5, viewport-after-scroll 279) → 186.
+    expect(revealTargetRight({ tabRight: 465, clientWidthAfterScroll: 279, tabWidth: 46.5, alignedMax: 232.5 })).toBeCloseTo(186, 1);
+    // 1024 AI avatar (right edge 11 × 46.5) → aligned max 232.5.
+    expect(revealTargetRight({ tabRight: 511.5, clientWidthAfterScroll: 279, tabWidth: 46.5, alignedMax: 232.5 })).toBeCloseTo(232.5, 1);
   });
 });
 
@@ -223,14 +222,14 @@ describe('v1.0.8 COMPLETION LeftTabs code shape', () => {
     expect(tabs).toContain('clampTabWidth');
     expect(tabs).toContain('pageTabsRef');
     expect(tabs).toContain('measuredTabW');
-    expect(tabs).toContain('min-[1100px]:px-0.5');
+    expect(tabs).toContain('min-[1100px]:text-[9px]');
     expect(tabs).toContain('min-[1440px]:px-1');
     expect(tabs).not.toContain('STEP_TABS');
   });
 
   it('BUG-CF-043 completion: the clamp class stays as the pre-measure fallback', () => {
     const tabs = read('src/components/LeftTabs.tsx');
-    expect(tabs).toContain('clamp(60px,5vw,80px)');
+    expect(tabs).toContain('clamp(48px,4vw,80px)');
     expect(tabs).toContain('snap-x snap-mandatory');
     expect(tabs).toContain('snap-start');
   });

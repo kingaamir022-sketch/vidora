@@ -20,8 +20,8 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
-  it('version is 1.0.11', () => {
-    expect(pkg.version).toBe('1.0.11');
+  it('version is 1.0.12', () => {
+    expect(pkg.version).toBe('1.0.12');
   });
 
   it('electron + electron-builder are devDependencies (house pattern)', () => {
@@ -94,15 +94,15 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(pkg.scripts?.['dist:win']).toContain('node scripts/make-icon.mjs');
   });
 
-  it('HelpCenter says what is new in v1.0.11', () => {
+  it('HelpCenter says what is new in v1.0.12', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.11');
-    expect(src).toContain('Vidora-Setup-1.0.11.exe');
+    expect(src).toContain('What’s new in v1.0.12');
+    expect(src).toContain('Vidora-Setup-1.0.12.exe');
   });
 
-  it('CHANGELOG has the v1.0.11 entry', () => {
+  it('CHANGELOG has the v1.0.12 entry', () => {
     const src = read('CHANGELOG.md');
-    expect(src).toContain('## [1.0.11]');
-    expect(src).toContain('Vidora-Setup-1.0.11.exe');
+    expect(src).toContain('## [1.0.12]');
+    expect(src).toContain('Vidora-Setup-1.0.12.exe');
   });
 });

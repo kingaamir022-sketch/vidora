@@ -271,6 +271,10 @@ interface ProjectState {
   duplicateSelected: () => void;
   freezeSelected: () => void;
   moveSelected: (newStart: number, trackId?: string) => void;
+  /** v1.0.12 (BUG-CF-047): transient canvas-drag position update — no
+   *  undo entry per pointer-move (the drag snapshots once at its start,
+   *  exactly like the timeline's moveSelected). */
+  moveSelectedClipPosition: (positionX: number, positionY: number) => void;
   pasteClipboard: () => void;
   reverseSelected: () => void;
   selectClip: (clipId: string | null, additive?: boolean) => void;
@@ -742,6 +746,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const s = get();
       if (!s.project || s.selectedClipIds.length === 0) return;
       const next = moveClip(s.project, s.selectedClipIds[0], newStart, trackId);
+      if (next) applyProject(next, false);
+    },
+    moveSelectedClipPosition: (positionX, positionY) => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length === 0) return;
+      const next = updateClip(s.project, s.selectedClipIds[0], { positionX, positionY });
       if (next) applyProject(next, false);
     },
     pasteClipboard: () => {

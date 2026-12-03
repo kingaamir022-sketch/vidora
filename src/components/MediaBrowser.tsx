@@ -286,7 +286,6 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
           )}
           <SubNavItem onClick={openDashboard}>Spaces ⌄</SubNavItem>
           <SubNavItem onClick={openDashboard}>Library ⌄</SubNavItem>
-          <SubNavItem onClick={openDashboard}>Create ⌄</SubNavItem>
         </>
       }
     >

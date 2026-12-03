@@ -18,8 +18,10 @@ import {
   formatTimecode,
   renderTimelineFrame,
   stickerElementFor,
+  videoElementFor,
   type RenderPool,
 } from '../lib/renderFrame';
+import { clipFrameRect, hitTestPreview, type SourceSizeFor } from '../lib/previewHitTest';
 import { decodePanelDrag } from '../lib/panelDrag';
 
 /** Center preview (Phase 2): canvas compositor with keyframes, effects,
@@ -60,6 +62,10 @@ export default function PreviewArea() {
   const maskEditing = useProjectStore((s) => s.maskEditing);
   const addPenPoint = useProjectStore((s) => s.addPenPoint);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
+  const selectClip = useProjectStore((s) => s.selectClip);
+  const selectTrack = useProjectStore((s) => s.selectTrack);
+  const snapshot = useProjectStore((s) => s.snapshot);
+  const moveSelectedClipPosition = useProjectStore((s) => s.moveSelectedClipPosition);
   const drawMode = useProjectStore((s) => s.drawMode);
   const addDrawingStroke = useProjectStore((s) => s.addDrawingStroke);
   const trackingMode = useProjectStore((s) => s.trackingMode);
@@ -88,6 +94,18 @@ export default function PreviewArea() {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [viewZoom, setViewZoom] = useState(1);
   const panDragRef = useRef<{ startX: number; startY: number; panX: number; panY: number } | null>(null);
+  // v1.0.12 (BUG-CF-046/047): canvas click-to-select + drag-to-move.
+  // Set on pointer-down over an element; snapshot() is taken on the
+  // first real move (not on click) so a plain click leaves no no-op
+  // undo entry, and one undo undoes the whole drag.
+  const canvasDragRef = useRef<{
+    clipId: string;
+    moved: boolean;
+    origX: number;
+    origY: number;
+    startNormX: number;
+    startNormY: number;
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoPoolRef = useRef(new Map<string, HTMLVideoElement>());
   const bgImageRef = useRef<HTMLImageElement | null>(null);
@@ -123,6 +141,43 @@ export default function PreviewArea() {
     return out;
   })();
   const primaryClip = visibleClips.length > 0 ? visibleClips[visibleClips.length - 1] : null;
+
+  // v1.0.12 (BUG-CF-046/047): media source size for hit-testing — the
+  // drawn rect of a video/image clip depends on its source aspect.
+  // Video elements come from the render pool; images from its cache.
+  // Unknown (not loaded yet) falls back to the frame aspect inside
+  // clipFrameRect.
+  const sourceSizeFor: SourceSizeFor = (clip) => {
+    const pool = getRenderPool();
+    if (clip.type === 'video') {
+      const el = videoElementFor(pool, clip);
+      if (el && el.videoWidth > 0) return { h: el.videoHeight, w: el.videoWidth };
+      return undefined;
+    }
+    if (clip.type === 'image' || clip.type === 'sticker') {
+      const img = clip.src ? pool.images.get(clip.src) : undefined;
+      if (img && img.naturalWidth > 0) return { h: img.naturalHeight, w: img.naturalWidth };
+      return undefined;
+    }
+    return undefined;
+  };
+
+  // v1.0.12 (BUG-CF-046): selection box for the selected clip, in
+  // normalized frame coords (the overlay div positions itself in %,
+  // so it tracks pan/zoom for free). Only when the clip is visible
+  // under the playhead.
+  const selectedClip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
+  const selectedRect =
+    selectedClip && project && playhead >= selectedClip.start && playhead < selectedClip.start + selectedClip.duration
+      ? clipFrameRect(
+          selectedClip,
+          Math.max(0, playhead - selectedClip.start),
+          playhead,
+          project.resolution.width,
+          project.resolution.height,
+          sourceSizeFor,
+        )
+      : null;
 
   // Phase 4 audio engine: one AudioContext; every sounding clip (audio
   // clips AND video clips' embedded audio) routes through it, so volume,
@@ -377,7 +432,33 @@ export default function PreviewArea() {
     if (maskEditing && primaryClip?.mask && primaryClip.mask.shape === 'pen') {
       const p = canvasPoint(e);
       addPenPoint(p.x, p.y);
+      return;
     }
+    // v1.0.12 (BUG-CF-046/047): default move tool — click selects the
+    // element under the cursor (its timeline clip + Details), drag
+    // moves it. Empty space deselects. Mirrors the timeline: the clip
+    // is selected on pointer-down, the drag snapshots once on its
+    // first real move.
+    const canvas = canvasRef.current;
+    if (!canvas || !project) return;
+    (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
+    const p = canvasPoint(e);
+    const hit = hitTestPreview(project, playhead, canvas.width, canvas.height, p.x * canvas.width, p.y * canvas.height, sourceSizeFor);
+    if (!hit) {
+      selectClip(null);
+      selectTrack(null);
+      return;
+    }
+    selectClip(hit.clip.id);
+    selectTrack(hit.trackId);
+    canvasDragRef.current = {
+      clipId: hit.clip.id,
+      moved: false,
+      origX: hit.clip.positionX,
+      origY: hit.clip.positionY,
+      startNormX: p.x,
+      startNormY: p.y,
+    };
   };
 
   const onCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -388,13 +469,50 @@ export default function PreviewArea() {
       });
       return;
     }
-    if (!drawMode || !drawingStrokeRef.current) return;
+    // v1.0.12 (BUG-CF-047): drag the selected element on the canvas.
+    // positionX/Y are percent-of-frame (centre = 50% + value), so a
+    // normalized delta maps 1:1 to a 100x position delta. Clamped so
+    // the centre stays near the frame; one snapshot covers the drag.
+    const cd = canvasDragRef.current;
+    if (cd) {
+      const p = canvasPoint(e);
+      const dxNorm = p.x - cd.startNormX;
+      const dyNorm = p.y - cd.startNormY;
+      const canvas = canvasRef.current;
+      const rect = canvas?.getBoundingClientRect();
+      const movedPx = rect ? Math.hypot(dxNorm * rect.width, dyNorm * rect.height) : 0;
+      if (!cd.moved) {
+        if (movedPx < 3) return;
+        cd.moved = true;
+        snapshot();
+      }
+      const clampPos = (v: number) => Math.round(Math.min(75, Math.max(-75, v)) * 100) / 100;
+      moveSelectedClipPosition(clampPos(cd.origX + dxNorm * 100), clampPos(cd.origY + dyNorm * 100));
+      return;
+    }
+    if (!drawMode || !drawingStrokeRef.current) {
+      // v1.0.12: hover affordance — the move cursor over an element.
+      // Direct style mutation (no re-render per mousemove).
+      if (previewTool === 'move' && !maskEditing && !trackingMode) {
+        const canvas = canvasRef.current;
+        if (canvas && project) {
+          const p = canvasPoint(e);
+          const hit = hitTestPreview(project, playhead, canvas.width, canvas.height, p.x * canvas.width, p.y * canvas.height, sourceSizeFor);
+          canvas.style.cursor = hit ? 'move' : '';
+        }
+      }
+      return;
+    }
     drawingStrokeRef.current.push(canvasPoint(e));
   };
 
   const onCanvasPointerUp = () => {
     if (panDragRef.current) {
       panDragRef.current = null;
+      return;
+    }
+    if (canvasDragRef.current) {
+      canvasDragRef.current = null;
       return;
     }
     if (!drawMode || !drawingStrokeRef.current) return;
@@ -660,6 +778,27 @@ export default function PreviewArea() {
             onPointerMove={onCanvasPointerMove}
             onPointerUp={onCanvasPointerUp}
           />
+          {/* v1.0.12 (BUG-CF-046): CapCut-style selection box around the
+              selected canvas element (teal border + corner handles).
+              Positioned in % so it tracks pan/zoom with the wrapper;
+              pointer-events-none so canvas dragging still works. */}
+          {selectedRect && project && (
+            <div
+              aria-label="Selected element bounds"
+              className="pointer-events-none absolute z-10 border-[1.5px] border-[#00D9D9]"
+              style={{
+                height: `${(selectedRect.h / project.resolution.height) * 100}%`,
+                left: `${((selectedRect.cx - selectedRect.w / 2) / project.resolution.width) * 100}%`,
+                top: `${((selectedRect.cy - selectedRect.h / 2) / project.resolution.height) * 100}%`,
+                transform: `rotate(${selectedRect.rotation}deg)`,
+                width: `${(selectedRect.w / project.resolution.width) * 100}%`,
+              }}
+            >
+              {(['-top-1 -left-1', '-top-1 -right-1', '-bottom-1 -left-1', '-bottom-1 -right-1'] as const).map((pos) => (
+                <span key={pos} className={`absolute ${pos} h-2 w-2 rounded-[2px] border border-[#00D9D9] bg-white`} />
+              ))}
+            </div>
+          )}
           {showSafe && (
             <div className="pointer-events-none absolute inset-0" aria-label="Safe zones overlay">
               <div className="absolute border border-yellow-400/70" style={{ inset: '5%' }} />

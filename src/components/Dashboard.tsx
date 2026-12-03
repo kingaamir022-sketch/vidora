@@ -3,17 +3,25 @@ import { useProjectStore } from '../store/projectStore';
 import { formatDate } from '../lib/i18n';
 import type { VidoraProject } from '../schema/project';
 import TemplatesPage from './home/TemplatesPage';
+import TemplateThumb from './TemplateThumb';
+import { searchTemplates } from '../lib/templates';
 import LibraryPage from './home/LibraryPage';
 import SpacesPage from './home/SpacesPage';
 import AIStudios, { type AIStudioView } from './home/AIStudios';
 import { InviteDialog, NoteDialog, ScriptDialog, TermsDialog, UpdatesDialog } from './home/HomeDialogs';
 
 /**
- * Dashboard / home (CapCut desktop shots 02/03, diff S).
- * Left sidebar (~290px) + main content: Create project banner, 5 AI cards,
- * AI-powered creative suite, My projects cards. Templates / Library / Spaces
- * are sidebar views. First run shows the Terms dialog, then the Updates
- * notice. No auth, no tour, no theme toggle (removed — see diff Y).
+ * Dashboard / home (CapCut desktop shot 08, v1.0.12 BUG-CF-075).
+ * Left sidebar stays dark; the home content is LIGHT (white bg, black
+ * text) like CapCut #08: "My projects" with a "Create new project"
+ * dashed card first, then a "Vidora Showroom" carousel of our own
+ * templates (title + author, click to open in the editor). The dark
+ * marketing page (teal "Create project" banner, 6 AI tool cards,
+ * "AI-powered creative suite" gradient cards) is gone — the AI tools
+ * stay reachable from the sidebar ("Create with AI"). Templates /
+ * Library / Spaces are sidebar views. First run shows the Terms dialog,
+ * then the Updates notice. No auth, no tour, no theme toggle (removed —
+ * see diff Y).
  */
 
 type DashboardView =
@@ -28,45 +36,6 @@ type DashboardView =
 type ProjectFilter = 'All' | 'Video' | 'Image' | 'Effects';
 
 const TEAL = '#00D9D9';
-
-const AI_CARDS: { desc: string; icon: string; id: string; title: string }[] = [
-  // CapCut-fix (2026-11-25): six tiles, per the video reference (v02) —
-  // "AI video" first. (The screenshot-based diff listed five; the video
-  // shows six, and the video wins.)
-  { desc: 'Set ideas into motion', icon: '▶', id: 'ai-video', title: 'AI video' },
-  { desc: 'Turn ideas into imagery', icon: '✦', id: 'ai-image', title: 'AI image' },
-  { desc: 'Seamlessly extend any clip', icon: '⇥', id: 'extend', title: 'Extend video' },
-  { desc: 'Edit clips by describing it', icon: '✎', id: 'ai-edit', title: 'AI edit' },
-  { desc: 'Get sharper results instantly', icon: 'HD', id: 'enhance', title: 'Enhance quality' },
-  { desc: 'Remove anything unwanted', icon: '◐', id: 'ai-remove', title: 'AI remove' },
-];
-
-const SUITE_CARDS: { desc: string; gradient: string; id: DashboardView | 'tts'; title: string }[] = [
-  {
-    desc: 'Make 30-second videos with Vidora Video 1.0',
-    gradient: 'linear-gradient(135deg,#38BDF8 0%,#1D4ED8 60%,#0F172A 100%)',
-    id: 'video-studio',
-    title: 'Video Studio',
-  },
-  {
-    desc: 'Bring your imagination to life in the easiest way.',
-    gradient: 'linear-gradient(135deg,#7DD3FC 0%,#38BDF8 55%,#1E3A8A 100%)',
-    id: 'design-studio',
-    title: 'Design Studio',
-  },
-  {
-    desc: 'Create winning ads, scale fast with variants.',
-    gradient: 'linear-gradient(135deg,#818CF8 0%,#4F46E5 55%,#1E1B4B 100%)',
-    id: 'marketing',
-    title: 'AI ad maker',
-  },
-  {
-    desc: 'Convert text to speech in various languages.',
-    gradient: 'linear-gradient(135deg,#22D3EE 0%,#0E7490 60%,#083344 100%)',
-    id: 'tts',
-    title: 'Text to speech',
-  },
-];
 
 const STUDIO_INITIAL: Record<Exclude<DashboardView, 'home' | 'templates' | 'library' | 'spaces'>, AIStudioView> = {
   'design-studio': 'design',
@@ -125,10 +94,10 @@ export default function Dashboard() {
   const projects = useProjectStore((s) => s.projects);
   const openProject = useProjectStore((s) => s.openProject);
   const createProject = useProjectStore((s) => s.createProject);
+  const useTemplate = useProjectStore((s) => s.useTemplate);
   const renameProject = useProjectStore((s) => s.renameProject);
   const duplicateProject = useProjectStore((s) => s.duplicateProject);
   const deleteProject = useProjectStore((s) => s.deleteProject);
-  const setActiveTab = useProjectStore((s) => s.setActiveTab);
   const setSettingsOpen = useProjectStore((s) => s.setSettingsOpen);
   const buildScriptProject = useProjectStore((s) => s.buildScriptProject);
   const recoveredNotice = useProjectStore((s) => s.recoveredNotice);
@@ -138,6 +107,7 @@ export default function Dashboard() {
     () => [...projects].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()),
     [projects],
   );
+  const showroomTemplates = useMemo(() => searchTemplates('').slice(0, 8), []);
   const shownProjects = useMemo(() => {
     if (projectFilter === 'All') return sorted;
     if (projectFilter === 'Video') return sorted.filter((p) => p.tracks.some((t) => t.clips.some((c) => c.type === 'video')));
@@ -165,28 +135,6 @@ export default function Dashboard() {
       /* session-only */
     }
     setShowUpdates(false);
-  };
-
-  const openEditorWithTab = (tab: 'Media' | 'Filters' | 'Captions') => {
-    createProject();
-    setActiveTab(tab);
-  };
-
-  const handleAiCard = (id: string) => {
-    if (id === 'ai-video') setView('video-studio');
-    else if (id === 'ai-image') openEditorWithTab('Media');
-    else if (id === 'extend')
-      setNote({
-        body: 'Video extension isn’t available in this build. You can still trim, split and speed up any clip in the editor.',
-        title: 'Extend video',
-      });
-    else if (id === 'ai-edit') setShowScript(true);
-    else if (id === 'enhance') openEditorWithTab('Filters');
-    else if (id === 'ai-remove')
-      setNote({
-        body: 'Import a clip in the editor, select it, then open Smart tools → Remove background. The background is removed on the selected clip.',
-        title: 'AI remove',
-      });
   };
 
   const navItem = (id: DashboardView, label: string, icon: string) => (
@@ -329,7 +277,7 @@ export default function Dashboard() {
       </aside>
 
       {/* ---- Main content: v1.0.7 (BUG-CF-042) padding is px-4 below xl, px-8 at 1280+ (exactly as before at 1920). ---- */}
-      <main className={isStudioView ? 'min-w-0 flex-1 overflow-hidden' : 'min-w-0 flex-1 overflow-y-auto px-4 py-6 xl:px-8'}>
+      <main className={isStudioView ? 'min-w-0 flex-1 overflow-hidden' : view === 'home' ? 'min-w-0 flex-1 overflow-y-auto bg-white px-4 py-6 text-[#111111] xl:px-8' : 'min-w-0 flex-1 overflow-y-auto px-4 py-6 xl:px-8'}>
         {recoveredNotice && (
           <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#00D9D9]/50 bg-[#00D9D9]/10 px-4 py-3 text-sm" role="status">
             <span>{recoveredNotice}</span>
@@ -341,54 +289,6 @@ export default function Dashboard() {
 
         {view === 'home' && (
           <>
-            <button
-              type="button"
-              onClick={() => createProject()}
-              className="flex h-[210px] w-full items-center justify-center gap-3 rounded-2xl text-3xl font-bold"
-              style={{ background: 'linear-gradient(120deg,#7FE7F0 0%,#00C8D8 100%)', color: '#062A2A' }}
-            >
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#062A2A] text-2xl text-[#00D9D9]">+</span>
-              Create project
-            </button>
-
-            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-              {AI_CARDS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => handleAiCard(c.id)}
-                  className={`rounded-xl bg-[#1E1E1E] p-4 text-left hover:bg-[#242424] ${
-                    c.id === 'enhance' ? 'border border-[#00D9D9]' : ''
-                  }`}
-                >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#242424] text-xl text-[#F2F2F2]">
-                    {c.icon}
-                  </span>
-                  <span className="mt-4 block text-[15px] font-medium">{c.title}</span>
-                  <span className="mt-1 block text-xs leading-relaxed text-[#A8A8A8]">{c.desc}</span>
-                </button>
-              ))}
-            </div>
-
-            <h2 className="mt-10 text-xl font-bold">AI-powered creative suite</h2>
-            <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {SUITE_CARDS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => (c.id === 'tts' ? openEditorWithTab('Captions') : setView(c.id))}
-                  className="overflow-hidden rounded-xl text-left"
-                >                  <span className="flex h-40 items-end p-4" style={{ background: c.gradient }}>
-                    <span className="text-2xl font-bold text-white drop-shadow">{c.title}</span>
-                  </span>
-                  <span className="block bg-[#1E1E1E] px-4 py-3">
-                    <span className="block text-[15px] font-medium">{c.title}</span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-[#A8A8A8]">{c.desc}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-
             <div className="mt-10 flex flex-wrap items-center gap-2">
               <h2 className="mr-2 text-xl font-bold">My projects</h2>
               {(['All', 'Video', 'Image', 'Effects'] as const).map((f) => (
@@ -398,8 +298,8 @@ export default function Dashboard() {
                   onClick={() => setProjectFilter(f)}
                   className={`rounded-full px-3.5 py-1.5 text-sm ${
                     projectFilter === f
-                      ? 'border border-[#00D9D9] text-[#F2F2F2]'
-                      : 'bg-[#242424] text-[#A8A8A8] hover:text-[#F2F2F2]'
+                      ? 'border border-[#00D9D9] text-[#111111]'
+                      : 'bg-[#F2F2F2] text-[#666666] hover:text-[#111111]'
                   }`}
                 >
                   {f}
@@ -408,7 +308,7 @@ export default function Dashboard() {
               <button
                 type="button"
                 onClick={() => setGridView((v) => !v)}
-                className="ml-auto rounded-lg bg-[#242424] px-3 py-1.5 text-sm text-[#A8A8A8] hover:text-[#F2F2F2]"
+                className="ml-auto rounded-lg bg-[#F2F2F2] px-3 py-1.5 text-sm text-[#666666] hover:text-[#111111]"
                 aria-label={gridView ? 'Switch to list view' : 'Switch to grid view'}
               >
                 {gridView ? '▦ Grid' : '☰ List'}
@@ -440,14 +340,16 @@ export default function Dashboard() {
               </div>
             )}
 
-            {shownProjects.length === 0 ? (
-              <p className="mt-6 text-sm text-[#6E6E6E]">
-                {projectFilter === 'All'
-                  ? 'No projects yet — create your first project above.'
-                  : `No ${projectFilter.toLowerCase()} projects yet.`}
-              </p>
-            ) : gridView ? (
+            {gridView ? (
               <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
+                <button
+                  type="button"
+                  onClick={() => createProject()}
+                  className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#BDBDBD] text-[#111111] hover:border-[#00D9D9]"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111111] text-xl text-white">+</span>
+                  <span className="text-sm font-medium">Create new project</span>
+                </button>
                 {shownProjects.map((p) => (
                   <article key={p.id} className="relative">
                     <button
@@ -483,7 +385,7 @@ export default function Dashboard() {
                               setRenamingId(null);
                             }}
                             aria-label="Rename project"
-                            className="w-full rounded border border-[#2E2E2E] bg-[#1E1E1E] px-2 py-1 text-sm"
+                            className="w-full rounded border border-[#D4D4D4] bg-white px-2 py-1 text-sm text-[#111111]"
                           />
                         ) : (
                           <button type="button" onClick={() => openProject(p)} className="block w-full truncate text-left text-sm font-medium">
@@ -499,7 +401,7 @@ export default function Dashboard() {
                         onClick={() => setOpenMenuId(openMenuId === p.id ? null : p.id)}
                         aria-label={`More options for ${p.name}`}
                         aria-haspopup="menu"
-                        className="shrink-0 rounded-lg px-2 py-0.5 text-lg leading-none text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]"
+                        className="shrink-0 rounded-lg px-2 py-0.5 text-lg leading-none text-[#666666] hover:bg-[#F2F2F2] hover:text-[#111111]"
                       >
                         …
                       </button>
@@ -512,8 +414,8 @@ export default function Dashboard() {
                           className="fixed inset-0 z-10 cursor-default"
                           onClick={() => setOpenMenuId(null)}
                         />
-                        <div role="menu" className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-[#2E2E2E] bg-[#242424] py-1 shadow-2xl">
-                          <button type="button" role="menuitem" onClick={() => { setOpenMenuId(null); openProject(p); }} className="block w-full px-4 py-2 text-left text-sm hover:bg-[#2E2E2E]">
+                        <div role="menu" className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-[#E5E5E5] bg-white py-1 text-[#111111] shadow-2xl">
+                          <button type="button" role="menuitem" onClick={() => { setOpenMenuId(null); openProject(p); }} className="block w-full px-4 py-2 text-left text-sm hover:bg-[#F2F2F2]">
                             Open
                           </button>
                           <button
@@ -548,8 +450,18 @@ export default function Dashboard() {
               </div>
             ) : (
               <ul className="mt-4 space-y-2">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => createProject()}
+                    className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-[#BDBDBD] p-3 text-left text-[#111111] hover:border-[#00D9D9]"
+                  >
+                    <span className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg bg-[#111111] text-xl text-white">+</span>
+                    <span className="text-sm font-medium">Create new project</span>
+                  </button>
+                </li>
                 {shownProjects.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 rounded-xl border border-[#2E2E2E] bg-[#1E1E1E] p-3">
+                  <li key={p.id} className="flex items-center gap-3 rounded-xl border border-[#E5E5E5] bg-white p-3">
                     <button type="button" onClick={() => openProject(p)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                       <span
                         className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg text-lg font-bold text-white/80"
@@ -565,13 +477,13 @@ export default function Dashboard() {
                       </span>
                     </button>
                     <span className="flex shrink-0 gap-1">
-                      <button type="button" onClick={() => { setRenamingId(p.id); setRenameValue(p.name); }} className="rounded-md border border-[#2E2E2E] px-2 py-1 text-xs hover:bg-[#242424]">
+                      <button type="button" onClick={() => { setRenamingId(p.id); setRenameValue(p.name); }} className="rounded-md border border-[#D4D4D4] px-2 py-1 text-xs hover:bg-[#F2F2F2]">
                         Rename
                       </button>
-                      <button type="button" onClick={() => duplicateProject(p.id)} className="rounded-md border border-[#2E2E2E] px-2 py-1 text-xs hover:bg-[#242424]">
+                      <button type="button" onClick={() => duplicateProject(p.id)} className="rounded-md border border-[#D4D4D4] px-2 py-1 text-xs hover:bg-[#F2F2F2]">
                         Duplicate
                       </button>
-                      <button type="button" onClick={() => setPendingDelete(p)} className="rounded-md border border-[#2E2E2E] px-2 py-1 text-xs text-red-400 hover:bg-[#242424]">
+                      <button type="button" onClick={() => setPendingDelete(p)} className="rounded-md border border-[#D4D4D4] px-2 py-1 text-xs text-red-500 hover:bg-[#F2F2F2]">
                         Delete
                       </button>
                     </span>
@@ -579,6 +491,26 @@ export default function Dashboard() {
                 ))}
               </ul>
             )}
+
+            <h2 className="mt-10 text-xl font-bold">Vidora Showroom</h2>
+            <p className="mt-1 text-sm text-[#6E6E6E]">Original Vidora templates — open one to start editing.</p>
+            <div className="mt-4 flex gap-4 overflow-x-auto pb-2">
+              {showroomTemplates.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => useTemplate(t.id)}
+                  className="w-40 shrink-0 text-left"
+                  aria-label={`Open template ${t.name}`}
+                >
+                  <span className="relative block aspect-[9/16] w-full overflow-hidden rounded-xl">
+                    <TemplateThumb def={t} className="absolute inset-0" />
+                  </span>
+                  <span className="mt-2 block truncate text-sm font-medium">{t.name}</span>
+                  <span className="block text-xs text-[#6E6E6E]">Vidora</span>
+                </button>
+              ))}
+            </div>
           </>
         )}
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { CAPTION_LANGUAGES, CAPTION_STYLE_PRESETS, captionStyleById } from '../lib/captions';
+import { CAPTION_LANGUAGES, CAPTION_STYLE_PRESETS } from '../lib/captions';
 import { clampTtsRatePitch, pickVoice, voiceInfos, type TtsVoiceInfo } from '../lib/tts';
 import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
@@ -37,7 +37,7 @@ export default function CaptionsPanel() {
   const translateCaptionCue = useProjectStore((s) => s.translateCaptionCue);
   const addTtsNarration = useProjectStore((s) => s.addTtsNarration);
 
-  const [capSection, setCapSection] = useState<'auto' | 'templates' | 'lyrics'>('auto');
+  const [capSection, setCapSection] = useState<'auto' | 'templates' | 'lyrics'>('templates');
   const [templateCategory, setTemplateCategory] = useState<string>('Trending');
   const [query, setQuery] = useState('');
   const [language, setLanguage] = useState('en');
@@ -71,7 +71,6 @@ export default function CaptionsPanel() {
 
   const cues = project?.captions ?? [];
   const activeStyleId = project?.captionStyleId ?? 'classic-box';
-  const activeStyle = captionStyleById(activeStyleId);
 
   const templateStyles = CAPTION_STYLE_PRESETS.filter((s) => {
     if (query && !`${s.name} ${s.description}`.toLowerCase().includes(query.toLowerCase())) return false;
@@ -150,7 +149,7 @@ export default function CaptionsPanel() {
         <>
           <PanelSearch value={query} onChange={setQuery} placeholder="People are searching Basic" />
           <SectionHeading>{query ? `Results for "${query}"` : templateCategory}</SectionHeading>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
             {templateStyles.map((style) => (
               <div key={style.id} className={`relative overflow-hidden rounded-lg border ${activeStyleId === style.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}>
                 <button type="button" onClick={() => setCaptionStyle(style.id)} title={style.description} className="block w-full text-left">
@@ -159,16 +158,15 @@ export default function CaptionsPanel() {
                   </span>
                   <span className="block px-2 py-1 text-[11px] text-zinc-500">{style.position} · {style.fontSize}px</span>
                 </button>
-                <button type="button" onClick={() => toggleFavorite(style.id)} aria-pressed={favorites.includes(style.id)} aria-label={`Favorite ${style.name}`} className={`absolute right-1 top-1 rounded bg-black/50 px-1 text-[13px] ${favorites.includes(style.id) ? 'text-[#FFD34D]' : 'text-zinc-300 hover:text-white'}`}>★</button>
+                <button type="button" onClick={() => toggleFavorite(style.id)} aria-pressed={favorites.includes(style.id)} aria-label={`Favorite ${style.name}`} className={`absolute bottom-1 right-8 rounded bg-black/50 px-1 text-[13px] ${favorites.includes(style.id) ? 'text-[#FFD34D]' : 'text-zinc-300 hover:text-white'}`}>★</button>
                 <button type="button" onClick={() => download('srt')} aria-label={`Download ${style.name} sample as SRT`} title="Download sample" className="absolute bottom-1 right-1 rounded bg-black/50 px-1 text-[11px] text-zinc-300 hover:text-white">⭳</button>
               </div>
             ))}
             {templateStyles.length === 0 && <p className="col-span-2 text-[11px] text-zinc-500">No caption styles match.</p>}
           </div>
-          <p className="mt-2 text-[11px] text-zinc-500">Active style: {activeStyle.name}. It applies to every cue unless a cue picks its own style.</p>
           <div className="mt-4 flex items-center justify-between gap-2 border-t border-zinc-800 pt-3">
             <button type="button" onClick={deleteAllCaptions} disabled={cues.length === 0} className="rounded-md border border-zinc-700 px-2 py-1.5 text-xs text-red-300 disabled:opacity-40">
-              ☐ Delete current captions
+              Delete current captions
             </button>
             <button
               type="button"

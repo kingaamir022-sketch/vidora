@@ -52,7 +52,7 @@ function EffectPhotoThumb({ def, onStill }: { def: EffectDef; onStill: (url: str
  * tier, so no Pro diamond is shown (a badge would mislead); the ★
  * favorite stays top-right and the download icon saves the tile's
  * preview PNG (same pattern as Transitions). The grid is
- * `repeat(2, minmax(0, 130px))` so tiles are exactly 130px at 1920
+ * `repeat(2, minmax(0, clamp(72px, 6.8vw, 130px)))` so tiles are 130px at 1920 and scale down with the viewport (v1.0.12, BUG-CF-057)
  * and shrink gracefully on narrow panels. Classic effects now render
  * a real photo thumb (effectPhotoDataUrl) instead of a gradient.
  *
@@ -180,9 +180,7 @@ export default function EffectsPanel() {
     ? `Results for "${query}"`
     : effectNav.group === 'favorites'
       ? 'Favorites'
-      : effectNav.group === 'body'
-        ? `Body effects — ${effectNav.category}`
-        : `Video effects — ${effectNav.category}`;
+      : effectNav.category;
 
   const onTileDragStart = (e: React.DragEvent, defId: string) => {
     e.dataTransfer.setData(PANEL_DRAG_MIME, encodePanelDrag({ id: defId, kind: 'effect' }));
@@ -199,15 +197,14 @@ export default function EffectsPanel() {
             <SubNavItem key={n} active={effectNav.group === 'video' && effectNav.category === n} onClick={() => setEffectNav({ category: n, group: 'video' })}>{n}</SubNavItem>
           ))}
         </SubNavGroup>
-        <SubNavGroup title="Body effects">
+        <SubNavGroup title="Body effects" collapsible defaultOpen={effectNav.group === 'body'}>
           {BODY_EFFECT_NAV.map((n) => (
             <SubNavItem key={n} active={effectNav.group === 'body' && effectNav.category === n} onClick={() => setEffectNav({ category: n, group: 'body' })}>{n}</SubNavItem>
           ))}
         </SubNavGroup>
       </>}
     >
-      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching effects" />
-      {!clip && <p className="mt-2 text-xs text-zinc-400">Select a clip on the timeline to add effects.</p>}
+      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching effects" showFilter={false} />
       {clip && !showsEffects && (
         <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]">
           “{clip.name}” is a {clip.type} clip and can’t show effects. Clicking a tile applies it to the video clip under the playhead instead — or drag a tile onto a video clip to put it there.
@@ -312,8 +309,7 @@ export default function EffectsPanel() {
             {!glslSupported && results.glsl.length > 0 && (
               <p className="mt-1 text-[11px] text-amber-400">WebGL2 is not available in this browser, so GLSL effects are disabled. The classic effects below still work.</p>
             )}
-            <p className="mt-1 text-[11px] text-zinc-500">Click a tile or its + to apply it — or drag a tile onto a video clip on the timeline or onto the preview.</p>
-            <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,130px))] gap-6">
+            <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-6">
               {results.classic.map((def) => {
                 const active = showsEffects && Boolean(clip?.effects.some((e) => e.name === def.id));
                 return (
@@ -321,7 +317,7 @@ export default function EffectsPanel() {
                     key={def.id}
                     draggable
                     onDragStart={(e) => onTileDragStart(e, def.id)}
-                    className={`relative overflow-hidden rounded-lg border ${active ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
+                    className={`group relative overflow-hidden rounded-lg border ${active ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
                   >
                     <button
                       type="button"
@@ -337,7 +333,7 @@ export default function EffectsPanel() {
                       </span>
                     </button>
                     <button type="button" onClick={() => applyEffect(def.id)} disabled={active || !clip} aria-label={`Apply ${def.name}`} title={`Apply ${def.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
-                    <button type="button" onClick={() => toggleFavorite(def.id)} aria-pressed={favorites.includes(def.id)} aria-label={`Favorite ${def.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(def.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] hover:text-[#F2F2F2]'}`}>★</button>
+                    <button type="button" onClick={() => toggleFavorite(def.id)} aria-pressed={favorites.includes(def.id)} aria-label={`Favorite ${def.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(def.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
                     <button
                       type="button"
                       onClick={() => { const still = stills[def.id]; if (still) downloadDataUrlFile(`${def.id}-effect.png`, still); }}
@@ -359,7 +355,7 @@ export default function EffectsPanel() {
                     key={def.id}
                     draggable
                     onDragStart={(e) => onTileDragStart(e, def.id)}
-                    className={`relative overflow-hidden rounded-lg border ${active ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
+                    className={`group relative overflow-hidden rounded-lg border ${active ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
                   >
                     <button
                       type="button"
@@ -379,7 +375,7 @@ export default function EffectsPanel() {
                       </span>
                     </button>
                     <button type="button" onClick={() => applyEffect(def.id)} disabled={active || !glslSupported || !clip} aria-label={`Apply ${def.name}`} title={`Apply ${def.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
-                    <button type="button" onClick={() => toggleFavorite(def.id)} aria-pressed={favorites.includes(def.id)} aria-label={`Favorite ${def.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(def.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] hover:text-[#F2F2F2]'}`}>★</button>
+                    <button type="button" onClick={() => toggleFavorite(def.id)} aria-pressed={favorites.includes(def.id)} aria-label={`Favorite ${def.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(def.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
                     <button
                       type="button"
                       onClick={() => { if (thumb) downloadDataUrlFile(`${def.id}-effect.png`, thumb); }}

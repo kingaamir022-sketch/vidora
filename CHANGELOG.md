@@ -2,6 +2,14 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.12] — 2026-12-03 — Full-app CapCut-parity fix round + preview click-to-select
+
+Trigger: the user installed the v1.0.11 EXE and sent three screenshots (tab rail, Transitions editor, Templates hover popup), then expanded the scope to the whole app ("abi bi sab mein kuch na kuch fraq hy sab mein sab set karo"). Plus a new feature from her Neon Intro screenshots: clicking the sticker in the preview must select it in the timeline, and dragging it on the video must move it.
+
+**What changed:** preview click-to-select + canvas drag (new `src/lib/previewHitTest.ts` mirroring the compositor; `moveSelectedClipPosition` store action; teal selection box with corner handles; timeline clip drag verified working); tab rail at CapCut pitch (4vw, 7 tabs + peek at 1920 and 150%, no underline, rounded-square chevrons); Transitions/Effects/Filters/Stickers panels cleaned to CapCut (no filter funnel where CapCut has none, no instruction/hint paragraphs, stars hidden until hover, tiles scale with the viewport); Templates grid stays 5 columns under a classic scrollbar and the hover popup shrinks to stay centred; editor Templates tab dropdowns wrap; Captions opens on Templates with the star bottom-right (footer already existed); Adjustment loses its search and gets a gray-pill Add button; Media "Create" row, Details info icons, Stickers count + Pro badge removed; Effects heading is the category alone with Body effects collapsed; AI avatar Next/Back/Done in a fixed footer; Home rebuilt light like CapCut #08 (white content, "Create new project" dashed card, "Vidora Showroom" of own templates) with the dark marketing sections gone.
+
+**Verification:** `audit/capcut-fix/v112/verify.mjs` at 5 sizes (1920, 150% = CSS 1280×672, 1366, 1280, 1024), 0 page errors; suite 469/469; `npx tsc --noEmit` clean. HelpCenter "What's new" now says v1.0.12. Windows installer: `Vidora-Setup-1.0.12.exe` (built by the same GitHub Actions workflow as v1.0.11, manual trigger).
+
 ## [1.0.11] — 2026-12-02 — Windows desktop app: Vidora as a real EXE
 
 User request (Roman Urdu, 2026-12-02): she said yes to building a desktop EXE so she can check Vidora on her own PC without the browser. This is new work — no Electron scaffold existed before this version. The app itself is unchanged from live v1.0.10 (same editor, same templates, same library); only the shell around it is new.

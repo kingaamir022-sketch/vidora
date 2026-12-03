@@ -4,7 +4,7 @@ import { findClip } from '../lib/timeline';
 import { BUILTIN_LUTS, lutThumbnail } from '../lib/lut';
 import { deleteAdjustmentPreset, loadAdjustmentPresets, saveAdjustmentPreset } from '../lib/adjustmentPresets';
 import { newId } from '../schema/project';
-import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import PanelShell, { SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /**
  * Adjustment tab (CapCut-fix 2026-11-25, M1/M2). The tab is now the
@@ -25,7 +25,6 @@ export default function AdjustmentPanel() {
   const updateAdjustment = useProjectStore((s) => s.updateAdjustment);
   const setSettingsOpen = useProjectStore((s) => s.setSettingsOpen);
   const [section, setSection] = useState<'yours' | 'lut'>('yours');
-  const [query, setQuery] = useState('');
   const [presets, setPresets] = useState(() => loadAdjustmentPresets());
   const [presetName, setPresetName] = useState('');
   const [saving, setSaving] = useState(false);
@@ -35,10 +34,7 @@ export default function AdjustmentPanel() {
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
   const spaceName = `${project?.name ?? 'Untitled'}'s space`;
 
-  const visiblePresets = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return presets.filter((p) => !q || p.name.toLowerCase().includes(q));
-  }, [presets, query, refreshTick]);
+  const visiblePresets = useMemo(() => presets, [presets, refreshTick]);
 
   const savePreset = () => {
     if (!clip) return;
@@ -63,27 +59,26 @@ export default function AdjustmentPanel() {
   return (
     <PanelShell
       subNav={<>
-        <button
-          type="button"
-          onClick={() => setSaving((v) => !v)}
-          className="mb-1 w-full rounded-md bg-[#00D9D9] px-2.5 py-1.5 text-left text-xs font-semibold text-[#062A2A]"
-        >
-          + Add adjustment
-        </button>
         <SubNavGroup title="Yours">
           <SubNavItem active={section === 'yours'} onClick={() => setSection('yours')}>Brand presets</SubNavItem>
         </SubNavGroup>
         <SubNavItem active={section === 'lut'} onClick={() => setSection('lut')}>LUT</SubNavItem>
       </>}
     >
-      <div className="flex items-center justify-between gap-2">
+      <button
+        type="button"
+        onClick={() => setSaving((v) => !v)}
+        className="rounded-full border border-[#2E2E2E] bg-[#242424] px-3 py-1.5 text-xs text-[#F2F2F2] hover:bg-[#2E2E2E]"
+      >
+        + Add adjustment
+      </button>
+      <div className="mt-2 flex items-center justify-between gap-2">
         <h3 className="truncate text-sm font-semibold" title={spaceName}>{spaceName}</h3>
         <span className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={() => { setPresets(loadAdjustmentPresets()); setRefreshTick((t) => t + 1); }} aria-label="Refresh presets" title="Refresh" className="rounded-md p-1.5 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]">↻</button>
           <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Settings" title="Settings" className="rounded-md p-1.5 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]">⚙</button>
         </span>
       </div>
-      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching presets" />
 
       {saving && (
         <div className="mt-3 rounded-md border border-[#2E2E2E] bg-[#242424] p-2">
@@ -109,9 +104,7 @@ export default function AdjustmentPanel() {
         <>
           <SectionHeading>Brand presets</SectionHeading>
           {visiblePresets.length === 0 ? (
-            <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-              No presets yet. Select a clip, tune its colours in the inspector (Basic → Color adjustment), then “+ Add adjustment” to save it here.
-            </p>
+            <p className="mt-2 text-xs text-zinc-500">No presets yet — tune a clip's colours, then save it here.</p>
           ) : (
             <div className="mt-2 grid grid-cols-2 gap-2">
               {visiblePresets.map((p) => (

@@ -287,12 +287,12 @@ export default function PropertiesPanel() {
               <dd>Stay in original location</dd>
             </div>
             <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Arrange layers ⓘ</dt>
+              <dt className="text-[#A8A8A8]">Arrange layers</dt>
               <dd>{arrangeLayers ? 'Turned on' : 'Turned off'}</dd>
             </div>
             <div className="border-b pb-3" style={{ borderColor: BORDER }}>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#A8A8A8]">Proxy ⓘ</dt>
+                <dt className="text-[#A8A8A8]">Proxy</dt>
                 <dd>Turned off</dd>
               </div>
             </div>

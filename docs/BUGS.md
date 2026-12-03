@@ -418,6 +418,204 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   viewport, buttons single-line, neighbour titles ≥ 88% visible,
   1920 regression unchanged. Tests: `v109-hover.test.ts` (8); suite
   427.
+- BUG-CF-046 | CapCut-fix v1.0.12 | Preview click does not select the clicked element's timeline clip | FIXED
+  2026-12-03 — User (Neon Intro applied): clicking the lightning-bolt
+  sticker in the preview did nothing — no hit-testing existed; the
+  default move tool ignored canvas pointerdown. CapCut behaviour:
+  clicking a canvas element selects its timeline clip. Fix: new
+  `src/lib/previewHitTest.ts` (`hitTestPreview`, `clipFrameRect`,
+  `visibleClipRects`) mirrors the compositor exactly (keyframes, in/out
+  + loop animation, motion tracking, split/pip layouts, text measure,
+  sticker/video/image rects, reverse draw order, rotated-rect test);
+  `PreviewArea.tsx` hit-tests on pointerdown, selects clip + track,
+  and draws a teal selection box with corner handles; empty space
+  deselects. Tests: `src/test/v112-preview.test.ts` (7).
+- BUG-CF-047 | CapCut-fix v1.0.12 | Preview drag does not move the selected element | FIXED
+  2026-12-03 — Same user report: dragging the sticker on the video did
+  nothing; positionX/Y were only editable in the inspector. Fix: the
+  canvas drag in `PreviewArea.tsx` moves the selected clip live
+  (normalised delta x100, clamped to [-75, 75], 2 decimals) via the new
+  store action `moveSelectedClipPosition` (transient, no undo entry per
+  pointer-move; one `snapshot()` on first move past 3 CSS px, so one
+  undo undoes the whole drag). Cursor becomes `move` over an element.
+  Tests: `src/test/v112-preview.test.ts` (7).
+- BUG-CF-048 | CapCut-fix v1.0.12 | Timeline clip drag along its track | VERIFIED (no fix needed)
+  2026-12-03 — Same user report ("video par vi agy pichy drag and drop
+  kar sakon"). The move mode already existed in `TimelineShell.tsx`
+  (`onClipPointerDown` mode 'move' -> `moveSelected(snap(...))`,
+  `snapshot()` at drag start, transient `applyProject(next, false)`).
+  Verified by Playwright in `audit/capcut-fix/v112/verify.mjs`: dragging
+  a timeline clip changes its start / left px; no code change.
+- BUG-CF-049 | CapCut-fix v1.0.12 | Tab rail active tab has a teal underline bar | FIXED
+  2026-12-03 — User screenshot 1. CapCut #04: active tab = teal
+  icon+label, NO underline. Vidora's active tab had
+  `border-b-2 border-[#00D9D9]`. Fix: underline removed in
+  `LeftTabs.tsx`; active = teal text only. Tests: v108-rail updated.
+- BUG-CF-050 | CapCut-fix v1.0.12 | Tab rail shows 6 tabs + "Cap" at 150% | FIXED
+  2026-12-03 — User screenshot 1; CapCut #04 shows 7 whole tabs +
+  Filters peek "Fi" + chevron at 1920, pitch ~77px (~4.0vw). Vidora
+  pitch was ~93px (clamp 60px,5vw,80px) so only 6 tabs + "Cap" fit at
+  150% (CSS 1280x720). Fix: `clampTabWidth` -> `min(80, max(48,
+  vw*0.04))` and the tab class `w-[clamp(48px,4vw,80px)]`, responsive
+  label sizes (8px below 1100px, 9px to 1440px, 11px above, px-0 below
+  1440px so "Adjustment" fits). Page counts now 7/7/7/6 at
+  1920/1366/1280/1024. Tests: `v108-rail.test.ts` updated (30).
+- BUG-CF-051 | CapCut-fix v1.0.12 | Rail chevron is a plain ">" | FIXED
+  2026-12-03 — CapCut: chevrons sit in small rounded-square buttons.
+  Fix: 24px rounded squares (`rounded-md bg-[#242424]`, vertically
+  centred) in `LeftTabs.tsx`; CHEVRON_W unchanged so geometry holds.
+- BUG-CF-052 | CapCut-fix v1.0.12 | Transitions search placeholder truncated at 150% | FIXED
+  2026-12-03 — User screenshot 2: "People are searching transitio"
+  (final "s" cut) at 150%. The filter funnel button beside the input
+  stole width. Fix: the funnel is removed on Transitions (CF-055), so
+  the input widens and the placeholder fits; verified by screenshot
+  in `audit/capcut-fix/v112/verify.mjs` (scrollWidth does not measure
+  placeholder overflow — the screenshot is the truth).
+- BUG-CF-053 | CapCut-fix v1.0.12 | Instruction paragraphs under panel headings | FIXED
+  2026-12-03 — Transitions ("Click a tile or its + ..."), Effects,
+  Filters ("Click a tile or its + to apply it ..."), Stickers ("Click a
+  sticker (or its +) ..."). CapCut #22/#23/#25/#27 have no such text.
+  Fix: all four paragraphs removed.
+- BUG-CF-054 | CapCut-fix v1.0.12 | "Select a clip on the timeline..." hint lines | FIXED
+  2026-12-03 — Effects and Filters showed the hint when no clip was
+  selected. CapCut has no such line. Fix: both removed (the
+  contextual "can't show effects" notice on a non-video clip stays —
+  it is feedback, not a hint).
+- BUG-CF-055 | CapCut-fix v1.0.12 | Filter funnel button on Transitions/Effects search | FIXED
+  2026-12-03 — CapCut #23/#25: search is full width with NO filter
+  button (the funnel appears only on Stickers/Captions/Filters).
+  `PanelSearch` always rendered one. Fix: new `showFilter` prop
+  (default true); Transitions + Effects pass `showFilter={false}`.
+- BUG-CF-056 | CapCut-fix v1.0.12 | Tile star always visible | FIXED
+  2026-12-03 — Transitions/Effects/Filters/Stickers tiles showed a
+  star at top-right on every tile; CapCut has NO star on those tiles
+  (star only on Captions tiles, bottom-right). Fix: the star is
+  hidden until hover (`opacity-0 group-hover:opacity-100
+  focus-visible:opacity-100`, tile container gains `group`); a
+  favourited (gold) star stays visible. The favourite function is
+  unchanged.
+- BUG-CF-057 | CapCut-fix v1.0.12 | Panel tiles too wide at 150% | FIXED
+  2026-12-03 — Vidora tiles were fixed 130 CSS px; at 150% that is
+  ~50% wider than CapCut's (~87 CSS px — CapCut is a native app, its
+  130 px tiles shrink with the display scale). Fix: all 2-col tile
+  grids use `repeat(2,minmax(0,clamp(72px,6.8vw,130px)))` — 130px at
+  1920, ~87px at 1280 CSS, floor 72px. Applied to Transitions,
+  Effects, Filters, Stickers, Captions, Text grids and the shared
+  `CardGrid` in `PanelShell.tsx`.
+- BUG-CF-058 | CapCut-fix v1.0.12 | Templates grid drops to 4 columns at ~1265 layout width | FIXED
+  2026-12-03 — Her EXE (classic 15px scrollbar, layout ~1265px) fell
+  below Tailwind's `xl:` 1280px breakpoint, so the grid showed 4
+  columns of ~223 CSS px cards and the popup could not centre
+  (CF-059). First fix (`min-[1200px]:grid-cols-5`) did NOT work: in
+  Tailwind v4 the arbitrary variant sorts BEFORE the named `lg:`
+  breakpoint in the stylesheet, so `lg:grid-cols-4` (later in the
+  sheet, same specificity) won at every width — the grid stayed 4
+  columns at 1920, caught by `audit/capcut-fix/v112/verify.mjs`.
+  Real fix: plain CSS in `src/index.css` — `.tpl-grid-5` under
+  `@media (min-width: 1200px)` (repeat(5, minmax(0, 1fr)), 28px
+  column gap); unlayered author CSS beats Tailwind's layered
+  utilities. Tests: `v110-titles.test.ts` + `v112-parity.test.ts`.
+- BUG-CF-059 | CapCut-fix v1.0.12 | Hover popup not vertically centred at 150% | FIXED
+  2026-12-03 — User screenshot 3: popup centre 367 CSS vs card centre
+  460 CSS (~93px up). Root cause: the unit (~540 CSS tall) could not
+  centre in her ~672 CSS viewport, so the clamp shoved it up. Fix:
+  `hoverPopupGeometry()` now SHRINKS the popup to fit centred
+  (widest centred unit = 2x the smaller distance from the card centre
+  to a viewport edge; floor 0.9x the card width, below which the clamp
+  takes over with a bounded shift). Her case now renders 204.75px wide
+  with its centre exactly on the card centre. Tests:
+  `v109-hover.test.ts` (+2 CF-059 cases).
+- BUG-CF-060 | CapCut-fix v1.0.12 | Templates grid-card star | NOT A BUG (investigated)
+  2026-12-03 — The star at `TemplatesPage.tsx:347` sits INSIDE the
+  hover popup (bottom-right of the popup image, next to "00:05, 3"),
+  exactly where CapCut #06 puts it. The grid cards themselves have no
+  star. No change.
+- BUG-CF-061 | CapCut-fix v1.0.12 | Editor Templates tab dropdowns truncated on one row | FIXED
+  2026-12-03 — "Clips No l" + "Duration" squeezed on one row; CapCut
+  #29 wraps them to two rows. Fix: the dropdown row is now `flex
+  flex-wrap` in `TemplatesPanel.tsx` — and each label got
+  `min-w-[160px]`, because the `flex-1 min-w-0` labels just shrank to
+  fit one row instead of wrapping (caught by
+  `audit/capcut-fix/v112/verify.mjs`: all three labels sat at top 162).
+  Now 1920 wraps 2+1 like CapCut #29 and 150% stacks them one per
+  row, never truncated.
+- BUG-CF-062 | CapCut-fix v1.0.12 | Editor Templates tab: instruction paragraph, card star, dead Favorites row | FIXED
+  2026-12-03 — CapCut #29 has no instruction paragraph and no star on
+  template cards. Fix: the paragraph and the card star (with its
+  `favorite`/`onToggleFavorite` props and the now-unused
+  `toggleFavorite`) are removed. The "Yours > Favorites" sub-nav row
+  went with them: with no star to favourite from, it could only ever
+  be empty. The dashboard Templates page keeps its own favourites.
+- BUG-CF-063 | CapCut-fix v1.0.12 | Captions opens on "Auto captions" | FIXED
+  2026-12-03 — CapCut #26 opens on Templates. Fix: default
+  `capSection` 'auto' -> 'templates' in `CaptionsPanel.tsx`.
+- BUG-CF-064 | CapCut-fix v1.0.12 | Captions tile star is top-right | FIXED
+  2026-12-03 — CapCut #26 has the star + download BOTH at the
+  bottom-right of the tile. Fix: the star moved to `bottom-1 right-8`,
+  next to the download at `bottom-1 right-1`. (Unlike CF-056, the
+  Captions star stays always visible — CapCut shows it.)
+- BUG-CF-065 | CapCut-fix v1.0.12 | Captions footer bar | VERIFIED PRESENT (minor cleanup)
+  2026-12-03 — The footer already existed in the Templates view
+  ("Delete current captions" + "Generate captions", `CaptionsPanel.tsx`
+  header comment K3 documented it). Cleanup only: the "☐" glyph
+  before "Delete current captions" removed (CapCut's label is plain
+  text), and the "Active style: ..." hint line under the grid removed.
+- BUG-CF-066 | CapCut-fix v1.0.12 | Adjustment has a search box | FIXED
+  2026-12-03 — CapCut #28 has no search. Fix: the `PanelSearch` and
+  its now-dead query filter removed from `AdjustmentPanel.tsx`.
+- BUG-CF-067 | CapCut-fix v1.0.12 | "+ Add adjustment" is a teal button in the sub-nav | FIXED
+  2026-12-03 — CapCut #28: a gray pill at the top of the content.
+  Fix: the button moved to the content top as a gray pill
+  (`rounded-full border bg-[#242424]`).
+- BUG-CF-068 | CapCut-fix v1.0.12 | Adjustment empty state is two paragraphs | FIXED
+  2026-12-03 — Trimmed to one short line: "No presets yet — tune a
+  clip's colours, then save it here."
+- BUG-CF-069 | CapCut-fix v1.0.12 | Media sub-nav has an extra "Create" row | FIXED
+  2026-12-03 — CapCut #04/#19 sub-nav ends at "Library". Fix: the
+  "Create" row removed from `MediaBrowser.tsx`.
+- BUG-CF-070 | CapCut-fix v1.0.12 | Details "Arrange layers"/"Proxy" have info icons | FIXED
+  2026-12-03 — CapCut #04 has no icons there. Fix: both "ⓘ" removed
+  in `PropertiesPanel.tsx`.
+- BUG-CF-071 | CapCut-fix v1.0.12 | Stickers heading "Trending (32)" + Pro diamond on free stickers | FIXED
+  2026-12-03 — CapCut #22: just "Trending". Fix: the count dropped
+  from the heading, and the purple ◆ badge removed from Trending
+  tiles — every Vidora sticker is free, so the badge mislabelled them
+  as Pro (the Effects panel already follows this rule: no badge on
+  free items).
+- BUG-CF-072 | CapCut-fix v1.0.12 | Stickers sub-nav "Favorites" row | NOT CHANGED (intentional)
+  2026-12-03 — CapCut #22 has no Favorites row in Stickers, but the
+  favourites feature is deliberate and present in every panel
+  (Transitions/Effects/Filters have it in CapCut's own sub-nav too);
+  removing it would delete a working feature for a one-row ordering
+  difference. Kept.
+- BUG-CF-073 | CapCut-fix v1.0.12 | Effects heading "Video effects — Trending"; Body effects expanded | FIXED
+  2026-12-03 — CapCut #23: heading is just "Trending", and "Body
+  effects" is a COLLAPSED row. Fix: the heading is now the category
+  alone; `SubNavGroup` gained an optional `collapsible` + `defaultOpen`
+  (PanelShell) and Body effects uses it, closed by default (opens
+  automatically when a body category is active).
+- BUG-CF-074 | CapCut-fix v1.0.12 | AI avatar "Next" button scrolls away + hint line | FIXED
+  2026-12-03 — CapCut #30: "Next" is fixed at the bottom-right.
+  Vidora's Next/Back/Done were in-flow at the bottom of the scroll
+  content. Fix: `PanelShell` gained a `footer` prop rendered as a
+  fixed bottom bar; the AI avatar footers moved into it; the hint
+  line under the stepper ("Pick an avatar, then press Next ...")
+  removed (CapCut has none).
+- BUG-CF-075 | CapCut-fix v1.0.12 | Home is a dark marketing page, not CapCut desktop | FIXED
+  2026-12-03 — Vidora's Home was dark with a giant teal "Create
+  project" banner, 6 AI tool cards and "AI-powered creative suite"
+  gradient cards. CapCut #08: LIGHT content (white bg, black text,
+  sidebar stays dark), "My projects" with a "Create new project"
+  dashed-border card first, then "CapCut Showroom" carousels. Fix:
+  the home main is now `bg-white text-[#111111]`; the banner, AI
+  cards and suite sections are gone (AI tools stay reachable from
+  the sidebar "Create with AI"); the projects grid/list is restyled
+  light with the dashed "Create new project" card first (grid and
+  list); a "Vidora Showroom" carousel of our own templates (title +
+  author "Vidora", click opens it in the editor) replaces the suite.
+  The sidebar "Try Video Studio" promo is kept — CapCut #08 has a
+  promo at the sidebar bottom too.
+
 - BUG-CF-045 | CapCut-fix v1.0.10 | Template hover popup covers "Su" of the next card's title | FIXED
   2026-11-26 — Found by the v1.0.9 live check (1919×998): hovering
   "Retro Intro" showed the popup at the right size (~374 px vs card

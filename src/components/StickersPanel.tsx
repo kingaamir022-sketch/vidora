@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
-import { searchStickers, SHAPE_DEFS, shapeSvg, STICKER_CATALOG } from '../lib/stickers';
+import { searchStickers, SHAPE_DEFS, shapeSvg } from '../lib/stickers';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import { LOOP_ANIMATION_LABELS } from '../lib/text';
 import type { LoopAnimationKind } from '../schema/project';
@@ -111,9 +111,9 @@ export default function StickersPanel() {
 
       <section className="mt-3">
         <SectionHeading>
-          {query ? `Results for "${query}" (${results.length})` : `${category} (${results.length})`}
+          {query ? `Results for "${query}"` : category}
         </SectionHeading>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
           {results.slice(0, 64).map((sticker) => (
             <div
               key={sticker.id}
@@ -124,7 +124,7 @@ export default function StickersPanel() {
                 e.dataTransfer.setData('text/plain', payload);
                 e.dataTransfer.effectAllowed = 'copy';
               }}
-              className="relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 hover:border-[#00D9D9]"
+              className="group relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 hover:border-[#00D9D9]"
             >
               <button
                 type="button"
@@ -136,19 +136,13 @@ export default function StickersPanel() {
                 <img src={`data:image/svg+xml;utf8,${encodeURIComponent(sticker.svg)}`} alt={sticker.name} className="mx-auto h-16 w-16" draggable={false} />
               </button>
               <button type="button" onClick={() => addStickerClip(sticker.id)} aria-label={`Add sticker ${sticker.name}`} title={`Add ${sticker.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
-              {category === 'Trending' && (
-                <span className="absolute left-1 top-1 flex items-center rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white" title="Included in this build — nothing is charged.">◆</span>
-              )}
-              <button type="button" onClick={() => toggleFavorite(sticker.id)} aria-pressed={favorites.includes(sticker.id)} aria-label={`Favorite ${sticker.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(sticker.id) ? 'text-[#FFD34D]' : 'text-zinc-500 hover:text-zinc-200'}`}>★</button>
+              <button type="button" onClick={() => toggleFavorite(sticker.id)} aria-pressed={favorites.includes(sticker.id)} aria-label={`Favorite ${sticker.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(sticker.id) ? 'text-[#FFD34D]' : 'text-zinc-500 opacity-0 hover:text-zinc-200 group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
               <button type="button" onClick={() => downloadSvg(sticker.svg, sticker.name)} aria-label={`Download ${sticker.name} as SVG`} title="Download SVG" className="absolute bottom-1 right-1 rounded p-0.5 text-zinc-400 hover:text-zinc-100">⭳</button>
             </div>
           ))}
         </div>
         {results.length > 64 && <p className="mt-1 text-[11px] text-zinc-500">Showing 64 of {results.length} — refine your search to see more.</p>}
         {results.length === 0 && <p className="mt-2 text-[11px] text-zinc-500">No stickers match. Try another word.</p>}
-        <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-          Click a sticker (or its +) to add it as a 3-second clip at the playhead, or drag it onto the preview or the timeline. All {STICKER_CATALOG.length} stickers are original procedural SVG.
-        </p>
       </section>
 
       {selectedClip?.type === 'sticker' && selectedClip.sticker && (

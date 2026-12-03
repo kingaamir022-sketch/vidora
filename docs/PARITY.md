@@ -151,6 +151,38 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | CI (M-CI) | ~ | ~ | ~ | — | ~ | `.github/workflows/ci.yml` (Node 20, `npm ci`, build, test, lint) — no reference; Playwright audits are NOT in CI (documented in the workflow: they need the headless shell + ffmpeg) | ASSUMED |
 | Docker (M-DOCKER) | ~ | ~ | ~ | — | ~ | `Dockerfile` (node:20-alpine build → nginx:alpine serve) + `docker-compose.yml` (4173:80) + `.dockerignore` — no reference; the image was NOT built on this VM (docker not installed), honestly noted in the Dockerfile and the audit | ASSUMED |
 
+## Parity score (correction round v1.0.12, 2026-12-03)
+
+- **MATCH: 59 / 91** — unchanged. No ASSUMED row gained new CapCut
+  reference evidence in this round, so none moves to MATCH. This round
+  fixed defects inside already-MATCH rows, found from the user's own
+  v1.0.11 EXE screenshots at 150% zoom plus a full side-by-side audit
+  of the whole app: BUG-CF-046/047/048 (preview click selects the
+  timeline clip, preview drag moves it, timeline clip drag verified —
+  the CapCut canvas behaviour that was missing), CF-049/050/051 (tab
+  rail: no underline, 4vw pitch so 7 tabs + peek fit at 1920 and at
+  150%, rounded-square chevrons), CF-052…057 (Transitions/Effects/
+  Filters/Stickers panels: no filter funnel where CapCut has none, no
+  instruction/hint paragraphs, stars hidden until hover, tiles scale
+  with the viewport), CF-058/059 (Templates grid stays 5 columns under
+  a classic scrollbar; hover popup shrinks to stay centred), CF-061/
+  062 (editor Templates tab: wrapping dropdowns, no paragraph/star/
+  dead Favorites row), CF-063/064/065 (Captions opens on Templates,
+  star bottom-right, footer verified), CF-066/067/068 (Adjustment: no
+  search, gray-pill Add button, one-line empty state), CF-069/070/071
+  (Media "Create" row, Details info icons, Stickers count + Pro badge
+  gone), CF-073 (Effects heading + collapsed Body effects), CF-074
+  (AI avatar fixed Next footer), CF-075 (Home is now light like
+  CapCut #08, with a "Create new project" dashed card and a Vidora
+  Showroom). CF-060 (Templates grid-card star) and CF-072 (Stickers
+  Favorites row) were investigated and are not bugs. Verified by
+  `audit/capcut-fix/v112/verify.mjs` at all 5 sizes, 0 page errors.
+- **ASSUMED: 32 / 91** — same 32 rows as v1.0.1.
+- **DIFF-FIXING: 0 / 91**
+- **INTENTIONAL-DIFF: 0 / 91** — the only deliberate difference left
+  is the app name and logo (Vidora, not CapCut), which is not a matrix
+  row; see `docs/INTENTIONAL_DIFFS.md`.
+
 ## Parity score (correction round v1.0.10, 2026-11-26)
 
 - **MATCH: 59 / 91** — unchanged. No ASSUMED row gained new CapCut

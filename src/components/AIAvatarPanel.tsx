@@ -196,6 +196,18 @@ export default function AIAvatarPanel() {
           AI dialogue sce… <span className="ml-1 text-[#7C3AED]">◆</span>
         </SubNavItem>
       </>}
+      footer={section === 'library' && step === 1 ? (
+        <div className="flex justify-end">
+          <button type="button" onClick={() => setStep(2)} disabled={!selectedAvatar} className="rounded-md bg-[#00D9D9] px-5 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40">
+            Next
+          </button>
+        </div>
+      ) : section === 'library' && step === 2 ? (
+        <div className="flex justify-between">
+          <button type="button" onClick={() => setStep(1)} className="rounded-md border border-[#3D3D3D] px-4 py-1.5 text-xs">Back</button>
+          <button type="button" onClick={() => { setStep(1); setSelectedAvatar(null); setSpeech(''); }} className="rounded-md border border-[#3D3D3D] px-4 py-1.5 text-xs">Done</button>
+        </div>
+      ) : undefined}
     >
       <div className="flex items-center gap-2 text-xs">
         <span className={`flex items-center gap-1 font-semibold ${step === 1 ? 'text-[#00D9D9]' : 'text-[#A8A8A8]'}`}>
@@ -253,9 +265,6 @@ export default function AIAvatarPanel() {
               {creating ? 'Creating…' : 'Create avatar'}
             </button>
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-            Pick an avatar, then press Next to add its speech. All avatars are original Vidora portrait renders. ◆ items are included in this build — nothing is charged.
-          </p>
         </>
       )}
 
@@ -365,19 +374,6 @@ export default function AIAvatarPanel() {
 
       {notice && <p className="mt-3 text-[11px] leading-relaxed text-emerald-400">{notice}</p>}
 
-      {section === 'library' && step === 1 && (
-        <div className="mt-4 flex justify-end border-t border-zinc-800 pt-3">
-          <button type="button" onClick={() => setStep(2)} disabled={!selectedAvatar} className="rounded-md bg-[#00D9D9] px-5 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40">
-            Next
-          </button>
-        </div>
-      )}
-      {section === 'library' && step === 2 && (
-        <div className="mt-4 flex justify-between border-t border-zinc-800 pt-3">
-          <button type="button" onClick={() => setStep(1)} className="rounded-md border border-[#3D3D3D] px-4 py-1.5 text-xs">Back</button>
-          <button type="button" onClick={() => { setStep(1); setSelectedAvatar(null); setSpeech(''); }} className="rounded-md border border-[#3D3D3D] px-4 py-1.5 text-xs">Done</button>
-        </div>
-      )}
     </PanelShell>
   );
 }

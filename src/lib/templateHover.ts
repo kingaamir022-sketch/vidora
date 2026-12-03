@@ -88,7 +88,23 @@ export function hoverPopupGeometry(
   vh: number,
   measuredUnitHeight?: number,
 ): HoverPopupGeometry {
-  const width = articleRect.width * HOVER_POPUP_RATIO;
+  const cardCenterVp = cardRect.y + cardRect.height / 2;
+  // v1.0.12 (BUG-CF-059): when the centred 1.25x unit cannot fit, SHRINK
+  // the popup so it stays centred instead of shoving it up — her 150%
+  // screenshot showed the popup shifted ~93px up because the clamp moved
+  // the whole unit (card centre 460 CSS, unit 540 tall, viewport 672).
+  // The widest unit that still centres on the card is twice the smaller
+  // distance from the card centre to a viewport edge. Floor: never shrink
+  // below 0.9x the card width (a popup smaller than its card reads wrong);
+  // below that the clamp below takes over and the shift is bounded by the
+  // already-shrunk unit.
+  const maxCentredUnit =
+    2 * Math.min(cardCenterVp - HOVER_POPUP_MARGIN, vh - HOVER_POPUP_MARGIN - cardCenterVp);
+  const fitWidth = ((maxCentredUnit - HOVER_BUTTONS_ROW) * 9) / 16;
+  const width = Math.min(
+    articleRect.width * HOVER_POPUP_RATIO,
+    Math.max(articleRect.width * 0.9, fitWidth),
+  );
   const imageHeight = width * (16 / 9);
   const unitHeight = measuredUnitHeight ?? imageHeight + HOVER_BUTTONS_ROW;
   // Centre horizontally on the article, clamped inside the viewport.
@@ -98,7 +114,6 @@ export function hoverPopupGeometry(
     Math.max(HOVER_POPUP_MARGIN, vw - width - HOVER_POPUP_MARGIN),
   );
   // Centre the whole unit on the card image, clamped inside the viewport.
-  const cardCenterVp = cardRect.y + cardRect.height / 2;
   const topVp = clamp(
     cardCenterVp - unitHeight / 2,
     HOVER_POPUP_MARGIN,
