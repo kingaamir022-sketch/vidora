@@ -9,12 +9,14 @@ import {
   detachAudio,
   findSegment,
   moveClip,
+  moveClips,
   moveSegment,
   rippleDeleteClip,
   segmentsForClip,
   splitClipAt,
   trimClip,
   trimSegment,
+  updateSegment,
 } from '../lib/timeline';
 import { useProjectStore } from '../store/projectStore';
 
@@ -329,15 +331,15 @@ describe('store: addEffectSegment / tools / undo-redo / delete', () => {
 });
 
 /**
- * v1.0.16 §C.6 — what happens to a segment when the clip underneath
- * moves / trims / splits. CapCut's behavior here was NOT observed in
- * any source (GAP-06 (e)), so Vidora's behavior is documented as the
- * observed rule and marked ASSUMED vs CapCut in E-FX-SEGMENT.md:
- * the segment is an independent object with an ABSOLUTE span — it
- * stays put when the clip moves or trims, and a split keeps it on
- * the left half (the half that keeps the original clip id).
+ * v1.0.17 §C.6 — what happens to a segment when the clip underneath
+ * moves / trims / splits. v1.0.16 (GAP-06 (e)) made the segment an
+ * independent object with an ABSOLUTE span; v1.0.17 (CF-191, B-SEGLINK)
+ * makes it LINKED by default — it follows the clip on move/trim/split
+ * while linkage is on. The absolute span is now the UNLINKED case
+ * (segment.linked = false, or linkage off): then it stays put.
+ * CapCut's true behavior here is still unobserved → ASSUMED.
  */
-describe('§C.6 clip underneath moves / trims / splits (segment stays put)', () => {
+describe('§C.6 clip underneath moves / trims / splits (segment follows when linked)', () => {
   function withSegment(): VidoraProject {
     // mediaId set: a real imported clip has media, so isFreeClip is
     // false and the source-length cap applies (a bare fixture clip
@@ -347,16 +349,26 @@ describe('§C.6 clip underneath moves / trims / splits (segment stays put)', () 
     return made!.project;
   }
 
-  it('moving the clip does not move the segment (absolute span 2–6s)', () => {
+  it('moving the clip moves the linked segment by the same delta (2–6s → 4–8s)', () => {
     const p = withSegment();
     const moved = moveClip(p, 'clip-video', 2)!;
     expect(theClip(moved, 'clip-video').start).toBe(2);
     const segs = segmentsForClip(moved, 'clip-video');
     expect(segs).toHaveLength(1);
-    expect(segs[0].start).toBe(2);
+    expect(segs[0].start).toBe(4);
     expect(segs[0].duration).toBe(4);
     const back = moveClip(moved, 'clip-video', 0)!;
     expect(segmentsForClip(back, 'clip-video')[0].start).toBe(2);
+  });
+
+  it('moving the clip leaves an UNLINKED segment at its absolute span', () => {
+    const p = withSegment();
+    const segId = segmentsForClip(p, 'clip-video')[0].id;
+    const unlinked = updateSegment(p, segId, { linked: false })!;
+    const moved = moveClip(unlinked, 'clip-video', 2)!;
+    expect(theClip(moved, 'clip-video').start).toBe(2);
+    expect(segmentsForClip(moved, 'clip-video')[0].start).toBe(2);
+    expect(segmentsForClip(moved, 'clip-video')[0].duration).toBe(4);
   });
 
   it('trimming the clip end does not trim the segment; grow-back restores the clip', () => {
@@ -376,7 +388,7 @@ describe('§C.6 clip underneath moves / trims / splits (segment stays put)', () 
     expect(theClip(capped, 'clip-video').duration).toBe(10);
   });
 
-  it('splitting the clip keeps the segment on the left half (original clip id)', () => {
+  it('splitting the clip splits a crossing segment in two (linked default)', () => {
     const p = withSegment();
     const split = splitClipAt(p, 'clip-video', 5)!;
     const clips = split.tracks.flatMap((t) => t.clips);
@@ -387,12 +399,15 @@ describe('§C.6 clip underneath moves / trims / splits (segment stays put)', () 
     expect(left.duration).toBe(5);
     expect(right.start).toBe(5);
     expect(right.duration).toBe(5);
-    const segs = segmentsForClip(split, 'clip-video');
-    expect(segs).toHaveLength(1);
-    expect(segs[0].start).toBe(2);
-    expect(segs[0].duration).toBe(4);
-    // The right half has no segment of its own.
-    expect(segmentsForClip(split, right.id)).toHaveLength(0);
+    // Segment [2,6) crosses the cut at 5 → left [2,5), right [5,6).
+    const leftSegs = segmentsForClip(split, 'clip-video');
+    expect(leftSegs).toHaveLength(1);
+    expect(leftSegs[0].start).toBe(2);
+    expect(leftSegs[0].duration).toBe(3);
+    const rightSegs = segmentsForClip(split, right.id);
+    expect(rightSegs).toHaveLength(1);
+    expect(rightSegs[0].start).toBe(5);
+    expect(rightSegs[0].duration).toBe(1);
   });
 });
 
@@ -418,22 +433,31 @@ describe('§B ripple delete with segments', () => {
 });
 
 /**
- * v1.0.16 §B — linked video+audio: DOCUMENTED as not following.
- * `moveClip` moves only the named clip; a detached audio clip
- * (linkedClipId) stays where it was. This is the pre-existing
- * v1.0.15 behavior, not something Phase 1 broke or fixed — a
- * linked-move feature would be a later phase.
+ * v1.0.17 §B — linked video+audio: FIXED by Phase 2 (CF-190, B-LINK).
+ * `moveClip` now moves a detached audio clip (linkedClipId) by the
+ * same delta as its video while linkage is on. v1.0.16 documented
+ * the old "does NOT follow" behavior; v1.0.17 changed it.
  */
-describe('§B linked video+audio (documents pre-existing behavior)', () => {
-  it('moving a video clip does NOT move its detached linked audio clip', () => {
+describe('§B linked video+audio (follows its video, v1.0.17)', () => {
+  it('moving a video clip moves its detached linked audio clip by the same delta', () => {
     const p = clipWith({ duration: 10, id: 'clip-video', mediaId: 'media-1', name: 'Clip', sourceDuration: 10, sourceStart: 0, type: 'video' });
     const detached = detachAudio(p, 'clip-video');
     expect(detached).not.toBeNull();
     const audioId = detached!.audioClipId;
     const moved = moveClip(detached!.project, 'clip-video', 2)!;
     expect(theClip(moved, 'clip-video').start).toBe(2);
-    expect(theClip(moved, audioId).start).toBe(0);
+    expect(theClip(moved, audioId).start).toBe(2);
     expect(theClip(moved, audioId).linkedClipId).toBe('clip-video');
+  });
+
+  it('moving with linkage off leaves the detached audio where it was', () => {
+    const p = clipWith({ duration: 10, id: 'clip-video', mediaId: 'media-1', name: 'Clip', sourceDuration: 10, sourceStart: 0, type: 'video' });
+    const detached = detachAudio(p, 'clip-video');
+    expect(detached).not.toBeNull();
+    const audioId = detached!.audioClipId;
+    const moved = moveClips(detached!.project, [{ clipId: 'clip-video', newStart: 2 }], { linkage: false })!;
+    expect(theClip(moved, 'clip-video').start).toBe(2);
+    expect(theClip(moved, audioId).start).toBe(0);
   });
 });
 

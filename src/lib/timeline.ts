@@ -1,4 +1,4 @@
-import { newId, type Clip, type Effect, type EffectSegment, type VidoraProject } from '../schema/project';
+import { newId, type Clip, type Effect, type EffectSegment, type Track, type VidoraProject } from '../schema/project';
 
 /** Pure timeline operations (Phase 1, SPEC B + C). All are non-destructive:
  * they return a new project document; source media is never modified. */
@@ -56,9 +56,7 @@ export function snapToFrame(t: number, fps: number): number {
  * the cursor (v1.0.16: a +72 px segment drag landed at 2.77 s instead
  * of 3.00 s; a +48 px clip drag at 1.77 s instead of 2.00 s).
  */
-export function snapTime(t: number, project: VidoraProject, magnetic: boolean, playhead: number, excludeId?: string): number {
-  if (!magnetic) return Math.max(0, t);
-  const fps = project.fps ?? 30;
+export function snapCandidates(project: VidoraProject, playhead: number, excludeId?: string): number[] {
   const candidates: number[] = [0, playhead, ...project.markers.map((m) => m.time)];
   for (const track of project.tracks) {
     for (const clip of track.clips) {
@@ -71,17 +69,50 @@ export function snapTime(t: number, project: VidoraProject, magnetic: boolean, p
       candidates.push(seg.start, seg.start + seg.duration);
     }
   }
-  let best = t;
+  return candidates;
+}
+
+export function snapTime(t: number, project: VidoraProject, magnetic: boolean, playhead: number, excludeId?: string): number {
+  if (!magnetic) return Math.max(0, t);
+  const fps = project.fps ?? 30;
+  const best = snapTarget(t, project, magnetic, playhead, excludeId);
+  if (best !== null) return Math.max(0, best);
+  return snapToFrame(t, fps);
+}
+
+/**
+ * v1.0.17 (B-SNAP) — the snap TARGET for a time, or null when no
+ * candidate is within the 0.25 s window. The timeline draws the snap
+ * line at this time while a drag snap is active (the line's exact
+ * CapCut look is ASSUMED — no source observed it; see B-SNAP.md).
+ */
+export function snapTarget(t: number, project: VidoraProject, magnetic: boolean, playhead: number, excludeId?: string): number | null {
+  if (!magnetic) return null;
+  let best: number | null = null;
   let bestDist = 0.25;
-  for (const c of candidates) {
+  for (const c of snapCandidates(project, playhead, excludeId)) {
     const d = Math.abs(c - t);
     if (d < bestDist) {
       bestDist = d;
       best = c;
     }
   }
-  if (best !== t) return Math.max(0, best);
-  return snapToFrame(t, fps);
+  return best;
+}
+
+/**
+ * v1.0.17 (CF-198) — the effective delta for a TRIM drag edge.
+ * A trim drag is incremental (the drag origin resets each pointermove),
+ * so a snap target that EQUALS the edge's current position zeroes the
+ * delta on every move and the edge can never leave the 0.25 s window:
+ * a slow trim of an edge that starts exactly on another clip's edge
+ * (the common packed-timeline case — clip A's end IS clip B's start)
+ * did nothing at all. A no-op snap is ignored: the raw delta is used
+ * until the edge gets near a DIFFERENT edge, which still snaps.
+ */
+export function snapTrimDelta(edgeTime: number, currentEdge: number, target: number | null): number {
+  if (target !== null && Math.abs(target - currentEdge) > 0.001) return target - currentEdge;
+  return edgeTime - currentEdge;
 }
 
 /** Every clip id on every track, in track order (Ctrl+A selects all). */
@@ -160,7 +191,12 @@ export function updateClip(
 }
 
 /** Split a clip at an absolute time (seconds). Returns null if time is outside the clip. */
-export function splitClipAt(project: VidoraProject, clipId: string, at: number): VidoraProject | null {
+export function splitClipAt(
+  project: VidoraProject,
+  clipId: string,
+  at: number,
+  opts?: { linkage?: boolean },
+): VidoraProject | null {
   const found = findClip(project, clipId);
   if (!found) return null;
   const { clip, trackIndex } = found;
@@ -182,13 +218,33 @@ export function splitClipAt(project: VidoraProject, clipId: string, at: number):
     sourceStart: clip.sourceStart + offset * clip.speed,
     start: at,
   };
-  const tracks = project.tracks.map((track, ti) => {
+  let tracks = project.tracks.map((track, ti) => {
     if (ti !== trackIndex) return track;
     const clips = [...track.clips];
     const idx = clips.findIndex((c) => c.id === clipId);
     clips.splice(idx, 1, left, right);
     return { ...track, clips };
   });
+  // v1.0.17 (B-SEGLINK): linked segments follow the split while linkage
+  // is on — a segment crossing the cut splits into two halves (each
+  // keeps the effect); a segment fully in the right half is retargeted
+  // to the new right-half clip id. Linked CLIPS are not split (the
+  // cards claim nothing about it — recorded as an ASSUMED gap).
+  if (opts?.linkage !== false) {
+    tracks = tracks.map((track) => {
+      const segments = (track.segments ?? []).flatMap((s) => {
+        if (s.targetClipId !== clipId) return [s];
+        const segEnd = s.start + s.duration;
+        if (segEnd <= at) return [s];
+        if (s.start >= at) return [{ ...s, targetClipId: right.id }];
+        return [
+          { ...s, duration: at - s.start },
+          { ...s, duration: segEnd - at, id: newId('seg'), start: at, targetClipId: right.id },
+        ];
+      });
+      return { ...track, segments };
+    });
+  }
   return { ...project, tracks };
 }
 
@@ -204,10 +260,19 @@ export function splitClipAt(project: VidoraProject, clipId: string, at: number):
  * minus what the start trim already consumed — never the current
  * duration.
  */
-export function trimClip(project: VidoraProject, clipId: string, edge: 'start' | 'end', delta: number): VidoraProject | null {
+export function trimClip(
+  project: VidoraProject,
+  clipId: string,
+  edge: 'start' | 'end',
+  delta: number,
+  opts?: { linkage?: boolean },
+): VidoraProject | null {
   const found = findClip(project, clipId);
   if (!found) return null;
   const { clip } = found;
+  // v1.0.17 (B-LINK/B-SEGLINK): the trimmed clip's new span is the
+  // anchor for the linked-clamp pass below.
+  let patch: { start?: number; duration: number; sourceStart?: number } | null = null;
   if (edge === 'start') {
     // Front edge: only the start moves. For real media the start may
     // not pass the source head (max left-extension = sourceStart / speed).
@@ -219,39 +284,93 @@ export function trimClip(project: VidoraProject, clipId: string, edge: 'start' |
     const newStart = clip.start + d;
     const newDuration = clip.duration - d;
     if (d === 0 || newDuration < 0.1 || newStart < 0) return null;
-    return updateClip(project, clipId, {
+    patch = {
       duration: newDuration,
       sourceStart: Math.max(0, clip.sourceStart + d * clip.speed),
       start: newStart,
-    });
-  }
-  // Back edge: only the end moves; the start stays exactly where it was.
-  const newDuration = clip.duration + delta;
-  if (newDuration < 0.1) return null;
-  const sourceCap = clipSourceLength(project, clip);
-  if (sourceCap !== null) {
-    // Cannot extend past the source media; the cap is the original
-    // source length minus what the start trim already consumed.
-    const maxDuration = (sourceCap - clip.sourceStart) / clip.speed;
-    if (maxDuration < 0.1) return null;
-    if (newDuration > maxDuration) {
-      return updateClip(project, clipId, { duration: maxDuration });
+    };
+  } else {
+    // Back edge: only the end moves; the start stays exactly where it was.
+    const newDuration = clip.duration + delta;
+    if (newDuration < 0.1) return null;
+    const sourceCap = clipSourceLength(project, clip);
+    if (sourceCap !== null) {
+      // Cannot extend past the source media; the cap is the original
+      // source length minus what the start trim already consumed.
+      const maxDuration = (sourceCap - clip.sourceStart) / clip.speed;
+      if (maxDuration < 0.1) return null;
+      patch = { duration: Math.min(newDuration, maxDuration) };
+    } else {
+      patch = { duration: newDuration };
     }
   }
-  return updateClip(project, clipId, { duration: newDuration });
+  const newStart = patch.start ?? clip.start;
+  const newEnd = newStart + patch.duration;
+  let next = updateClip(project, clipId, patch);
+  if (opts?.linkage === false) return next;
+  // Linked clips and segments are CLAMPED to the new span: they keep
+  // their absolute times (the pictures under them do not move on a
+  // trim), so an item sticking out past a new edge is cut back to it
+  // and one fully outside the span is removed. A segment that started
+  // at the clip's start effectively shifts by the trim delta; shifting
+  // the whole segment by the delta instead would move it onto
+  // different pictures, so that reading is NOT used (see B-SEGLINK.md).
+  for (const f of linkedClipsFor(next, clipId)) {
+    next = clampLinkedClipToSpan(next, f, newStart, newEnd);
+  }
+  for (const seg of linkedSegmentsFor(next, clipId)) {
+    next = clampSegmentToSpan(next, seg, newStart, newEnd);
+  }
+  return next;
 }
 
-export function deleteClip(project: VidoraProject, clipId: string): VidoraProject {
-  return {
+/**
+ * v1.0.17 (B-LINK/B-SEGLINK) — delete a set of clips at once. While
+ * linkage is on, linked clips of a deleted clip go with it (BFS, so a
+ * linked clip's own followers go too) and every deleted clip's
+ * segments go with it (orphan segments would render nothing and
+ * could never be selected). With `magnet: true` the main track is
+ * packed afterwards when a main-track clip went. `deleteClip` is the
+ * single-clip form.
+ */
+export function deleteClips(
+  project: VidoraProject,
+  clipIds: string[],
+  opts?: { linkage?: boolean; magnet?: boolean },
+): VidoraProject {
+  const linkage = opts?.linkage !== false;
+  const toDelete = new Set<string>(clipIds);
+  if (linkage) {
+    const queue = [...clipIds];
+    while (queue.length > 0) {
+      const id = queue.pop()!;
+      for (const f of linkedClipsFor(project, id)) {
+        if (!toDelete.has(f.id)) {
+          toDelete.add(f.id);
+          queue.push(f.id);
+        }
+      }
+    }
+  }
+  let next: VidoraProject = {
     ...project,
     tracks: project.tracks.map((t) => ({
       ...t,
-      clips: t.clips.filter((c) => c.id !== clipId),
-      // v1.0.16: deleting a clip deletes its segments with it (orphan
-      // segments would render nothing and could never be selected).
-      segments: (t.segments ?? []).filter((s) => s.targetClipId !== clipId),
+      clips: t.clips.filter((c) => !toDelete.has(c.id)),
+      segments: (t.segments ?? []).filter((s) => !toDelete.has(s.targetClipId)),
     })),
   };
+  if (opts?.magnet === true) {
+    const main = mainTrack(project);
+    if (main && [...toDelete].some((id) => main.clips.some((c) => c.id === id))) {
+      next = closeGapsOnMainTrack(next, { linkage });
+    }
+  }
+  return next;
+}
+
+export function deleteClip(project: VidoraProject, clipId: string, opts?: { linkage?: boolean; magnet?: boolean }): VidoraProject {
+  return deleteClips(project, [clipId], opts);
 }
 
 /** ------------------------------------------------------------------
@@ -429,7 +548,7 @@ export function trimSegment(
 export function updateSegment(
   project: VidoraProject,
   segmentId: string,
-  patch: Partial<Pick<EffectSegment, 'duration' | 'effect' | 'start'>>,
+  patch: Partial<Pick<EffectSegment, 'duration' | 'effect' | 'linked' | 'start'>>,
 ): VidoraProject | null {
   const found = findSegment(project, segmentId);
   if (!found) return null;
@@ -451,11 +570,27 @@ export function deleteSegment(project: VidoraProject, segmentId: string): Vidora
   };
 }
 
-/** Ripple delete: remove the clip and pull later clips on the same track earlier. */
-export function rippleDeleteClip(project: VidoraProject, clipId: string): VidoraProject {
+/** Ripple delete: remove the clip and pull later clips on the same track earlier.
+ * v1.0.17 (B-LINK): while linkage is on, linked clips go with it
+ * (they are removed from their own tracks; the ripple shift applies
+ * only to the deleted clip's own track, as before). */
+export function rippleDeleteClip(project: VidoraProject, clipId: string, opts?: { linkage?: boolean }): VidoraProject {
   const found = findClip(project, clipId);
   if (!found) return project;
   const { clip, trackIndex } = found;
+  const victims = new Set<string>([clipId]);
+  if (opts?.linkage !== false) {
+    const queue = [clipId];
+    while (queue.length > 0) {
+      const id = queue.pop()!;
+      for (const f of linkedClipsFor(project, id)) {
+        if (!victims.has(f.id)) {
+          victims.add(f.id);
+          queue.push(f.id);
+        }
+      }
+    }
+  }
   return {
     ...project,
     tracks: project.tracks.map((track, ti) => {
@@ -463,12 +598,12 @@ export function rippleDeleteClip(project: VidoraProject, clipId: string): Vidora
       // on the effect track ABOVE the clip, not on the clip's own
       // track, so the filter runs on EVERY track (like deleteClip) —
       // filtering only the clip's track would orphan them.
-      const segments = (track.segments ?? []).filter((s) => s.targetClipId !== clipId);
-      if (ti !== trackIndex) return { ...track, segments };
+      const segments = (track.segments ?? []).filter((s) => !victims.has(s.targetClipId));
+      if (ti !== trackIndex) return { ...track, clips: track.clips.filter((c) => !victims.has(c.id)), segments };
       return {
         ...track,
         clips: track.clips
-          .filter((c) => c.id !== clipId)
+          .filter((c) => !victims.has(c.id))
           .map((c) => (c.start > clip.start ? { ...c, start: Math.max(clip.start, c.start - clip.duration) } : c)),
         segments,
       };
@@ -487,25 +622,83 @@ export function duplicateClip(project: VidoraProject, clipId: string): VidoraPro
   };
 }
 
-export function moveClip(project: VidoraProject, clipId: string, newStart: number, newTrackId?: string): VidoraProject | null {
-  const found = findClip(project, clipId);
-  if (!found) return null;
-  const { clip } = found;
-  const targetTrackId = newTrackId ?? clip.trackId;
-  const target = project.tracks.find((t) => t.id === targetTrackId);
-  if (!target) return null;
-  const moved: Clip = { ...clip, start: Math.max(0, newStart), trackId: targetTrackId };
+/**
+ * v1.0.17 (B-LINK/B-SEGLINK) — move several clips at once
+ * (multi-select drag), each to its own new start, with their linked
+ * clips/segments following by the same delta. Clips on locked tracks
+ * do not move, and neither do their followers. Only the FIRST entry
+ * may change tracks (newTrackId applies to it); followers stay on
+ * their own tracks. A follower that is itself moved directly keeps
+ * its own delta (no double move). `moveClip` is the single-clip form.
+ */
+export function moveClips(
+  project: VidoraProject,
+  moves: { clipId: string; newStart: number; newTrackId?: string }[],
+  opts?: { linkage?: boolean },
+): VidoraProject | null {
+  if (moves.length === 0) return null;
+  const linkage = opts?.linkage !== false;
+  const clipDeltas = new Map<string, number>();
+  const segDeltas = new Map<string, number>();
+  const trackMoves = new Map<string, string>();
+  for (const m of moves) {
+    const found = findClip(project, m.clipId);
+    if (!found) continue;
+    if (project.tracks[found.trackIndex].locked) continue;
+    clipDeltas.set(m.clipId, Math.max(0, m.newStart) - found.clip.start);
+    if (m.newTrackId && m.newTrackId !== found.clip.trackId) trackMoves.set(m.clipId, m.newTrackId);
+  }
+  if (clipDeltas.size === 0) return null;
+  if (linkage) {
+    for (const [leaderId, d] of [...clipDeltas.entries()]) {
+      for (const f of linkedClipsFor(project, leaderId)) {
+        if (clipDeltas.has(f.id)) continue;
+        const ft = project.tracks.find((t) => t.id === f.trackId);
+        if (ft?.locked) continue;
+        clipDeltas.set(f.id, d);
+      }
+      for (const seg of linkedSegmentsFor(project, leaderId)) {
+        const st = project.tracks.find((t) => t.id === seg.trackId);
+        if (st?.locked) continue;
+        if (!segDeltas.has(seg.id)) segDeltas.set(seg.id, d);
+      }
+    }
+  }
+  const updated = new Map<string, Clip>();
+  for (const [id, d] of clipDeltas) {
+    const found = findClip(project, id);
+    if (!found) continue;
+    const nt = trackMoves.get(id) ?? found.clip.trackId;
+    updated.set(id, { ...found.clip, start: Math.max(0, found.clip.start + d), trackId: nt });
+  }
   return {
     ...project,
     tracks: project.tracks.map((t) => {
-      if (t.id === clip.trackId && t.id === targetTrackId) {
-        return { ...t, clips: t.clips.map((c) => (c.id === clipId ? moved : c)) };
-      }
-      if (t.id === clip.trackId) return { ...t, clips: t.clips.filter((c) => c.id !== clipId) };
-      if (t.id === targetTrackId) return { ...t, clips: [...t.clips, moved] };
-      return t;
+      const clips = t.clips
+        .filter((c) => {
+          const u = updated.get(c.id);
+          return !u || u.trackId === t.id;
+        })
+        .map((c) => updated.get(c.id) ?? c)
+        .concat([...updated.values()].filter((u) => u.trackId === t.id && !t.clips.some((c) => c.id === u.id)));
+      const segments = (t.segments ?? []).map((s) => {
+        const d = segDeltas.get(s.id);
+        if (d === undefined || t.locked) return s;
+        return { ...s, start: Math.max(0, s.start + d) };
+      });
+      return { ...t, clips, segments };
     }),
   };
+}
+
+export function moveClip(
+  project: VidoraProject,
+  clipId: string,
+  newStart: number,
+  newTrackId?: string,
+  opts?: { linkage?: boolean },
+): VidoraProject | null {
+  return moveClips(project, [{ clipId, newStart, newTrackId }], opts);
 }
 
 /** Group clips under one group id (Phase 1 basic grouping). */
@@ -742,4 +935,352 @@ export function splitClipAtTimes(project: VidoraProject, clipId: string, times: 
     currentId = right.id;
   }
   return next;
+}
+
+/** ------------------------------------------------------------------
+ * v1.0.17 (Phase 2) — main-track magnet, linked clips/segments,
+ * Q/W ripple-trim, Close Gap, split-all, track order, edit points.
+ * ------------------------------------------------------------------ */
+
+export type LinkOpts = { linkage?: boolean; magnet?: boolean };
+
+/** The first video track in track order — CapCut's "main track". */
+export function mainTrackIndex(project: VidoraProject): number {
+  return project.tracks.findIndex((t) => t.kind === 'video');
+}
+
+export function mainTrack(project: VidoraProject): Track | null {
+  const i = mainTrackIndex(project);
+  return i < 0 ? null : project.tracks[i];
+}
+
+/** Clips linked to `clipId` while linkage is on: detached audio
+ * (linkedClipId) and overlays (linkedToClipId), unless unlinked. */
+export function linkedClipsFor(project: VidoraProject, clipId: string): Clip[] {
+  const out: Clip[] = [];
+  for (const track of project.tracks) {
+    for (const clip of track.clips) {
+      if (clip.linked === false) continue;
+      if (clip.linkedClipId === clipId || clip.linkedToClipId === clipId) out.push(clip);
+    }
+  }
+  return out;
+}
+
+/** Effect segments linked to `clipId` (targetClipId), unless unlinked. */
+export function linkedSegmentsFor(project: VidoraProject, clipId: string): EffectSegment[] {
+  const out: EffectSegment[] = [];
+  for (const track of project.tracks) {
+    for (const seg of track.segments ?? []) {
+      if (seg.linked === false) continue;
+      if (seg.targetClipId === clipId) out.push(seg);
+    }
+  }
+  return out;
+}
+
+/** The whole linked set a clip belongs to: itself, its leader (the
+ * clip it points at via linkedClipId/linkedToClipId), and the
+ * leader's followers. Used for linked selection. An unlinked clip
+ * (`linked === false`) is a set of one. */
+export function linkedSetFor(project: VidoraProject, clipId: string): Clip[] {
+  const clip = findClip(project, clipId)?.clip;
+  if (!clip) return [];
+  if (clip.linked === false) return [clip];
+  const leaderId = clip.linkedClipId ?? clip.linkedToClipId;
+  const leader = leaderId ? findClip(project, leaderId)?.clip : undefined;
+  const root = leader ?? clip;
+  const out = [root, ...linkedClipsFor(project, root.id)];
+  return [...new Map(out.map((c) => [c.id, c])).values()];
+}
+
+/**
+ * v1.0.17 (B-MAGNET) — pack the FIRST video track from 0 in time
+ * order, so it never keeps gaps while the magnet is on. Linked clips
+ * and segments riding on a moved clip shift by the same delta
+ * (linkage on, locked tracks exempt). A locked main track is never
+ * packed. Returns the project unchanged (same reference) when
+ * nothing moves.
+ */
+export function closeGapsOnMainTrack(project: VidoraProject, opts?: { linkage?: boolean }): VidoraProject {
+  const ti = mainTrackIndex(project);
+  if (ti < 0) return project;
+  const track = project.tracks[ti];
+  if (track.locked) return project;
+  const ordered = [...track.clips].sort((a, b) => a.start - b.start || (a.id < b.id ? -1 : 1));
+  const newStarts = new Map<string, number>();
+  let cursor = 0;
+  for (const clip of ordered) {
+    newStarts.set(clip.id, cursor);
+    cursor += clip.duration;
+  }
+  const moved = new Map<string, number>();
+  for (const clip of ordered) {
+    const d = (newStarts.get(clip.id) ?? clip.start) - clip.start;
+    if (Math.abs(d) > 0.0001) moved.set(clip.id, d);
+  }
+  if (moved.size === 0) return project;
+  const linkage = opts?.linkage !== false;
+  const followerDelta = new Map<string, number>();
+  if (linkage) {
+    for (const [clipId, d] of moved) {
+      for (const f of linkedClipsFor(project, clipId)) {
+        if (f.trackId === track.id) continue;
+        if (!followerDelta.has(f.id)) followerDelta.set(f.id, d);
+      }
+      for (const seg of linkedSegmentsFor(project, clipId)) {
+        const segTrack = project.tracks.find((t) => t.id === seg.trackId);
+        if (segTrack?.locked) continue;
+        if (!followerDelta.has(`seg:${seg.id}`)) followerDelta.set(`seg:${seg.id}`, d);
+      }
+    }
+  }
+  return {
+    ...project,
+    tracks: project.tracks.map((t) => {
+      const clips = t.clips.map((c) => {
+        if (t.id === track.id && moved.has(c.id)) return { ...c, start: newStarts.get(c.id)! };
+        const fd = followerDelta.get(c.id);
+        if (fd !== undefined && !t.locked) return { ...c, start: Math.max(0, c.start + fd) };
+        return c;
+      });
+      const segments = (t.segments ?? []).map((s) => {
+        const d = followerDelta.get(`seg:${s.id}`);
+        if (d === undefined || t.locked) return s;
+        return { ...s, start: Math.max(0, s.start + d) };
+      });
+      return { ...t, clips, segments };
+    }),
+  };
+}
+
+/** Clamp a linked clip into [spanStart, spanEnd); remove it when the
+ * remaining span would be under 0.1 s. Trims use trimClip so
+ * sourceStart advances correctly for real media. */
+function clampLinkedClipToSpan(project: VidoraProject, clip: Clip, spanStart: number, spanEnd: number): VidoraProject {
+  let next = project;
+  let cur = findClip(next, clip.id)?.clip;
+  if (!cur) return next;
+  if (cur.start + cur.duration <= spanStart || cur.start >= spanEnd) {
+    return deleteClip(next, cur.id, { linkage: false });
+  }
+  if (cur.start < spanStart) {
+    const trimmed = trimClip(next, cur.id, 'start', spanStart - cur.start, { linkage: false });
+    if (trimmed) next = trimmed;
+    cur = findClip(next, cur.id)?.clip;
+    if (!cur) return next;
+  }
+  if (cur.start + cur.duration > spanEnd) {
+    const trimmed = trimClip(next, cur.id, 'end', spanEnd - (cur.start + cur.duration), { linkage: false });
+    if (trimmed) next = trimmed;
+  }
+  cur = findClip(next, cur.id)?.clip;
+  if (cur && cur.duration < 0.1) return deleteClip(next, cur.id, { linkage: false });
+  return next;
+}
+
+/** Clamp a linked segment into [spanStart, spanEnd); remove it when
+ * the remaining span would be under the segment minimum. */
+function clampSegmentToSpan(project: VidoraProject, seg: EffectSegment, spanStart: number, spanEnd: number): VidoraProject {
+  let next = project;
+  let cur = findSegment(next, seg.id)?.segment;
+  if (!cur) return next;
+  if (cur.start + cur.duration <= spanStart || cur.start >= spanEnd) {
+    return deleteSegment(next, cur.id);
+  }
+  if (cur.start < spanStart) {
+    const t = trimSegment(next, cur.id, 'start', spanStart - cur.start);
+    if (t) next = t;
+    cur = findSegment(next, cur.id)?.segment;
+    if (!cur) return next;
+  }
+  if (cur.start + cur.duration > spanEnd) {
+    const t = trimSegment(next, cur.id, 'end', spanEnd - (cur.start + cur.duration));
+    if (t) next = t;
+  }
+  cur = findSegment(next, cur.id)?.segment;
+  if (cur && cur.duration < SEGMENT_MIN_DURATION) return deleteSegment(next, cur.id);
+  return next;
+}
+
+/**
+ * v1.0.17 (B-SPLIT) — Q/W ripple-trim to the playhead. Q removes
+ * everything on the track before `at` (trimming the clip under the
+ * playhead to start at `at`) and ripples the track left by the
+ * removed length. W removes everything after `at` (trimming the clip
+ * under the playhead to end at `at`); nothing shifts. Linked clips
+ * get the same treatment on their own tracks. Segments whose target
+ * clip was touched are clamped to the target's new span (or removed
+ * with it). Returns null when nothing changes.
+ */
+export function trimToPlayhead(
+  project: VidoraProject,
+  clipId: string,
+  edge: 'start' | 'end',
+  at: number,
+  opts?: { linkage?: boolean },
+): VidoraProject | null {
+  const found = findClip(project, clipId);
+  if (!found) return null;
+  const linkage = opts?.linkage !== false;
+  const trackIds = new Set<string>([found.clip.trackId]);
+  if (linkage) {
+    for (const f of linkedClipsFor(project, clipId)) trackIds.add(f.trackId);
+  }
+  let next = project;
+  let changed = false;
+  const touched = new Set<string>();
+  for (const trackId of trackIds) {
+    const res = rippleTrimTrack(next, trackId, edge, at);
+    if (res) {
+      next = res.project;
+      for (const id of res.touched) touched.add(id);
+      changed = true;
+    }
+  }
+  if (!changed) return null;
+  for (const id of touched) {
+    const clip = findClip(next, id)?.clip;
+    for (const seg of segmentsForClip(next, id)) {
+      if (!clip) next = deleteSegment(next, seg.id);
+      else next = clampSegmentToSpan(next, seg, clip.start, clip.start + clip.duration);
+    }
+  }
+  return next;
+}
+
+/** One track's half of a Q/W trim. Returns null when the track is
+ * untouched (no clip covers `at` and nothing lies on the cut side). */
+function rippleTrimTrack(
+  project: VidoraProject,
+  trackId: string,
+  edge: 'start' | 'end',
+  at: number,
+): { project: VidoraProject; touched: string[] } | null {
+  const track = project.tracks.find((t) => t.id === trackId);
+  if (!track) return null;
+  const covering = track.clips.find((c) => at > c.start && at < c.start + c.duration);
+  if (edge === 'start') {
+    const removed = track.clips.filter((c) => c.start + c.duration <= at);
+    if (removed.length === 0 && !covering) return null;
+    let shift = 0;
+    for (const c of removed) shift += c.duration;
+    let next = project;
+    if (covering) {
+      const head = at - covering.start;
+      shift += head;
+      const trimmed = trimClip(next, covering.id, 'start', head, { linkage: false });
+      if (!trimmed) return null;
+      next = trimmed;
+    }
+    const touched = [...removed.map((c) => c.id), ...(covering ? [covering.id] : [])];
+    next = {
+      ...next,
+      tracks: next.tracks.map((t) =>
+        t.id !== trackId
+          ? t
+          : {
+              ...t,
+              clips: t.clips
+                .filter((c) => !removed.some((r) => r.id === c.id))
+                .map((c) => (c.start >= at - 0.001 ? { ...c, start: Math.max(0, c.start - shift) } : c)),
+            },
+      ),
+    };
+    return { project: next, touched };
+  }
+  const removed = track.clips.filter((c) => c.start >= at);
+  if (removed.length === 0 && !covering) return null;
+  let next = project;
+  if (covering) {
+    const tail = covering.start + covering.duration - at;
+    const trimmed = trimClip(next, covering.id, 'end', -tail, { linkage: false });
+    if (!trimmed) return null;
+    next = trimmed;
+  }
+  const touched = [...removed.map((c) => c.id), ...(covering ? [covering.id] : [])];
+  next = {
+    ...next,
+    tracks: next.tracks.map((t) =>
+      t.id === trackId ? { ...t, clips: t.clips.filter((c) => !removed.some((r) => r.id === c.id)) } : t,
+    ),
+  };
+  return { project: next, touched };
+}
+
+/**
+ * v1.0.17 (B-RIPPLE) — close the gap containing `at` on a track:
+ * every clip at/after the gap's end shifts left by the gap length.
+ * Linked clips/segments ride along. Returns null when there is no
+ * gap at `at` (a clip covers it, nothing follows, or the track is
+ * locked).
+ */
+export function closeGap(project: VidoraProject, trackId: string, at: number, opts?: { linkage?: boolean }): VidoraProject | null {
+  const track = project.tracks.find((t) => t.id === trackId);
+  if (!track || track.locked) return null;
+  const sorted = [...track.clips].sort((a, b) => a.start - b.start);
+  let prevEnd = 0;
+  let nextStart: number | null = null;
+  for (const c of sorted) {
+    if (c.start + c.duration <= at) prevEnd = Math.max(prevEnd, c.start + c.duration);
+    else if (c.start > at && nextStart === null) nextStart = c.start;
+    else if (c.start <= at && c.start + c.duration > at) return null;
+  }
+  if (nextStart === null || nextStart - prevEnd < 0.01) return null;
+  const gap = nextStart - prevEnd;
+  const moves = sorted.filter((c) => c.start >= nextStart!).map((c) => ({ clipId: c.id, newStart: c.start - gap }));
+  return moveClips(project, moves, { linkage: opts?.linkage });
+}
+
+/**
+ * v1.0.17 (B-SPLIT) — split every clip the playhead crosses at `at`
+ * (one per track). Returns null when no clip crosses the playhead.
+ */
+export function splitAllAtPlayhead(project: VidoraProject, at: number, opts?: { linkage?: boolean }): VidoraProject | null {
+  let next = project;
+  let changed = false;
+  for (const track of project.tracks) {
+    const clip = track.clips.find((c) => at > c.start && at < c.start + c.duration);
+    if (!clip) continue;
+    const split = splitClipAt(next, clip.id, at, { linkage: opts?.linkage });
+    if (split) {
+      next = split;
+      changed = true;
+    }
+  }
+  return changed ? next : null;
+}
+
+/**
+ * v1.0.17 (B-TRACKS) — move a track one step up ('forward', towards
+ * the top of the stack) or down ('back'). Returns null at the ends.
+ */
+export function moveTrack(project: VidoraProject, trackId: string, direction: 'forward' | 'back'): VidoraProject | null {
+  const idx = project.tracks.findIndex((t) => t.id === trackId);
+  if (idx < 0) return null;
+  const swap = direction === 'forward' ? idx - 1 : idx + 1;
+  if (swap < 0 || swap >= project.tracks.length) return null;
+  const tracks = [...project.tracks];
+  [tracks[idx], tracks[swap]] = [tracks[swap], tracks[idx]];
+  return { ...project, tracks };
+}
+
+/**
+ * v1.0.17 (B-SHORTCUTS) — every edit point: clip edges, segment
+ * edges and marker times, ascending. Used by ↑/↓ (prev/next edit).
+ */
+export function editPoints(project: VidoraProject): number[] {
+  const pts = new Set<number>();
+  for (const track of project.tracks) {
+    for (const clip of track.clips) {
+      pts.add(clip.start);
+      pts.add(clip.start + clip.duration);
+    }
+    for (const seg of track.segments ?? []) {
+      pts.add(seg.start);
+      pts.add(seg.start + seg.duration);
+    }
+  }
+  for (const m of project.markers) pts.add(m.time);
+  return [...pts].sort((a, b) => a - b);
 }

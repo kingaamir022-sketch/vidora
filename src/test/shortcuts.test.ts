@@ -13,18 +13,28 @@ describe('keyboard shortcuts', () => {
   });
 
   it('resolves a combo to its action', () => {
-    expect(actionForCombo(DEFAULT_SHORTCUTS, 'ctrl+d')).toBeNull();
-    // CapCut-fix (Y6/W1): 'm' (addMarker) is unbound; 's' is Preview axis.
-    expect(actionForCombo(DEFAULT_SHORTCUTS, 'm')).toBeNull();
+    // v1.0.17 (CF-197): Ctrl+D (duplicate) and M (addMarker) were
+    // restored — they were wrongly unbound in v1.0.1 on Web-only
+    // evidence; desktop has them.
+    expect(actionForCombo(DEFAULT_SHORTCUTS, 'ctrl+d')).toBe('duplicate');
+    expect(actionForCombo(DEFAULT_SHORTCUTS, 'm')).toBe('addMarker');
     expect(actionForCombo(DEFAULT_SHORTCUTS, 's')).toBe('previewAxis');
     expect(actionForCombo(DEFAULT_SHORTCUTS, 'ctrl+q')).toBeNull();
+    expect(actionForCombo(DEFAULT_SHORTCUTS, 'q')).toBe('trimStartToPlayhead');
+    expect(actionForCombo(DEFAULT_SHORTCUTS, 'w')).toBe('trimEndToPlayhead');
   });
 
-  it('lists actions in CapCut order (v1.0.1, W1)', () => {
+  it('lists actions in CapCut order (v1.0.17, CF-197)', () => {
     expect(SHORTCUT_ORDER).toEqual([
-      'selectAll', 'copy', 'cut', 'paste', 'delete', 'undo', 'redo', 'togglePlay',
-      'split', 'zoomIn', 'zoomOut', 'frameStepPrev', 'frameStepNext', 'previewAxis',
-      'attachToggle', 'separateAudio', 'fullscreen', 'handTool', 'moveTool', 'zoomToFit',
+      'selectAll', 'copy', 'cut', 'paste', 'delete', 'rippleDelete',
+      'undo', 'redo', 'redoAlt', 'togglePlay', 'split', 'splitAll',
+      'trimStartToPlayhead', 'trimEndToPlayhead', 'zoomIn', 'zoomOut',
+      'frameStepPrev', 'frameStepNext', 'prevEdit', 'nextEdit',
+      'goToStart', 'goToEnd', 'previewAxis', 'attachToggle',
+      'toggleMainTrackMagnet', 'toggleLinkage', 'separateAudio',
+      'fullscreen', 'handTool', 'moveTool', 'zoomToFit', 'addMarker',
+      'nextMarker', 'prevMarker', 'clearSelection', 'duplicate',
+      'group', 'ungroup', 'insertText', 'toggleTrackLock',
     ]);
   });
 

@@ -1739,6 +1739,182 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   removes the segments). Note: ripple delete still has no UI toggle
   (the store flag exists; the lib function works) — pre-existing gap,
   not built here.
+- BUG-CF-185 | CapCut-fix v1.0.17 | Snap line missing (B-SNAP) |
+  FIXED 2026-12-04 — Snap math matched CapCut but there was no
+  visual line at all, so a snap landing was invisible. Fix: a 1 px
+  teal snap line (`data-testid="snap-line"`) drawn full lane height
+  at the snap target while dragging/trimming. Exact look is ASSUMED
+  (no CapCut source observed the line). Regression test in
+  `src/test/v117-timeline.test.ts` (CF-185) + Playwright
+  `audit/capcut-fix/v117/verify.mjs` (snap-line screenshot at 5
+  sizes).
+- BUG-CF-186 | CapCut-fix v1.0.17 | No main-track magnet (B-MAGNET) |
+  FIXED 2026-12-04 — Plain Delete left gaps on the first video
+  track; CapCut's main track is always packed. Fix: store flag
+  `mainTrackMagnet` (default ON) + toolbar toggle + `P` shortcut;
+  `closeGapsOnMainTrack` packs the first video track from 0 in time
+  order on delete/trim/move-release and immediately when the magnet
+  is toggled ON (own undo entry). Only the first video track packs.
+  Regression test in `src/test/v117-timeline.test.ts` (CF-186) +
+  Playwright magnet checks.
+- BUG-CF-187 | CapCut-fix v1.0.17 | Ripple delete has no UI
+  (B-RIPPLE) | FIXED 2026-12-04 — The lib function and store flag
+  existed but there was no toggle, button, menu entry or binding, so
+  ripple delete was unreachable. Fix: toolbar Ripple toggle +
+  toolbar Ripple-delete button + clip-menu "Ripple delete" +
+  "Close Gap" on a selected gap + `Shift+Delete`. Regression test in
+  `src/test/v117-timeline.test.ts` (CF-187) + Playwright ripple
+  checks.
+- BUG-CF-188 | CapCut-fix v1.0.17 | Shift+click range-select
+  missing (B-SELECT) | FIXED 2026-12-04 — Shift+click did nothing;
+  CapCut selects every clip on the anchor's track between the anchor
+  and the clicked clip. Fix: `selectRange` in the store + Shift+click
+  wiring in `TimelineShell.tsx`. Cross-track range is ASSUMED
+  (falls back to a plain select). Regression test in
+  `src/test/v117-timeline.test.ts` (CF-188) + Playwright range
+  checks.
+- BUG-CF-189 | CapCut-fix v1.0.17 | Box-select marquee missing
+  (B-SELECT) | FIXED 2026-12-04 — Dragging on empty timeline space
+  did nothing; CapCut box-selects the clips the marquee touches.
+  Fix: marquee overlay + `selectBox` (Shift = additive) in
+  `TimelineShell.tsx` / the store. Regression test in
+  `src/test/v117-timeline.test.ts` (CF-189) + Playwright marquee
+  checks.
+- BUG-CF-190 | CapCut-fix v1.0.17 | Linked clips do not follow
+  (B-LINK) | FIXED 2026-12-04 — A detached audio clip and a text
+  overlay stayed put when their video moved/trimmed, and deleting
+  the video left them orphaned (Phase 1 §B DIFF). Fix: linked
+  move/trim (clamp)/delete/select via `linkedSetFor` /
+  `linkedClipsFor` / `clampLinkedClipToSpan`; `~` toggles linkage
+  (store flag, default ON); Arrange menu Link/Unlink + "Link to
+  clip below"; `Ctrl+Shift+S` detaches audio. Link is directional:
+  deleting a follower never deletes its leader (plain click selects
+  the whole linked set, so Alt+click selects only the follower).
+  No sync-slip warning is built. Regression test in
+  `src/test/v117-timeline.test.ts` (CF-190) + Playwright B-LINK
+  checks (detached audio + text overlay).
+- BUG-CF-191 | CapCut-fix v1.0.17 | Segments do not follow their
+  clip (B-SEGLINK) | FIXED 2026-12-04 — v1.0.16's absolute-span rule
+  kept an effect segment at fixed times while its clip moved, so the
+  effect slid onto different pictures. Fix: while linkage is ON a
+  segment follows its clip on move/trim/split/delete (linked follow
+  is now the default); the v1.0.16 absolute-span rule is the
+  UNLINKED case. Linked trim is a CLAMP to the clip's new span, not
+  a shift by the trim delta (the behavior card's literal "shift by
+  delta" reading was wrong — shifting would move the segment onto
+  different pictures). A segment crossing a split point splits in
+  two; linked CLIPS are not split (ASSUMED). Regression test in
+  `src/test/v117-timeline.test.ts` (CF-191) + Playwright B-SEGLINK
+  checks. `docs/behavior/E-FX-SEGMENT.md` updated accordingly.
+- BUG-CF-192 | CapCut-fix v1.0.17 | Shortcuts wrongly removed in
+  v1.0.1 (B-SHORTCUTS) | FIXED 2026-12-04 — `M` (markers),
+  `Shift+Delete` (ripple delete) and `Ctrl+D` (duplicate) were
+  removed on Web-only evidence; CapCut Desktop has all three. Fix:
+  restored, plus `Q`/`W` ripple-trim, `P` magnet, `~` linkage,
+  `Escape`, up/down (track move), `Home`/`End`, `Shift+M`,
+  `Ctrl+Shift+B` split-all, `Ctrl+G` group, `Ctrl+T` text,
+  `Ctrl+L` link. `J`/`K`/`L`, `I`/`O`, `;`/`'`, `X` stay ASSUMED
+  (not built). Regression test in `src/test/shortcuts.test.ts` +
+  Playwright shortcut checks.
+- BUG-CF-193 | CapCut-fix v1.0.17 | Q/W ripple-trim missing
+  (B-SPLIT) | FIXED 2026-12-04 — No way to trim a clip to the
+  playhead and close the gap. Fix: `Q` trims the clip's start to
+  the playhead (removing everything before it, rippling left),
+  `W` trims the end; `Ctrl+Shift+B` splits ALL clips at the
+  playhead. Regression test in `src/test/v117-timeline.test.ts`
+  (CF-193) + Playwright Q/W / split-all checks.
+- BUG-CF-194 | CapCut-fix v1.0.17 | No gap selection / Close Gap
+  (B-RIPPLE) | FIXED 2026-12-04 — Clicking an empty gap selected
+  nothing and there was no way to close a gap except by dragging.
+  Fix: gap select (click an empty gap) + "Close Gap" menu/toolbar
+  action (`closeGap` in the store). Regression test in
+  `src/test/v117-timeline.test.ts` (CF-194) + Playwright gap
+  checks.
+- BUG-CF-195 | CapCut-fix v1.0.17 | Solo/volume/rename/height
+  missing in track headers (B-TRACKS) | FIXED 2026-12-04 — Track
+  headers had hide/lock only. Fix: solo header button, per-track
+  volume, double-click rename, height drag, track menu (hide/lock/
+  solo/mute/rename/delete). Ducking, track roles and mic input are
+  NOT built. Regression test in `src/test/v117-timeline.test.ts`
+  (CF-195) + Playwright B-TRACKS checks.
+- BUG-CF-196 | CapCut-fix v1.0.17 | No trim readout while trimming
+  (B-TRIM) | FIXED 2026-12-04 — A trim drag showed no numbers, so
+  the user could not see how much was trimmed. Fix: a readout
+  (`data-testid="trim-readout"`) showing the total delta from drag
+  start and the resulting duration (e.g. `-2.00s · 8.00s`).
+  Regression test in `src/test/v117-timeline.test.ts` (CF-196) +
+  Playwright trim-readout checks.
+- BUG-CF-197 | CapCut-fix v1.0.17 | Zoom-to-fit on Shift+F,
+  frame-step on Ctrl+arrows (B-SHORTCUTS) | FIXED 2026-12-04 —
+  Zoom-to-fit was on `Shift+F` and frame step on `Ctrl+←/→`; CapCut
+  Desktop uses `Shift+Z` for zoom-to-fit and bare `←/→` for frame
+  step. Fix: rebound (Shift+F now does nothing, Ctrl+arrows are
+  free). Regression test in `src/test/shortcuts.test.ts` +
+  Playwright Shift+Z / bare-arrow checks.
+- BUG-CF-198 | CapCut-fix v1.0.17 | Trim drag trapped by its own
+  snap target | FIXED 2026-12-04 — Found by the Playwright
+  verify harness (diag): a trim drag is incremental (origin resets
+  each pointermove), so a snap target equal to the edge's CURRENT
+  position zeroed the delta on every move — a slow trim of an edge
+  starting exactly on another clip's edge (the common packed case)
+  did nothing at all (readout `+0.00s · 10.00s`). Fix: new lib
+  function `snapTrimDelta` (`src/lib/timeline.ts`) ignores a no-op
+  snap and uses the raw delta otherwise; `snapEdge` in
+  `TimelineShell.tsx` uses it; the trim readout now shows the TOTAL
+  delta from drag start. Regression test in
+  `src/test/v117-timeline.test.ts` (CF-198, 3 tests) + Playwright
+  trim check (readout exactly `-2.00s · 8.00s`).
+- BUG-CF-199 | CapCut-fix v1.0.17 | Right-click destroys a
+  multi-selection | FIXED 2026-12-04 — Found by the Playwright
+  verify harness: `onClipPointerDown` had no button check, so a
+  right-click's pointerdown called plain `selectClip` and reset the
+  selection to 1 clip before the context menu opened — Group/
+  Ungroup could never run from the menu. Fix: early
+  `if (e.button !== 0) return;` in `onClipPointerDown` and
+  `onSegmentPointerDown` (the segment's own contextmenu handler
+  selects it, so that path is safe; this also stops a spurious undo
+  `snapshot()` on segment right-click). The contextmenu-handler
+  guard (`if (!selectedClipIds.includes(clip.id)) selectClip`) is
+  kept as well. Regression test in Playwright
+  (`menu/1920: right-click keeps the 2-clip selection`).
+- BUG-CF-200 | CapCut-fix v1.0.17 | Timecode frame off-by-one |
+  FIXED 2026-12-04 — Found by the Playwright verify harness (bare
+  arrow frame step looked like it did nothing): `formatTimecode`
+  in `src/lib/renderFrame.ts` used
+  `Math.floor((t % 1) * fps)`; `10 + 1/30` s floored to frame 00
+  instead of 01 (0.9999… float), so a frame step showed `10:00`
+  twice. Fix: round to the nearest frame first
+  (`Math.round(t * fps)`) and derive h/m/s/f from total frames.
+  Regression test in `src/test/v117-timeline.test.ts` (CF-200, 2
+  tests) + Playwright bare-arrow check (playhead 10.033…,
+  timecode `10:01`).
+- BUG-CF-201 | CapCut-fix v1.0.17 | Arrange submenu opens below
+  the viewport fold | FIXED 2026-12-04 — Found by the Playwright
+  verify harness: the clip menu opens at the click point in the
+  timeline (bottom of the screen) and its submenus opened DOWNWARD
+  (`top-0`), so the Arrange submenu (Group / Link / Unlink /
+  compound) sat below the viewport fold (Group at y 1086–1114 on a
+  1080 screen) and could not be clicked with the mouse at all —
+  not even a force click or a raw CDP mouse click reaches it. Fix:
+  all 7 context-menu submenus in `TimelineShell.tsx` now open
+  UPWARD (`bottom-0`, aligned to the parent button's bottom);
+  these menus always open in the timeline area (lower screen), so
+  upward is safe. Regression test in Playwright
+  (`menu/<size>: Arrange submenu sits inside the viewport`, Group
+  at y 936–964 of 1080).
+- BUG-CF-202 | CapCut-fix v1.0.17 | Shift+Z zoom-to-fit is a dead
+  end | FIXED 2026-12-04 — Found by the Playwright verify harness:
+  the `zoomToFit` shortcut is bound to `shift+z` (unit test only
+  checked the binding) and `App.tsx` dispatches
+  `vidora:zoom-to-fit` for it, but NOTHING listened for that event
+  — unlike `vidora:open-inspector-basic` and
+  `vidora:preview-fullscreen`, which have listeners — so Shift+Z
+  did nothing at all (the zoom slider stayed at 24). Fix: a
+  `vidora:zoom-to-fit` listener in `TimelineShell.tsx` that sets
+  the zoom so the whole timeline (duration + the 10 s of padding
+  the lanes reserve, at least 30 s) fills the lanes' visible
+  width (`setZoom` clamps to 8–120 px/s). Regression test in
+  Playwright (`zoom/<size>: Shift+Z zoom-to-fit changes the zoom`).
 
 ## Deferred (not bugs — scheduled engine work, honestly labelled in the UI)
 

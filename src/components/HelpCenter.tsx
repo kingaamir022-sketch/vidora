@@ -34,8 +34,10 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Effects and filter tools now work like CapCut: dragging a tile (or tapping its “+”) puts a segment on a track above the clip at the playhead — 2 seconds by default — and the effect applies only inside that span, in the preview and in the export. Click a segment to select it (teal outline), drag it to move it, drag either edge to resize it, Backspace deletes it. A plain click on a tile only highlights it now; it does not apply anything.',
-  'The Windows installer is now Vidora-Setup-1.0.16.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'Timeline editing now works like CapCut: a teal snap line shows where a clip will snap, the main video track packs itself so there are no gaps (press P to turn the magnet off), Shift+click selects a whole range of clips, drag a box to select several at once, and click an empty gap to select it and close it.',
+  'Linked clips follow their video: a detached audio clip and a text overlay now move, trim and delete with the clip underneath them. Press ~ to unlink them, or use the Arrange menu (right-click a clip) to link and unlink.',
+  'New shortcuts: Q and W trim a clip to the playhead, Ctrl+Shift+B splits every clip at the playhead, Ctrl+G groups clips, Ctrl+T adds a text clip, M adds a marker, Shift+Z fits the timeline to the screen, and the arrow keys step one frame at a time.',
+  'The Windows installer is now Vidora-Setup-1.0.17.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -49,7 +51,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.16</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.17</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

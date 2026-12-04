@@ -67,14 +67,21 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | Media import (A-IMPORT) | ✓ | ✓ | ✓ | — | ✓ | `MediaBrowser.tsx`, `lib/media.ts` · v1.0.2: CapCut-form Import box (28px teal "+" + "Import" inline + drag-and-drop subtext, whole box opens the file picker — verified) | MATCH |
 | Folders & search (A-FOLDERS) | ✓ | ✓ | ✓ | — | ✓ | `MediaBrowser.tsx` | MATCH |
 | Built-in assets browser (A-ASSETS) | ✓ | ✓ | ✓ | — | ✓ | `MediaBrowser.tsx` (Backgrounds section, live counts, total 714) · Phase 5: real browser, no longer a placeholder | MATCH |
-| Tracks (B-TRACKS) | ✓ | ✓ | ✓ | — | ✓ | `TimelineShell.tsx` · v1.0.16: magnet snap no longer chases the dragged object's own edges (CF-181 — a +72 px drag ended 6 px short); Ctrl/Cmd+click multi-select fixed (CF-182 — pointerdown used to clobber the selection); locked tracks refuse drags (CF-183) | MATCH |
-| Split (B-SPLIT) | ✓ | ✓ | ✓ | ✓ | ✓ | `lib/timeline.ts` (splitClipAt) | MATCH |
-| Trim & move (B-TRIM) | ✓ | ✓ | ✓ | — | ✓ | `TimelineShell.tsx` (frame snap, Attach toggle) · live check §1 | MATCH |
+| Tracks (B-TRACKS) | ✓ | ✓ | ✓ | — | ✓ | `TimelineShell.tsx` · v1.0.16: magnet snap no longer chases the dragged object's own edges (CF-181 — a +72 px drag ended 6 px short); Ctrl/Cmd+click multi-select fixed (CF-182 — pointerdown used to clobber the selection); locked tracks refuse drags (CF-183) · v1.0.17: solo header button, per-track volume, double-click rename, height drag, track menu (hide/lock/solo/mute/rename/delete); ducking/roles/mic NOT built | MATCH |
+| Split (B-SPLIT) | ✓ | ✓ | ✓ | ✓ | ✓ | `lib/timeline.ts` (splitClipAt) · v1.0.17: `Q`/`W` ripple-trim to the playhead, `Ctrl+Shift+B` split-all, both halves trimmable, no-selection fallback (split the main-track clip under the playhead) | MATCH |
+| Trim & move (B-TRIM) | ✓ | ✓ | ✓ | — | ✓ | `TimelineShell.tsx` (frame snap, Attach toggle) · live check §1 · v1.0.17: independent edges, grow-back to the true source length, trim readout (total delta + resulting duration, e.g. `-2.00s · 8.00s`); trim drag no longer trapped by its own snap target (CF-198, `snapTrimDelta`) | MATCH |
 | Delete / duplicate / copy / paste (B-EDIT) | ✓ | ✓ | ✓ | ✓ | ✓ | `TimelineShell.tsx`, context menu | MATCH |
-| Ripple delete (B-RIPPLE) | ✓ | ✓ | ~ | ✓ | ✓ | `lib/timeline.ts` (same-track only) | MATCH |
+| Ripple delete (B-RIPPLE) | ✓ | ✓ | ~ | ✓ | ✓ | `lib/timeline.ts` (same-track only) · v1.0.17: toolbar Ripple toggle + toolbar Ripple-delete button + clip-menu Ripple delete + Close Gap on a selected gap + `Shift+Delete`; multi-select ripple scope is ASSUMED | MATCH |
+| Snap line (B-SNAP) | ✓ | ✓ | ~ | — | ✓ | `TimelineShell.tsx` (1 px teal snap line, `data-testid="snap-line"`, full lane height) · v1.0.17: snap math was already MATCH, the visual line is new — the exact look is ASSUMED (no CapCut source observed the line), verified by Playwright at 5 sizes | MATCH |
+| Main-track magnet (B-MAGNET) | ✓ | ✓ | ✓ | ✓ | ✓ | `projectStore.ts` (`mainTrackMagnet`, default ON) + toolbar toggle + `P` · v1.0.17: first video track packs from 0 on delete/trim/move-release and on toggle-ON (own undo entry); reorder-past-middle is ASSUMED | MATCH |
+| Selection: range / marquee / gap / Alt-click (B-SELECT) | ✓ | ✓ | ✓ | ✓ | ✓ | `projectStore.ts` (`selectRange`, `selectBox`, `selectGap`) + `TimelineShell.tsx` marquee overlay · v1.0.17: Shift range-select, box marquee (Shift = additive), gap select, Escape clears, Alt-click selects only that clip; cross-track range is ASSUMED (falls back to plain select) | MATCH |
+| Linked clips (B-LINK) | ✓ | ✓ | ✓ | ✓ | ✓ | `lib/timeline.ts` (`linkedSetFor`, `linkedClipsFor`, `clampLinkedClipToSpan`) + `projectStore.ts` (linkage flag, default ON) · v1.0.17: linked move/trim (clamp)/delete/select, `~` toggles linkage, Arrange ▸ Link/Unlink + "Link to clip below", `Ctrl+Shift+S` detaches audio; link is directional (deleting a follower never deletes its leader; plain click selects the whole linked set, Alt-click selects only the follower); sync-slip warning NOT built | MATCH |
+| Segment follows its clip (B-SEGLINK) | ✓ | ✓ | ✓ | — | ✓ | `lib/timeline.ts` (`moveClip` / `trimClip` / `splitClipAt` / `deleteClip` follow linked segments) · v1.0.17: linked follow is the default (move shifts by the delta, trim CLAMPS to the new span, split under a segment splits it in two); the v1.0.16 absolute-span rule is the UNLINKED case; whether CapCut does the same is ASSUMED | MATCH |
+| Group / ungroup (B-GROUP) | ✓ | ✓ | ✓ | ✓ | ✓ | `lib/timeline.ts` (`groupClips`, `ungroupClips`) + `projectStore.ts` (`groupSelected`, `ungroupSelected`) · v1.0.17: `Ctrl+G` / `Ctrl+Shift+G` + Arrange ▸ Group/Ungroup; compound clips (`makeCompound`) exist but compound tabs are NOT built | MATCH |
+| Markers (B-MARKER) | ✓ | ✓ | ✓ | ✓ | ✓ | `projectStore.ts` (markers, `nextMarker`/`prevMarker`) + `TimelineShell.tsx` ruler · v1.0.17: `M` restored (add/remove at playhead), `Shift+M` next marker, ruler click adds, menu deletes; Markers window and clip markers NOT built | MATCH |
 | Transform (B-TRANSFORM) | ✓ | ✓ | ✓ | — | ✓ | `PropertiesPanel.tsx` | MATCH |
 | Freeze / reverse (B-FREEZE) | ✓ | ✓ | ✓ | — | ✓ | `PreviewArea.tsx` badges | MATCH |
-| Shortcuts (B-SHORTCUTS) | ✓ | ✓ | ✓ | ✓ | ✓ | `lib/shortcuts.ts` (Ctrl+A: all clips, all tracks) · live check §4 | MATCH |
+| Shortcuts (B-SHORTCUTS) | ✓ | ✓ | ✓ | ✓ | ✓ | `lib/shortcuts.ts` (Ctrl+A: all clips, all tracks) · live check §4 · v1.0.17: restored `M`, `Shift+Delete`, `Ctrl+D` (wrongly removed in v1.0.1); added `Q`/`W`, `P`, `~`, `Escape`, up/down, `Home`/`End`, `Shift+M`, `Ctrl+Shift+B`, `Ctrl+G`, `Ctrl+T`, `Ctrl+L`; zoom-to-fit rebound `Shift+F` → `Shift+Z`, frame step on bare arrow keys; `J`/`K`/`L`, `I`/`O`, `;`/`'`, `X` NOT built (ASSUMED) | MATCH |
 | Constant speed (C-SPEED) | ✓ | ✓ | ✓ | — | ✓ | `PropertiesPanel.tsx` (slider 0.1–100× + Duration) · live check §5 | MATCH |
 | Pitch flag (C-PITCH) | ✓ | ✓ | ✓ | — | ✓ | `PropertiesPanel.tsx` (Pitch toggle + Smooth slow-mo) · live check §6 | MATCH |
 | Keyframes (D-KEYFRAMES) | ✓ | ✓ | ✓ | — | ✓ | `KeyframesPanel.tsx`, `lib/keyframes.ts` | MATCH |
@@ -95,12 +102,12 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | Preview transport (X-PREVIEW) | ✓ | ✓ | ✓ | ✓ | ✓ | `PreviewArea.tsx` (step/loop/fullscreen/safe/grid) · v1.0.2: header always "Player-Timeline 01", plain gray play, play verified advancing the preview, empty canvas plain dark (project-name slate text removed) | MATCH |
 | Autosave & recovery (X-AUTOSAVE) | ✓ | ✓ | ✓ | — | ✓ | `projectStore.ts` (3s autosave) | MATCH |
 | Basic export (X-EXPORT) | ✓ | ✓ | ~ | — | ✓ | `ExportPanel.tsx` (360p–4K, 24/25/30/50/60fps, Fast/Recommended/High, MP4/WebM/MOV) · signed-in Web check 2026-11-23 (WEB-CHECK-2026-11-23.md §3): Download 360p–4k, quality High/Recommended/Fast, 24/25/30/50/60fps, MP4/MOV — Vidora now covers the full Web subset; desktop export may differ; H.265 is not offered (no browser encoder) | MATCH |
-| Undo / redo (X-UNDO) | ✓ | ✓ | ✓ | ✓ | ✓ | `projectStore.ts` (stack cap 100) | MATCH |
+| Undo / redo (X-UNDO) | ✓ | ✓ | ✓ | ✓ | ✓ | `projectStore.ts` (stack cap 100) · v1.0.17: `Ctrl+Y` redo added; one drag = one undo step (snapshot at drag start) | MATCH |
 | Timeline waveform (B-WAVE) | ✓ | ✓ | ✓ | — | ✓ | `lib/media.ts` (64 peaks), `TimelineShell.tsx` | MATCH |
 | Audio tab: Music / SFX (J-AUDIO) | ✓ | ✓ | ✓ | — | ✓ | `AudioPanel.tsx`, `lib/audio.ts` (ORIGINAL_LOOPS/SFX — 30 loops + 100 SFX in Phase 5) · FULL-WALKTHROUGH-2026-11-23.md (Audio tab) — sub-tabs, search, chips, categories, recommended rows, play + "+" add observed; desktop Audio tab is not in the 10 videos; matches the signed-in Web walkthrough; categories/tracks are Vidora Originals | MATCH |
 | Audio inspector: volume, fades, EQ, noise, normalize (J-INSPECTOR) | ✓ | ✓ | ~ | — | ✓ | `PropertiesPanel.tsx` Audio section · FULL-WALKTHROUGH-2026-11-23.md (Audio Basic: volume slider + dB box, fade in/out, noise reduction switch) — volume/fade/noise structure observed; linear fade curve + EQ/Role/Mute/Normalize are Section J additions | MATCH |
 | Voice changer (J-VOICE) | ✓ | ✓ | ✓ | — | ✓ | `PropertiesPanel.tsx` voice buttons (grid) + Apply to all · FULL-WALKTHROUGH-2026-11-23.md (Voice changer grid observed) — structure matched, presets are Vidora Originals; desktop UI never seen | MATCH |
-| Separate audio (J-DETACH) | ✓ | ✓ | ✓ | ✓ | ✓ | `lib/timeline.ts` detachAudio, `TimelineShell.tsx` context menu, Ctrl+Shift+S · FULL-WALKTHROUGH-2026-11-23.md (context menu + shortcuts dialog) | MATCH |
+| Separate audio (J-DETACH) | ✓ | ✓ | ✓ | ✓ | ✓ | `lib/timeline.ts` detachAudio, `TimelineShell.tsx` context menu, Ctrl+Shift+S · FULL-WALKTHROUGH-2026-11-23.md (context menu + shortcuts dialog) · v1.0.17: the detached audio now FOLLOWS its video on move/trim/delete (B-LINK, CF-190 — the Phase 1 §B DIFF is fixed); link is directional | MATCH |
 | Pitch-preserving speed (J-PITCH) | ✓ | ✓ | ✓ | — | ✓ | `lib/audioEngine.ts` (preservesPitch) + Speed section Pitch switch · FULL-WALKTHROUGH-2026-11-23.md (Speed panel: Pitch switch) | MATCH |
 | Beat detection (J-BEAT) | ~ | ~ | ~ | — | ~ | `lib/audio.ts` detectBeats, `AudioPanel.tsx` Tools — no beat UI observed in the reference; energy-onset method, labelled as an estimate | ASSUMED |
 | Voiceover recording (J-VOICEOVER) | ~ | ~ | ~ | — | ~ | `AudioPanel.tsx` Voiceover section, `lib/audio.ts` startVoiceoverRecording — no in-editor voiceover observed in the reference; standard record → stop → clip shape | ASSUMED |
@@ -150,6 +157,25 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | .ass import (M-ASS) | ✓ | ✓ | ✓ | — | ✓ | `lib/captions.ts` `parseAss` (reads the Format line for column order, Dialogue lines only, strips `{...}` tags, `\N` → newline, `\h` → space) + `.ass` in the CaptionsPanel file picker — matches the reference: CapCut Web accepts .ass upload (WEB-CHECK-2026-11-23.md §4); .ass styles are not imported (cues use the current style, honestly labelled); .lrc still not supported. Closes BUG-D11 | MATCH |
 | CI (M-CI) | ~ | ~ | ~ | — | ~ | `.github/workflows/ci.yml` (Node 20, `npm ci`, build, test, lint) — no reference; Playwright audits are NOT in CI (documented in the workflow: they need the headless shell + ffmpeg) | ASSUMED |
 | Docker (M-DOCKER) | ~ | ~ | ~ | — | ~ | `Dockerfile` (node:20-alpine build → nginx:alpine serve) + `docker-compose.yml` (4173:80) + `.dockerignore` — no reference; the image was NOT built on this VM (docker not installed), honestly noted in the Dockerfile and the audit | ASSUMED |
+
+## Parity score (Phase 2, v1.0.17, 2026-12-04)
+
+- **MATCH: 66 / 98** — recomputed, not carried forward blindly: 7 new
+  rows (B-SNAP, B-MAGNET, B-SELECT, B-LINK, B-SEGLINK, B-GROUP,
+  B-MARKER) are MATCH; the 32 ASSUMED rows are unchanged. All 7 new
+  rows are verified by unit tests (`src/test/v117-timeline.test.ts`,
+  72 tests) + Playwright (`audit/capcut-fix/v117/verify.mjs`, real
+  clicks/drags at 5 sizes, 0 page errors). The ASSUMED notes inside
+  the new rows: snap-line exact look (B-SNAP), reorder-past-middle
+  (B-MAGNET), cross-track range (B-SELECT), sync-slip warning not
+  built (B-LINK), CapCut's segment-follow behaviour unobserved
+  (B-SEGLINK), compound tabs not built (B-GROUP), Markers window /
+  clip markers not built (B-MARKER). Verification also found and
+  fixed 5 real bugs: CF-198 (trim drag trapped by its own snap
+  target), CF-199 (right-click destroyed a multi-selection),
+  CF-200 (timecode frame off-by-one), CF-201 (Arrange submenu opened
+  below the viewport fold — submenus now open upward), CF-202
+  (Shift+Z zoom-to-fit was a dead end — no event listener).
 
 ## Parity score (correction round v1.0.14, 2026-12-03)
 

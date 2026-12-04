@@ -295,6 +295,11 @@ export const effectSegmentSchema = z.object({
   effect: effectSchema,
   id: z.string().min(1),
   kind: z.enum(['effect', 'tool']),
+  // v1.0.17 (B-SEGLINK): `linked === false` = the segment is
+  // free-floating — it keeps its absolute span when its target clip
+  // moves/trims/splits. Undefined means linked (older segments keep
+  // following their clip without a migration).
+  linked: z.boolean().optional(),
   start: z.number().min(0),
   targetClipId: z.string().min(1),
   trackId: z.string().min(1),
@@ -578,6 +583,14 @@ export const clipSchema = z.object({
   layoutSlot: z.number().int().min(0).max(3).default(0),
   /** Phase 4 (J-DETACH): video clip id this audio clip was separated from. */
   linkedClipId: z.string().optional(),
+  /** v1.0.17 (B-LINK): overlay → main clip — an overlay (text /
+   * sticker / adjustment) points at the main-track clip it belongs
+   * to. Together with linkedClipId this is the linked set.
+   * `linked === false` = UNLINKED (the clip no longer follows its
+   * leader); undefined means linked, so older projects keep their
+   * links without a migration. */
+  linkedToClipId: z.string().optional(),
+  linked: z.boolean().optional(),
   lut: lutSchema.optional(),
   mask: maskSchema.optional(),
   mediaId: z.string().optional(),
@@ -672,11 +685,19 @@ export const trackSchema = z.object({
   solo: z.boolean().default(false),
   /** Phase 4 (J-MIXER): per-track volume multiplier (0–2, default 1). */
   volume: z.number().min(0).max(2).default(1),
+  /** v1.0.17 (B-TRACKS): row height in px, 32–120, draggable from the
+   * header's bottom edge. Undefined = the 56 px default, so older
+   * projects need no migration. */
+  height: z.number().min(32).max(120).optional(),
 });
 export type Track = z.infer<typeof trackSchema>;
 
 export const markerSchema = z.object({
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  // v1.0.17 (B-MARKER): a stable id so markers can be renamed /
+  // recoloured / deleted. Older markers have no id — the store falls
+  // back to matching on time + label.
+  id: z.string().min(1).optional(),
   label: z.string().min(1),
   time: z.number().min(0),
 });

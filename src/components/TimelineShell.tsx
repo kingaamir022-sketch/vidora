@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { findClip, projectDuration, snapTime, snapToFrame } from '../lib/timeline';
+import { findClip, findSegment, projectDuration, snapTarget, snapTime, snapToFrame, snapTrimDelta } from '../lib/timeline';
+import type { Track } from '../schema/project';
 import { anyEffectDef } from '../lib/effects';
 import { formatTimecode } from '../lib/renderFrame';
 import { canShowEffects, decodePanelDrag } from '../lib/panelDrag';
@@ -15,6 +16,7 @@ import {
   IconFreeze,
   IconFullscreen,
   IconLayout,
+  IconLink,
   IconMagnet,
   IconMic,
   IconRedo,
@@ -68,6 +70,47 @@ function CoverIcon({ size = 12 }: { size?: number }) {
   );
 }
 
+/** v1.0.17 (B-MAGNET/B-RIPPLE/B-MARKER): glyphs icons.tsx has none —
+ * inline SVGs, same precedent as LockIcon/EyeIcon above. */
+function IconMainMagnet({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 3v7a6 6 0 0012 0V3M6 3h4v5H6zM14 3h4v5h-4z" />
+      <path d="M3 20h18" />
+    </svg>
+  );
+}
+
+function IconRipple({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="7" width="7" height="10" rx="1" />
+      <rect x="14" y="7" width="7" height="10" rx="1" />
+      <path d="M13 12H11M11 12l2-2M11 12l2 2" />
+    </svg>
+  );
+}
+
+function IconRippleDelete({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="6" cy="5.5" r="2.2" />
+      <circle cx="6" cy="14.5" r="2.2" />
+      <path d="M8 7L17 13.5M8 13L17 6.5" />
+      <path d="M4 20.5h11M12 18l3 2.5-3 2.5" />
+    </svg>
+  );
+}
+
+function IconFlag({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 21V4" />
+      <path d="M5 4h13l-2.5 4L18 12H5" />
+    </svg>
+  );
+}
+
 type Drag = {
   clipId: string;
   /** v1.0.16: segments drag with the same modes as clips (generic —
@@ -76,6 +119,9 @@ type Drag = {
   mode: 'move' | 'trim-start' | 'trim-end';
   origDuration: number;
   origStart: number;
+  /** v1.0.17 (B-TRIM): the duration when the drag STARTED — the trim
+   * readout shows the TOTAL delta from here, not the per-move step. */
+  startDuration: number;
   startX: number;
 };
 
@@ -115,6 +161,7 @@ export default function TimelineShell() {
   const reverseSelected = useProjectStore((s) => s.reverseSelected);
   const copySelected = useProjectStore((s) => s.copySelected);
   const pasteClipboard = useProjectStore((s) => s.pasteClipboard);
+  const pasteClipboardAt = useProjectStore((s) => s.pasteClipboardAt);
   const addTrack = useProjectStore((s) => s.addTrack);
   const setTrackProp = useProjectStore((s) => s.setTrackProp);
   const deleteTrack = useProjectStore((s) => s.deleteTrack);
@@ -131,6 +178,37 @@ export default function TimelineShell() {
   const addEffectSegment = useProjectStore((s) => s.addEffectSegment);
   const moveEffectSegment = useProjectStore((s) => s.moveEffectSegment);
   const trimEffectSegment = useProjectStore((s) => s.trimEffectSegment);
+  // v1.0.17 (Phase 2): magnet / linkage / ripple / selection /
+  // markers / groups / track order.
+  const mainTrackMagnet = useProjectStore((s) => s.mainTrackMagnet);
+  const setMainTrackMagnet = useProjectStore((s) => s.setMainTrackMagnet);
+  const linkage = useProjectStore((s) => s.linkage);
+  const setLinkage = useProjectStore((s) => s.setLinkage);
+  const ripple = useProjectStore((s) => s.ripple);
+  const setRipple = useProjectStore((s) => s.setRipple);
+  const rippleDeleteSelected = useProjectStore((s) => s.rippleDeleteSelected);
+  const selectionAnchorId = useProjectStore((s) => s.selectionAnchorId);
+  const selectRange = useProjectStore((s) => s.selectRange);
+  const selectBox = useProjectStore((s) => s.selectBox);
+  const selectGap = useProjectStore((s) => s.selectGap);
+  const selectedGap = useProjectStore((s) => s.selectedGap);
+  const clearSelection = useProjectStore((s) => s.clearSelection);
+  const closeGapAt = useProjectStore((s) => s.closeGapAt);
+  const groupSelected = useProjectStore((s) => s.groupSelected);
+  const ungroupSelected = useProjectStore((s) => s.ungroupSelected);
+  const makeCompoundSelected = useProjectStore((s) => s.makeCompoundSelected);
+  const linkClipToBelow = useProjectStore((s) => s.linkClipToBelow);
+  const unlinkClip = useProjectStore((s) => s.unlinkClip);
+  const toggleTrackLink = useProjectStore((s) => s.toggleTrackLink);
+  const setSegmentLinked = useProjectStore((s) => s.setSegmentLinked);
+  const toggleMarkerAtPlayhead = useProjectStore((s) => s.toggleMarkerAtPlayhead);
+  const addMarkerAt = useProjectStore((s) => s.addMarkerAt);
+  const deleteMarker = useProjectStore((s) => s.deleteMarker);
+  const renameMarker = useProjectStore((s) => s.renameMarker);
+  const cycleMarkerColor = useProjectStore((s) => s.cycleMarkerColor);
+  const moveTrack = useProjectStore((s) => s.moveTrack);
+  const addTrackAt = useProjectStore((s) => s.addTrackAt);
+  const packMainTrack = useProjectStore((s) => s.packMainTrack);
   const setBuiltinLut = useProjectStore((s) => s.setBuiltinLut);
   const setTransition = useProjectStore((s) => s.setTransition);
   const addStickerClip = useProjectStore((s) => s.addStickerClip);
@@ -146,6 +224,25 @@ export default function TimelineShell() {
     const t = window.setTimeout(() => setDropHint(null), 4000);
     return () => window.clearTimeout(t);
   }, [dropHint]);
+
+  /** v1.0.17 (B-SHORTCUTS / CF-202): Shift+Z zoom-to-fit. App.tsx
+   * dispatches `vidora:zoom-to-fit` for the `zoomToFit` shortcut, but
+   * nothing listened for it — the shortcut was a dead end (the zoom
+   * never changed). The fit makes the whole timeline (duration + the
+   * 10 s of padding the lanes reserve, at least 30 s) fill the lanes'
+   * visible width; `setZoom` clamps to 8–120 px/s. */
+  useEffect(() => {
+    const onZoomToFit = () => {
+      const inner = lanesInnerRef.current;
+      if (!inner || !project) return;
+      const visible = inner.parentElement?.clientWidth ?? 0;
+      const span = Math.max(projectDuration(project) + 10, 30);
+      if (visible <= 0 || span <= 0) return;
+      setZoom(visible / span);
+    };
+    window.addEventListener('vidora:zoom-to-fit', onZoomToFit);
+    return () => window.removeEventListener('vidora:zoom-to-fit', onZoomToFit);
+  }, [project, setZoom]);
 
   /** Handle a panel-tile drop on one timeline clip. Returns nothing;
    * the outcome is reported in the hint line. */
@@ -198,6 +295,21 @@ export default function TimelineShell() {
   const [fileTarget, setFileTarget] = useState<{ kind: 'replace' | 'overlay'; clipId: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<Drag | null>(null);
+  // v1.0.17 (Phase 2): snap line, trim readout, marquee, lane/marker/
+  // segment menus, inline track rename, track-height drag.
+  const [snapLine, setSnapLine] = useState<number | null>(null);
+  const [trimReadout, setTrimReadout] = useState<{ text: string; x: number; y: number } | null>(null);
+  const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const marqueeRef = useRef<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const marqueeStartRef = useRef<{ shift: boolean; x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
+  const lanesInnerRef = useRef<HTMLDivElement>(null);
+  const [laneMenu, setLaneMenu] = useState<{ time: number; trackId: string; x: number; y: number } | null>(null);
+  const [markerMenu, setMarkerMenu] = useState<{ key: string; x: number; y: number } | null>(null);
+  const [segmentMenu, setSegmentMenu] = useState<{ segmentId: string; x: number; y: number } | null>(null);
+  const [renamingTrackId, setRenamingTrackId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+  const heightDragRef = useRef<{ startHeight: number; startY: number; trackId: string } | null>(null);
   const duration = project ? projectDuration(project) : 0;
   const totalWidth = Math.max(duration + 10, 30) * zoom;
   const menuClip = menu && project ? findClip(project, menu.clipId)?.clip ?? null : null;
@@ -211,27 +323,74 @@ export default function TimelineShell() {
    * carry segments (empty effect tracks stay hidden until used). */
   const visibleTracks = tracks.filter((t) => t.clips.length > 0 || (t.segments?.length ?? 0) > 0);
   const fps = project?.fps ?? 30;
+  // v1.0.17 (B-TRACKS): row tops in the lanes container's coordinates
+  // (ruler 24 px, then one row per visible track at its own height).
+  const rowTops: { height: number; top: number; track: Track }[] = [];
+  {
+    let y = 24;
+    for (const t of visibleTracks) {
+      const h = t.height ?? 56;
+      rowTops.push({ height: h, top: y, track: t });
+      y += h;
+    }
+  }
+  const rowAtY = (y: number): { height: number; top: number; track: Track } | null => {
+    for (const row of rowTops) if (y >= row.top && y < row.top + row.height) return row;
+    return null;
+  };
+  /** The empty gap containing `time` on a track, if any (null inside a
+   * clip or in the trailing space after the last clip). */
+  const gapAt = (track: Track, time: number): { end: number; start: number } | null => {
+    const sorted = [...track.clips].sort((a, b) => a.start - b.start);
+    let prevEnd = 0;
+    for (const c of sorted) {
+      if (time < c.start) {
+        if (c.start - prevEnd >= 0.01) return { end: c.start, start: prevEnd };
+        return null;
+      }
+      if (time < c.start + c.duration) return null;
+      prevEnd = Math.max(prevEnd, c.start + c.duration);
+    }
+    return null;
+  };
+  /** The main-track clip under the playhead (for the no-selection
+   * split / Q/W fallback). */
+  const mainTrackClip = tracks.find((t) => t.kind === 'video')?.clips.find((c) => playhead > c.start && playhead < c.start + c.duration);
+  const canSplit = hasClipSelection || Boolean(mainTrackClip);
+  // Menu targets (after gapAt — laneMenuGap needs it).
+  const laneMenuTrack = laneMenu ? tracks.find((t) => t.id === laneMenu.trackId) ?? null : null;
+  const laneMenuGap = laneMenuTrack && laneMenu ? gapAt(laneMenuTrack, laneMenu.time) : null;
+  const markerMenuMarker =
+    markerMenu && project ? project.markers.find((m) => (m.id ?? `t${m.time}-${m.label}`) === markerMenu.key) ?? null : null;
+  const segmentMenuSeg = segmentMenu && project ? findSegment(project, segmentMenu.segmentId)?.segment ?? null : null;
 
   // Frame-level snapping with the "Attach" magnet toggle (CapCut Web:
   // frame-level snap, "Attach" on by default). See lib/timeline.ts.
   // The dragged object's own id is excluded from the snap candidates
   // (v1.0.16: without that, the magnet snaps the drag back to the
-  // object's own moving edge and the drag ends ~6 px short).
-  const snap = (t: number, excludeId?: string): number => (project ? snapTime(t, project, magnetic, playhead, excludeId) : Math.max(0, t));
+  // object's own moving edge and the drag ends ~6 px short). The drag
+  // handler below uses snapTime/snapTarget directly (snap line + Alt
+  // bypass), so there is no separate `snap` helper any more.
 
   const onClipPointerDown = (e: React.PointerEvent, clipId: string, start: number, clipDuration: number, locked: boolean) => {
     e.stopPropagation();
-    // v1.0.16 §B: Ctrl/Cmd+click multi-select must survive pointerdown
-    // (the click handler fires after it and can only ADD to the
-    // selection — if pointerdown replaced the selection first, the
-    // earlier clips were already lost).
-    selectClip(clipId, e.ctrlKey || e.metaKey);
+    // v1.0.17 (CF-199): a right/middle click must not touch the
+    // selection or start a drag — it only opens the context menu.
+    // (The pointerdown used to select the clip alone, which silently
+    // destroyed a multi-selection before the menu even opened, so
+    // Group/Ungroup could never run from the menu.)
+    if (e.button !== 0) return;
+    // v1.0.17 (B-SELECT): Alt+click picks this clip alone; Shift+click
+    // defers to the click handler (range-select) and must NOT disturb
+    // the selection here; Ctrl/Cmd+click toggles (v1.0.16 §B).
+    if (e.altKey) selectClip(clipId, false, true);
+    else if (!e.shiftKey) selectClip(clipId, e.ctrlKey || e.metaKey);
     // A locked track can be selected and inspected, but its clips
     // cannot be dragged or trimmed.
     if (locked) return;
     const target = e.target as HTMLElement;
     const mode: Drag['mode'] = target.dataset.edge === 'start' ? 'trim-start' : target.dataset.edge === 'end' ? 'trim-end' : 'move';
-    const d: Drag = { clipId, kind: 'clip', mode, origDuration: clipDuration, origStart: start, startX: e.clientX };
+    const d: Drag = { clipId, kind: 'clip', mode, origDuration: clipDuration, origStart: start, startDuration: clipDuration, startX: e.clientX };
     dragRef.current = d;
     setDrag(d);
     snapshot();
@@ -242,13 +401,16 @@ export default function TimelineShell() {
    * trim-end), one undo entry per drag (snapshot at drag start). */
   const onSegmentPointerDown = (e: React.PointerEvent, segmentId: string, start: number, segmentDuration: number, locked: boolean) => {
     e.stopPropagation();
+    // v1.0.17 (CF-199): a right/middle click must not select or start
+    // a drag (and must not push a spurious undo entry via snapshot).
+    if (e.button !== 0) return;
     selectSegment(segmentId);
     // A locked effect track can be selected, but its segments cannot
     // be dragged or trimmed.
     if (locked) return;
     const target = e.target as HTMLElement;
     const mode: Drag['mode'] = target.dataset.edge === 'start' ? 'trim-start' : target.dataset.edge === 'end' ? 'trim-end' : 'move';
-    const d: Drag = { clipId: segmentId, kind: 'segment', mode, origDuration: segmentDuration, origStart: start, startX: e.clientX };
+    const d: Drag = { clipId: segmentId, kind: 'segment', mode, origDuration: segmentDuration, origStart: start, startDuration: segmentDuration, startX: e.clientX };
     dragRef.current = d;
     setDrag(d);
     snapshot();
@@ -259,38 +421,153 @@ export default function TimelineShell() {
     const d = dragRef.current;
     if (!d) return;
     const deltaSec = (e.clientX - d.startX) / zoom;
+    // v1.0.17 (B-SELECT): a drag that started on a clip outside the
+    // current selection (e.g. Shift+pointerdown, where pointerdown
+    // deliberately did not change the selection) selects that clip
+    // alone before moving it.
+    if (d.kind === 'clip' && !selectedClipIds.includes(d.clipId)) {
+      selectClip(d.clipId, false, true);
+    }
+    // v1.0.17 (B-SNAP/B-TRIM): Alt drags bypass snapping entirely;
+    // otherwise the snap line shows at the snap target while the
+    // drag snaps to it, and a trim drag shows the edge delta + the
+    // new length near the pointer.
+    const snapMaybe = (t: number, excludeId?: string): number => {
+      if (e.altKey || !project) return Math.max(0, t);
+      const target = snapTarget(t, project, magnetic, playhead, excludeId);
+      setSnapLine(target);
+      return snapTime(t, project, magnetic, playhead, excludeId);
+    };
+    const showTrimReadout = (delta: number, newLength: number) => {
+      setTrimReadout({ text: `${delta >= 0 ? '+' : ''}${delta.toFixed(2)}s · ${newLength.toFixed(2)}s`, x: e.clientX, y: e.clientY });
+    };
+    const snapEdge = (edgeTime: number, currentEdge: number): number => {
+      if (e.altKey || !project) {
+        setSnapLine(null);
+        return edgeTime - currentEdge;
+      }
+      const target = snapTarget(edgeTime, project, magnetic, playhead, d.clipId);
+      setSnapLine(target);
+      // v1.0.17 (CF-198): snapTrimDelta ignores a snap target that
+      // equals the edge's current position — it would zero the delta
+      // and trap the trim inside the snap window.
+      return snapTrimDelta(edgeTime, currentEdge, target);
+    };
     if (d.kind === 'segment') {
+      const seg = project ? findSegment(project, d.clipId)?.segment : undefined;
       if (d.mode === 'move') {
-        moveEffectSegment(d.clipId, snap(d.origStart + deltaSec, d.clipId));
+        moveEffectSegment(d.clipId, snapMaybe(d.origStart + deltaSec, d.clipId));
       } else if (d.mode === 'trim-start') {
-        trimEffectSegment(d.clipId, 'start', deltaSec);
+        const curStart = seg?.start ?? d.origStart;
+        const effDelta = snapEdge(curStart + deltaSec, curStart);
+        trimEffectSegment(d.clipId, 'start', effDelta);
+        showTrimReadout(d.origDuration - effDelta - d.startDuration, d.origDuration - effDelta);
         // trimSelected is delta-based from current state; reset the drag origin each move.
-        dragRef.current = { ...d, origStart: d.origStart + deltaSec, origDuration: d.origDuration - deltaSec, startX: e.clientX };
+        dragRef.current = { ...d, origStart: d.origStart + effDelta, origDuration: d.origDuration - effDelta, startX: e.clientX };
         setDrag(dragRef.current);
       } else {
-        trimEffectSegment(d.clipId, 'end', deltaSec);
-        dragRef.current = { ...d, origDuration: d.origDuration + deltaSec, startX: e.clientX };
+        const curEnd = (seg?.start ?? d.origStart) + (seg?.duration ?? d.origDuration);
+        const effDelta = snapEdge(curEnd + deltaSec, curEnd);
+        trimEffectSegment(d.clipId, 'end', effDelta);
+        showTrimReadout(d.origDuration + effDelta - d.startDuration, d.origDuration + effDelta);
+        dragRef.current = { ...d, origDuration: d.origDuration + effDelta, startX: e.clientX };
         setDrag(dragRef.current);
       }
       return;
     }
     if (d.mode === 'move') {
-      moveSelected(snap(d.origStart + deltaSec, d.clipId));
+      moveSelected(snapMaybe(d.origStart + deltaSec, d.clipId));
     } else if (d.mode === 'trim-start') {
-      trimSelected('start', deltaSec);
+      const clip = project ? findClip(project, d.clipId)?.clip : undefined;
+      const curStart = clip?.start ?? d.origStart;
+      const effDelta = snapEdge(curStart + deltaSec, curStart);
+      trimSelected('start', effDelta);
+      showTrimReadout(d.origDuration - effDelta - d.startDuration, d.origDuration - effDelta);
       // trimSelected is delta-based from current state; reset the drag origin each move.
-      dragRef.current = { ...d, origStart: d.origStart + deltaSec, origDuration: d.origDuration - deltaSec, startX: e.clientX };
+      dragRef.current = { ...d, origStart: d.origStart + effDelta, origDuration: d.origDuration - effDelta, startX: e.clientX };
       setDrag(dragRef.current);
     } else {
-      trimSelected('end', deltaSec);
-      dragRef.current = { ...d, origDuration: d.origDuration + deltaSec, startX: e.clientX };
+      const clip = project ? findClip(project, d.clipId)?.clip : undefined;
+      const curEnd = (clip?.start ?? d.origStart) + (clip?.duration ?? d.origDuration);
+      const effDelta = snapEdge(curEnd + deltaSec, curEnd);
+      trimSelected('end', effDelta);
+      showTrimReadout(d.origDuration + effDelta - d.startDuration, d.origDuration + effDelta);
+      dragRef.current = { ...d, origDuration: d.origDuration + effDelta, startX: e.clientX };
       setDrag(dragRef.current);
     }
   };
 
   const endDrag = () => {
+    const d = dragRef.current;
     dragRef.current = null;
     setDrag(null);
+    setSnapLine(null);
+    setTrimReadout(null);
+    // v1.0.17 (B-MAGNET): a drag that ended on the main track packs it
+    // when the magnet is on — the clip follows the pointer freely
+    // during the drag and packs on release. The drag's snapshot (taken
+    // at drag start) covers the pack, so no new undo entry is pushed.
+    if (d && d.kind === 'clip' && mainTrackMagnet) {
+      const p = useProjectStore.getState().project;
+      const clip = p ? findClip(p, d.clipId)?.clip : undefined;
+      const main = p?.tracks.find((t) => t.kind === 'video');
+      if (clip && main && clip.trackId === main.id) packMainTrack(false);
+    }
+  };
+
+  /** v1.0.17 (B-SELECT): box-marquee on empty lane — pointerdown arms
+   * it, pointermove draws it, pointerup selects what it touches. A
+   * plain click (no box) is left to the container's onClick (seek). */
+  const onLanesPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    const inner = lanesInnerRef.current;
+    if (!inner) return;
+    const rect = inner.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (y < 24) return; // ruler — the click seeks
+    marqueeStartRef.current = { shift: e.shiftKey, x, y };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const onLanesPointerMove = (e: React.PointerEvent) => {
+    const start = marqueeStartRef.current;
+    if (!start) return;
+    const inner = lanesInnerRef.current;
+    if (!inner) return;
+    const rect = inner.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (Math.abs(x - start.x) < 4 && Math.abs(y - start.y) < 4) return;
+    const box = { x0: Math.min(start.x, x), x1: Math.max(start.x, x), y0: Math.min(start.y, y), y1: Math.max(start.y, y) };
+    marqueeRef.current = box;
+    setMarquee(box);
+  };
+
+  const onLanesPointerUp = () => {
+    const start = marqueeStartRef.current;
+    marqueeStartRef.current = null;
+    if (!start) return;
+    const box = marqueeRef.current;
+    marqueeRef.current = null;
+    setMarquee(null);
+    if (!box) return;
+    const clipIds: string[] = [];
+    const segIds: string[] = [];
+    for (const row of rowTops) {
+      if (box.y1 < row.top + 8 || box.y0 > row.top + row.height - 8) continue;
+      for (const c of row.track.clips) {
+        if ((c.start + c.duration) * zoom > box.x0 && c.start * zoom < box.x1) clipIds.push(c.id);
+      }
+      for (const sg of row.track.segments ?? []) {
+        if ((sg.start + sg.duration) * zoom > box.x0 && sg.start * zoom < box.x1) segIds.push(sg.id);
+      }
+    }
+    // The click that follows a marquee must NOT seek.
+    suppressClickRef.current = true;
+    if (clipIds.length > 0) selectBox(clipIds, start.shift);
+    else if (segIds.length > 0) selectSegment(segIds[0]);
+    else clearSelection();
   };
 
   /** Crop: ask the inspector (worker 1) to open its Basic sub-panel, and
@@ -352,6 +629,9 @@ export default function TimelineShell() {
     setSubMenu(null);
     setToolMenu(null);
     setTrackMenu(null);
+    setLaneMenu(null);
+    setMarkerMenu(null);
+    setSegmentMenu(null);
   };
 
   if (collapsed) {
@@ -430,14 +710,34 @@ export default function TimelineShell() {
         <button type="button" onClick={undo} disabled={undoCount === 0} className={iconBtn} title="Undo (Ctrl+Z)" aria-label="Undo">
           <IconUndo size={18} />
         </button>
-        <button type="button" onClick={redo} disabled={redoCount === 0} className={iconBtn} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
+        <button type="button" onClick={redo} disabled={redoCount === 0} className={iconBtn} title="Redo (Ctrl+Shift+Z / Ctrl+Y)" aria-label="Redo">
           <IconRedo size={18} />
         </button>
-        <button type="button" onClick={splitAtPlayhead} disabled={!hasClipSelection} className={iconBtn} title="Split (Ctrl+B)" aria-label="Split at playhead">
+        <button type="button" onClick={splitAtPlayhead} disabled={!canSplit} className={iconBtn} title="Split (Ctrl+B)" aria-label="Split at playhead">
           <IconScissors size={18} />
         </button>
         <button type="button" onClick={deleteSelected} disabled={!hasSelection} className={iconBtn} title="Delete (Backspace)" aria-label="Delete selected clip or segment">
           <IconTrash size={18} />
+        </button>
+        {/* v1.0.17 (B-RIPPLE): ripple toggle + ripple-delete button.
+            With the toggle on, plain Delete ripples too; Shift+Delete
+            always ripples. */}
+        <button
+          type="button"
+          onClick={() => setRipple(!ripple)}
+          aria-pressed={ripple}
+          className={`${iconBtn} ${ripple ? iconBtnActive : ''}`}
+          title={ripple ? 'Ripple off — Delete stops rippling' : 'Ripple on — Delete ripples (Shift+Delete always ripples)'}
+          aria-label="Ripple"
+        >
+          <IconRipple size={18} />
+        </button>
+        <button type="button" onClick={rippleDeleteSelected} disabled={!hasClipSelection} className={iconBtn} title="Ripple delete (Shift+Delete)" aria-label="Ripple delete">
+          <IconRippleDelete size={18} />
+        </button>
+        {/* v1.0.17 (B-MARKER): add a marker at the playhead (M). */}
+        <button type="button" onClick={toggleMarkerAtPlayhead} className={iconBtn} title="Add marker at playhead (M)" aria-label="Add marker">
+          <IconFlag size={18} />
         </button>
         <button type="button" onClick={reverseSelected} disabled={!hasClipSelection} className={iconBtn} title="Reverse" aria-label="Reverse clip">
           <IconReverse size={18} />
@@ -472,6 +772,30 @@ export default function TimelineShell() {
 
         {/* Right group */}
         <div className="ml-auto flex items-center gap-0.5">
+          {/* v1.0.17 (B-MAGNET): main-track magnet — while on, the
+              first video track is always packed from 0 (no gaps). */}
+          <button
+            type="button"
+            onClick={() => setMainTrackMagnet(!mainTrackMagnet)}
+            aria-pressed={mainTrackMagnet}
+            className={`${iconBtn} ${mainTrackMagnet ? iconBtnActive : ''}`}
+            title={mainTrackMagnet ? 'Main track magnet off (P) — gaps stay' : 'Main track magnet on (P) — first video track packs from 0'}
+            aria-label="Main track magnet"
+          >
+            <IconMainMagnet size={18} />
+          </button>
+          {/* v1.0.17 (B-LINK): linkage — linked clips/segments follow
+              their leader. Off = every clip moves alone. */}
+          <button
+            type="button"
+            onClick={() => setLinkage(!linkage)}
+            aria-pressed={linkage}
+            className={`${iconBtn} ${linkage ? iconBtnActive : ''}`}
+            title={linkage ? 'Linkage off (~) — linked clips move alone' : 'Linkage on (~) — linked clips move together'}
+            aria-label="Linkage"
+          >
+            <IconLink size={18} />
+          </button>
           <button
             type="button"
             onClick={() => setMagnetic(!magnetic)}
@@ -536,14 +860,61 @@ export default function TimelineShell() {
                   : track.kind === 'text' ? IconText
                   : track.kind === 'sticker' ? IconStickers
                   : IconMedia;
+                // v1.0.17 (B-LINK): the clip this track's link icon
+                // toggles — the detached audio clip (audio track) or
+                // the audio detached from this track's video (video
+                // track). Shown only when such a clip exists.
+                const linkTarget =
+                  track.kind === 'audio'
+                    ? track.clips.find((c) => c.linkedClipId)
+                    : (() => {
+                        const video = track.clips.find((c) => c.audioDetached);
+                        return video ? project?.tracks.flatMap((t) => t.clips).find((c) => c.linkedClipId === video.id) : undefined;
+                      })();
                 return (
-                  <div key={track.id} className="flex h-14 flex-col justify-center gap-0.5 border-b border-[#2E2E2E] px-2 py-1" onClick={() => selectTrack(track.id)}>
+                  <div
+                    key={track.id}
+                    className="relative flex flex-col justify-center gap-0.5 border-b border-[#2E2E2E] px-2 py-1"
+                    style={{ height: track.height ?? 56 }}
+                    onClick={() => selectTrack(track.id)}
+                  >
                     <span className="flex min-w-0 items-center gap-1">
                       {track.coverSrc && <img src={track.coverSrc} alt="" className="h-4 w-4 shrink-0 rounded object-cover" />}
                       <span className="shrink-0 text-zinc-400" title={track.kind}>
                         <TrackIcon size={13} />
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-xs font-medium text-zinc-200">{track.name}</span>
+                      {renamingTrackId === track.id ? (
+                        <input
+                          autoFocus
+                          value={renameValue}
+                          aria-label={`Rename ${track.name}`}
+                          onChange={(e) => setRenameValue(e.target.value)}
+                          onKeyDown={(e) => {
+                            e.stopPropagation();
+                            if (e.key === 'Enter') {
+                              if (renameValue.trim()) setTrackProp(track.id, { name: renameValue.trim().slice(0, 80) });
+                              setRenamingTrackId(null);
+                            } else if (e.key === 'Escape') setRenamingTrackId(null);
+                          }}
+                          onBlur={() => {
+                            if (renameValue.trim()) setTrackProp(track.id, { name: renameValue.trim().slice(0, 80) });
+                            setRenamingTrackId(null);
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          className="min-w-0 flex-1 rounded bg-[#2E2E2E] px-1 py-0.5 text-xs text-zinc-100 outline-none ring-1 ring-[#00D9D9]"
+                        />
+                      ) : (
+                        <span
+                          className="min-w-0 flex-1 truncate text-xs font-medium text-zinc-200"
+                          onDoubleClick={() => {
+                            setRenamingTrackId(track.id);
+                            setRenameValue(track.name);
+                          }}
+                          title={`${track.name} — double-click to rename`}
+                        >
+                          {track.name}
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={(e) => {
@@ -588,6 +959,30 @@ export default function TimelineShell() {
                       >
                         {track.muted ? <IconVolumeOff size={14} /> : <IconVolume size={14} />}
                       </button>
+                      {/* v1.0.17 (B-TRACKS): solo — while any track is
+                          soloed, only soloed tracks sound. */}
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setTrackProp(track.id, { solo: !track.solo }); }}
+                        className={`flex h-5 w-5 items-center justify-center rounded-md text-[11px] font-bold hover:bg-[#2E2E2E] ${track.solo ? 'text-[#00D9D9]' : 'text-zinc-400'}`}
+                        title={track.solo ? 'Unsolo track' : 'Solo track (hear only soloed tracks)'}
+                        aria-label={track.solo ? 'Unsolo track' : 'Solo track'}
+                        aria-pressed={track.solo}
+                      >
+                        S
+                      </button>
+                      {linkTarget && (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); toggleTrackLink(track.id); }}
+                          className={`flex h-5 w-5 items-center justify-center rounded-md hover:bg-[#2E2E2E] ${linkTarget.linked === false ? 'text-zinc-500' : 'text-[#00D9D9]'}`}
+                          title={linkTarget.linked === false ? 'Link detached audio to its video' : 'Unlink detached audio from its video'}
+                          aria-label={linkTarget.linked === false ? 'Link detached audio' : 'Unlink detached audio'}
+                          aria-pressed={linkTarget.linked !== false}
+                        >
+                          <IconLink size={13} />
+                        </button>
+                      )}
                       <button
                         type="button"
                         disabled={!firstThumb && !track.coverSrc}
@@ -604,6 +999,49 @@ export default function TimelineShell() {
                         Cover
                       </button>
                     </span>
+                    {/* v1.0.17 (B-TRACKS): per-track volume — shown
+                        once the row is tall enough for it (≥72 px). */}
+                    {(track.height ?? 56) >= 72 && (
+                      <span className="flex items-center gap-1">
+                        <span className="text-zinc-400" title="Track volume">
+                          <IconVolume size={12} />
+                        </span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={2}
+                          step={0.05}
+                          value={track.volume}
+                          aria-label={`Volume for ${track.name}`}
+                          onPointerDown={() => snapshot()}
+                          onChange={(e) => setTrackProp(track.id, { volume: Number(e.target.value) }, false)}
+                          className="w-20 accent-[#00D9D9]"
+                        />
+                        <span className="text-[10px] text-zinc-400">{Math.round(track.volume * 100)}%</span>
+                      </span>
+                    )}
+                    {/* v1.0.17 (B-TRACKS): drag the bottom edge to
+                        resize the row (32–120 px). One undo entry
+                        per drag (snapshot at drag start). */}
+                    <div
+                      role="separator"
+                      aria-label={`Resize ${track.name} track height`}
+                      className="absolute bottom-0 left-0 right-0 h-1.5 cursor-ns-resize hover:bg-[#00D9D9]/40"
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        heightDragRef.current = { startHeight: track.height ?? 56, startY: e.clientY, trackId: track.id };
+                        snapshot();
+                        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                      }}
+                      onPointerMove={(e) => {
+                        const h = heightDragRef.current;
+                        if (!h || h.trackId !== track.id) return;
+                        setTrackProp(track.id, { height: Math.round(Math.min(120, Math.max(32, h.startHeight + (e.clientY - h.startY)))) }, false);
+                      }}
+                      onPointerUp={() => {
+                        heightDragRef.current = null;
+                      }}
+                    />
                   </div>
                 );
               })}
@@ -611,13 +1049,53 @@ export default function TimelineShell() {
         )}
         <div
           className="min-w-0 flex-1 overflow-x-auto overflow-y-auto"
+          onPointerDown={onLanesPointerDown}
+          onPointerMove={onLanesPointerMove}
+          onPointerUp={onLanesPointerUp}
+          onContextMenu={(e) => {
+            // v1.0.17 (B-RIPPLE): right-click on empty lane — Paste
+            // here / Close Gap / Add marker / Add track. Clips stop
+            // propagation, so this only fires on empty lane.
+            e.preventDefault();
+            const inner = lanesInnerRef.current;
+            if (!inner) return;
+            const rect = inner.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            if (y < 24) return;
+            const row = rowAtY(y);
+            if (!row) return;
+            setLaneMenu({ time: snapToFrame(Math.max(0, x / zoom), fps), trackId: row.track.id, x: e.clientX, y: e.clientY });
+          }}
           onClick={(e) => {
-            const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-            // Ruler/timecode are frame-based (CapCut Web): seek to the nearest frame.
-            setPlayhead(snapToFrame(Math.max(0, (e.clientX - rect.left) / zoom), fps));
+            // v1.0.17 (B-SELECT/B-RIPPLE): a click that followed a
+            // marquee must not seek. Otherwise seek to the frame
+            // (the inner div's rect is scroll-correct, the outer
+            // scroll div's was not — clicking after scrolling right
+            // used to seek to the wrong, earlier time).
+            if (suppressClickRef.current) {
+              suppressClickRef.current = false;
+              return;
+            }
+            const inner = lanesInnerRef.current;
+            if (!inner) return;
+            const rect = inner.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const time = snapToFrame(Math.max(0, x / zoom), fps);
+            setPlayhead(time);
+            if (y < 24) return;
+            const row = rowAtY(y);
+            if (!row) {
+              clearSelection();
+              return;
+            }
+            const gap = gapAt(row.track, time);
+            if (gap) selectGap(row.track.id, gap.start, gap.end);
+            else clearSelection();
           }}
         >
-          <div className="relative" style={{ width: totalWidth, minWidth: '100%', minHeight: '100%' }}>
+          <div ref={lanesInnerRef} className="relative" style={{ width: totalWidth, minWidth: '100%', minHeight: '100%' }}>
             {/* Ruler — neutral, red playhead with handle (R5) */}
             <div className="relative h-6 border-b border-[#2E2E2E]">
               {hasClips &&
@@ -653,6 +1131,36 @@ export default function TimelineShell() {
                   aria-label={`Comment at ${formatCommentTime(c.time)}: ${c.text}`}
                 />
               ))}
+              {/* v1.0.17 (B-MARKER): markers — cyan lines on the ruler.
+                  Click jumps to the marker, double-click renames it,
+                  right-click opens the marker menu. */}
+              {(project?.markers ?? []).map((m) => {
+                const key = m.id ?? `t${m.time}-${m.label}`;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPlayhead(m.time);
+                    }}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation();
+                      const next = window.prompt('Rename marker', m.label);
+                      if (next && next.trim()) renameMarker(key, next.trim());
+                    }}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setMarkerMenu({ key, x: e.clientX, y: e.clientY });
+                    }}
+                    className="absolute top-0 h-full w-2 -translate-x-1/2 bg-cyan-400/70 hover:bg-cyan-400"
+                    style={{ left: m.time * zoom }}
+                    title={`${m.label} @ ${m.time.toFixed(2)}s — click to jump, double-click to rename, right-click for more`}
+                    aria-label={`Marker ${m.label} at ${m.time.toFixed(2)} seconds`}
+                  />
+                );
+              })}
               <span className="pointer-events-none absolute top-0 h-full w-0.5 bg-red-500" style={{ left: playhead * zoom }} />
               <span className="pointer-events-none absolute top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-b bg-red-500" style={{ left: playhead * zoom }} aria-hidden="true" />
             </div>
@@ -671,7 +1179,7 @@ export default function TimelineShell() {
             ) : (
               visibleTracks
                 .map((track) => (
-                  <div key={track.id} className="relative h-14 border-b border-[#2E2E2E]" style={{ opacity: track.hidden ? 0.35 : 1 }}>
+                  <div key={track.id} className="relative border-b border-[#2E2E2E]" style={{ height: track.height ?? 56, opacity: track.hidden ? 0.35 : 1 }}>
                     {track.clips.map((clip) => {
                       const selected = selectedClipIds.includes(clip.id);
                       const media = project?.media.find((m) => m.id === clip.mediaId);
@@ -683,15 +1191,29 @@ export default function TimelineShell() {
                           tabIndex={0}
                           onClick={(e) => {
                             e.stopPropagation();
-                            // Plain click (re-)selects; Ctrl/Cmd+click was
-                            // already handled by pointerdown — calling
-                            // selectClip again here would toggle it back off.
-                            if (!e.ctrlKey && !e.metaKey) selectClip(clip.id);
+                            // v1.0.17 (B-SELECT): Shift+click range-selects
+                            // from the anchor; Alt+click picks this clip
+                            // alone; Ctrl/Cmd+click was already handled by
+                            // pointerdown — calling selectClip again here
+                            // would toggle it back off.
+                            if (e.shiftKey) {
+                              if (selectionAnchorId) selectRange(selectionAnchorId, clip.id);
+                              else selectClip(clip.id);
+                            } else if (e.altKey) {
+                              selectClip(clip.id, false, true);
+                            } else if (!e.ctrlKey && !e.metaKey) {
+                              selectClip(clip.id);
+                            }
                           }}
                           onContextMenu={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            selectClip(clip.id);
+                            // v1.0.17 (CF-199): right-click keeps a
+                            // multi-selection when the clicked clip is
+                            // already in it (Group/Ungroup/compound need
+                            // 2+ selected); it selects alone only when
+                            // the clicked clip is not selected yet.
+                            if (!selectedClipIds.includes(clip.id)) selectClip(clip.id);
                             setSubMenu(null);
                             setMenu({ x: e.clientX, y: e.clientY, clipId: clip.id });
                           }}
@@ -702,7 +1224,15 @@ export default function TimelineShell() {
                           onDragLeave={() => setDragOverClipId((cur) => (cur === clip.id ? null : cur))}
                           onDrop={(e) => onClipDrop(e, clip.id)}
                           onKeyDown={(e) => {
-                            if (e.key === 'Delete') deleteSelected();
+                            // v1.0.17 (B-RIPPLE): Shift+Delete ripples;
+                            // plain Delete/Backspace deletes. Stop the
+                            // event so the window handler does not run
+                            // the same action a second time.
+                            if (e.key === 'Delete' || e.key === 'Backspace') {
+                              e.stopPropagation();
+                              if (e.shiftKey) rippleDeleteSelected();
+                              else deleteSelected();
+                            }
                           }}
                           className={`absolute top-2 bottom-2 flex cursor-grab flex-col overflow-hidden rounded-md text-xs select-none ${
                             isAdjustment
@@ -759,11 +1289,26 @@ export default function TimelineShell() {
                             e.stopPropagation();
                             selectSegment(seg.id);
                           }}
+                          onContextMenu={(e) => {
+                            // v1.0.17 (B-SEGLINK): segment menu — link /
+                            // unlink from its clip, or delete it.
+                            e.preventDefault();
+                            e.stopPropagation();
+                            selectSegment(seg.id);
+                            setSegmentMenu({ segmentId: seg.id, x: e.clientX, y: e.clientY });
+                          }}
                           onPointerDown={(e) => onSegmentPointerDown(e, seg.id, seg.start, seg.duration, track.locked)}
                           onPointerMove={onClipPointerMove}
                           onPointerUp={endDrag}
                           onKeyDown={(e) => {
-                            if (e.key === 'Delete' || e.key === 'Backspace') deleteSelected();
+                            // v1.0.17 (B-RIPPLE): Shift+Delete on a
+                            // segment deletes it (no ripple — segments
+                            // are not clips). Stop the event so the
+                            // window handler does not run it twice.
+                            if (e.key === 'Delete' || e.key === 'Backspace') {
+                              e.stopPropagation();
+                              deleteSelected();
+                            }
                           }}
                           className={`absolute top-2 bottom-2 flex cursor-grab flex-col overflow-hidden rounded-md text-xs select-none bg-[#7C3AED] ${
                             selected ? 'ring-2 ring-[#00D9D9]' : 'ring-1 ring-[#5B21B6]'
@@ -788,9 +1333,49 @@ export default function TimelineShell() {
                 ))
             )}
             <span className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-red-500" style={{ left: playhead * zoom }} />
+            {/* v1.0.17 (B-SNAP): the snap line — 1 px teal, full lane
+                height, shown while a drag snaps to a target. Its
+                exact CapCut look is ASSUMED (no source observed it —
+                see B-SNAP.md). */}
+            {snapLine !== null && (
+              <span data-testid="snap-line" className="pointer-events-none absolute top-0 bottom-0 z-10 w-px bg-[#00D9D9]" style={{ left: snapLine * zoom }} />
+            )}
+            {/* v1.0.17 (B-RIPPLE): the selected gap, highlighted on
+                its row. */}
+            {selectedGap &&
+              rowTops.find((r) => r.track.id === selectedGap.trackId) && (
+                <span
+                  data-testid="selected-gap"
+                  className="pointer-events-none absolute z-10 border border-dashed border-[#00D9D9] bg-[#00D9D9]/10"
+                  style={{
+                    height: rowTops.find((r) => r.track.id === selectedGap.trackId)!.height,
+                    left: selectedGap.start * zoom,
+                    top: rowTops.find((r) => r.track.id === selectedGap.trackId)!.top,
+                    width: Math.max((selectedGap.end - selectedGap.start) * zoom, 2),
+                  }}
+                />
+              )}
+            {/* v1.0.17 (B-SELECT): the marquee box while dragging. */}
+            {marquee && (
+              <span
+                data-testid="marquee"
+                className="pointer-events-none absolute z-20 border border-[#00D9D9] bg-[#00D9D9]/10"
+                style={{ height: marquee.y1 - marquee.y0, left: marquee.x0, top: marquee.y0, width: marquee.x1 - marquee.x0 }}
+              />
+            )}
           </div>
         </div>
       </div>
+      {/* v1.0.17 (B-TRIM): the trim readout — edge delta + new length,
+          floating next to the pointer while trimming. */}
+      {trimReadout && (
+        <div
+          className="pointer-events-none fixed z-50 rounded bg-black/85 px-2 py-1 text-[11px] font-medium text-white shadow-lg"
+          style={{ left: Math.min(trimReadout.x + 14, window.innerWidth - 120), top: trimReadout.y + 14 }}
+        >
+          {trimReadout.text}
+        </div>
+      )}
       <input ref={fileInputRef} type="file" accept="video/*,image/*,audio/*" className="hidden" aria-hidden="true" tabIndex={-1} onChange={onFilePicked} />
       {trackMenu && menuTrack && (
         <>
@@ -798,18 +1383,93 @@ export default function TimelineShell() {
           <div
             role="menu"
             aria-label="Track options"
-            className="fixed z-50 w-44 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 text-xs text-zinc-100 shadow-2xl"
-            style={{ left: Math.min(trackMenu.x, window.innerWidth - 180), top: Math.min(trackMenu.y, window.innerHeight - 280) }}
+            className="fixed z-50 w-48 overflow-visible rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 text-xs text-zinc-100 shadow-2xl"
+            style={{ left: Math.min(trackMenu.x, window.innerWidth - 200), top: Math.min(trackMenu.y, window.innerHeight - 420) }}
           >
             <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { hidden: !menuTrack.hidden }); setTrackMenu(null); }}>
               {menuTrack.hidden ? 'Show track' : 'Hide track'}
             </button>
+            {/* v1.0.17 (B-TRACKS): Enable/Disable is the same action as
+                Hide/Show (CapCut lists it separately). */}
+            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { hidden: !menuTrack.hidden }); setTrackMenu(null); }}>
+              {menuTrack.hidden ? 'Enable track' : 'Disable track'}
+            </button>
             <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { locked: !menuTrack.locked }); setTrackMenu(null); }}>
               {menuTrack.locked ? 'Unlock track' : 'Lock track'}
             </button>
-            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { muted: !menuTrack.muted }); setTrackMenu(null); }}>
-              {menuTrack.muted ? 'Unmute track' : 'Mute track'}
-            </button>
+            {/* Audio (submenu): Mute / Solo. Duck under voice is not
+                built — it stays an honest disabled entry. */}
+            <div className="relative" onMouseEnter={() => setSubMenu('track-audio')} onMouseLeave={() => setSubMenu(null)}>
+              <button type="button" role="menuitem" aria-haspopup="menu" className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => setSubMenu(subMenu === 'track-audio' ? null : 'track-audio')}>
+                Audio <span aria-hidden="true">›</span>
+              </button>
+              {subMenu === 'track-audio' && (
+                <div role="menu" className="absolute bottom-0 left-full z-50 w-44 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
+                  <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { muted: !menuTrack.muted }); setTrackMenu(null); }}>
+                    {menuTrack.muted ? 'Unmute track' : 'Mute track'}
+                  </button>
+                  <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { solo: !menuTrack.solo }); setTrackMenu(null); }}>
+                    {menuTrack.solo ? 'Unsolo track' : 'Solo track'}
+                  </button>
+                  <button type="button" role="menuitem" disabled title="Duck under voice is not built yet" className="block w-full px-3 py-1.5 text-left opacity-40">
+                    Duck under voice (not built yet)
+                  </button>
+                </div>
+              )}
+            </div>
+            {/* Order (submenu): move the track in the stack. */}
+            <div className="relative" onMouseEnter={() => setSubMenu('track-order')} onMouseLeave={() => setSubMenu(null)}>
+              <button type="button" role="menuitem" aria-haspopup="menu" className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => setSubMenu(subMenu === 'track-order' ? null : 'track-order')}>
+                Order <span aria-hidden="true">›</span>
+              </button>
+              {subMenu === 'track-order' && (
+                <div role="menu" className="absolute bottom-0 left-full z-50 w-44 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
+                  <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { moveTrack(menuTrack.id, 'forward'); setTrackMenu(null); }}>
+                    Move track up
+                  </button>
+                  <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { moveTrack(menuTrack.id, 'back'); setTrackMenu(null); }}>
+                    Move track down
+                  </button>
+                </div>
+              )}
+            </div>
+            {/* Add track (submenu): above / below this track. */}
+            <div className="relative" onMouseEnter={() => setSubMenu('track-add')} onMouseLeave={() => setSubMenu(null)}>
+              <button type="button" role="menuitem" aria-haspopup="menu" className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => setSubMenu(subMenu === 'track-add' ? null : 'track-add')}>
+                Add track <span aria-hidden="true">›</span>
+              </button>
+              {subMenu === 'track-add' && (
+                <div role="menu" className="absolute bottom-0 left-full z-50 w-44 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
+                  {(['video', 'audio'] as const).map((kind) => (
+                    <div key={kind}>
+                      <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left capitalize hover:bg-[#2E2E2E]" onClick={() => { addTrackAt(kind, menuTrack.id, 'above'); setTrackMenu(null); }}>
+                        {kind === 'video' ? 'Video' : 'Audio'} track above
+                      </button>
+                      <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left capitalize hover:bg-[#2E2E2E]" onClick={() => { addTrackAt(kind, menuTrack.id, 'below'); setTrackMenu(null); }}>
+                        {kind === 'video' ? 'Video' : 'Audio'} track below
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {/* Volume row (B-TRACKS): same control as the header
+                slider, for narrow rows. */}
+            <div className="flex items-center gap-2 px-3 py-1.5">
+              <span className="shrink-0 text-zinc-400">Volume</span>
+              <input
+                type="range"
+                min={0}
+                max={2}
+                step={0.05}
+                value={menuTrack.volume}
+                aria-label={`Volume for ${menuTrack.name}`}
+                onPointerDown={() => snapshot()}
+                onChange={(e) => setTrackProp(menuTrack.id, { volume: Number(e.target.value) }, false)}
+                className="w-full accent-[#00D9D9]"
+              />
+              <span className="shrink-0 text-zinc-400">{Math.round(menuTrack.volume * 100)}%</span>
+            </div>
             <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { solo: !menuTrack.solo }); setTrackMenu(null); }}>
               {menuTrack.solo ? 'Unsolo track' : 'Solo track'}
             </button>
@@ -855,6 +1515,9 @@ export default function TimelineShell() {
               { key: 'paste', label: 'Paste (Ctrl V)', disabled: !clipboard || clipboard.length === 0, disabledReason: 'Clipboard is empty', run: () => pasteClipboard() },
               { key: 'duplicate', label: 'Duplicate (Ctrl D)', disabled: false, run: () => duplicateSelected() },
               { key: 'delete', label: 'Delete (Backspace)', disabled: false, run: () => deleteSelected() },
+              // v1.0.17 (B-RIPPLE): ripple delete — removes the clip
+              // and pulls later clips on its track earlier.
+              { key: 'rippleDelete', label: 'Ripple delete (Shift+Delete)', disabled: false, run: () => rippleDeleteSelected() },
               { key: 'replace', label: 'Replace (Choose File)', disabled: false, run: () => pickFile('replace', menu.clipId) },
             ].map((item) => (
               <button
@@ -905,7 +1568,7 @@ export default function TimelineShell() {
                 Flip <span aria-hidden="true">›</span>
               </button>
               {subMenu === 'flip' && (
-                <div role="menu" className="absolute top-0 left-full z-50 w-40 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
+                <div role="menu" className="absolute bottom-0 left-full z-50 w-40 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
                   <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { flipSelected(false); closeMenus(); }}>
                     Horizontal
                   </button>
@@ -921,15 +1584,248 @@ export default function TimelineShell() {
                 Overlay <span aria-hidden="true">›</span>
               </button>
               {subMenu === 'overlay' && (
-                <div role="menu" className="absolute top-0 left-full z-50 w-48 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
+                <div role="menu" className="absolute bottom-0 left-full z-50 w-48 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
                   <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { pickFile('overlay', menu.clipId); closeMenus(); }}>
                     Add overlay (Choose File)
                   </button>
                 </div>
               )}
             </div>
+            {/* v1.0.17 (B-LINK/B-GROUP): Arrange — link/unlink, group,
+                ungroup, compound. Submenus open UPWARD (bottom-0):
+                these menus live in the timeline at the bottom of the
+                screen, so a downward submenu (top-0) fell below the
+                viewport fold and its items could not be clicked at all
+                (CF-201). */}
+            <div className="relative" onMouseEnter={() => setSubMenu('arrange')} onMouseLeave={() => setSubMenu(null)}>
+              <button type="button" role="menuitem" aria-haspopup="menu" className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => setSubMenu(subMenu === 'arrange' ? null : 'arrange')}>
+                Arrange <span aria-hidden="true">›</span>
+              </button>
+              {subMenu === 'arrange' && (
+                <div role="menu" className="absolute bottom-0 left-full z-50 w-52 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
+                  {menuClip && (menuClip.linkedClipId || menuClip.linkedToClipId) && menuClip.linked !== false ? (
+                    <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { unlinkClip(menu.clipId); closeMenus(); }}>
+                      Unlink
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={menuClip?.trackId === tracks.find((t) => t.kind === 'video')?.id}
+                      title={menuClip?.trackId === tracks.find((t) => t.kind === 'video')?.id ? 'Main-track clips are the link target' : undefined}
+                      className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
+                      onClick={() => { linkClipToBelow(menu.clipId); closeMenus(); }}
+                    >
+                      Link to clip below
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={selectedClipIds.length < 2}
+                    title={selectedClipIds.length < 2 ? 'Select 2 or more clips to group' : undefined}
+                    className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
+                    onClick={() => { groupSelected(); closeMenus(); }}
+                  >
+                    Group (Ctrl+G)
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={!selectedClipIds.some((id) => findClip(project!, id)?.clip.groupId)}
+                    title="Ungroup the selected clips"
+                    className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
+                    onClick={() => { ungroupSelected(); closeMenus(); }}
+                  >
+                    Ungroup (Ctrl+Shift+G)
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={selectedClipIds.length < 2}
+                    title={selectedClipIds.length < 2 ? 'Select 2 or more clips to make a compound' : undefined}
+                    className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
+                    onClick={() => { makeCompoundSelected(); closeMenus(); }}
+                  >
+                    Make compound clip
+                  </button>
+                  <button type="button" role="menuitem" disabled title="Compounds open inline in this build" className="block w-full px-3 py-1.5 text-left opacity-40">
+                    Break apart (not built yet)
+                  </button>
+                  <button type="button" role="menuitem" disabled title="Compounds open inline in this build" className="block w-full px-3 py-1.5 text-left opacity-40">
+                    Open compound (not built yet)
+                  </button>
+                </div>
+              )}
+            </div>
             <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { pickFile('overlay', menu.clipId); closeMenus(); }}>
               Add overlay (Choose File)
+            </button>
+          </div>
+        </>
+      )}
+      {/* v1.0.17 (B-RIPPLE): empty-lane right-click menu — Paste here /
+          Close Gap / Add marker / Add track. */}
+      {laneMenu && laneMenuTrack && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setLaneMenu(null)} onContextMenu={(e) => { e.preventDefault(); setLaneMenu(null); }} />
+          <div
+            role="menu"
+            aria-label="Lane options"
+            className="fixed z-50 w-48 overflow-visible rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 text-xs text-zinc-100 shadow-2xl"
+            style={{ left: Math.min(laneMenu.x, window.innerWidth - 200), top: Math.min(laneMenu.y, window.innerHeight - 280) }}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              disabled={!clipboard || clipboard.length === 0}
+              title={!clipboard || clipboard.length === 0 ? 'Clipboard is empty' : undefined}
+              className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
+              onClick={() => {
+                pasteClipboardAt(laneMenu.trackId, laneMenu.time);
+                setLaneMenu(null);
+              }}
+            >
+              Paste here (Ctrl+V)
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              disabled={!laneMenuGap}
+              title={!laneMenuGap ? 'No gap at this point' : undefined}
+              className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
+              onClick={() => {
+                closeGapAt(laneMenu.trackId, laneMenu.time);
+                setLaneMenu(null);
+              }}
+            >
+              Close gap
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]"
+              onClick={() => {
+                addMarkerAt(laneMenu.time);
+                setLaneMenu(null);
+              }}
+            >
+              Add marker here
+            </button>
+            <div className="relative" onMouseEnter={() => setSubMenu('lane-add')} onMouseLeave={() => setSubMenu(null)}>
+              <button type="button" role="menuitem" aria-haspopup="menu" className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => setSubMenu(subMenu === 'lane-add' ? null : 'lane-add')}>
+                Add track <span aria-hidden="true">›</span>
+              </button>
+              {subMenu === 'lane-add' && (
+                <div role="menu" className="absolute bottom-0 left-full z-50 w-44 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 shadow-2xl">
+                  {(['video', 'audio'] as const).map((kind) => (
+                    <div key={kind}>
+                      <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left capitalize hover:bg-[#2E2E2E]" onClick={() => { addTrackAt(kind, laneMenu.trackId, 'above'); setLaneMenu(null); }}>
+                        {kind === 'video' ? 'Video' : 'Audio'} track above
+                      </button>
+                      <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left capitalize hover:bg-[#2E2E2E]" onClick={() => { addTrackAt(kind, laneMenu.trackId, 'below'); setLaneMenu(null); }}>
+                        {kind === 'video' ? 'Video' : 'Audio'} track below
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+      {/* v1.0.17 (B-MARKER): marker right-click menu. */}
+      {markerMenu && markerMenuMarker && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setMarkerMenu(null)} onContextMenu={(e) => { e.preventDefault(); setMarkerMenu(null); }} />
+          <div
+            role="menu"
+            aria-label="Marker options"
+            className="fixed z-50 w-44 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 text-xs text-zinc-100 shadow-2xl"
+            style={{ left: Math.min(markerMenu.x, window.innerWidth - 180), top: Math.min(markerMenu.y, window.innerHeight - 160) }}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]"
+              onClick={() => {
+                const next = window.prompt('Rename marker', markerMenuMarker.label);
+                if (next && next.trim()) renameMarker(markerMenu.key, next.trim());
+                setMarkerMenu(null);
+              }}
+            >
+              Rename marker
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]"
+              onClick={() => {
+                cycleMarkerColor(markerMenu.key);
+                setMarkerMenu(null);
+              }}
+            >
+              Change colour
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="block w-full px-3 py-1.5 text-left text-red-300 hover:bg-[#2E2E2E]"
+              onClick={() => {
+                deleteMarker(markerMenu.key);
+                setMarkerMenu(null);
+              }}
+            >
+              Delete marker
+            </button>
+          </div>
+        </>
+      )}
+      {/* v1.0.17 (B-SEGLINK): segment right-click menu. */}
+      {segmentMenu && segmentMenuSeg && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setSegmentMenu(null)} onContextMenu={(e) => { e.preventDefault(); setSegmentMenu(null); }} />
+          <div
+            role="menu"
+            aria-label="Segment options"
+            className="fixed z-50 w-48 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] py-1 text-xs text-zinc-100 shadow-2xl"
+            style={{ left: Math.min(segmentMenu.x, window.innerWidth - 200), top: Math.min(segmentMenu.y, window.innerHeight - 160) }}
+          >
+            {segmentMenuSeg.linked === false ? (
+              <button
+                type="button"
+                role="menuitem"
+                className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]"
+                onClick={() => {
+                  setSegmentLinked(segmentMenuSeg.id, true);
+                  setSegmentMenu(null);
+                }}
+              >
+                Link to clip
+              </button>
+            ) : (
+              <button
+                type="button"
+                role="menuitem"
+                className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]"
+                onClick={() => {
+                  setSegmentLinked(segmentMenuSeg.id, false);
+                  setSegmentMenu(null);
+                }}
+              >
+                Unlink from clip
+              </button>
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              className="block w-full px-3 py-1.5 text-left text-red-300 hover:bg-[#2E2E2E]"
+              onClick={() => {
+                deleteSelected();
+                setSegmentMenu(null);
+              }}
+            >
+              Delete segment
             </button>
           </div>
         </>

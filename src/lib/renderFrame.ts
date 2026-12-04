@@ -298,10 +298,16 @@ export function renderDrawingFrame(clip: Clip, localTime: number, w: number, h: 
 }
 
 export function formatTimecode(t: number, fps: number): string {
-  const f = Math.floor((t % 1) * fps);
-  const s = Math.floor(t) % 60;
-  const m = Math.floor(t / 60) % 60;
-  const h = Math.floor(t / 3600);
+  // v1.0.17 (CF-200): round to the nearest frame FIRST — flooring
+  // (t % 1) * fps loses exact frame boundaries to float error
+  // (10 + 1/30 shows frame 00 instead of 01: 0.9999… floors to 0),
+  // which made a bare-arrow frame step look like it did nothing.
+  const totalFrames = Math.round(t * fps);
+  const f = totalFrames % fps;
+  const totalSeconds = Math.floor(totalFrames / fps);
+  const s = totalSeconds % 60;
+  const m = Math.floor(totalSeconds / 60) % 60;
+  const h = Math.floor(totalSeconds / 3600);
   const pad = (n: number) => n.toString().padStart(2, '0');
   return `${pad(h)}:${pad(m)}:${pad(s)}:${pad(f)}`;
 }

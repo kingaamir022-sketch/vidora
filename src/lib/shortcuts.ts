@@ -1,18 +1,29 @@
 /**
  * Customizable keyboard shortcuts (master spec § Shortcuts; CapCut-fix
- * 2026-11-25, W1). The DEFAULT bindings match CapCut desktop exactly,
- * in CapCut's listed order: Select all Ctrl+A, Copy Ctrl+C, Cut Ctrl+X,
- * Paste Ctrl+V, Delete Backspace, Undo Ctrl+Z, Redo Ctrl+Shift+Z,
- * Play/pause Space, Split Ctrl+B, Zoom in/out Ctrl+/-, Last/Next frame
- * Ctrl+Left/Right, Preview axis S, Attach N, Separate audio Ctrl+Shift+S,
- * Full screen Ctrl+Shift+F, Hand tool H, Move V, Zoom to fit Shift+F.
+ * 2026-11-25, W1). The DEFAULT bindings match CapCut desktop, in
+ * CapCut's listed order: Select all Ctrl+A, Copy Ctrl+C, Cut Ctrl+X,
+ * Paste Ctrl+V, Delete Backspace, Undo Ctrl+Z, Redo Ctrl+Shift+Z (and
+ * Ctrl+Y), Play/pause Space, Split Ctrl+B, Zoom in/out Ctrl+/-, Last/
+ * Next frame Left/Right, Preview axis S, Attach N, Separate audio
+ * Ctrl+Shift+S, Full screen Ctrl+Shift+F, Hand tool H, Move V, Zoom
+ * to fit Shift+Z.
  *
- * REMOVED (CapCut-fix Y6/Y7, W1): addMarker (M) and rippleDelete
- * (Shift+Delete) — CapCut desktop has no markers UI and no ripple
- * delete. Duplicate (Ctrl+D) is also unbound: CapCut's list has no
- * Duplicate shortcut (Duplicate lives in the right-click menu, R6).
- * The store still keeps `markers` in the project schema for old files,
- * but nothing writes them any more.
+ * v1.0.17 (B-SHORTCUTS, B-MARKER, B-RIPPLE, B-SPLIT, B-GROUP) — the
+ * v1.0.1 header above was WRONG for CapCut desktop (Web-only
+ * evidence): desktop DOES have markers (M adds one, Shift+M jumps to
+ * the next), a ripple delete (Shift+Delete, plus the right-click
+ * menu), and Duplicate (Ctrl+D). All three bindings are restored
+ * here, and the Phase 2 additions land with them: Q/W ripple-trim to
+ * the playhead, P main-track magnet, `~` linkage, Escape clear
+ * selection, Up/Down prev/next edit point, Home/End go to start/end,
+ * Shift+M next marker, Ctrl+Shift+M previous marker, Ctrl+Shift+B
+ * split all, Ctrl+G group, Ctrl+Shift+G ungroup, Ctrl+T insert text,
+ * Ctrl+L lock the selected track, Ctrl+Y redo. J/K/L, I/O, quote and
+ * X are NOT bound — no desktop source confirmed them (ASSUMED).
+ *
+ * NOTE: Ctrl+T and Ctrl+D are browser-reserved in Chrome (new tab /
+ * bookmark) — they still fire in the Electron desktop app and in the
+ * Playwright headless shell; in a plain browser tab the browser wins.
  */
 
 export type ShortcutAction =
@@ -21,21 +32,41 @@ export type ShortcutAction =
   | 'cut'
   | 'paste'
   | 'delete'
+  | 'rippleDelete'
   | 'undo'
   | 'redo'
+  | 'redoAlt'
   | 'togglePlay'
   | 'split'
+  | 'splitAll'
+  | 'trimStartToPlayhead'
+  | 'trimEndToPlayhead'
   | 'zoomIn'
   | 'zoomOut'
   | 'frameStepPrev'
   | 'frameStepNext'
+  | 'prevEdit'
+  | 'nextEdit'
+  | 'goToStart'
+  | 'goToEnd'
   | 'previewAxis'
   | 'attachToggle'
+  | 'toggleMainTrackMagnet'
+  | 'toggleLinkage'
   | 'separateAudio'
   | 'fullscreen'
   | 'handTool'
   | 'moveTool'
-  | 'zoomToFit';
+  | 'zoomToFit'
+  | 'addMarker'
+  | 'nextMarker'
+  | 'prevMarker'
+  | 'clearSelection'
+  | 'duplicate'
+  | 'group'
+  | 'ungroup'
+  | 'insertText'
+  | 'toggleTrackLock';
 
 /** CapCut's order in the shortcuts list. */
 export const SHORTCUT_ORDER: ShortcutAction[] = [
@@ -44,21 +75,41 @@ export const SHORTCUT_ORDER: ShortcutAction[] = [
   'cut',
   'paste',
   'delete',
+  'rippleDelete',
   'undo',
   'redo',
+  'redoAlt',
   'togglePlay',
   'split',
+  'splitAll',
+  'trimStartToPlayhead',
+  'trimEndToPlayhead',
   'zoomIn',
   'zoomOut',
   'frameStepPrev',
   'frameStepNext',
+  'prevEdit',
+  'nextEdit',
+  'goToStart',
+  'goToEnd',
   'previewAxis',
   'attachToggle',
+  'toggleMainTrackMagnet',
+  'toggleLinkage',
   'separateAudio',
   'fullscreen',
   'handTool',
   'moveTool',
   'zoomToFit',
+  'addMarker',
+  'nextMarker',
+  'prevMarker',
+  'clearSelection',
+  'duplicate',
+  'group',
+  'ungroup',
+  'insertText',
+  'toggleTrackLock',
 ];
 
 export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
@@ -67,21 +118,41 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   cut: 'Cut',
   paste: 'Paste',
   delete: 'Delete',
+  rippleDelete: 'Ripple delete',
   undo: 'Undo',
   redo: 'Redo',
+  redoAlt: 'Redo (alt)',
   togglePlay: 'Play/pause',
   split: 'Split',
+  splitAll: 'Split all',
+  trimStartToPlayhead: 'Ripple trim start to playhead',
+  trimEndToPlayhead: 'Ripple trim end to playhead',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   frameStepPrev: 'Last frame',
   frameStepNext: 'Next frame',
+  prevEdit: 'Previous edit point',
+  nextEdit: 'Next edit point',
+  goToStart: 'Go to start',
+  goToEnd: 'Go to end',
   previewAxis: 'Preview axis',
   attachToggle: 'Attach',
+  toggleMainTrackMagnet: 'Main track magnet',
+  toggleLinkage: 'Linkage',
   separateAudio: 'Separate audio',
   fullscreen: 'Full screen',
   handTool: 'Hand tool',
   moveTool: 'Move',
   zoomToFit: 'Zoom to fit',
+  addMarker: 'Add marker',
+  nextMarker: 'Next marker',
+  prevMarker: 'Previous marker',
+  clearSelection: 'Clear selection',
+  duplicate: 'Duplicate',
+  group: 'Group',
+  ungroup: 'Ungroup',
+  insertText: 'Insert text',
+  toggleTrackLock: 'Lock track',
 };
 
 export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
@@ -90,21 +161,41 @@ export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
   cut: 'ctrl+x',
   paste: 'ctrl+v',
   delete: 'backspace',
+  rippleDelete: 'shift+delete',
   undo: 'ctrl+z',
   redo: 'ctrl+shift+z',
+  redoAlt: 'ctrl+y',
   togglePlay: 'space',
   split: 'ctrl+b',
+  splitAll: 'ctrl+shift+b',
+  trimStartToPlayhead: 'q',
+  trimEndToPlayhead: 'w',
   zoomIn: 'ctrl+=',
   zoomOut: 'ctrl+-',
-  frameStepPrev: 'ctrl+arrowleft',
-  frameStepNext: 'ctrl+arrowright',
+  frameStepPrev: 'arrowleft',
+  frameStepNext: 'arrowright',
+  prevEdit: 'arrowup',
+  nextEdit: 'arrowdown',
+  goToStart: 'home',
+  goToEnd: 'end',
   previewAxis: 's',
   attachToggle: 'n',
+  toggleMainTrackMagnet: 'p',
+  toggleLinkage: 'shift+~',
   separateAudio: 'ctrl+shift+s',
   fullscreen: 'ctrl+shift+f',
   handTool: 'h',
   moveTool: 'v',
-  zoomToFit: 'shift+f',
+  zoomToFit: 'shift+z',
+  addMarker: 'm',
+  nextMarker: 'shift+m',
+  prevMarker: 'ctrl+shift+m',
+  clearSelection: 'escape',
+  duplicate: 'ctrl+d',
+  group: 'ctrl+g',
+  ungroup: 'ctrl+shift+g',
+  insertText: 'ctrl+t',
+  toggleTrackLock: 'ctrl+l',
 };
 
 export const SHORTCUTS_STORAGE_KEY = 'vidora.shortcuts.v1';
@@ -114,8 +205,10 @@ export function loadShortcuts(): Record<ShortcutAction, string> {
     const raw = localStorage.getItem(SHORTCUTS_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SHORTCUTS };
     const parsed = JSON.parse(raw) as Partial<Record<string, string>>;
-    // Drop stored bindings for actions that no longer exist (e.g. the
-    // removed addMarker / rippleDelete / duplicate from before v1.0.1).
+    // Drop stored bindings for actions that no longer exist, and fill
+    // in the defaults for actions added since the stored map was
+    // saved (e.g. the v1.0.17 additions). A stored custom binding
+    // always wins over a changed default for the same action.
     const kept: Partial<Record<ShortcutAction, string>> = {};
     for (const action of SHORTCUT_ORDER) {
       if (typeof parsed[action] === 'string') kept[action] = parsed[action] as string;
@@ -161,9 +254,13 @@ export function formatCombo(combo: string): string {
               ? 'Space'
               : k === 'backspace'
                 ? 'Backspace'
-                : k.startsWith('arrow')
-                  ? k.replace('arrow', '')[0].toUpperCase() + k.replace('arrow', '').slice(1)
-                  : k.toUpperCase(),
+                : k === 'delete'
+                  ? 'Delete'
+                  : k === 'escape'
+                    ? 'Esc'
+                    : k.startsWith('arrow')
+                      ? k.replace('arrow', '')[0].toUpperCase() + k.replace('arrow', '').slice(1)
+                      : k.toUpperCase(),
     )
     .join(' + ');
 }

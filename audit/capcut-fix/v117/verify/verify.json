@@ -1,0 +1,22 @@
+{
+  "checks": 681,
+  "fails": [],
+  "pageErrors": [],
+  "results": {
+    "1024": {
+      "clipsFinal": 3
+    },
+    "1280": {
+      "clipsFinal": 3
+    },
+    "1366": {
+      "clipsFinal": 3
+    },
+    "1920": {
+      "clipsFinal": 3
+    },
+    "150pct": {
+      "clipsFinal": 3
+    }
+  }
+}

@@ -35,24 +35,35 @@ import {
   addClipToVideoTrack,
   addEffectSegment as addEffectSegmentOp,
   clipSourceLength,
-  deleteClip,
+  closeGap as closeGapOp,
+  closeGapsOnMainTrack,
+  deleteClips,
   deleteSegment as deleteSegmentOp,
   detachAudio,
   duplicateClip,
   durationAtSpeed,
+  editPoints,
   findClip,
   findSegment,
-  moveClip,
+  groupClips,
+  linkedSetFor,
+  mainTrack,
+  makeCompound,
+  moveClips,
   moveSegment as moveSegmentOp,
+  moveTrack as moveTrackOp,
   projectDuration,
   rippleDeleteClip,
   SEGMENT_DEFAULT_DURATION,
   SEGMENT_MIN_DURATION,
   speedForDuration,
+  splitAllAtPlayhead as splitAllAtPlayheadOp,
   splitClipAt,
   splitClipAtTimes,
   trimClip,
   trimSegment as trimSegmentOp,
+  trimToPlayhead as trimToPlayheadOp,
+  ungroupClips,
   updateClip,
   updateSegment as updateSegmentOp,
 } from '../lib/timeline';
@@ -247,6 +258,10 @@ interface ProjectState {
   redoStack: string[];
   ripple: boolean;
   selectedClipIds: string[];
+  /** v1.0.17 (B-SELECT): the anchor clip of a Shift+click range. */
+  selectionAnchorId: string | null;
+  /** v1.0.17 (B-RIPPLE): the selected empty gap on a track, if any. */
+  selectedGap: { end: number; start: number; trackId: string } | null;
   selectedTrackId: string | null;
   /** v1.0.16 (GAP-02/03): the selected effect/filter segment, if any.
    * Segment selection is exclusive with clip selection: selecting a
@@ -299,19 +314,84 @@ interface ProjectState {
    *  exactly like the timeline's moveSelected). */
   moveSelectedClipPosition: (positionX: number, positionY: number) => void;
   pasteClipboard: () => void;
+  /** v1.0.17 (B-RIPPLE): paste the clipboard at a time on a track
+   * (empty-lane menu "Paste here") — the clips keep their relative
+   * offsets, the first one lands at `time`. */
+  pasteClipboardAt: (trackId: string, time: number) => void;
   reverseSelected: () => void;
-  selectClip: (clipId: string | null, additive?: boolean) => void;
+  selectClip: (clipId: string | null, additive?: boolean, alone?: boolean) => void;
   selectAllClips: () => void;
+  /** v1.0.17 (B-SELECT): Shift+click range-select — every clip on the
+   * anchor's track between the anchor and `clipId` (time order). */
+  selectRange: (anchorId: string, clipId: string) => void;
+  /** v1.0.17 (B-SELECT): box-marquee select — the clips the marquee
+   * box touched (additive = Shift). */
+  selectBox: (clipIds: string[], additive: boolean) => void;
+  /** v1.0.17 (B-RIPPLE): select the empty gap [start, end) on a track. */
+  selectGap: (trackId: string, start: number, end: number) => void;
+  /** v1.0.17 (B-SELECT): clear clip, segment, gap and anchor selection. */
+  clearSelection: () => void;
   selectTrack: (trackId: string | null) => void;
   setClipSpeed: (speed: number) => void;
   setClipDuration: (seconds: number) => void;
   setMagnetic: (v: boolean) => void;
+  /** v1.0.17 (B-MAGNET): the main-track magnet — while ON, the first
+   * video track is always packed from 0 (no gaps). Default ON. */
+  mainTrackMagnet: boolean;
+  setMainTrackMagnet: (v: boolean) => void;
+  /** v1.0.17 (B-LINK): linked clips/segments follow their leader.
+   * Default ON; `~` toggles. */
+  linkage: boolean;
+  setLinkage: (v: boolean) => void;
   setPreviewAxis: (v: boolean) => void;
   setPreviewTool: (v: 'move' | 'hand') => void;
   setPlayhead: (t: number) => void;
   setPlaying: (v: boolean) => void;
   setRipple: (v: boolean) => void;
-  setTrackProp: (trackId: string, patch: Partial<{ coverSrc: string | undefined; hidden: boolean; locked: boolean; muted: boolean; name: string; solo: boolean; volume: number }>) => void;
+  /** v1.0.17 (B-RIPPLE): ripple-delete the selection (Shift+Delete). */
+  rippleDeleteSelected: () => void;
+  /** v1.0.17 (B-RIPPLE): close the gap at `time` on `trackId`. */
+  closeGapAt: (trackId: string, time: number) => void;
+  /** v1.0.17 (B-MAGNET): pack the first video track now (no undo
+   * entry unless `pushUndo` — the magnet toggle passes true). */
+  packMainTrack: (pushUndo?: boolean) => void;
+  /** v1.0.17 (B-SPLIT): Q/W — ripple-trim the selected (or
+   * main-track) clip to the playhead. */
+  trimToPlayhead: (edge: 'start' | 'end') => void;
+  /** v1.0.17 (B-SPLIT): split every clip the playhead crosses. */
+  splitAllAtPlayhead: () => void;
+  /** v1.0.17 (B-GROUP): group / ungroup / compound the selection. */
+  groupSelected: () => void;
+  ungroupSelected: () => void;
+  makeCompoundSelected: () => void;
+  /** v1.0.17 (B-LINK): link an overlay to the clip below it, unlink
+   * it, or toggle its link. */
+  linkClipToBelow: (clipId: string) => void;
+  unlinkClip: (clipId: string) => void;
+  toggleClipLink: (clipId: string) => void;
+  /** v1.0.17 (B-LINK): toggle the link of the detached audio on a
+   * track (video track) or the linked audio clip (audio track). */
+  toggleTrackLink: (trackId: string) => void;
+  /** v1.0.17 (B-SEGLINK): set a segment's link flag. */
+  setSegmentLinked: (id: string, linked: boolean) => void;
+  /** v1.0.17 (B-MARKER): M adds a marker at the playhead (or removes
+   * one within 0.05 s of it); the rest manage markers by id. */
+  toggleMarkerAtPlayhead: () => void;
+  addMarkerAt: (time: number) => void;
+  deleteMarker: (id: string) => void;
+  renameMarker: (id: string, label: string) => void;
+  cycleMarkerColor: (id: string) => void;
+  nextMarker: () => void;
+  prevMarker: () => void;
+  /** v1.0.17 (B-SHORTCUTS): jump to the previous / next edit point. */
+  prevEditPoint: () => void;
+  nextEditPoint: () => void;
+  /** v1.0.17 (B-TRACKS): move a track one step in the stack; add a
+   * track above / below another; lock the selected track. */
+  moveTrack: (trackId: string, direction: 'forward' | 'back') => void;
+  addTrackAt: (kind: TrackKind, trackId: string, position: 'above' | 'below') => void;
+  toggleSelectedTrackLock: () => void;
+  setTrackProp: (trackId: string, patch: Partial<{ coverSrc: string | undefined; height: number; hidden: boolean; locked: boolean; muted: boolean; name: string; solo: boolean; volume: number }>, pushUndo?: boolean) => void;
   setZoom: (z: number) => void;
   /** v1.0.14 (BUG-CF-140): delete a whole track and its clips. */
   deleteTrack: (trackId: string) => void;
@@ -537,6 +617,10 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     lastSavedAt: null,
     magnetic: true,
     arrangeLayers: true,
+    // v1.0.17 (B-MAGNET/B-LINK): main-track magnet and linkage both
+    // default ON (see B-MAGNET.md, B-LINK.md).
+    mainTrackMagnet: true,
+    linkage: true,
     maskEditing: false,
     playhead: 0,
     playing: false,
@@ -548,6 +632,8 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     redoStack: [],
     ripple: false,
     selectedClipIds: [],
+    selectionAnchorId: null,
+    selectedGap: null,
     selectedSegmentId: null,
     selectedTrackId: null,
     shortcuts: loadShortcuts(),
@@ -807,11 +893,63 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         set({ selectedSegmentId: null });
         return;
       }
-      let next = s.project;
-      for (const id of s.selectedClipIds) next = deleteClip(next, id);
+      // v1.0.17 (B-RIPPLE): a selected gap closes with Delete.
+      if (s.selectedGap) {
+        const gap = s.selectedGap;
+        const next = closeGapOp(s.project, gap.trackId, gap.start + 0.01, { linkage: s.linkage });
+        if (next) applyProject(next);
+        set({ selectedGap: null });
+        return;
+      }
+      if (s.selectedClipIds.length === 0) return;
+      // v1.0.17 (B-RIPPLE): with the Ripple toggle on, Delete ripples.
+      if (s.ripple) {
+        get().rippleDeleteSelected();
+        return;
+      }
+      // v1.0.17 (B-LINK/B-MAGNET): linked followers go with the
+      // deleted clips; the main track packs when the magnet is on.
+      const next = deleteClips(s.project, s.selectedClipIds, { linkage: s.linkage, magnet: s.mainTrackMagnet });
       applyProject(next);
-      set({ selectedClipIds: [], selectedSegmentId: null });
+      set({ selectedClipIds: [], selectedSegmentId: null, selectionAnchorId: null });
     },
+    rippleDeleteSelected: () => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length === 0) return;
+      // Time order per track, so each ripple shifts from a stable base.
+      const ordered = [...s.selectedClipIds].sort((a, b) => {
+        const fa = findClip(s.project!, a);
+        const fb = findClip(s.project!, b);
+        if (!fa || !fb) return 0;
+        return fa.trackIndex - fb.trackIndex || fa.clip.start - fb.clip.start;
+      });
+      let next = s.project;
+      for (const id of ordered) next = rippleDeleteClip(next, id, { linkage: s.linkage });
+      applyProject(next);
+      set({ selectedClipIds: [], selectedSegmentId: null, selectionAnchorId: null });
+    },
+    closeGapAt: (trackId, time) => {
+      const s = get();
+      if (!s.project) return;
+      const next = closeGapOp(s.project, trackId, time, { linkage: s.linkage });
+      if (next) {
+        applyProject(next);
+        set({ selectedGap: null });
+      }
+    },
+    packMainTrack: (pushUndo = false) => {
+      const s = get();
+      if (!s.project) return;
+      const next = closeGapsOnMainTrack(s.project, { linkage: s.linkage });
+      if (next !== s.project) applyProject(next, pushUndo);
+    },
+    setMainTrackMagnet: (v) => {
+      set({ mainTrackMagnet: v });
+      // Turning the magnet ON packs the main track immediately
+      // (with an undo entry, so the repack is reversible).
+      if (v) get().packMainTrack(true);
+    },
+    setLinkage: (v) => set({ linkage: v }),
     duplicateSelected: () => {
       const s = get();
       if (!s.project || s.selectedClipIds.length === 0) return;
@@ -832,7 +970,21 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     moveSelected: (newStart, trackId) => {
       const s = get();
       if (!s.project || s.selectedClipIds.length === 0) return;
-      const next = moveClip(s.project, s.selectedClipIds[0], newStart, trackId);
+      // v1.0.17 (B-SELECT/B-LINK): a multi-select drag moves every
+      // selected clip by the same delta (the first clip is the anchor
+      // for `newStart`); linked clips/segments ride along.
+      const primary = findClip(s.project, s.selectedClipIds[0]);
+      if (!primary) return;
+      const delta = newStart - primary.clip.start;
+      const moves = s.selectedClipIds
+        .map((id) => findClip(s.project!, id))
+        .filter((f): f is NonNullable<typeof f> => Boolean(f))
+        .map((f) => ({
+          clipId: f.clip.id,
+          newStart: f.clip.start + delta,
+          ...(f.clip.id === primary.clip.id && trackId ? { newTrackId: trackId } : {}),
+        }));
+      const next = moveClips(s.project, moves, { linkage: s.linkage });
       if (next) applyProject(next, false);
     },
     moveSelectedClipPosition: (positionX, positionY) => {
@@ -857,6 +1009,20 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       applyProject(next);
       set({ selectedClipIds: newIds });
     },
+    pasteClipboardAt: (trackId, time) => {
+      const s = get();
+      if (!s.project || !s.clipboard || s.clipboard.length === 0) return;
+      let next = s.project;
+      const newIds: string[] = [];
+      const base = Math.min(...s.clipboard.map((c) => c.start));
+      for (const src of s.clipboard) {
+        const copy: Clip = { ...src, id: newId('clip'), name: `${src.name} copy`, start: time + (src.start - base), trackId };
+        newIds.push(copy.id);
+        next = { ...next, tracks: next.tracks.map((t) => (t.id === trackId ? { ...t, clips: [...t.clips, copy] } : t)) };
+      }
+      applyProject(next);
+      set({ selectedClipIds: newIds });
+    },
     reverseSelected: () => {
       const s = get();
       if (!s.project || s.selectedClipIds.length === 0) return;
@@ -864,8 +1030,8 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const clip = findClip(s.project, id)?.clip;
       if (clip) commit((p) => updateClip(p, id, { reversed: !clip.reversed }));
     },
-    selectClip: (clipId, additive) => {
-      if (!clipId) return set({ selectedClipIds: [], selectedSegmentId: null });
+    selectClip: (clipId, additive, alone) => {
+      if (!clipId) return set({ selectedClipIds: [], selectedSegmentId: null, selectedGap: null, selectionAnchorId: null });
       const s = get();
       if (additive) {
         // v1.0.16 §B: Ctrl/Cmd+click toggles — an already-selected
@@ -874,11 +1040,58 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         set({
           selectedClipIds: has ? s.selectedClipIds.filter((id) => id !== clipId) : [...s.selectedClipIds, clipId],
           selectedSegmentId: null,
+          selectedGap: null,
         });
         return;
       }
-      // v1.0.16: clip and segment selection are exclusive.
-      set({ selectedClipIds: [clipId], selectedSegmentId: null });
+      if (alone) {
+        // v1.0.17 (B-SELECT): Alt+click selects ONLY this clip —
+        // no linked followers, no matter what is linked to it.
+        set({ selectedClipIds: [clipId], selectedSegmentId: null, selectedGap: null, selectionAnchorId: clipId });
+        return;
+      }
+      // v1.0.17 (B-LINK): a plain click selects the whole linked set
+      // (the clip, its leader and the leader's followers) while
+      // linkage is on. Clip and segment selection stay exclusive.
+      const ids = s.linkage && s.project ? linkedSetFor(s.project, clipId).map((c) => c.id) : [clipId];
+      set({ selectedClipIds: ids, selectedSegmentId: null, selectedGap: null, selectionAnchorId: clipId });
+    },
+    selectRange: (anchorId, clipId) => {
+      const s = get();
+      if (!s.project) return;
+      const anchor = findClip(s.project, anchorId);
+      const target = findClip(s.project, clipId);
+      if (!anchor || !target) {
+        get().selectClip(clipId);
+        return;
+      }
+      if (anchor.trackIndex !== target.trackIndex) {
+        // Cross-track range: CapCut's behaviour here is unverified —
+        // fall back to a plain select of the clicked clip.
+        get().selectClip(clipId);
+        return;
+      }
+      const track = s.project.tracks[anchor.trackIndex];
+      const ordered = [...track.clips].sort((a, b) => a.start - b.start);
+      const ai = ordered.findIndex((c) => c.id === anchorId);
+      const bi = ordered.findIndex((c) => c.id === clipId);
+      if (ai < 0 || bi < 0) {
+        get().selectClip(clipId);
+        return;
+      }
+      const ids = ordered.slice(Math.min(ai, bi), Math.max(ai, bi) + 1).map((c) => c.id);
+      set({ selectedClipIds: ids, selectedSegmentId: null, selectedGap: null, selectionAnchorId: anchorId });
+    },
+    selectBox: (clipIds, additive) => {
+      const s = get();
+      const ids = additive ? [...new Set([...s.selectedClipIds, ...clipIds])] : [...clipIds];
+      set({ selectedClipIds: ids, selectedSegmentId: null, selectedGap: null });
+    },
+    selectGap: (trackId, start, end) => {
+      set({ selectedGap: { end, start, trackId }, selectedClipIds: [], selectedSegmentId: null });
+    },
+    clearSelection: () => {
+      set({ selectedClipIds: [], selectedSegmentId: null, selectedGap: null, selectionAnchorId: null });
     },
     selectSegment: (segmentId) => {
       // v1.0.16: selecting a segment clears the clip selection.
@@ -925,10 +1138,10 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     setPlayhead: (t) => set({ playhead: Math.max(0, t) }),
     setPlaying: (v) => set({ playing: v }),
     setRipple: (v) => set({ ripple: v }),
-    setTrackProp: (trackId, patch) => {
+    setTrackProp: (trackId, patch, pushUndo = true) => {
       const s = get();
       if (!s.project) return;
-      applyProject({ ...s.project, tracks: s.project.tracks.map((t) => (t.id === trackId ? { ...t, ...patch } : t)) });
+      applyProject({ ...s.project, tracks: s.project.tracks.map((t) => (t.id === trackId ? { ...t, ...patch } : t)) }, pushUndo);
     },
     deleteTrack: (trackId) => {
       const s = get();
@@ -949,14 +1162,232 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     setZoom: (z) => set({ zoom: Math.min(120, Math.max(8, z)) }),
     splitAtPlayhead: () => {
       const s = get();
-      if (!s.project || s.selectedClipIds.length === 0) return;
-      const next = splitClipAt(s.project, s.selectedClipIds[0], s.playhead);
+      if (!s.project) return;
+      // v1.0.17 (B-SPLIT): no selection → split the main-track clip
+      // under the playhead, if there is one.
+      let clipId: string | undefined = s.selectedClipIds[0];
+      if (!clipId) {
+        const main = mainTrack(s.project);
+        clipId = main?.clips.find((c) => s.playhead > c.start && s.playhead < c.start + c.duration)?.id;
+        if (!clipId) return;
+      }
+      const next = splitClipAt(s.project, clipId, s.playhead, { linkage: s.linkage });
       if (next) applyProject(next);
+    },
+    splitAllAtPlayhead: () => {
+      const s = get();
+      if (!s.project) return;
+      const next = splitAllAtPlayheadOp(s.project, s.playhead, { linkage: s.linkage });
+      if (next) applyProject(next);
+    },
+    trimToPlayhead: (edge) => {
+      const s = get();
+      if (!s.project) return;
+      // v1.0.17 (B-SPLIT): Q/W with no selection fall back to the
+      // main-track clip under the playhead.
+      let clipId: string | undefined = s.selectedClipIds[0];
+      if (!clipId) {
+        const main = mainTrack(s.project);
+        clipId = main?.clips.find((c) => s.playhead > c.start && s.playhead < c.start + c.duration)?.id;
+        if (!clipId) return;
+      }
+      const next = trimToPlayheadOp(s.project, clipId, edge, s.playhead, { linkage: s.linkage });
+      if (next) applyProject(next);
+    },
+    groupSelected: () => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length < 2) return;
+      const { project } = groupClips(s.project, s.selectedClipIds);
+      applyProject(project);
+    },
+    ungroupSelected: () => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length === 0) return;
+      const groupIds = new Set(
+        s.selectedClipIds
+          .map((id) => findClip(s.project!, id)?.clip.groupId)
+          .filter((g): g is string => Boolean(g)),
+      );
+      if (groupIds.size === 0) return;
+      let next = s.project;
+      for (const g of groupIds) next = ungroupClips(next, g);
+      applyProject(next);
+    },
+    makeCompoundSelected: () => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length < 2) return;
+      const next = makeCompound(s.project, s.selectedClipIds, `Compound ${s.selectedClipIds.length} clips`);
+      if (next) applyProject(next);
+    },
+    linkClipToBelow: (clipId) => {
+      const s = get();
+      if (!s.project) return;
+      const found = findClip(s.project, clipId);
+      if (!found) return;
+      // "Below" is CapCut's layer sense: the clip on the track
+      // directly underneath this one in the layer stack. Vidora
+      // renders the main track at the TOP of the timeline, so the
+      // layer below is toward LOWER track indices — search from the
+      // track just above this one up to the first track (the main
+      // track) for the first clip covering this clip's start.
+      for (let ti = found.trackIndex - 1; ti >= 0; ti -= 1) {
+        const below = s.project.tracks[ti].clips.find((c) => found.clip.start >= c.start && found.clip.start < c.start + c.duration);
+        if (below) {
+          commit((p) => updateClip(p, clipId, { linked: true, linkedToClipId: below.id }));
+          return;
+        }
+      }
+    },
+    unlinkClip: (clipId) => {
+      const s = get();
+      if (!s.project) return;
+      commit((p) => updateClip(p, clipId, { linked: false, linkedClipId: undefined, linkedToClipId: undefined }));
+    },
+    toggleClipLink: (clipId) => {
+      const s = get();
+      if (!s.project) return;
+      const clip = findClip(s.project, clipId)?.clip;
+      if (!clip) return;
+      if (clip.linked === false) get().linkClipToBelow(clipId);
+      else get().unlinkClip(clipId);
+    },
+    toggleTrackLink: (trackId) => {
+      const s = get();
+      if (!s.project) return;
+      const track = s.project.tracks.find((t) => t.id === trackId);
+      if (!track) return;
+      let clip: Clip | undefined;
+      if (track.kind === 'audio') {
+        clip = track.clips.find((c) => c.linkedClipId);
+      } else {
+        const video = track.clips.find((c) => c.audioDetached);
+        if (video) clip = s.project.tracks.flatMap((t) => t.clips).find((c) => c.linkedClipId === video.id);
+      }
+      if (clip) get().toggleClipLink(clip.id);
+    },
+    setSegmentLinked: (id, linked) => {
+      const s = get();
+      if (!s.project) return;
+      commit((p) => updateSegmentOp(p, id, { linked }));
+    },
+    toggleMarkerAtPlayhead: () => {
+      const s = get();
+      if (!s.project) return;
+      const near = s.project.markers.find((m) => Math.abs(m.time - s.playhead) < 0.05);
+      if (near) {
+        get().deleteMarker(near.id ?? `t${near.time}-${near.label}`);
+        return;
+      }
+      get().addMarkerAt(s.playhead);
+    },
+    addMarkerAt: (time) => {
+      const s = get();
+      if (!s.project) return;
+      const colors = ['#00D9D9', '#F59E0B', '#A855F7', '#22C55E', '#EF4444'];
+      const color = colors[s.project.markers.length % colors.length];
+      commit((p) => ({
+        ...p,
+        markers: [...p.markers, { color, id: newId('marker'), label: `Marker ${p.markers.length + 1}`, time }],
+      }));
+    },
+    deleteMarker: (id) => {
+      const s = get();
+      if (!s.project) return;
+      commit((p) => ({ ...p, markers: p.markers.filter((m) => (m.id ?? `t${m.time}-${m.label}`) !== id) }));
+    },
+    renameMarker: (id, label) => {
+      const s = get();
+      if (!s.project || !label.trim()) return;
+      commit((p) => ({
+        ...p,
+        markers: p.markers.map((m) => ((m.id ?? `t${m.time}-${m.label}`) === id ? { ...m, label: label.trim() } : m)),
+      }));
+    },
+    cycleMarkerColor: (id) => {
+      const s = get();
+      if (!s.project) return;
+      const colors = ['#00D9D9', '#F59E0B', '#A855F7', '#22C55E', '#EF4444'];
+      commit((p) => ({
+        ...p,
+        markers: p.markers.map((m) => {
+          const key = m.id ?? `t${m.time}-${m.label}`;
+          if (key !== id) return m;
+          const i = colors.indexOf(m.color);
+          return { ...m, color: colors[(i + 1) % colors.length] };
+        }),
+      }));
+    },
+    nextMarker: () => {
+      const s = get();
+      if (!s.project) return;
+      const frame = 1 / (s.project.fps ?? 30);
+      const next = [...s.project.markers].map((m) => m.time).sort((a, b) => a - b).find((t) => t > s.playhead + frame / 2);
+      if (next !== undefined) s.setPlayhead(next);
+    },
+    prevMarker: () => {
+      const s = get();
+      if (!s.project) return;
+      const frame = 1 / (s.project.fps ?? 30);
+      const prev = [...s.project.markers]
+        .map((m) => m.time)
+        .sort((a, b) => b - a)
+        .find((t) => t < s.playhead - frame / 2);
+      if (prev !== undefined) s.setPlayhead(prev);
+    },
+    prevEditPoint: () => {
+      const s = get();
+      if (!s.project) return;
+      const frame = 1 / (s.project.fps ?? 30);
+      const prev = [...editPoints(s.project)].reverse().find((t) => t < s.playhead - frame / 2);
+      if (prev !== undefined) s.setPlayhead(prev);
+    },
+    nextEditPoint: () => {
+      const s = get();
+      if (!s.project) return;
+      const frame = 1 / (s.project.fps ?? 30);
+      const next = editPoints(s.project).find((t) => t > s.playhead + frame / 2);
+      if (next !== undefined) s.setPlayhead(next);
+    },
+    moveTrack: (trackId, direction) => {
+      const s = get();
+      if (!s.project) return;
+      const next = moveTrackOp(s.project, trackId, direction);
+      if (next) applyProject(next);
+    },
+    addTrackAt: (kind, trackId, position) => {
+      const s = get();
+      if (!s.project) return;
+      const idx = s.project.tracks.findIndex((t) => t.id === trackId);
+      if (idx < 0) return;
+      const count = s.project.tracks.filter((t) => t.kind === kind).length + 1;
+      const track = {
+        clips: [],
+        hidden: false,
+        id: newId('track'),
+        kind,
+        locked: false,
+        muted: false,
+        name: `${kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : kind === 'sticker' ? 'Stickers' : 'Text'} ${count}`,
+        segments: [],
+        solo: false,
+        volume: 1,
+      };
+      const at = position === 'above' ? idx : idx + 1;
+      applyProject({ ...s.project, tracks: [...s.project.tracks.slice(0, at), track, ...s.project.tracks.slice(at)] });
+    },
+    toggleSelectedTrackLock: () => {
+      const s = get();
+      if (!s.project) return;
+      const trackId =
+        s.selectedTrackId ?? (s.selectedClipIds.length > 0 ? findClip(s.project, s.selectedClipIds[0])?.clip.trackId : undefined);
+      if (!trackId) return;
+      const track = s.project.tracks.find((t) => t.id === trackId);
+      if (track) get().setTrackProp(trackId, { locked: !track.locked });
     },
     trimSelected: (edge, delta) => {
       const s = get();
       if (!s.project || s.selectedClipIds.length === 0) return;
-      const next = trimClip(s.project, s.selectedClipIds[0], edge, delta);
+      const next = trimClip(s.project, s.selectedClipIds[0], edge, delta, { linkage: s.linkage });
       if (next) applyProject(next, false);
     },
     updateSelectedClip: (patch) => {
@@ -1703,7 +2134,10 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         const victims = track.clips
           .filter((c) => abs.some((r) => c.start >= r.start - 0.01 && c.start + c.duration <= r.end + 0.01))
           .map((c) => c.id);
-        for (const id of victims) next = rippleDeleteClip(next, id);
+        // v1.0.17: smart-cut removes ONLY the cut pieces — a linked
+        // follower must NOT be deleted wholesale with its video piece
+        // (it was never ripple-cut to match), so linkage is off here.
+        for (const id of victims) next = rippleDeleteClip(next, id, { linkage: false });
         return next;
       });
       set({ selectedClipIds: [], selectedSegmentId: null });

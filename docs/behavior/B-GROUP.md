@@ -1,6 +1,6 @@
 # B-GROUP — Group, ungroup, compound clips
-- **Phase:** 1 (corrected 0.3.2, live CapCut Web check 2026-11-22)
-- **Reference behaviour:** Group/compound are NOT present in CapCut Web. With all clips selected, the right-click menu offered only Copy, Cut, Paste, Duplicate, Delete and Download clip; Ctrl+G did nothing. Vidora keeps group/compound because the master spec requires them. This is a deliberate extra, not a bug. Await the user's desktop screenshots before changing anything here.
+- **Phase:** 2 (v1.0.17; corrected 2026-12-03 — the Phase 1 card said CapCut has NO group/compound, based on the WEB check; DESKTOP has both)
+- **Reference behaviour:** Group/compound ARE in CapCut Desktop. Sources: Rewivo Timeline docs — Arrange ▸ "Group / Ungroup, Make compound / Break apart, Open compound" in the clip right-click menu + "Linked Selection: Picking a clip picks… its group". editlogic CapCut Desktop Master Guide — "Ctrl + G Group selected clips, Ctrl + Shift + G Ungroup clips" + "Compound clip: Select clips → Right-click → Create Compound Clip". filmora CapCut timeline guide — "How to Group Clips: 1. Select clips → Hold Shift 2. Right-click → Group". The Web check (2026-11-22) found no group/compound in CapCut Web — that was Web-only, not desktop. Vidora already has group/compound (toolbar buttons + `groupClips`/`ungroupClips`/`makeCompound`); the gap is only the missing Ctrl+G / Ctrl+Shift+G bindings and the right-click menu entries.
 - **Where it lives:** Timeline toolbar: Group, Ungroup, Compound.
 
 ## Controls
@@ -9,9 +9,12 @@
 | Button | Group | — | — | — | — | Needs 2+ selected clips |
 | Button | Ungroup | — | — | — | — | Needs a grouped selection |
 | Button | Compound | — | — | — | — | Needs 2+ selected clips |
+| Shortcut | Ctrl+G | — | — | — | — | Group selected clips (v1.0.17: add binding) |
+| Shortcut | Ctrl+Shift+G | — | — | — | — | Ungroup (v1.0.17: add binding) |
+| Menu | Group / Ungroup / Make compound / Break apart | — | — | — | — | Clip context menu ▸ Arrange (v1.0.17: add entries) |
 
 ## Interactions
-Ctrl+click two or more clips, then click Group or Compound. Select a grouped clip and click Ungroup.
+Ctrl+click two or more clips, then click Group or Compound (or Ctrl+G, or right-click → Group). Select a grouped clip and click Ungroup (or Ctrl+Shift+G). A compound clip opens in its own tab on double-click (CapCut behaviour — Vidora: compound opens inline; the tab is NOT built in v1.0.17, see Still ASSUMED).
 
 ## States
 Group/Compound disable with fewer than 2 clips selected. Compound clips render fuchsia; grouped clips show '· grouped' in their tooltip and properties meta line.
@@ -23,7 +26,10 @@ Grouped clips share a groupId; a compound clip is one clip named 'Compound <n> c
 Ungrouping requires selecting a clip that has a groupId. Compound clips cannot be expanded back in Phases 0–2 (no un-compound action).
 
 ## Evidence
-`src/lib/timeline.ts` (groupClips, ungroupClips, makeCompound) · Live check: `docs/reference/capcut/WEB-CHECK-2026-11-22.md` §3 · Audit: `audit/phase2/B-GROUP/`
+`src/lib/timeline.ts` (groupClips, ungroupClips, makeCompound) · Rewivo `https://www.rewivo.com/en/docs/video-editor/timeline` (Arrange ▸ Group/Ungroup, Make compound/Break apart) · editlogic master guide (Ctrl+G / Ctrl+Shift+G) · filmora CapCut timeline guide · Audit: `audit/phase2/B-GROUP/`
 
 ## Status
-INTENTIONAL-DIFF (spec-required extra; CapCut Web has no group/compound — await desktop evidence)
+MATCH (group/compound exist in desktop AND in Vidora); DIFF (Ctrl+G / Ctrl+Shift+G bindings + right-click Arrange entries missing — build in v1.0.17)
+
+## Still ASSUMED
+- **Compound opens in its own tab (Rewivo: "Double-click: A compound opens in its own tab"):** Vidora has no compound tabs; NOT built in v1.0.17 — ASSUMED, out of scope.

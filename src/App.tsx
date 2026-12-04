@@ -120,6 +120,9 @@ export default function App() {
           s.setPresentMode(false);
           return;
         }
+        // v1.0.17 (B-SELECT): Esc clears the timeline selection once
+        // every overlay is closed.
+        s.clearSelection();
         return;
       }
       const action = actionForCombo(s.shortcuts, eventToCombo(e));
@@ -128,20 +131,41 @@ export default function App() {
       const fps = s.project?.fps ?? 30;
       if (action === 'togglePlay') s.setPlaying(!s.playing);
       else if (action === 'split') s.splitAtPlayhead();
+      else if (action === 'splitAll') s.splitAllAtPlayhead();
+      else if (action === 'trimStartToPlayhead') s.trimToPlayhead('start');
+      else if (action === 'trimEndToPlayhead') s.trimToPlayhead('end');
       else if (action === 'delete') s.deleteSelected();
+      else if (action === 'rippleDelete') s.rippleDeleteSelected();
       else if (action === 'copy') s.copySelected();
       else if (action === 'paste') s.pasteClipboard();
       else if (action === 'cut') {
         s.copySelected();
         s.deleteSelected();
       } else if (action === 'undo') s.undo();
-      else if (action === 'redo') s.redo();
+      else if (action === 'redo' || action === 'redoAlt') s.redo();
       else if (action === 'selectAll') s.selectAllClips();
+      else if (action === 'clearSelection') s.clearSelection();
+      else if (action === 'duplicate') s.duplicateSelected();
+      else if (action === 'group') s.groupSelected();
+      else if (action === 'ungroup') s.ungroupSelected();
+      else if (action === 'insertText') s.addTextClip();
+      else if (action === 'toggleTrackLock') s.toggleSelectedTrackLock();
       else if (action === 'separateAudio') s.detachAudio();
       else if (action === 'zoomIn') s.setZoom(Math.min(200, (s.zoom ?? 100) + 10));
       else if (action === 'zoomOut') s.setZoom(Math.max(10, (s.zoom ?? 100) - 10));
-      else if (action === 'frameStepPrev') s.setPlayhead(Math.max(0, s.playhead - 1 / fps));
-      else if (action === 'frameStepNext') s.setPlayhead(Math.min(s.project ? projectDuration(s.project) : 0, s.playhead + 1 / fps));
+      // v1.0.17 (B-SHORTCUTS): frame step is on the bare arrows now;
+      // Shift = 5 frames.
+      else if (action === 'frameStepPrev') s.setPlayhead(Math.max(0, s.playhead - (e.shiftKey ? 5 : 1) / fps));
+      else if (action === 'frameStepNext') s.setPlayhead(Math.min(s.project ? projectDuration(s.project) : 0, s.playhead + (e.shiftKey ? 5 : 1) / fps));
+      else if (action === 'prevEdit') s.prevEditPoint();
+      else if (action === 'nextEdit') s.nextEditPoint();
+      else if (action === 'goToStart') s.setPlayhead(0);
+      else if (action === 'goToEnd') s.setPlayhead(s.project ? projectDuration(s.project) : 0);
+      else if (action === 'addMarker') s.toggleMarkerAtPlayhead();
+      else if (action === 'nextMarker') s.nextMarker();
+      else if (action === 'prevMarker') s.prevMarker();
+      else if (action === 'toggleMainTrackMagnet') s.setMainTrackMagnet(!s.mainTrackMagnet);
+      else if (action === 'toggleLinkage') s.setLinkage(!s.linkage);
       else if (action === 'previewAxis') s.setPreviewAxis(!s.previewAxis);
       else if (action === 'attachToggle') s.setMagnetic(!s.magnetic);
       else if (action === 'handTool') s.setPreviewTool('hand');
