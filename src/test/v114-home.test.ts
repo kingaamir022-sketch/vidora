@@ -18,10 +18,22 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).not.toContain("view === 'home' ? 'min-w-0 flex-1 overflow-y-auto bg-white");
   });
 
-  it('CF-078: full-width teal-gradient "+ Create project" banner, same action as the dashed card', () => {
+  it('CF-078 (v1.0.15, BUG-CF-174/175/176/177): CapCut-sized "+ Create project" banner — 21.4vh tall, one-way gradient, dark badge, big bold text', () => {
     const src = dash();
     expect(src).toContain('+ Create project');
-    expect(src).toContain('linear-gradient(90deg,#00D9D9');
+    // v1.0.15: CapCut's banner is 21.4% of the window height (v13/v14),
+    // not a 60 px strip; one-way light-cyan -> deep-teal gradient
+    // (measured from the full-res v13 crop), NOT the old symmetric
+    // teal -> cyan -> teal. (The first-run splash "New project" button
+    // keeps the old symmetric gradient — different element, out of
+    // scope — so this is asserted on the banner button itself, below.)
+    expect(src).toContain("height: '21.4vh'");
+    expect(src).toContain('linear-gradient(90deg,#69E3E2 0%,#39C9CA 100%)');
+    expect(src).not.toContain("py-4 text-center text-lg font-bold text-[#062A2A]");
+    // Dark-navy badge with a teal "+" and large bold dark-navy text.
+    expect(src).toContain("background: '#0A1C21'");
+    expect(src).toContain("color: '#39CBCD'");
+    expect(src).toContain("color: '#01626D'");
     expect(src).toContain('Create new project');
   });
 

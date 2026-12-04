@@ -21,9 +21,9 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
-  it('version is 1.0.14', () => {
-    expect(pkg.version).toBe('1.0.14');
-    expect(APP_VERSION).toBe('1.0.14');
+  it('version is 1.0.15', () => {
+    expect(pkg.version).toBe('1.0.15');
+    expect(APP_VERSION).toBe('1.0.15');
   });
 
   it('electron-updater is a runtime dependency (the main process requires it)', () => {
@@ -75,11 +75,11 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     expect(src).not.toContain('ipcRenderer:');
   });
 
-  it('HelpCenter has the Updates section and says what is new in v1.0.14', () => {
+  it('HelpCenter has the Updates section and says what is new in v1.0.15', () => {
     const src = read('src/components/HelpCenter.tsx');
     expect(src).toContain('UpdatesPanel');
-    expect(src).toContain('What’s new in v1.0.14');
-    expect(src).toContain('Vidora-Setup-1.0.14.exe');
+    expect(src).toContain('What’s new in v1.0.15');
+    expect(src).toContain('Vidora-Setup-1.0.15.exe');
   });
 
   it('Updates panel shows version, status, progress and the Update Now / Restart buttons', () => {
@@ -108,7 +108,12 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     expect(src).toContain('GH_TOKEN: ${{ github.token }}');
     expect(src).toContain('permissions:');
     expect(src).toContain('contents: write');
-    expect(src).toContain('name: Vidora-Setup-1.0.13');
+    // v1.0.15: the artifact NAME carries a version and is bumped per
+    // release via the website (the local copy is synced after); pin
+    // the SHAPE (a versioned name), not one stale version, so the test
+    // stays green across the website bump. The glob path must stay a
+    // glob so a stale version never breaks the upload again (run #4).
+    expect(src).toMatch(/name: Vidora-Setup-1\.0\.\d+/);
     expect(src).toContain('path: release/Vidora-Setup-*.exe');
   });
 
@@ -118,9 +123,9 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     expect(src).toContain('Vidora-Setup-1.0.13.exe');
   });
 
-  it('audit version expectation is 1.0.14', () => {
+  it('audit version expectation is 1.0.15', () => {
     const src = read('audit/run-audit-phase9.mjs');
-    expect(src).toContain("pkg.version === '1.0.14'");
+    expect(src).toContain("pkg.version === '1.0.15'");
   });
 });
 

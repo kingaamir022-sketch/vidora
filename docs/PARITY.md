@@ -61,7 +61,7 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 |---|---|---|---|---|---|---|---|
 | Branding & theme (P0-BRAND) | ✓ | ✓ | ✓ | — | ✓ | `design/tokens.json`, `public/logo.svg` | MATCH |
 | Editor shell layout (P0-SHELL) | ✓ | ✓ | ✓ | — | ✓ | `docs/UI_LAYOUT.md`, audit screenshots · v1.0.2: widths verified at 1920×1080/100% (left 610 / preview 790 / Details 520) + `min(610px,32vw)` / `min(520px,28vw)` caps for narrow viewports | MATCH |
-| Dashboard lists & new project (A-DASH) | ✓ | ✓ | ✓ | — | ✓ | `Dashboard.tsx` · v1.0.14: Home is ONE scrollable page — dark top (teal "+ Create project" banner, 5 AI tiles, "AI-powered creative suite" carousel) + light below ("My projects" + two-row Showroom + floating prompt bar); first-run splash; Updates notice is a bottom-right popup; More tools page (7 tiles); sidebar scrolls independently; promo rotates 3 cards; app-level "Loading... N%" on navigation | MATCH |
+| Dashboard lists & new project (A-DASH) | ✓ | ✓ | ✓ | — | ✓ | `Dashboard.tsx` · v1.0.14: Home is ONE scrollable page — dark top (teal "+ Create project" banner, 5 AI tiles, "AI-powered creative suite" carousel) + light below ("My projects" + two-row Showroom + floating prompt bar); first-run splash; Updates notice is a bottom-right popup; More tools page (7 tiles); sidebar scrolls independently; promo rotates 3 cards; app-level "Loading... N%" on navigation · v1.0.15: banner rebuilt to CapCut's measured size — 21.4% of the window height, one-way gradient #69E3E2→#39C9CA, dark badge + teal '+', big bold dark text; preview blur background now COVERS the bars (BUG-CF-179) and a black-opening video auto-seeks to its first content frame (BUG-CF-178) | MATCH |
 | Rename / duplicate / delete (A-MANAGE) | ✓ | ✓ | ✓ | — | ✓ | `Dashboard.tsx` | MATCH |
 | Aspect ratios (A-RATIO) | ✓ | ✓ | ✓ | — | ✓ | `TopBar.tsx` · v1.0.4: Ratio menu was clipped by the bottom bar's overflow-hidden group (BUG-CF-029, no option clickable) — now a direct child of the preview section; 1:1 kept square via JS-fitted box (BUG-CF-030); autosave flushes on unload so a ratio survives an immediate reload (BUG-CF-031); every option verified in Playwright | MATCH |
 | Media import (A-IMPORT) | ✓ | ✓ | ✓ | — | ✓ | `MediaBrowser.tsx`, `lib/media.ts` · v1.0.2: CapCut-form Import box (28px teal "+" + "Import" inline + drag-and-drop subtext, whole box opens the file picker — verified) | MATCH |
@@ -196,6 +196,19 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
   matches the destination page's theme (light for the light studio
   pages). Verified by the same verify script plus new v17/trim
   checks at all 5 sizes, 0 page errors.
+- v1.0.15 (2026-12-03): the user's own v19 recording + banner
+  screenshot gave 7 more fixes inside already-MATCH rows, so the
+  score is still MATCH 59/91, ASSUMED 32/91: CF-174 — Home banner
+  21.4% of the window height (was 60 px); CF-175 — dark badge +
+  teal "+" on the banner; CF-176 — banner text big and bold;
+  CF-177 — banner gradient one-way light-cyan → deep-teal;
+  CF-178 — a video whose opening frames are black now auto-seeks
+  to its first content frame when added; CF-179 — the preview blur
+  background now COVERS the bars (blurred video, like CapCut);
+  CF-180 — investigated, not a bug: the strip was not a `clip.crop`
+  (no code path sets crop on a fresh clip; halves video shows both
+  halves). Verified by `audit/capcut-fix/v115/verify.mjs` at all 5
+  sizes, 0 page errors.
 - **ASSUMED: 32 / 91** — same 32 rows as v1.0.1.
 - **DIFF-FIXING: 0 / 91**
 - **INTENTIONAL-DIFF: 0 / 91** — the only deliberate difference left

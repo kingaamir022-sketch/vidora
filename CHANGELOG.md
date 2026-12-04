@@ -2,6 +2,16 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.15] — 2026-12-03 — Home banner is CapCut-sized + dragged video shows full in the preview
+
+Trigger: the user sent her own Vidora recording (v19, 07:01 PST) — a dragged-in video shows only a strip in the preview — plus a screenshot of the Home banner (07:04 PST): "yah bi check kro yaar akhir ap kar kya rhy ho thek sy kam kin nhi kar rhy ho". Two issues, both hers, both fixed and verified side-by-side against CapCut.
+
+**What changed:** (1) Home banner rebuilt to CapCut's measured proportions (BUG-CF-174…177): 21.4% of the window height (~231 px at 1080, was 60 px), one-way light-cyan → deep-teal gradient (`#69E3E2` → `#39C9CA`, measured from the full-res v13 crop), dark-navy badge with a teal "+" (22.8% of the banner height), large bold dark-navy text (cap height ~15% of the banner). All sizes scale with the banner height, so the proportion holds at every window size. (2) Dragged-in video shows FULL on the preview (BUG-CF-178/179): the blur background is now a blurred COVER draw (new shared `fitRect()` in `src/lib/compositor.ts`, used by both the clip renderer and the background), so a square video fills the side bars with blurred video exactly like CapCut instead of pure black; and when a video is added whose opening frames are (near-)black, the playhead now jumps to the first frame that actually shows content (new `findFirstContentTime` in `src/lib/media.ts`, `>50%` of pixels brighter than black — a 21% strip does not count — wired into `addMediaToTimeline` with guards so it never moves the playhead the user has already moved, and never for a genuinely dark video). (3) Ruled out with evidence (BUG-CF-180): the strip was NOT a `clip.crop` the renderer applied but the hit-test ignored — no code path sets crop on a fresh clip, and a red/blue-halves video shows both halves.
+
+**Root-cause proof:** `audit/capcut-fix/v115/investigate-v19.mjs` (ALL PASS, 0 page errors) — a synthetic video with a black opening (strip 0–2 s, full frame 2–6 s) draws the strip at t=0 and the full square at t=3, so the renderer is faithful and the video's opening frames genuinely are sidebar + black (CapCut loading in the recording).
+
+**Verification:** `audit/capcut-fix/v115/verify.mjs` at 5 sizes (1920, 150% = CSS 1280×720, 1366, 1280, 1024), 0 page errors; suite 606/606; `npx tsc --noEmit` clean, `npm run build` passes. HelpCenter "What's new" now says v1.0.15. Windows installer: `Vidora-Setup-1.0.15.exe` (built by the same GitHub Actions workflow, manual trigger) — delivered through in-app Update Now from v1.0.13/v1.0.14.
+
 ## [1.0.14] — 2026-12-03 — Full video-driven CapCut parity round (six new CapCut videos)
 
 Trigger: the user sent six NEW CapCut screen-recording videos (Dec 3, v11–v16, 127 frames) and said: watch them, learn what every button does — and not just buttons, check EVERY feature, EVERYTHING — fix it all, nothing left. This is the definitive round.

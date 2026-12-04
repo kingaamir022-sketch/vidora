@@ -20,7 +20,7 @@ import {
   type TrackKind,
   type VidoraProject,
 } from '../schema/project';
-import { importFile } from '../lib/media';
+import { findFirstContentTime, importFile } from '../lib/media';
 import { addKeyframe, removeKeyframe, updateKeyframe } from '../lib/keyframes';
 import { anyEffectDef, defaultEffectParams } from '../lib/effects';
 import { BUILTIN_LUTS, parseCube } from '../lib/lut';
@@ -729,6 +729,30 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         tracks: tracks.map((t) => (t.id === track!.id ? { ...t, clips: [...t.clips, clip] } : t)),
       });
       set({ selectedClipIds: [clip.id], selectedTrackId: track.id });
+      // v1.0.15 (BUG-CF-178): a video whose opening frames are (near-)
+      // black — e.g. a screen recording that starts while the app is
+      // still loading — leaves the preview black and the user thinks
+      // the video did not load. Find the first frame with real content
+      // and move the playhead there, but ONLY if the user is still
+      // looking at this clip (still selected, playhead still over it
+      // and unmoved since the add). Fire-and-forget: the probe never
+      // blocks the add, and a dark video (no content found) resolves 0
+      // so the playhead stays put.
+      if (clip.type === 'video' && clip.src && duration > 1) {
+        const clipId = clip.id;
+        const playheadAtAdd = get().playhead;
+        void findFirstContentTime(clip.src, duration).then((t) => {
+          if (t <= 0.5) return;
+          const cur = get();
+          if (!cur.project || !cur.selectedClipIds.includes(clipId)) return;
+          const found = findClip(cur.project, clipId)?.clip;
+          if (!found) return;
+          const ph = cur.playhead;
+          if (ph < found.start - 0.01 || ph > found.start + found.duration) return;
+          if (Math.abs(ph - playheadAtAdd) > 0.5) return;
+          cur.setPlayhead(found.start + Math.min(t, found.duration - 0.05));
+        });
+      }
     },
     addTrack: (kind) => {
       const s = get();

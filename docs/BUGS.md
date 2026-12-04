@@ -1566,6 +1566,122 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   the Dashboard view stays video-studio, so it is light too).
   Verified in `verify.mjs` (overlay background read mid-load) at
   all 5 sizes.
+- BUG-CF-174 | CapCut-fix v1.0.15 | Home "+ Create project" banner
+  is a short strip, not CapCut's tall banner | FIXED 2026-12-03 —
+  User screenshot (image-f2705068.png, 2026-12-03 07:04 PST) + her
+  words "yah bi check kro". Measured: Vidora's banner was 60 px at
+  1080 (5.6% of the viewport); CapCut's is 72 px of a 336 px frame
+  = 21.4% of the window height, consistent across v13 frames 001–005
+  AND v14 frames 001–020 (two independent videos agree). Fix:
+  `Dashboard.tsx` banner height is now `21.4vh` (~231 px at 1080,
+  ~154 px at 150% zoom), so the proportion holds at every window
+  size. NOTE — the parent brief said ~15% (~165 px at 1080); the
+  re-measurement says 21.4% (~231 px). The fix follows the measured
+  evidence (two videos, 25+ frames); if a live CapCut check says
+  otherwise, the height is one number (`21.4vh`) to change.
+  Verified in `audit/capcut-fix/v115/verify.mjs` (banner height in
+  px + % of viewport) at all 5 sizes.
+- BUG-CF-175 | CapCut-fix v1.0.15 | Home banner "+" has no dark
+  badge | FIXED 2026-12-03 — CapCut's "+" sits inside a dark-navy
+  rounded-square badge (teal "+" inside); Vidora had a plain "+"
+  character. Measured from the full-res v13 crop
+  (`capcut_banner.png`, 1380×180): badge 41×41 px of a 180 px
+  banner (22.8% of the banner height), colour ~(10,28,33) =
+  `#0A1C21`, corner radius ~25% of the badge, "+" teal (57,203,205)
+  = `#39CBCD`. Fix: the banner now renders the badge span (size
+  `calc(21.4vh * 0.228)`, radius `calc(21.4vh * 0.055)`) with the
+  teal "+" inside. Evidence note: the user's own screenshot crop
+  shows a PLAIN dark "+" with NO badge — but that crop is Vidora's
+  own banner (60 px tall at 150% zoom = the 90 px teal strip in her
+  1444×166 crop), i.e. she sent a picture of the PROBLEM, not of
+  CapCut; the v13 video crop is the CapCut evidence and it has the
+  badge. Verified in `verify.mjs` (badge present, dark, square, teal
+  "+" inside) at all 5 sizes.
+- BUG-CF-176 | CapCut-fix v1.0.15 | Home banner text too small and
+  thin | FIXED 2026-12-03 — Vidora's "Create project" was 18 px
+  cap height, weight 700; CapCut's is bigger and bolder. Measured
+  from the v13 crop: text spans y 92–126 (35 px incl. the "p"
+  descender) of a 180 px banner; cap height ≈ 15% of the banner
+  height, colour (1,98,109) = `#01626D`, weight 800. Fix: text is
+  now `fontSize: calc(21.4vh * 0.21)`, weight 800, colour `#01626D`,
+  gap badge→text `calc(21.4vh * 0.144)` (26 px of 180 px in the
+  crop). Verified in `verify.mjs` (computed font-size/weight/colour)
+  at all 5 sizes.
+- BUG-CF-177 | CapCut-fix v1.0.15 | Home banner gradient is
+  symmetric; CapCut's is one-way | FIXED 2026-12-03 — Vidora used
+  `linear-gradient(90deg,#00D9D9 0%,#67E8F9 50%,#00D9D9 100%)`
+  (light centre, teal edges). Measured from the full-res v13 crop
+  (rows 30 and 150, averaged): left edge (105,227,226) = `#69E3E2`,
+  right edge (57,201,202) = `#39C9CA` — a smooth one-way light-cyan
+  → deep-teal gradient (the 7-frame average over v13+v14 confirms
+  the left→right fall; the user's single screenshot crop shows a
+  symmetric arch, most likely a transient highlight phase — the
+  time-averaged video evidence wins). Fix: the banner is now
+  `linear-gradient(90deg,#69E3E2 0%,#39C9CA 100%)`. (The first-run
+  splash "New project" button keeps the old symmetric gradient —
+  different element, no CapCut evidence for it; out of scope.)
+  Verified in `verify.mjs` (gradient stop colours sampled at the
+  banner's left/right edges) at 1920.
+- BUG-CF-178 | CapCut-fix v1.0.15 | Dragged-in video shows only a
+  strip in the preview (black opening) | FIXED 2026-12-03 — User
+  video v19 (2026-12-03 07:01 PST): 03.mp4 (1080×1080, 2:18, a
+  screen recording of CapCut Home) dragged to the timeline shows
+  only a ~21% vertical strip (the CapCut Home left sidebar) in the
+  preview, the rest pure black, playhead at 00:00:00:00. ROOT CAUSE
+  (proved, not guessed): the video's OPENING frames genuinely are
+  sidebar + black — CapCut was still loading when the recording
+  started — and Vidora faithfully shows frame 0. Proof:
+  `audit/capcut-fix/v115/investigate-v19.mjs` (ALL PASS, 0 page
+  errors) — a synthetic VP9 video with a black opening (strip 0–2 s,
+  full frame 2–6 s) draws the STRIP at t=0 (bbox x 400–644) and the
+  FULL centred square at t=3 (bbox x 400–1528); the renderer is
+  fine. Fix (UX, in `src/lib/media.ts` + `src/store/projectStore.ts`):
+  new `findFirstContentTime(src, duration)` samples candidate times
+  (0.25–8 s) and returns the first frame that is mostly non-black
+  (`frameHasContent`: >50% of pixels brighter than black — a 21%
+  strip does NOT count); `addMediaToTimeline` then moves the
+  playhead to that frame, but ONLY if the clip is still selected,
+  the playhead is still over the clip and unmoved since the add
+  (fire-and-forget, never blocks the add; a genuinely dark video
+  resolves 0 and the playhead stays put). Pure helper
+  `contentFraction` is unit-tested (`src/test/v115-preview.test.ts`).
+  Verified in `verify.mjs`: black-opening video shows full content
+  after the add (playhead ~2 s), a normal video stays at ~0.
+- BUG-CF-179 | CapCut-fix v1.0.15 | Preview side bars are pure
+  black for a square video (blur background does not fill) |
+  FIXED 2026-12-03 — CapCut fills the bars beside a square video
+  with the video itself, blurred and darkened (blurred-cover
+  background). Vidora's bars were pure black (confirmed by the
+  brightness grid in `investigate-v19.mjs`: side columns empty at
+  t=3). Root cause: `renderTimelineFrame` drew the blurred
+  primaryFrame — a CONTAIN frame, mostly transparent — stretched
+  over the canvas, so the blur only softened the edges. Fix
+  (`src/lib/renderFrame.ts` + `src/lib/compositor.ts`): new shared
+  `fitRect()` (one formula for the clip and the background, so they
+  can never disagree; `renderClipFrame` now uses it) and the blur
+  background is now a COVER draw of the base clip's frame — the
+  content rect scaled to cover the whole preview, cropped,
+  `blur(24px) brightness(0.6)` — exactly CapCut's look. The base
+  frame is now rendered once up front and reused by the normal-mode
+  branch (no double render). The background is the raw video (the
+  clip's own position/scale are not applied to it, as in CapCut);
+  colour/gradient/image backgrounds are unchanged, and the no-base-
+  clip case keeps the old stretch-blur. Shared with the offline
+  export (same code path), so exports match the preview. Verified
+  in `verify.mjs`: side-bar cells are no longer black at 1920 and
+  at 150%.
+- BUG-CF-180 | CapCut-fix v1.0.15 | Investigated, NOT a bug: is the
+  strip a `clip.crop` the renderer applies but the hit-test ignores?
+  | RULED OUT 2026-12-03 — The signature fit (teal box square =
+  hit-test using the full 1080×1080, drawn content a narrow strip =
+  renderer applying a crop) but NO code path sets `crop` on a fresh
+  clip: `grep` shows only `PropertiesPanel.tsx` (the manual Crop
+  controls) ever assigns `clip.crop`, and `addMediaToTimeline` (the
+  single funnel for click, AI-clip add and file-drop overlay adds)
+  builds the clip literal with no `crop` field. Empirical proof:
+  `investigate-v19.mjs` test 2 — a red-left/blue-right halves video
+  shows BOTH halves in the preview at t=0 (left [254,0,0], right
+  [0,0,253]). No fix; documented so the hypothesis is not re-opened.
 
 ## Deferred (not bugs — scheduled engine work, honestly labelled in the UI)
 

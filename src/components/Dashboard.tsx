@@ -592,14 +592,39 @@ export default function Dashboard({
                 </div>
               )}
 
-              {/* v1.0.14 (BUG-CF-078): full-width teal-gradient banner. */}
+              {/* v1.0.15 (BUG-CF-174/175/176/177): CapCut Home banner,
+                  measured from the v13/v14 videos (72 px of a 336 px
+                  frame = 21.4% of the window height) and the full-res
+                  v13 crop: one-way light-cyan -> deep-teal gradient,
+                  dark-navy badge with a teal "+" (badge 22.8% of the
+                  banner height), large bold dark-navy text (cap height
+                  ~15% of the banner, gap badge->text ~14%). All sizes
+                  scale with the banner height (vh) so the proportion
+                  holds at every window size — the old banner was a
+                  60 px strip with a plain "+" and 18 px text. */}
               <button
                 type="button"
                 onClick={() => createProject()}
-                className={`w-full rounded-2xl py-4 text-center text-lg font-bold text-[#062A2A] ${FOCUS_RING}`}
-                style={{ background: 'linear-gradient(90deg,#00D9D9 0%,#67E8F9 50%,#00D9D9 100%)' }}
+                className={`flex w-full items-center justify-center rounded-2xl ${FOCUS_RING}`}
+                style={{
+                  background: 'linear-gradient(90deg,#69E3E2 0%,#39C9CA 100%)',
+                  gap: 'calc(21.4vh * 0.144)',
+                  height: '21.4vh',
+                }}
               >
-                + Create project
+                <span
+                  aria-hidden="true"
+                  className="flex items-center justify-center"
+                  style={{
+                    background: '#0A1C21',
+                    borderRadius: 'calc(21.4vh * 0.055)',
+                    height: 'calc(21.4vh * 0.228)',
+                    width: 'calc(21.4vh * 0.228)',
+                  }}
+                >
+                  <span style={{ color: '#39CBCD', fontSize: 'calc(21.4vh * 0.19)', fontWeight: 700, lineHeight: 1 }}>+</span>
+                </span>
+                <span style={{ color: '#01626D', fontSize: 'calc(21.4vh * 0.21)', fontWeight: 800, lineHeight: 1.1 }}>Create project</span>
               </button>
 
               {/* v1.0.14 (BUG-CF-079/080): five AI tiles, v13 order. */}

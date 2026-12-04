@@ -67,6 +67,32 @@ function makeCanvas(width: number, height: number): HTMLCanvasElement {
   return c;
 }
 
+/**
+ * Fit rect of a source (aspect sW:sH) inside an output (outW x outH),
+ * honouring `fit` ('fit' = contain, 'fill' = cover). Centred, so the
+ * rect's top-left is ((outW - w) / 2, (outH - h) / 2). Shared by
+ * renderClipFrame and the blurred-cover background in renderFrame.ts —
+ * one formula, so the background's content rect can never drift from
+ * what the clip itself draws (v1.0.15, BUG-CF-179).
+ */
+export function fitRect(
+  sW: number,
+  sH: number,
+  fit: 'fit' | 'fill',
+  outW: number,
+  outH: number,
+): { x: number; y: number; w: number; h: number } {
+  const sw = Math.max(1, sW);
+  const sh = Math.max(1, sH);
+  let w = outW;
+  let h = (outW * sh) / sw;
+  if (fit === 'fit' ? h > outH : h < outH) {
+    h = outH;
+    w = (outH * sw) / sh;
+  }
+  return { h, w, x: (outW - w) / 2, y: (outH - h) / 2 };
+}
+
 /** Render one clip's source frame (video/image) into a working canvas.
  * maxWidth caps the working width (preview: 960 for speed; export passes
  * the real output width for full-resolution frames — Phase 8). */
@@ -107,12 +133,11 @@ export function renderClipFrame(
   const sy = sourceH * crop.y;
   const sW = Math.max(1, sourceW * crop.width);
   const sH = Math.max(1, sourceH * crop.height);
-  let dw = w;
-  let dh = (w * sH) / sW;
-  if (clip.fit === 'fit' ? dh > h : dh < h) {
-    dh = h;
-    dw = (h * sW) / sH;
-  }
+  // v1.0.15 (BUG-CF-179): shared fitRect — the same formula the blurred
+  // background uses, so the two can never disagree about the content rect.
+  const fr = fitRect(sW, sH, clip.fit, w, h);
+  const dw = fr.w;
+  const dh = fr.h;
   ctx.drawImage(source, sx, sy, sW, sH, -dw / 2, -dh / 2, dw, dh);
   ctx.restore();
   ctx.filter = 'none';

@@ -16,7 +16,7 @@
  *   export hides them (opts.showBadges = false).
  */
 
-import { evaluateClipAt, renderClipFrame, rectsForLayout } from './compositor';
+import { evaluateClipAt, fitRect, renderClipFrame, rectsForLayout } from './compositor';
 import { drawTransition, transitionProgress } from './transitions';
 import { layoutRects } from './masks';
 import { canvasBlendMode } from './color';
@@ -545,6 +545,12 @@ export async function renderTimelineFrame(
   const primaryFrame = await frameFor(primaryClip);
   if (opts.isCurrent && !opts.isCurrent()) return { skippedClips: skipped };
 
+  // Base frame up front (v1.0.15, BUG-CF-179): the blurred background
+  // below needs the base clip's rendered frame. Same frame the normal
+  // branch draws — computed once, reused there.
+  const baseFrame = baseClip ? (baseClip === primaryClip ? primaryFrame : await frameFor(baseClip)) : null;
+  if (opts.isCurrent && !opts.isCurrent()) return { skippedClips: skipped };
+
   // Draw a rendered clip frame with the clip's blend mode applied live
   // (CapCut Blend dropdown: Normal, Overlay, Screen, ...). The frame
   // already carries the clip's opacity from the compositor.
@@ -553,6 +559,20 @@ export async function renderTimelineFrame(
     ctx.globalCompositeOperation = canvasBlendMode(clip.adjustment.blendMode);
     ctx.drawImage(frame, x, y, w, h);
     ctx.restore();
+  };
+
+  // Source pixel size of a video/image clip's media (for the blur
+  // background's cover math). Null when the media is not loaded yet.
+  const baseSourceSize = (clip: Clip): { w: number; h: number } | null => {
+    if (clip.type === 'video') {
+      const el = videoElementFor(pool, clip);
+      return el && el.videoWidth > 0 ? { h: el.videoHeight, w: el.videoWidth } : null;
+    }
+    if (clip.type === 'image' || clip.type === 'sticker') {
+      const img = clip.src ? pool.images.get(clip.src) : undefined;
+      return img && img.naturalWidth > 0 ? { h: img.naturalHeight, w: img.naturalWidth } : null;
+    }
+    return null;
   };
 
   // Background behind the primary frame (from the base media clip).
@@ -574,7 +594,44 @@ export async function renderTimelineFrame(
     ctx.fillRect(0, 0, W, H);
   } else if (bg.type === 'image' && pool.bgImage) {
     ctx.drawImage(pool.bgImage, 0, 0, W, H);
+  } else if (baseFrame && baseClip) {
+    // v1.0.15 (BUG-CF-179): blurred COVER background, exactly like
+    // CapCut — the base clip's frame scaled to COVER the whole preview,
+    // so a square video fills the side bars with blurred video instead
+    // of leaving them pure black. The old code stretched the contain
+    // frame (mostly transparent) over the canvas: the blur only softened
+    // the edges and the bars stayed black. The cover rect uses the
+    // clip's cropped source aspect; the clip's own position/scale are
+    // intentionally NOT applied here (CapCut's background is the raw
+    // video, blurred) — for the default clip (scale 1, centred) the
+    // content rect is exact by construction (shared fitRect).
+    const src = baseSourceSize(baseClip);
+    ctx.save();
+    ctx.filter = 'blur(24px) brightness(0.6)';
+    if (src) {
+      const crop = baseClip.crop ?? { height: 1, width: 1, x: 0, y: 0 };
+      const sW = Math.max(1, src.w * crop.width);
+      const sH = Math.max(1, src.h * crop.height);
+      const r = fitRect(sW, sH, baseClip.fit, baseFrame.width, baseFrame.height);
+      const a = sW / sH;
+      const A = W / H;
+      let dw: number;
+      let dh: number;
+      if (a > A) {
+        dh = H;
+        dw = H * a;
+      } else {
+        dw = W;
+        dh = W / a;
+      }
+      ctx.drawImage(baseFrame, r.x, r.y, r.w, r.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    } else {
+      ctx.drawImage(baseFrame, 0, 0, W, H);
+    }
+    ctx.restore();
   } else if (primaryFrame) {
+    // No base media clip (text/sticker only): keep the old stretch-blur
+    // of the primary frame so the background is never empty.
     ctx.save();
     ctx.filter = 'blur(24px) brightness(0.6)';
     ctx.drawImage(primaryFrame, 0, 0, W, H);
@@ -617,7 +674,8 @@ export async function renderTimelineFrame(
     }
     if (baseClip) {
       const baseLocal = Math.max(0, time - baseClip.start);
-      const baseFrame = baseClip === primaryClip ? primaryFrame : await frameFor(baseClip);
+      // v1.0.15: baseFrame was already rendered up front for the blur
+      // background — reuse it instead of rendering the clip twice.
       if (baseFrame) {
         const tr = baseClip.transitionIn;
         if (tr && baseLocal < tr.duration) {

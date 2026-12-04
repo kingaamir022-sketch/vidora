@@ -58,6 +58,108 @@ function probeVideo(url: string): Promise<{ duration?: number; width?: number; h
   });
 }
 
+/** Fraction of pixels in an RGBA frame that are brighter than a small
+ * threshold — i.e. how much of the frame actually shows something.
+ * Pure (unit-tested): a black frame scores 0, a full test pattern ~1,
+ * and a frame that is only a sidebar on black ~0.21. */
+export function contentFraction(data: Uint8ClampedArray | Uint8Array, pixelCount: number): number {
+  if (pixelCount <= 0) return 0;
+  let lit = 0;
+  for (let i = 0; i < pixelCount; i += 1) {
+    const o = i * 4;
+    if ((data[o] + data[o + 1] + data[o + 2]) / 3 > 10) lit += 1;
+  }
+  return lit / pixelCount;
+}
+
+/** A frame counts as "showing content" when more than half of it is
+ * brighter than black — a narrow strip on a black frame (e.g. a screen
+ * recording that starts while the app is still loading) does not count. */
+export function frameHasContent(data: Uint8ClampedArray | Uint8Array, pixelCount: number): boolean {
+  return contentFraction(data, pixelCount) > 0.5;
+}
+
+const FIRST_CONTENT_CANDIDATES = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8];
+
+/** First time (seconds into the media) whose frame actually shows
+ * content. Samples candidate times and returns the first whose frame
+ * is mostly non-black. Returns 0 when the media shows content from
+ * the start, or when no frame in the search window (first 8 s) has
+ * content — a genuinely dark video must NOT move the playhead.
+ * Used when a video is added to the timeline (v1.0.15, BUG-CF-178) so
+ * a black opening does not leave the user staring at a black preview.
+ * Never throws; any failure resolves 0. */
+export async function findFirstContentTime(src: string, duration: number): Promise<number> {
+  if (!src || !Number.isFinite(duration) || duration <= 1) return 0;
+  const limit = Math.min(duration, 8);
+  const candidates = FIRST_CONTENT_CANDIDATES.filter((t) => t < limit);
+  if (candidates.length === 0) return 0;
+  const video = document.createElement('video');
+  video.muted = true;
+  video.preload = 'auto';
+  video.playsInline = true;
+  const cleanup = () => {
+    try {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    } catch {
+      /* best-effort cleanup */
+    }
+  };
+  try {
+    video.src = src;
+    const loaded = await new Promise<boolean>((resolve) => {
+      const timer = window.setTimeout(() => resolve(false), 5000);
+      video.onloadedmetadata = () => {
+        window.clearTimeout(timer);
+        resolve(true);
+      };
+      video.onerror = () => {
+        window.clearTimeout(timer);
+        resolve(false);
+      };
+    });
+    if (!loaded) return 0;
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 90;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return 0;
+    // Generation counter: a late 'seeked' from an earlier (timed-out)
+    // seek must not resolve a later candidate's wait.
+    let gen = 0;
+    for (const t of candidates) {
+      const myGen = ++gen;
+      video.currentTime = Math.min(t, Math.max(0, (video.duration || t) - 0.05));
+      const seeked = await new Promise<boolean>((resolve) => {
+        const timer = window.setTimeout(() => resolve(false), 2000);
+        video.onseeked = () => {
+          if (myGen !== gen) return;
+          window.clearTimeout(timer);
+          resolve(true);
+        };
+        video.onerror = () => {
+          if (myGen !== gen) return;
+          window.clearTimeout(timer);
+          resolve(false);
+        };
+      });
+      if (!seeked || video.readyState < 2) continue;
+      try {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        if (frameHasContent(img.data, canvas.width * canvas.height)) return t;
+      } catch {
+        /* unreadable frame — try the next candidate */
+      }
+    }
+    return 0;
+  } finally {
+    cleanup();
+  }
+}
+
 function probeImage(url: string): Promise<{ width?: number; height?: number; thumbnail?: string }> {
   return new Promise((resolve) => {
     const img = new Image();
