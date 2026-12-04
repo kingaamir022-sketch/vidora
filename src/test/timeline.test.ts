@@ -176,6 +176,41 @@ describe('frame snapping and select-all (CapCut Web correction round)', () => {
     expect(snapTime(9.98, SAMPLE_PROJECT, false, 0)).toBe(9.98);
   });
 
+  it('v1.0.16: the dragged object’s own edges are excluded from the snap candidates', () => {
+    // The sample clip runs 0–10s; move it to 2–12s so its edges are
+    // not the literal 0 candidate (0 is always a candidate). 2.1s
+    // sits within 0.25s of its own start edge (2) — without exclusion
+    // it would snap back to 2.
+    const p = moveClip(structuredClone(SAMPLE_PROJECT), 'clip-sample-1', 2)!;
+    expect(snapTime(2.1, p, true, 9)).toBe(2);
+    expect(snapTime(2.1, p, true, 9, 'clip-sample-1')).toBeCloseTo(63 / 30);
+    // Its own end edge (12) likewise: 11.9 snaps to 12 unless excluded.
+    expect(snapTime(11.9, p, true, 0)).toBe(12);
+    expect(snapTime(11.9, p, true, 0, 'clip-sample-1')).toBeCloseTo(357 / 30);
+    // Other objects’ edges still snap: a second clip at 10–16s keeps
+    // 10 as a target even when the dragged clip is excluded.
+    const q = twoClipProject();
+    expect(snapTime(10.1, q, true, 0, 'clip-2')).toBe(10);
+  });
+
+  it('v1.0.16: a 12-step +72px drag lands exactly on its target (no stick-slip)', () => {
+    // Regression for the drag that landed at 2.77s instead of 3.00s:
+    // with 6px steps (0.25s = the snap window) every even step landed
+    // within 0.25s of the segment’s own current edge and snapped back
+    // to it. With the dragged segment excluded, each step lands on
+    // its target and the drag ends exactly at 3.00s.
+    const seg = { duration: 2, effect: { id: 'fx-1', intensity: 1, name: 'grayscale', params: {} }, id: 'seg-1', kind: 'effect' as const, start: 0, targetClipId: 'clip-sample-1', trackId: 'track-effect-1' };
+    const p = structuredClone(SAMPLE_PROJECT);
+    p.tracks.unshift({ clips: [], hidden: false, id: 'track-effect-1', kind: 'effect', locked: false, muted: false, name: 'Effects 1', segments: [seg], solo: false, volume: 1 });
+    let pos = 0;
+    for (let i = 1; i <= 12; i++) {
+      pos = snapTime((72 * i) / 12 / 24, p, true, 0, 'seg-1');
+      // The segment moves with the drag, so its edges move too.
+      p.tracks[0].segments[0] = { ...seg, duration: 2, start: pos };
+    }
+    expect(pos).toBe(3);
+  });
+
   it('select-all returns every clip id on every track, in track order', () => {
     const p = twoClipProject();
     p.tracks[1].clips = [{ ...p.tracks[0].clips[0], id: 'clip-audio-1', name: 'Audio clip', start: 0, trackId: 'track-audio-1', type: 'audio' }];
@@ -198,6 +233,7 @@ describe('overlay clip placement (BUG-P3-001)', () => {
         locked: false,
         muted: false,
         name: 'Text 1',
+        segments: [],
         solo: false,
         volume: 1,
       },

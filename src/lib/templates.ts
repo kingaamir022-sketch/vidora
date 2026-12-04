@@ -307,11 +307,11 @@ export function applyTemplate(project: VidoraProject, templateId: string): Vidor
     }
   }
   const tracks = [
-    { clips: videoClips, hidden: false, id: videoTrackId, kind: 'video' as const, locked: false, muted: false, name: 'Video 1', solo: false, volume: 1 },
-    { clips: [], hidden: false, id: newId('track'), kind: 'audio' as const, locked: false, muted: false, name: 'Audio 1', solo: false, volume: 1 },
-    { clips: textClips, hidden: false, id: textTrackId, kind: 'text' as const, locked: false, muted: false, name: 'Text 1', solo: false, volume: 1 },
+    { clips: videoClips, hidden: false, id: videoTrackId, kind: 'video' as const, locked: false, muted: false, name: 'Video 1', segments: [], solo: false, volume: 1 },
+    { clips: [], hidden: false, id: newId('track'), kind: 'audio' as const, locked: false, muted: false, name: 'Audio 1', segments: [], solo: false, volume: 1 },
+    { clips: textClips, hidden: false, id: textTrackId, kind: 'text' as const, locked: false, muted: false, name: 'Text 1', segments: [], solo: false, volume: 1 },
     ...(stickerClips.length > 0
-      ? [{ clips: stickerClips, hidden: false, id: stickerTrackId, kind: 'sticker' as const, locked: false, muted: false, name: 'Stickers 1', solo: false, volume: 1 }]
+      ? [{ clips: stickerClips, hidden: false, id: stickerTrackId, kind: 'sticker' as const, locked: false, muted: false, name: 'Stickers 1', segments: [], solo: false, volume: 1 }]
       : []),
   ];
   const now = new Date().toISOString();

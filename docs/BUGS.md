@@ -1682,6 +1682,63 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   `investigate-v19.mjs` test 2 — a red-left/blue-right halves video
   shows BOTH halves in the preview at t=0 (left [254,0,0], right
   [0,0,253]). No fix; documented so the hypothesis is not re-opened.
+- BUG-CF-181 | CapCut-fix v1.0.16 | Magnet snap chases the dragged
+  object's own edges — every body drag ends ~6 px short | FIXED
+  2026-12-03 — Found by `audit/capcut-fix/v116/verify.mjs`: a +72 px
+  segment drag landed at 2.77 s instead of 3.00 s, a +48 px clip drag
+  at 1.77 s instead of 2.00 s, at all 5 sizes. Root cause, proven by
+  simulating the snap math step by step: `snapTime` listed the
+  dragged object's OWN current edges among its snap candidates, so
+  each drag step landed within the 0.25 s magnet window of the edge
+  the object had just moved to and snapped back to it — the object
+  advanced only on every other step. (A single-move drag with 8
+  steps / 9 px steps passed by luck: 0.375 s per step exceeds the
+  0.25 s window, so the feedback never triggered.) Fix: `snapTime`
+  takes an optional `excludeId` for the dragged clip/segment, and
+  `TimelineShell` passes the drag's id at both move call sites; the
+  object's own edges are no longer candidates, other objects' edges
+  still snap (the magnet gap-close check still passes). Regression
+  tests: a 12-step drag simulation lands exactly at 3.00 s
+  (`src/test/timeline.test.ts`), and the Playwright move checks now
+  pass at all 5 sizes. Pre-existing for clips, exposed by segments
+  (v1.0.16 added segment edges to the candidate list).
+- BUG-CF-182 | CapCut-fix v1.0.16 | Ctrl/Cmd+click multi-select
+  never worked | FIXED 2026-12-03 — Found by the §B regression
+  checks in `audit/capcut-fix/v116/verify.mjs` (2nd clip never
+  joined the selection). Root cause: the clip div's `onClick`
+  passed `e.ctrlKey || e.metaKey` as the additive flag, but
+  `onClipPointerDown` — which fires BEFORE the click — called
+  `selectClip(clipId)` with no flag, replacing the selection with
+  just the clicked clip; the click's additive add then had nothing
+  to add to. Fix: pointerdown passes the additive flag through, the
+  click handler skips re-selecting on Ctrl/Cmd (it would toggle the
+  clip back off), and the store's additive select now toggles (an
+  already-selected clip leaves the selection). Verified by the
+  Playwright multi-select check at all 5 sizes + a store-level test
+  (`src/test/v116-segments.test.ts`). Shift+click range-select does
+  NOT exist (no anchor tracking) — pre-existing gap, not built here.
+- BUG-CF-183 | CapCut-fix v1.0.16 | A locked track does not block
+  clip/segment drags | FIXED 2026-12-03 — Found by the §B
+  regression checks: dragging a clip on a locked Video 1 track
+  moved it from 0.00 s to 2.00 s. Root cause: the drag handlers
+  never checked `track.locked` (the lock button only changed the
+  header icon). Fix: `onClipPointerDown` / `onSegmentPointerDown`
+  now take the track's `locked` flag and return before starting the
+  drag (selection still works — a locked clip can be inspected, just
+  not moved or trimmed). Verified by the Playwright lock check at
+  all 5 sizes.
+- BUG-CF-184 | CapCut-fix v1.0.16 | Ripple delete orphaned effect
+  segments | FIXED 2026-12-03 — Found while writing the §B ripple
+  regression tests: `rippleDeleteClip` filtered `track.segments`
+  only on the clip's OWN track, but effect segments live on the
+  track ABOVE the clip — so ripple-deleting a clip left its segments
+  behind as orphans (target clip gone, segment unselectable in any
+  meaningful way). Fix: the segment filter now runs on EVERY track,
+  like `deleteClip`. Regression test in
+  `src/test/v116-segments.test.ts` (ripple-delete closes the gap AND
+  removes the segments). Note: ripple delete still has no UI toggle
+  (the store flag exists; the lib function works) — pre-existing gap,
+  not built here.
 
 ## Deferred (not bugs — scheduled engine work, honestly labelled in the UI)
 

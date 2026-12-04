@@ -1,4 +1,4 @@
-import { newId, type Clip, type VidoraProject } from '../schema/project';
+import { newId, type Clip, type Effect, type EffectSegment, type VidoraProject } from '../schema/project';
 
 /** Pure timeline operations (Phase 1, SPEC B + C). All are non-destructive:
  * they return a new project document; source media is never modified. */
@@ -46,13 +46,29 @@ export function snapToFrame(t: number, fps: number): number {
  * quantizes to the nearest frame. With Attach off, the time passes
  * through unchanged.
  */
-export function snapTime(t: number, project: VidoraProject, magnetic: boolean, playhead: number): number {
+/**
+ * Frame + magnet snapping. Candidates are every clip/segment edge,
+ * the playhead, markers and 0. `excludeId` is the id of the object
+ * being dragged right now: its OWN edges must not be candidates.
+ * Without the exclusion the magnet chases the moving object — each
+ * drag step lands within 0.25 s of the object's own current edge and
+ * snaps back to it, so the object sticks and ends up ~6 px short of
+ * the cursor (v1.0.16: a +72 px segment drag landed at 2.77 s instead
+ * of 3.00 s; a +48 px clip drag at 1.77 s instead of 2.00 s).
+ */
+export function snapTime(t: number, project: VidoraProject, magnetic: boolean, playhead: number, excludeId?: string): number {
   if (!magnetic) return Math.max(0, t);
   const fps = project.fps ?? 30;
   const candidates: number[] = [0, playhead, ...project.markers.map((m) => m.time)];
   for (const track of project.tracks) {
     for (const clip of track.clips) {
+      if (clip.id === excludeId) continue;
       candidates.push(clip.start, clip.start + clip.duration);
+    }
+    // v1.0.16: segment edges are snap targets too (same 0.25 s window).
+    for (const seg of track.segments ?? []) {
+      if (seg.id === excludeId) continue;
+      candidates.push(seg.start, seg.start + seg.duration);
     }
   }
   let best = t;
@@ -228,7 +244,210 @@ export function trimClip(project: VidoraProject, clipId: string, edge: 'start' |
 export function deleteClip(project: VidoraProject, clipId: string): VidoraProject {
   return {
     ...project,
-    tracks: project.tracks.map((t) => ({ ...t, clips: t.clips.filter((c) => c.id !== clipId) })),
+    tracks: project.tracks.map((t) => ({
+      ...t,
+      clips: t.clips.filter((c) => c.id !== clipId),
+      // v1.0.16: deleting a clip deletes its segments with it (orphan
+      // segments would render nothing and could never be selected).
+      segments: (t.segments ?? []).filter((s) => s.targetClipId !== clipId),
+    })),
+  };
+}
+
+/** ------------------------------------------------------------------
+ * v1.0.16 (GAP-02/03/06) — effect / filter-tool SEGMENTS.
+ * A segment lives on an 'effect' track above its target clip and
+ * applies its effect ONLY within [start, start + duration).
+ * ------------------------------------------------------------------ */
+
+/** Default length of a newly created segment (seconds). ASSUMED — no
+ * CapCut source observed the default length; one constant so a live
+ * check can overrule it with a single edit (see E-FX-SEGMENT.md). */
+export const SEGMENT_DEFAULT_DURATION = 2;
+/** Shortest a segment may be trimmed to (same floor as clips). */
+export const SEGMENT_MIN_DURATION = 0.1;
+
+/** Find a segment by id. */
+export function findSegment(
+  project: VidoraProject,
+  segmentId: string,
+): { segment: EffectSegment; trackIndex: number } | null {
+  for (let ti = 0; ti < project.tracks.length; ti += 1) {
+    const seg = (project.tracks[ti].segments ?? []).find((s) => s.id === segmentId);
+    if (seg) return { segment: seg, trackIndex: ti };
+  }
+  return null;
+}
+
+/** Every segment targeting one clip, in track order. */
+export function segmentsForClip(project: VidoraProject, clipId: string): EffectSegment[] {
+  const out: EffectSegment[] = [];
+  for (const track of project.tracks) {
+    for (const seg of track.segments ?? []) if (seg.targetClipId === clipId) out.push(seg);
+  }
+  return out;
+}
+
+/**
+ * The segment effects active on a clip at an ABSOLUTE timeline time:
+ * the segment's span must cover `time` AND the clip itself must cover
+ * `time` (the caller only renders visible clips, so the second half is
+ * implied — but the check makes the helper safe to call standalone).
+ * Whole-clip `clip.effects` are NOT included here: the renderer adds
+ * them separately, so old projects keep rendering exactly as before.
+ */
+export function activeSegmentEffects(project: VidoraProject, clip: Clip, time: number): Effect[] {
+  if (time < clip.start || time >= clip.start + clip.duration) return [];
+  const out: Effect[] = [];
+  for (const track of project.tracks) {
+    if (track.hidden) continue;
+    for (const seg of track.segments ?? []) {
+      if (seg.targetClipId !== clip.id) continue;
+      if (time >= seg.start && time < seg.start + seg.duration) out.push(seg.effect);
+    }
+  }
+  return out;
+}
+
+function segmentsOverlap(aStart: number, aEnd: number, bStart: number, bEnd: number): boolean {
+  return aStart < bEnd && bStart < aEnd;
+}
+
+/**
+ * Create a segment for `effect` on `targetClipId`, starting at `start`
+ * (already clamped into the clip's span by the caller) for `duration`
+ * seconds. Placement: the nearest unlocked 'effect' track ABOVE the
+ * target clip's track whose span is free, else a new "Effects N"
+ * track inserted directly above the target clip's track. Returns null
+ * when the target clip does not exist or the same effect already has
+ * an overlapping segment on that clip.
+ */
+export function addEffectSegment(
+  project: VidoraProject,
+  opts: { duration: number; effect: Effect; kind: 'effect' | 'tool'; start: number; targetClipId: string },
+): { project: VidoraProject; segment: EffectSegment } | null {
+  const found = findClip(project, opts.targetClipId);
+  if (!found) return null;
+  const { clip } = found;
+  const start = Math.max(clip.start, Math.min(opts.start, clip.start + clip.duration - SEGMENT_MIN_DURATION));
+  const duration = Math.max(
+    SEGMENT_MIN_DURATION,
+    Math.min(opts.duration, clip.start + clip.duration - start),
+  );
+  const end = start + duration;
+  for (const seg of segmentsForClip(project, clip.id)) {
+    if (seg.effect.name === opts.effect.name && segmentsOverlap(start, end, seg.start, seg.start + seg.duration)) {
+      return null;
+    }
+  }
+  const targetTrackIndex = found.trackIndex;
+  let trackIndex = -1;
+  for (let ti = targetTrackIndex - 1; ti >= 0; ti -= 1) {
+    const t = project.tracks[ti];
+    if (t.kind !== 'effect' || t.locked) continue;
+    const clash = (t.segments ?? []).some((s) => segmentsOverlap(start, end, s.start, s.start + s.duration));
+    if (!clash) {
+      trackIndex = ti;
+      break;
+    }
+  }
+  let tracks = project.tracks;
+  if (trackIndex < 0) {
+    const n = tracks.filter((t) => t.kind === 'effect').length + 1;
+    const track = {
+      clips: [],
+      hidden: false,
+      id: newId('track'),
+      kind: 'effect' as const,
+      locked: false,
+      muted: false,
+      name: `Effects ${n}`,
+      segments: [],
+      solo: false,
+      volume: 1,
+    };
+    tracks = [...tracks.slice(0, targetTrackIndex), track, ...tracks.slice(targetTrackIndex)];
+    trackIndex = targetTrackIndex;
+  }
+  const trackId = tracks[trackIndex].id;
+  const segment: EffectSegment = {
+    duration,
+    effect: opts.effect,
+    id: newId('seg'),
+    kind: opts.kind,
+    start,
+    targetClipId: clip.id,
+    trackId,
+  };
+  return {
+    project: {
+      ...project,
+      tracks: tracks.map((t, ti) => (ti === trackIndex ? { ...t, segments: [...(t.segments ?? []), segment] } : t)),
+    },
+    segment,
+  };
+}
+
+/** Move a segment along its track (clamped to ≥ 0). No overlap guard:
+ * segments of different effects may share a span; same-effect overlaps
+ * are only refused at creation time. */
+export function moveSegment(project: VidoraProject, segmentId: string, newStart: number): VidoraProject | null {
+  const found = findSegment(project, segmentId);
+  if (!found) return null;
+  const start = Math.max(0, newStart);
+  return updateSegment(project, segmentId, { start });
+}
+
+/**
+ * Trim a segment edge. Each edge moves INDEPENDENTLY (same rule as
+ * clips): the start edge moves only the start (never below 0, never
+ * past end − 0.1 s), the end edge moves only the end (never below
+ * start + 0.1 s). The span is NOT clamped to the target clip here —
+ * a segment past the clip's end simply stops applying there.
+ */
+export function trimSegment(
+  project: VidoraProject,
+  segmentId: string,
+  edge: 'start' | 'end',
+  delta: number,
+): VidoraProject | null {
+  const found = findSegment(project, segmentId);
+  if (!found) return null;
+  const { segment: seg } = found;
+  if (edge === 'start') {
+    const newStart = Math.max(0, seg.start + delta);
+    const newDuration = seg.duration - (newStart - seg.start);
+    if (newDuration < SEGMENT_MIN_DURATION) return null;
+    return updateSegment(project, segmentId, { duration: newDuration, start: newStart });
+  }
+  const newDuration = seg.duration + delta;
+  if (newDuration < SEGMENT_MIN_DURATION) return null;
+  return updateSegment(project, segmentId, { duration: newDuration });
+}
+
+/** Patch a segment's fields (start / duration / effect). */
+export function updateSegment(
+  project: VidoraProject,
+  segmentId: string,
+  patch: Partial<Pick<EffectSegment, 'duration' | 'effect' | 'start'>>,
+): VidoraProject | null {
+  const found = findSegment(project, segmentId);
+  if (!found) return null;
+  return {
+    ...project,
+    tracks: project.tracks.map((t, ti) =>
+      ti === found.trackIndex
+        ? { ...t, segments: (t.segments ?? []).map((s) => (s.id === segmentId ? { ...s, ...patch } : s)) }
+        : t,
+    ),
+  };
+}
+
+/** Delete a segment. */
+export function deleteSegment(project: VidoraProject, segmentId: string): VidoraProject {
+  return {
+    ...project,
+    tracks: project.tracks.map((t) => ({ ...t, segments: (t.segments ?? []).filter((s) => s.id !== segmentId) })),
   };
 }
 
@@ -240,12 +459,18 @@ export function rippleDeleteClip(project: VidoraProject, clipId: string): Vidora
   return {
     ...project,
     tracks: project.tracks.map((track, ti) => {
-      if (ti !== trackIndex) return track;
+      // v1.0.16: the deleted clip's segments go with it. Segments live
+      // on the effect track ABOVE the clip, not on the clip's own
+      // track, so the filter runs on EVERY track (like deleteClip) —
+      // filtering only the clip's track would orphan them.
+      const segments = (track.segments ?? []).filter((s) => s.targetClipId !== clipId);
+      if (ti !== trackIndex) return { ...track, segments };
       return {
         ...track,
         clips: track.clips
           .filter((c) => c.id !== clipId)
           .map((c) => (c.start > clip.start ? { ...c, start: Math.max(clip.start, c.start - clip.duration) } : c)),
+        segments,
       };
     }),
   };
@@ -356,6 +581,7 @@ export function addClipToTextTrack(project: VidoraProject, clip: Clip): VidoraPr
       kind: 'text',
       locked: false,
       muted: false,
+      segments: [],
       name: `Text ${tracks.filter((t) => t.kind === 'text').length + 1}`,
       solo: false,
       volume: 1,
@@ -387,6 +613,7 @@ export function addClipToStickerTrack(project: VidoraProject, clip: Clip): Vidor
       kind: 'sticker',
       locked: false,
       muted: false,
+      segments: [],
       name: `Stickers ${tracks.filter((t) => t.kind === 'sticker').length + 1}`,
       solo: false,
       volume: 1,
@@ -417,6 +644,7 @@ export function addClipToAudioTrack(project: VidoraProject, clip: Clip): VidoraP
       kind: 'audio',
       locked: false,
       muted: false,
+      segments: [],
       name: `Audio ${tracks.filter((t) => t.kind === 'audio').length + 1}`,
       solo: false,
       volume: 1,
@@ -449,6 +677,7 @@ export function addClipToVideoTrack(project: VidoraProject, clip: Clip): VidoraP
       kind: 'video',
       locked: false,
       muted: false,
+      segments: [],
       name: `Video ${tracks.filter((t) => t.kind === 'video').length + 1}`,
       solo: false,
       volume: 1,

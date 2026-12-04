@@ -67,7 +67,7 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | Media import (A-IMPORT) | ✓ | ✓ | ✓ | — | ✓ | `MediaBrowser.tsx`, `lib/media.ts` · v1.0.2: CapCut-form Import box (28px teal "+" + "Import" inline + drag-and-drop subtext, whole box opens the file picker — verified) | MATCH |
 | Folders & search (A-FOLDERS) | ✓ | ✓ | ✓ | — | ✓ | `MediaBrowser.tsx` | MATCH |
 | Built-in assets browser (A-ASSETS) | ✓ | ✓ | ✓ | — | ✓ | `MediaBrowser.tsx` (Backgrounds section, live counts, total 714) · Phase 5: real browser, no longer a placeholder | MATCH |
-| Tracks (B-TRACKS) | ✓ | ✓ | ✓ | — | ✓ | `TimelineShell.tsx` | MATCH |
+| Tracks (B-TRACKS) | ✓ | ✓ | ✓ | — | ✓ | `TimelineShell.tsx` · v1.0.16: magnet snap no longer chases the dragged object's own edges (CF-181 — a +72 px drag ended 6 px short); Ctrl/Cmd+click multi-select fixed (CF-182 — pointerdown used to clobber the selection); locked tracks refuse drags (CF-183) | MATCH |
 | Split (B-SPLIT) | ✓ | ✓ | ✓ | ✓ | ✓ | `lib/timeline.ts` (splitClipAt) | MATCH |
 | Trim & move (B-TRIM) | ✓ | ✓ | ✓ | — | ✓ | `TimelineShell.tsx` (frame snap, Attach toggle) · live check §1 | MATCH |
 | Delete / duplicate / copy / paste (B-EDIT) | ✓ | ✓ | ✓ | ✓ | ✓ | `TimelineShell.tsx`, context menu | MATCH |
@@ -81,8 +81,8 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | Easing & graph (D-EASING) | ✓ | ✓ | ✓ | — | ✓ | `KeyframesPanel.tsx` (bezier solver) | MATCH |
 | In/out animations (D-ANIM) | ✓ | ✓ | ✓ | — | ✓ | `KeyframesPanel.tsx` (11 kinds) | MATCH |
 | Transitions (E-TRANS) | ✓ | ✓ | ✓ | — | ✓ | `TransitionsPanel.tsx` (32 types, search + categories) · v1.0.2: search on top, tile grid always visible, tiles are real mid-transition stills with working PNG download, drag-and-drop onto clip boundaries + "+" apply · v1.0.3: "Pals" removed (not a CapCut category — Web check §4 + desktop #25); tiles now square ~70×70 · v1.0.4: tiles back to desktop size — 2 columns of ~130×130 photo thumbs (PIL-measured from #25: x 212–340 / 365–494, gap ~24px), middle-truncated names · v1.0.14: "B.Duck" added, every type shows its display name (no raw hyphenated id), `canApplyTransitionAt` enforces 2 consecutive clips on the same track, "None" tile removed | MATCH |
-| Effects (E-FX) | ✓ | ✓ | ✓ | — | ✓ | `EffectsPanel.tsx` (14 CSS/pixel effects + 62 GLSL effects, search + categories + auto thumbnails) · v1.0.2: applied-effects card above the grid (was below the fold), drag-and-drop + "+" apply, redirect to the video clip under the playhead when a sticker/text clip is selected, grid browsable with no clip · v1.0.14: categories in CapCut order ("Magic cutout", no "Sale"), Body effects = Trending/Pro/Clone/Glowing lines/Stroke with photo-based `BodyEffectThumb` (person content per poster NOT verified — CF-109), Trending/NEW/Hits slices kept and pinned by tests | MATCH |
-| LUT import & looks (E-LUT) | ✓ | ✓ | ✓ | — | ✓ | `lib/lut.ts` (trilinear, 32 looks) · Filters tab real in Phase 5 · v1.0.2: filter tiles show a sample photo with the LUT actually applied + working `.cube` download · v1.0.3: Tools group (Enhance, 4K, HD Upscale, Quality Restoration, Night-view Color, HD Cam 2, HD Pet) now applies directly on click with Intensity only, per Web check §3; tiles now square ~70×70 · v1.0.4: tiles back to desktop size — 2 columns of ~130×130 photo thumbs (PIL-measured from #27), middle-truncated names; classic effect tiles now render real photos too (v1.0.4 item 4) · v1.0.14: "Christmas" (Pro) added, "Mono" removed, "Life" expands to 11 subs (Finish, not Fresh), 39 LUTs in CapCut categories, `FEATURED_LUT_IDS` curated 8-id set, per-tile sample photos, Filters "Tools" group removed (defs stay for Video → Enhance) | MATCH |
+| Effects (E-FX) | ✓ | ✓ | ✓ | — | ✓ | `EffectsPanel.tsx` (14 CSS/pixel effects + 62 GLSL effects, search + categories + auto thumbnails) · v1.0.2: applied-effects card above the grid (was below the fold), drag-and-drop + "+" apply, redirect to the video clip under the playhead when a sticker/text clip is selected, grid browsable with no clip · v1.0.14: categories in CapCut order ("Magic cutout", no "Sale"), Body effects = Trending/Pro/Clone/Glowing lines/Stroke with photo-based `BodyEffectThumb` (person content per poster NOT verified — CF-109), Trending/NEW/Hits slices kept and pinned by tests · v1.0.16: SEGMENT model (GAP-02) — drag / "+" creates a segment on an "Effects N" track above the clip at the playhead (2 s default, ASSUMED), selectable (teal outline), movable, resizable from both edges, Backspace deletes, effect applies only within the span in preview AND export (real exported MP4 frames probed); plain tile click no longer applies — it only selects/highlights the tile (§C.2) | MATCH |
+| LUT import & looks (E-LUT) | ✓ | ✓ | ✓ | — | ✓ | `lib/lut.ts` (trilinear, 32 looks) · Filters tab real in Phase 5 · v1.0.2: filter tiles show a sample photo with the LUT actually applied + working `.cube` download · v1.0.3: Tools group (Enhance, 4K, HD Upscale, Quality Restoration, Night-view Color, HD Cam 2, HD Pet) now applies directly on click with Intensity only, per Web check §3; tiles now square ~70×70 · v1.0.4: tiles back to desktop size — 2 columns of ~130×130 photo thumbs (PIL-measured from #27), middle-truncated names; classic effect tiles now render real photos too (v1.0.4 item 4) · v1.0.14: "Christmas" (Pro) added, "Mono" removed, "Life" expands to 11 subs (Finish, not Fresh), 39 LUTs in CapCut categories, `FEATURED_LUT_IDS` curated 8-id set, per-tile sample photos, Filters "Tools" group removed (defs stay for Video → Enhance) · v1.0.16: Tools group RESTORED as click-to-segment (GAP-03) — a Tools click creates a marker segment above the clip at the playhead, Basic panel shows Intensity only; the v1.0.14 removal is superseded | MATCH |
 | Colour sliders (F-ADJUST) | ✓ | ✓ | ✓ | — | ✓ | `ColorPanel.tsx` (10 sliders) · v1.0.14: exact CapCut order (Temp, Hue, Saturation, Lightness, Brightness, Sharpen, Clarity, Particles, Fade, Vignette) with value boxes/steppers/reset/keyframe diamonds per row, Color match / Color correction (Pro) / LUT sections, "Save as preset"; the new fields are actually applied in the preview (`lib/color.ts`, compositor passes frame width for vignette) | MATCH |
 | RGB curves (F-CURVES) | ✓ | ✓ | ✓ | — | ✓ | `ColorPanel.tsx` (draggable points + presets) · live check §7 | MATCH |
 | HSL / blend (F-BLEND) | ✓ | ✓ | ✓ | — | ✓ | `ColorPanel.tsx` + `PreviewArea.tsx` (live blend) · live check §8 · v1.0.14: HSL has the "Basic" checkbox, eyedropper + 8 colour circles (red default) with per-colour HSL (`hslPerColor`, applied in pixels with a 60° falloff); Color wheel tab UI (Lift/Gamma/Gain, SVG drag point, B slider, readout, reset) | MATCH |
@@ -209,13 +209,24 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
   (no code path sets crop on a fresh clip; halves video shows both
   halves). Verified by `audit/capcut-fix/v115/verify.mjs` at all 5
   sizes, 0 page errors.
+- v1.0.16 (2026-12-03): Phase 1 of the master build — the segment
+  model (GAP-02/03) — gave 4 more fixes inside already-MATCH rows,
+  so the score is still MATCH 59/91, ASSUMED 32/91: CF-181 — the
+  magnet snap chased the dragged object's own edges (a +72 px drag
+  ended 6 px short); CF-182 — Ctrl/Cmd+click multi-select never
+  worked (pointerdown clobbered the selection); CF-183 — a locked
+  track did not block drags; CF-184 — ripple delete orphaned effect
+  segments on the track above. Verified by
+  `audit/capcut-fix/v116/verify.mjs` — 336/336 checks at all 5
+  sizes, 0 page errors — including 4 real exported MP4s whose frames
+  were probed (grey inside the segment half, colour outside).
 - **ASSUMED: 32 / 91** — same 32 rows as v1.0.1.
 - **DIFF-FIXING: 0 / 91**
 - **INTENTIONAL-DIFF: 0 / 91** — the only deliberate difference left
   is the app name and logo (Vidora, not CapCut), which is not a matrix
   row; see `docs/INTENTIONAL_DIFFS.md`.
 - **Gate result: PASS** — every row is MATCH or ASSUMED, `npm run
-  build` is green, `npm test` is 595/595, and the Playwright
+  build` is green, `npm test` is 638/638, and the Playwright
   self-audits pass: Phase 4 26/26, Phase 5 39/39, Phase 6 15/15,
   Phase 7 60/60, Phase 8 56/56, Phase 9 42/42 — 0 open bugs.
 

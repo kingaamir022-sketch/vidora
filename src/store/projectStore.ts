@@ -22,7 +22,7 @@ import {
 } from '../schema/project';
 import { findFirstContentTime, importFile } from '../lib/media';
 import { addKeyframe, removeKeyframe, updateKeyframe } from '../lib/keyframes';
-import { anyEffectDef, defaultEffectParams } from '../lib/effects';
+import { anyEffectDef, defaultEffectParams, toolEffectDef } from '../lib/effects';
 import { BUILTIN_LUTS, parseCube } from '../lib/lut';
 import { lutExtension, parse3dl } from '../lib/lutImport';
 import { DEFAULT_SHORTCUTS, loadShortcuts, saveShortcuts, type ShortcutAction } from '../lib/shortcuts';
@@ -33,20 +33,28 @@ import {
   addClipToStickerTrack,
   addClipToTextTrack,
   addClipToVideoTrack,
+  addEffectSegment as addEffectSegmentOp,
   clipSourceLength,
   deleteClip,
+  deleteSegment as deleteSegmentOp,
   detachAudio,
   duplicateClip,
   durationAtSpeed,
   findClip,
+  findSegment,
   moveClip,
+  moveSegment as moveSegmentOp,
   projectDuration,
   rippleDeleteClip,
+  SEGMENT_DEFAULT_DURATION,
+  SEGMENT_MIN_DURATION,
   speedForDuration,
   splitClipAt,
   splitClipAtTimes,
   trimClip,
+  trimSegment as trimSegmentOp,
   updateClip,
+  updateSegment as updateSegmentOp,
 } from '../lib/timeline';
 import { defaultTextStyle, type TextStyle } from '../schema/project';
 import { TEXT_STYLE_PRESETS } from '../lib/text';
@@ -240,6 +248,10 @@ interface ProjectState {
   ripple: boolean;
   selectedClipIds: string[];
   selectedTrackId: string | null;
+  /** v1.0.16 (GAP-02/03): the selected effect/filter segment, if any.
+   * Segment selection is exclusive with clip selection: selecting a
+   * segment clears selectedClipIds and vice versa. */
+  selectedSegmentId: string | null;
   shortcuts: Record<ShortcutAction, string>;
   shortcutsOpen: boolean;
   theme: 'dark' | 'light';
@@ -322,6 +334,21 @@ interface ProjectState {
   addEffect: (name: string, clipId?: string) => { status: 'applied' | 'already' | 'blocked' | 'no-clip' | 'redirected'; targetName?: string };
   removeEffect: (id: string) => void;
   updateEffect: (id: string, patch: Partial<{ intensity: number; params: Record<string, number | string | boolean> }>) => void;
+  /** v1.0.16 (GAP-02/03): effect / filter-tool SEGMENTS — the CapCut
+   * model. Drag / "+" / Tools click creates a segment on an "Effects N"
+   * track above the target clip at the playhead (2 s default, clamped
+   * to the clip's end). Same target-resolution rules as addEffect
+   * (explicit clip, selected clip, redirect to the video under the
+   * playhead, 'blocked' when nothing can show it). 'already' = the
+   * same effect already has an overlapping segment on that clip. */
+  addEffectSegment: (name: string, clipId?: string) => { segmentId?: string; status: 'applied' | 'already' | 'blocked' | 'no-clip' | 'redirected'; targetName?: string };
+  removeEffectSegment: (id: string) => void;
+  updateEffectSegment: (id: string, patch: Partial<{ intensity: number; params: Record<string, number | string | boolean> }>) => void;
+  /** Transient drag updates — no undo entry per pointer-move (the drag
+   * snapshots once at its start, exactly like moveSelected). */
+  moveEffectSegment: (id: string, newStart: number) => void;
+  trimEffectSegment: (id: string, edge: 'start' | 'end', delta: number) => void;
+  selectSegment: (segmentId: string | null) => void;
   setTransition: (transition: ClipTransition | null, clipId?: string) => void;
   setLut: (lut: Lut | null) => void;
   setBuiltinLut: (name: string, clipId?: string) => { status: 'applied' | 'blocked' | 'no-clip' | 'redirected'; targetName?: string };
@@ -521,6 +548,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     redoStack: [],
     ripple: false,
     selectedClipIds: [],
+    selectedSegmentId: null,
     selectedTrackId: null,
     shortcuts: loadShortcuts(),
     shortcutsOpen: false,
@@ -549,14 +577,14 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         media: [],
         name: name?.trim() || 'Untitled Project',
         tracks: [
-          { clips: [], hidden: false, id: newId('track'), kind: 'video', locked: false, muted: false, name: 'Video 1', solo: false, volume: 1 },
-          { clips: [], hidden: false, id: newId('track'), kind: 'audio', locked: false, muted: false, name: 'Audio 1', solo: false, volume: 1 },
+          { clips: [], hidden: false, id: newId('track'), kind: 'video', locked: false, muted: false, name: 'Video 1', segments: [], solo: false, volume: 1 },
+          { clips: [], hidden: false, id: newId('track'), kind: 'audio', locked: false, muted: false, name: 'Audio 1', segments: [], solo: false, volume: 1 },
         ],
         updatedAt: now,
       };
       const projects = [project, ...get().projects];
       writeProjects(projects);
-      set({ aspectRatio: '16:9', playhead: 0, project, projects, redoStack: [], selectedClipIds: [], undoStack: [], view: 'editor' });
+      set({ aspectRatio: '16:9', playhead: 0, project, projects, redoStack: [], selectedClipIds: [], selectedSegmentId: null, undoStack: [], view: 'editor' });
     },
     deleteProject: (id) => {
       const projects = get().projects.filter((p) => p.id !== id);
@@ -586,7 +614,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         playhead: 0,
         project: migrated,
         redoStack: [],
-        selectedClipIds: [],
+        selectedClipIds: [], selectedSegmentId: null,
         undoStack: [],
         view: 'editor',
       });
@@ -652,7 +680,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       let tracks = s.project.tracks;
       let track = tracks.find((t) => t.kind === kind && !t.locked);
       if (!track) {
-        track = { clips: [], hidden: false, id: newId('track'), kind, locked: false, muted: false, name: `${kind === 'audio' ? 'Audio' : 'Video'} ${tracks.filter((t) => t.kind === kind).length + 1}`, solo: false, volume: 1 };
+        track = { clips: [], hidden: false, id: newId('track'), kind, locked: false, muted: false, name: `${kind === 'audio' ? 'Audio' : 'Video'} ${tracks.filter((t) => t.kind === kind).length + 1}`, segments: [], solo: false, volume: 1 };
         tracks = [...tracks, track];
       }
       const duration = media.kind === 'image' || media.kind === 'gif' ? 5 : media.duration && media.duration > 0 ? media.duration : 5;
@@ -758,7 +786,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const s = get();
       if (!s.project) return;
       const count = s.project.tracks.filter((t) => t.kind === kind).length + 1;
-      const track = { clips: [], hidden: false, id: newId('track'), kind, locked: false, muted: false, name: `${kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : kind === 'sticker' ? 'Stickers' : 'Text'} ${count}`, solo: false, volume: 1 };
+      const track = { clips: [], hidden: false, id: newId('track'), kind, locked: false, muted: false, name: `${kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : kind === 'sticker' ? 'Stickers' : 'Text'} ${count}`, segments: [], solo: false, volume: 1 };
       applyProject({ ...s.project, tracks: [...s.project.tracks, track] });
     },
     copySelected: () => {
@@ -770,10 +798,19 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     deleteSelected: () => {
       const s = get();
       if (!s.project) return;
+      // v1.0.16: a selected segment deletes with Backspace/Delete —
+      // the clip underneath is untouched (CapCut: Backspace deletes
+      // the segment, not the clip).
+      if (s.selectedSegmentId) {
+        const id = s.selectedSegmentId;
+        commit((p) => deleteSegmentOp(p, id));
+        set({ selectedSegmentId: null });
+        return;
+      }
       let next = s.project;
       for (const id of s.selectedClipIds) next = deleteClip(next, id);
       applyProject(next);
-      set({ selectedClipIds: [] });
+      set({ selectedClipIds: [], selectedSegmentId: null });
     },
     duplicateSelected: () => {
       const s = get();
@@ -828,14 +865,29 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (clip) commit((p) => updateClip(p, id, { reversed: !clip.reversed }));
     },
     selectClip: (clipId, additive) => {
-      if (!clipId) return set({ selectedClipIds: [] });
+      if (!clipId) return set({ selectedClipIds: [], selectedSegmentId: null });
       const s = get();
-      set({ selectedClipIds: additive ? [...new Set([...s.selectedClipIds, clipId])] : [clipId] });
+      if (additive) {
+        // v1.0.16 §B: Ctrl/Cmd+click toggles — an already-selected
+        // clip leaves the selection, an unselected one joins it.
+        const has = s.selectedClipIds.includes(clipId);
+        set({
+          selectedClipIds: has ? s.selectedClipIds.filter((id) => id !== clipId) : [...s.selectedClipIds, clipId],
+          selectedSegmentId: null,
+        });
+        return;
+      }
+      // v1.0.16: clip and segment selection are exclusive.
+      set({ selectedClipIds: [clipId], selectedSegmentId: null });
+    },
+    selectSegment: (segmentId) => {
+      // v1.0.16: selecting a segment clears the clip selection.
+      set({ selectedClipIds: [], selectedSegmentId: segmentId });
     },
     selectAllClips: () => {
       const s = get();
       if (!s.project) return;
-      set({ selectedClipIds: allClipIds(s.project) });
+      set({ selectedClipIds: allClipIds(s.project), selectedSegmentId: null });
     },
     selectTrack: (trackId) => set({ selectedTrackId: trackId }),
     setClipSpeed: (speed) => {
@@ -884,9 +936,13 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const track = s.project.tracks.find((t) => t.id === trackId);
       if (!track) return;
       const removedIds = new Set(track.clips.map((c) => c.id));
+      const removedSegIds = new Set((track.segments ?? []).map((sg) => sg.id));
       applyProject({ ...s.project, tracks: s.project.tracks.filter((t) => t.id !== trackId) });
       set({
         selectedClipIds: s.selectedClipIds.filter((id) => !removedIds.has(id)),
+        // v1.0.16: also clear a selected segment that lived on (or
+        // targeted a clip on) the deleted track.
+        selectedSegmentId: s.selectedSegmentId && (removedSegIds.has(s.selectedSegmentId) || removedIds.has(findSegment(s.project, s.selectedSegmentId)?.segment.targetClipId ?? '')) ? null : s.selectedSegmentId,
         selectedTrackId: s.selectedTrackId === trackId ? null : s.selectedTrackId,
       });
     },
@@ -999,6 +1055,79 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         }),
       );
     },
+    // ---- v1.0.16: effect / filter-tool segments (GAP-02/03) ----
+    addEffectSegment: (name, clipId) => {
+      const s = get();
+      if (!s.project) return { status: 'no-clip' };
+      const def = anyEffectDef(name);
+      if (!def) return { status: 'no-clip' };
+      // Same target resolution as addEffect: explicit clip, selected
+      // clip, else redirect to the top video/image clip under the
+      // playhead; refuse ('blocked') when nothing can show it.
+      const explicit = clipId ? findClip(s.project, clipId)?.clip ?? null : null;
+      const selected = !clipId && s.selectedClipIds.length > 0 ? findClip(s.project, s.selectedClipIds[0])?.clip ?? null : null;
+      let target = explicit ?? selected;
+      let redirected = false;
+      if (!target) return { status: 'no-clip' };
+      if (!canShowEffects(target.type)) {
+        if (explicit) return { status: 'blocked' };
+        const top = topVideoClipUnderPlayhead(s.project, s.playhead);
+        if (!top) return { status: 'blocked' };
+        target = top;
+        redirected = true;
+      }
+      // Segment span: start at the playhead clamped into the target
+      // clip, 2 s by default (ASSUMED — see E-FX-SEGMENT.md), clamped
+      // to the clip's end. The pure op clamps again and refuses an
+      // overlapping same-effect segment ('already').
+      const start = Math.min(
+        Math.max(s.playhead, target.start),
+        target.start + target.duration - SEGMENT_MIN_DURATION,
+      );
+      const effect = { id: newId('fx'), intensity: 1, name, params: defaultEffectParams(def) };
+      const kind = toolEffectDef(name) ? 'tool' : 'effect';
+      let created: { segmentId: string } | null = null;
+      commit((p) => {
+        const made = addEffectSegmentOp(p, { duration: SEGMENT_DEFAULT_DURATION, effect, kind, start, targetClipId: target.id });
+        if (!made) return null;
+        created = { segmentId: made.segment.id };
+        return made.project;
+      });
+      if (!created) return { status: 'already', targetName: target.name };
+      // Select the new segment (exclusive with clip selection).
+      set({ selectedClipIds: [], selectedSegmentId: (created as { segmentId: string }).segmentId });
+      return { segmentId: (created as { segmentId: string }).segmentId, status: redirected ? 'redirected' : 'applied', targetName: target.name };
+    },
+    removeEffectSegment: (id) => {
+      const s = get();
+      if (!s.project) return;
+      commit((p) => deleteSegmentOp(p, id));
+      if (s.selectedSegmentId === id) set({ selectedSegmentId: null });
+    },
+    updateEffectSegment: (id, patch) => {
+      const s = get();
+      if (!s.project) return;
+      const found = findSegment(s.project, id);
+      if (!found) return;
+      const effect = found.segment.effect;
+      commit((p) =>
+        updateSegmentOp(p, id, {
+          effect: { ...effect, ...patch, params: { ...effect.params, ...(patch.params ?? {}) } },
+        }),
+      );
+    },
+    moveEffectSegment: (id, newStart) => {
+      const s = get();
+      if (!s.project) return;
+      const next = moveSegmentOp(s.project, id, newStart);
+      if (next) applyProject(next, false);
+    },
+    trimEffectSegment: (id, edge, delta) => {
+      const s = get();
+      if (!s.project) return;
+      const next = trimSegmentOp(s.project, id, edge, delta);
+      if (next) applyProject(next, false);
+    },
     setTransition: (transition, clipId) => {
       const s = get();
       if (!s.project) return;
@@ -1077,7 +1206,8 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       let tracks = project.tracks;
       let track = tracks.find((t) => t.kind === 'adjustment' && !t.locked);
       if (!track) {
-        track = { clips: [], hidden: false, id: newId('track'), kind: 'adjustment', locked: false, muted: false, name: 'Adjustment', solo: false, volume: 1 };
+        track = { clips: [], hidden: false, id: newId('track'), kind: 'adjustment', locked: false, muted: false, name: 'Adjustment', segments: [],
+      solo: false, volume: 1 };
         // The adjustment track sits ABOVE the video track (first).
         tracks = [track, ...tracks];
       }
@@ -1236,7 +1366,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!next) return;
       const projects = [next, ...get().projects.filter((p) => p.id !== next.id)];
       writeProjects(projects);
-      set({ aspectRatio: next.aspectRatio, playhead: 0, project: next, projects, redoStack: [], selectedClipIds: [], undoStack: [], view: 'editor' });
+      set({ aspectRatio: next.aspectRatio, playhead: 0, project: next, projects, redoStack: [], selectedClipIds: [], selectedSegmentId: null, undoStack: [], view: 'editor' });
     },
     // Phase 8 — collaboration + cloud (Section L)
     addComment: (author, text) => {
@@ -1277,7 +1407,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       };
       const projects = [next, ...get().projects];
       writeProjects(projects);
-      set({ aspectRatio: next.aspectRatio, playhead: 0, project: next, projects, redoStack: [], selectedClipIds: [], undoStack: [], view: 'editor' });
+      set({ aspectRatio: next.aspectRatio, playhead: 0, project: next, projects, redoStack: [], selectedClipIds: [], selectedSegmentId: null, undoStack: [], view: 'editor' });
       void names;
       return { projectId: next.id };
     },
@@ -1576,7 +1706,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         for (const id of victims) next = rippleDeleteClip(next, id);
         return next;
       });
-      set({ selectedClipIds: [] });
+      set({ selectedClipIds: [], selectedSegmentId: null });
     },
     buildReelProject: (name, mediaId, segments) => {
       const s = get();
@@ -1599,7 +1729,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         return clip;
       });
       applyProject({ ...project, media: [item], tracks: project.tracks.map((tr) => (tr.id === track.id ? { ...tr, clips } : tr)) }, false);
-      set({ playhead: 0, selectedClipIds: [] });
+      set({ playhead: 0, selectedClipIds: [], selectedSegmentId: null });
     },
     buildScriptProject: (name, scenes, withNarration) => {
       if (scenes.length === 0) return;
@@ -1650,7 +1780,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         for (const c of textClips) next = addClipToTextTrack(next, c);
         return next;
       });
-      set({ playhead: 0, selectedClipIds: [] });
+      set({ playhead: 0, selectedClipIds: [], selectedSegmentId: null });
     },
     addMediaItem: (item) => {
       const s = get();

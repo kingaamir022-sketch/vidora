@@ -107,13 +107,21 @@ function BodyEffectThumb({ def, src }: { def: GlslEffectDef; src: string }) {
  * an accepted Vidora extra (it stays).
  *
  * v1.0.2 (W4, D15): every tile is draggable onto a timeline clip or
- * the preview, and carries a visible "+" apply button (whole-tile
- * click still applies too). Effects only show on video/image clips —
- * the compositor's effect passes run inside renderClipFrame, so a
- * sticker/text clip shows no change; clicking a tile with such a clip
- * selected applies the effect to the topmost video clip under the
- * playhead instead and says so, and ✓ never appears for a clip that
- * cannot show the effect.
+ * the preview, and carries a visible "+" apply button. Effects only
+ * show on video/image clips — the compositor's effect passes run
+ * inside renderClipFrame, so a sticker/text clip shows no change;
+ * applying an effect with such a clip selected targets the topmost
+ * video clip under the playhead instead and says so, and ✓ never
+ * appears for a clip that cannot show the effect.
+ *
+ * v1.0.16 (GAP-02): drag / "+" now create a SEGMENT on an "Effects N"
+ * track above the target clip at the playhead (2 s by default,
+ * clamped to the clip's end) — the CapCut model. A plain click on the
+ * tile body does NOT apply anything (CapCut parity, §C.2): it only
+ * selects/highlights the tile (teal border). The old whole-clip
+ * `clip.effects` array is kept for old projects and still edited in
+ * the "Applied effects" card below; new applies never add to it.
+ * See docs/behavior/E-FX-SEGMENT.md.
  */
 export const VIDEO_EFFECT_NAV = ['Trending', 'New Year', 'Classic', 'Magic cutout', 'NEW', 'Hits', 'Intro & Outro', 'Wild Pics', 'Party', 'Motion', '3D', 'Light', 'Edits'] as const;
 export const BODY_EFFECT_NAV = ['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke'] as const;
@@ -128,13 +136,18 @@ function keywordFilter(re: RegExp, fallbackCategory: string) {
 export default function EffectsPanel() {
   const project = useProjectStore((s) => s.project);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
-  const addEffect = useProjectStore((s) => s.addEffect);
+  const addEffectSegment = useProjectStore((s) => s.addEffectSegment);
+  const selectSegment = useProjectStore((s) => s.selectSegment);
+  const removeEffectSegment = useProjectStore((s) => s.removeEffectSegment);
   const removeEffect = useProjectStore((s) => s.removeEffect);
   const updateEffect = useProjectStore((s) => s.updateEffect);
   const [query, setQuery] = useState('');
   const [effectNav, setEffectNav] = useState<EffectNav>({ category: 'Trending', group: 'video' });
   const [applyNote, setApplyNote] = useState<string | null>(null);
   const [proNote, setProNote] = useState<string | null>(null);
+  // v1.0.16 §C.2: a plain tile-body click only selects/highlights the
+  // tile — it never applies the effect (drag or "+" apply).
+  const [selectedTile, setSelectedTile] = useState<string | null>(null);
   const appliedRef = useRef<HTMLDivElement>(null);
   const [stills, setStills] = useState<Record<string, string>>({});
   const [favorites, setFavorites] = useState<string[]>(() => {
@@ -168,13 +181,15 @@ export default function EffectsPanel() {
   const showsEffects = clip ? canShowEffects(clip.type) : false;
 
   const applyEffect = (defId: string) => {
-    const res = addEffect(defId);
+    // v1.0.16 (GAP-02): drag / "+" / click creates a SEGMENT at the
+    // playhead — never a whole-clip effect (old projects keep theirs).
+    const res = addEffectSegment(defId);
     if (res.status === 'redirected') {
-      setApplyNote(`“${clip?.name ?? 'Sticker'}” can't show effects — applied to the video clip “${res.targetName ?? ''}” under the playhead instead.`);
+      setApplyNote(`“${clip?.name ?? 'Sticker'}” can't show effects — segment added above the video clip “${res.targetName ?? ''}” under the playhead instead.`);
     } else if (res.status === 'blocked') {
       setApplyNote('This clip can’t show effects, and there is no video clip under the playhead to apply it to.');
     } else if (res.status === 'already') {
-      setApplyNote(null);
+      setApplyNote('That effect already covers this time on this clip — move the playhead to a free spot to add it again.');
     } else {
       setApplyNote(null);
     }
@@ -182,6 +197,12 @@ export default function EffectsPanel() {
     // view right after applying (it was below the fold before).
     requestAnimationFrame(() => appliedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
   };
+
+  /** Segments on the selected clip (v1.0.16) — click one to select it
+   * on the timeline and edit it in the right-rail Basic panel. */
+  const clipSegments = clip
+    ? (project?.tracks ?? []).flatMap((t) => t.segments ?? []).filter((s) => s.targetClipId === clip.id)
+    : [];
 
   const results = useMemo(() => {
     if (query) {
@@ -278,7 +299,7 @@ export default function EffectsPanel() {
       )}
       {effectNav.group === 'body' && (
         <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]">
-          Body effects apply to the whole clip in this build — there is no body-detection engine.
+          Body effects create a segment on the timeline above the clip — there is no body-detection engine.
         </p>
       )}
       {proNote && (
@@ -300,7 +321,28 @@ export default function EffectsPanel() {
         {clip && (
           <section ref={appliedRef} className="space-y-2" aria-label="Applied effects">
             <h3 className="text-xs font-semibold text-zinc-300">Applied effects</h3>
-            {clip.effects.length === 0 && <p className="text-[11px] text-zinc-500">None yet.</p>}
+            {clip.effects.length === 0 && clipSegments.length === 0 && <p className="text-[11px] text-zinc-500">None yet.</p>}
+            {/* v1.0.16: segments on this clip — click to select one on
+                the timeline (its Basic panel opens in the right rail). */}
+            {clipSegments.map((seg) => {
+              const def = anyEffectDef(seg.effect.name);
+              return (
+                <div key={seg.id} className="rounded-md border border-[#5B21B6] bg-[#2E1065] p-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => selectSegment(seg.id)}
+                      className="min-w-0 flex-1 truncate text-left font-semibold hover:text-[#00D9D9]"
+                      title="Select this segment on the timeline"
+                    >
+                      {def?.name ?? seg.effect.name} · {seg.start.toFixed(2)}s–{(seg.start + seg.duration).toFixed(2)}s
+                    </button>
+                    <button type="button" onClick={() => removeEffectSegment(seg.id)} aria-label={`Remove ${def?.name ?? seg.effect.name} segment`} className="rounded border border-zinc-700 px-1.5 text-zinc-400">×</button>
+                  </div>
+                  <p className="mt-1 text-[11px] text-zinc-400">Segment — applies only inside its span. Click the name to select it.</p>
+                </div>
+              );
+            })}
             {clip.effects.map((effect) => {
               const def = anyEffectDef(effect.name);
               const params = def && 'params' in def ? def.params : undefined;
@@ -388,14 +430,14 @@ export default function EffectsPanel() {
                     key={def.id}
                     draggable
                     onDragStart={(e) => onTileDragStart(e, def.id)}
-                    className={`group relative overflow-hidden rounded-lg border ${active ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
+                    className={`group relative overflow-hidden rounded-lg border ${active || selectedTile === def.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
                   >
                     <button
                       type="button"
-                      onClick={() => applyEffect(def.id)}
-                      disabled={active || !clip}
+                      onClick={() => setSelectedTile(def.id)}
+                      aria-pressed={selectedTile === def.id}
                       title={def.description}
-                      className="block w-full text-left disabled:opacity-60"
+                      className="block w-full text-left"
                     >
                       <EffectPhotoThumb def={def} src={tileSampleSrc(def.id)} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
                       <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={def.name}>
@@ -426,14 +468,14 @@ export default function EffectsPanel() {
                     key={def.id}
                     draggable
                     onDragStart={(e) => onTileDragStart(e, def.id)}
-                    className={`group relative overflow-hidden rounded-lg border ${active ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
+                    className={`group relative overflow-hidden rounded-lg border ${active || selectedTile === def.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
                   >
                     <button
                       type="button"
-                      onClick={() => applyEffect(def.id)}
-                      disabled={active || !glslSupported || !clip}
+                      onClick={() => setSelectedTile(def.id)}
+                      aria-pressed={selectedTile === def.id}
                       title={def.description}
-                      className="block w-full text-left disabled:opacity-60"
+                      className="block w-full text-left"
                     >
                       {effectNav.group === 'body' ? (
                         <BodyEffectThumb def={def} src={tileSampleSrc(def.id)} />

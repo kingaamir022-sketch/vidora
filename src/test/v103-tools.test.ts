@@ -29,12 +29,13 @@ describe('v1.0.3 Tools — the 7 Web tools exist as direct-apply effects', () =>
     expect(TOOL_EFFECT_DEFS.map((d) => d.name).sort()).toEqual([...TOOL_LABELS].sort());
   });
 
-  it('v1.0.14 (BUG-CF-103): the Tools group is GONE from the Filters panel — CapCut desktop has no Tools group here; the 7 tool defs still live in lib/effects.ts for Video → Enhance', () => {
+  it('v1.0.16 (GAP-03): the Tools group is BACK in the Filters panel as click-to-segment — CapCut Web shows the Tools row in Filters (§3); a click creates a segment on the track above the clip (see E-FX-SEGMENT.md). The v1.0.14 removal (CF-103, desktop has no Tools group in Filters) is superseded for the click path; the desktop placement question stays open.', () => {
     const src = readFileSync(join(process.cwd(), 'src/components/FiltersPanel.tsx'), 'utf8');
+    expect(src).toContain('aria-label="Filter tools"');
+    expect(src).toContain('applyTool');
+    expect(src).toContain('addEffectSegment');
     expect(src).not.toContain('FILTER_TOOLS');
-    expect(src).not.toContain('title="Tools"');
     expect(src).not.toContain('aria-label="Applied tools"');
-    expect(src).not.toContain('applyTool');
     for (const def of TOOL_EFFECT_DEFS) {
       expect(toolEffectDef(def.id)?.name).toBe(def.name);
       expect(anyEffectDef(def.id)?.name).toBe(def.name);

@@ -71,7 +71,7 @@ describe('v1.0.2 D1 — Details / inspector width cap', () => {
   it('both asides shrink below 520px on narrow viewports', () => {
     const src = readSrc('PropertiesPanel.tsx');
     const caps = src.match(/w-\[min\(520px,28vw\)\]/g) ?? [];
-    expect(caps.length).toBe(2); // Details aside + clip inspector aside
+    expect(caps.length).toBe(3); // Details aside + clip inspector aside + v1.0.16 segment Basic aside
     expect(src).not.toContain('w-[520px]');
   });
 });

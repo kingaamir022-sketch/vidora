@@ -34,8 +34,8 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'The Home “Create project” banner is now CapCut-sized — much taller, with the dark badge and big bold text — and a video you drag in shows full on the preview: the side bars fill with blurred video like CapCut, and if the video opens on a black frame the playhead jumps to the first frame that shows something.',
-  'The Windows installer is now Vidora-Setup-1.0.15.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'Effects and filter tools now work like CapCut: dragging a tile (or tapping its “+”) puts a segment on a track above the clip at the playhead — 2 seconds by default — and the effect applies only inside that span, in the preview and in the export. Click a segment to select it (teal outline), drag it to move it, drag either edge to resize it, Backspace deletes it. A plain click on a tile only highlights it now; it does not apply anything.',
+  'The Windows installer is now Vidora-Setup-1.0.16.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -49,7 +49,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.15</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.16</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

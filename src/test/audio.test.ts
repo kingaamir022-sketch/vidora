@@ -28,6 +28,7 @@ const baseTrack: Track = {
   locked: false,
   muted: false,
   name: 'Audio test',
+  segments: [],
   solo: false,
   volume: 1,
 };

@@ -1,6 +1,7 @@
 # E-FX — Video effects (Phase 5: 62 GLSL effects)
 - **Phase:** 2 → 5 (Phase 5 grows the catalog from 14 to 62 effects; the panel shape is unchanged)
 - **Reference behaviour:** The reference Effects tab has two groups — "Video effects" and "Body effects" (desktop screenshot 24; full walkthrough 2026-11-23). Video effects: a search box, quick chips (blur, Countdown, zoom lens, shake, retro, heart, glitter, dynamic, image noise, mosaic), and sections with "View all" — Favorites, Trending, Black Friday, Classic, Hits, B.Duck, Intro & Outro, Wild Pics, Party, Motion, 3D. Body effects (applied to detected bodies) are a Phase 7 candidate, not a Phase 5 gap. Effect names shown in the reference are CapCut content — all 62 Vidora effect names are ORIGINAL. [ASSUMED] Vidora keeps the Phase 2 application model (click to add to the selected clip, intensity + parameter sliders, × to remove) — the reference's per-effect intensity control was never observed; the panel groups effects by category rows (Colour, Light, Distort, Stylize, Retro, Motion) instead of the reference's named rows, because Vidora's rows are original content.
+- **Apply model (v1.0.16, GAP-02 — see `E-FX-SEGMENT.md`):** dragging a tile onto the timeline, or clicking the tile's "+" button, now creates a SEGMENT on an "Effects N" track above the target clip at the playhead (2 s by default, clamped to the clip's end — ASSUMED, no source observed the default length). The segment is a separate selectable timeline object (click = teal outline, drag = move, either edge = resize, Backspace = delete); the effect applies ONLY within the segment's span, in preview and export. The old whole-clip model is kept for backward compatibility: effects already stored in a clip's `effects` array (old projects) still render for the clip's full duration, and the "Applied effects" card in this panel still edits them. A plain tile click does NOT apply anything (§C.2) — it only selects/highlights the tile; drag or "+" apply.
 - **Where it lives:** Effects left panel (`src/components/EffectsPanel.tsx`); catalog in `src/lib/effects.ts` (14 CSS/pixel effects) + `src/lib/glslEffects.ts` (62 GLSL effects); WebGL2 renderer in `src/lib/glsl.ts`; compositor step in `src/lib/compositor.ts` (GLSL effects run after the pixel-effects step, on the working canvas).
 
 ## Controls
@@ -14,13 +15,13 @@
 | Button | Remove <effect> (×) | — | — | — | — | Per applied effect |
 
 ## Interactions
-Select a clip, open the Effects tab, search or pick a category, click an effect card — it is added to the clip and the preview updates live (GLSL effects render through WebGL2; if WebGL2 is unavailable the panel says so and the effect is skipped, never silently faked). Drag intensity/parameter sliders; × removes it.
+Select a clip, open the Effects tab, search or pick a category, drag an effect tile onto the timeline clip or click its "+" — a segment appears on the "Effects N" track above the clip at the playhead (v1.0.16, see `E-FX-SEGMENT.md`). Click the segment to select it and edit its intensity/parameters in the right-rail Basic panel, or edit the clip's whole-clip effects in the "Applied effects" card above the grid. Drag intensity/parameter sliders; × removes a whole-clip effect, Backspace removes a selected segment.
 
 ## States
 No clip selected: the panel asks to select one. 'Applied effects' shows 'None yet.' when empty. Intensity 0 leaves the effect with no visible change. WebGL2 missing: GLSL cards show a "WebGL unavailable" note and are disabled; the 14 CSS/pixel effects still work.
 
 ## Result
-The preview updates live with the effect stack applied (CSS → pixel → GLSL order); the stack is stored on the clip, undoable and autosaved. Every GLSL effect has an auto-generated thumbnail (a test gradient rendered through its shader, cached).
+The preview updates live with the effect stack applied (CSS → pixel → GLSL order); whole-clip effects are stored on the clip, segment effects are stored as timeline segments (see `E-FX-SEGMENT.md`), both undoable and autosaved. Every GLSL effect has an auto-generated thumbnail (a test gradient rendered through its shader, cached).
 
 ## Edge cases
 Adding the same effect twice creates two entries (both apply). A GLSL shader that fails to compile is caught at render time, logged once, and that effect is skipped for the frame (the rest of the stack still renders).

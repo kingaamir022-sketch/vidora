@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
+import { TOOL_EFFECT_DEFS } from '../lib/effects';
 import {
   BUILTIN_LUTS,
   FEATURED_LUT_IDS,
@@ -15,6 +16,15 @@ import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /**
+ * v1.0.16 (GAP-03): the Tools group is back as a click-to-segment
+ * row — clicking a tool creates a segment on an "Effects N" track
+ * above the clip at the playhead (see docs/behavior/E-FX-SEGMENT.md).
+ * Placement note: v1.0.14 removed Tools here (CF-103 — CapCut desktop
+ * has no Tools group in Filters; the tools belong under Video →
+ * Enhance). The row returns because the Web check (§3) shows it in
+ * Filters and Phase 1 needs the click-to-segment path; if desktop
+ * evidence confirms the tools live only under Video → Enhance, the
+ * row moves there with the same segment behaviour.
  * Filters tab (CapCut-fix 2026-11-25, L1–L3; v1.0.14, BUG-CF-098–104).
  * Sub-nav: Favorites, Filters ^ (Featured, Christmas ◆ Pro, NEW, Hits,
  * Life ^ [Natural, Creamy, Digital, Mobile, Film, Sundown, Beach,
@@ -26,12 +36,13 @@ import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHea
  * sub-items each filter the grid (CF-099, v15/f026). LUT home
  * categories follow CapCut's nav (CF-100, see src/lib/lut.ts);
  * "Featured" is the explicit curated FEATURED_LUT_IDS order, not the
- * first-12 slice. The Tools group is REMOVED — CapCut desktop has no
- * Tools group here; those tools belong under Video → Enhance
- * (CF-103). The "Applied tools" card and the "Import .cube file"
- * section are removed too (CF-104); LUT import lives in the Adjust
- * LUT view. The "Applied filter" intensity card stays — it is the
- * only intensity control (accepted Vidora extra).
+ * first-12 slice. The Tools group was REMOVED in v1.0.14 — CapCut
+ * desktop has no Tools group here; those tools belong under Video →
+ * Enhance (CF-103) — and RESTORED in v1.0.16 as a click-to-segment
+ * row (see the v1.0.16 note above). The "Applied tools" card and the
+ * "Import .cube file" section are removed too (CF-104); LUT import
+ * lives in the Adjust LUT view. The "Applied filter" intensity card
+ * stays — it is the only intensity control (accepted Vidora extra).
  *
  * v1.0.2 (W4, D14): the applied-filter card (name + intensity + Clear)
  * renders ABOVE the tile grid — it used to sit below the grid, below
@@ -103,6 +114,7 @@ export default function FiltersPanel() {
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const setBuiltinLut = useProjectStore((s) => s.setBuiltinLut);
   const setLut = useProjectStore((s) => s.setLut);
+  const addEffectSegment = useProjectStore((s) => s.addEffectSegment);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('Featured');
   const [lifeOpen, setLifeOpen] = useState(true);
@@ -170,6 +182,21 @@ export default function FiltersPanel() {
   const downloadLut = (lut: BuiltinLut) => {
     const safe = lut.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
     downloadTextFile(`${safe}.cube`, lutToCubeText(lut.name, lut.size, lut.data));
+  };
+
+  /** v1.0.16 (GAP-03): a Tools tile click creates a SEGMENT at the
+   * playhead — the CapCut model. Tools are intensity-only. */
+  const applyTool = (toolId: string, toolName: string) => {
+    const res = addEffectSegment(toolId);
+    if (res.status === 'redirected') {
+      setApplyNote(`“${clip?.name ?? ''}” can't show a tool — segment added above the video clip “${res.targetName ?? ''}” under the playhead instead.`);
+    } else if (res.status === 'blocked') {
+      setApplyNote('This clip can’t show a tool, and there is no video clip under the playhead to apply it to.');
+    } else if (res.status === 'already') {
+      setApplyNote(`“${toolName}” already covers this time on this clip — move the playhead to a free spot to add it again.`);
+    } else {
+      setApplyNote(null);
+    }
   };
 
   return (
@@ -252,6 +279,30 @@ export default function FiltersPanel() {
         </div>
       )}
       <SectionHeading>{query ? `Results for "${query}"` : category}</SectionHeading>
+      {/* v1.0.16 (GAP-03): Tools — click a tile to add a segment on the
+          track above the clip at the playhead. Intensity only; local
+          approximations, no detail recovery, no ML model. */}
+      <section className="mt-3" aria-label="Filter tools">
+        <SectionHeading>Tools</SectionHeading>
+        <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
+          Click a tool to add it as a segment above the clip at the playhead — it applies only inside the segment. Select the segment to change its Intensity.
+        </p>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {TOOL_EFFECT_DEFS.map((tool) => (
+            <button
+              key={tool.id}
+              type="button"
+              onClick={() => clip && applyTool(tool.id, tool.name)}
+              disabled={!clip}
+              title={`${tool.name} — ${tool.description}`}
+              className="rounded-lg border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-left hover:border-[#3D3D3D] disabled:opacity-60"
+            >
+              <span className="block text-[12px] font-semibold text-zinc-100">{tool.name}</span>
+              <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">{tool.description}</span>
+            </button>
+          ))}
+        </div>
+      </section>
       {loading ? (
         <PanelLoading />
       ) : (

@@ -17,6 +17,7 @@
  */
 
 import { evaluateClipAt, fitRect, renderClipFrame, rectsForLayout } from './compositor';
+import { activeSegmentEffects } from './timeline';
 import { drawTransition, transitionProgress } from './transitions';
 import { layoutRects } from './masks';
 import { canvasBlendMode } from './color';
@@ -518,15 +519,22 @@ export async function renderTimelineFrame(
 
   const frameFor = async (clip: Clip): Promise<HTMLCanvasElement | null> => {
     const local = Math.max(0, time - clip.start);
+    // v1.0.16 (GAP-02/03): effect segments apply ONLY within their span.
+    // The clip's whole-clip effects stay as they are (old projects keep
+    // rendering exactly as before); active segment effects are appended
+    // for THIS frame only. This gates preview AND export, because the
+    // export engine renders through renderTimelineFrame.
+    const active = activeSegmentEffects(project, clip, time);
+    const gated: Clip = active.length > 0 ? { ...clip, effects: [...clip.effects, ...active] } : clip;
     if (clip.type === 'video') {
       const el = videoElementFor(pool, clip);
       if (!el || el.videoWidth === 0) return null;
-      return renderClipFrame(el, el.videoWidth, el.videoHeight, clip, local, frameIndex, W, H, maxWidth);
+      return renderClipFrame(el, el.videoWidth, el.videoHeight, gated, local, frameIndex, W, H, maxWidth);
     }
     if (clip.type === 'image') {
       const img = await imageElementFor(pool, clip);
       if (!img) return null;
-      return renderClipFrame(img, img.naturalWidth, img.naturalHeight, clip, local, frameIndex, W, H, maxWidth);
+      return renderClipFrame(img, img.naturalWidth, img.naturalHeight, gated, local, frameIndex, W, H, maxWidth);
     }
     if (clip.type === 'sticker') {
       if (clip.drawing) return renderDrawingFrame(clip, local, W, H);
@@ -534,7 +542,7 @@ export async function renderTimelineFrame(
       if (clip.sticker) return renderStickerFrame(clip, local, time, W, H, stickerElementFor(pool, clip.sticker.svg));
       const img = await imageElementFor(pool, clip);
       if (!img) return null;
-      return renderClipFrame(img, img.naturalWidth, img.naturalHeight, clip, local, frameIndex, W, H, maxWidth);
+      return renderClipFrame(img, img.naturalWidth, img.naturalHeight, gated, local, frameIndex, W, H, maxWidth);
     }
     if (clip.type === 'text') {
       return renderTextFrame(clip, local, time, W, H);

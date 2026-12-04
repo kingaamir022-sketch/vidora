@@ -53,7 +53,7 @@ export default function PreviewArea() {
   const previewAxis = useProjectStore((s) => s.previewAxis);
   const previewTool = useProjectStore((s) => s.previewTool);
   const addMediaFiles = useProjectStore((s) => s.addMediaFiles);
-  const addEffect = useProjectStore((s) => s.addEffect);
+  const addEffectSegment = useProjectStore((s) => s.addEffectSegment);
   const setBuiltinLut = useProjectStore((s) => s.setBuiltinLut);
   const setTransition = useProjectStore((s) => s.setTransition);
   const addStickerClip = useProjectStore((s) => s.addStickerClip);
@@ -691,7 +691,9 @@ export default function PreviewArea() {
         // shape / text tile adds a clip at the playhead.
         const payload = decodePanelDrag(e.dataTransfer);
         if (payload) {
-          if (payload.kind === 'effect') void addEffect(payload.id);
+          // v1.0.16 (GAP-02): a dropped effect creates a SEGMENT at the
+          // playhead on the track above the clip — never whole-clip.
+          if (payload.kind === 'effect') void addEffectSegment(payload.id);
           else if (payload.kind === 'filter') void setBuiltinLut(payload.id);
           else if (payload.kind === 'transition') {
             const top = (() => {

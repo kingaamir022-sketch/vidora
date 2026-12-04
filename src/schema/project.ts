@@ -14,7 +14,7 @@ export type AspectRatio = z.infer<typeof aspectRatioSchema>;
 export const clipTypeSchema = z.enum(['video', 'audio', 'image', 'text', 'sticker', 'adjustment']);
 export type ClipType = z.infer<typeof clipTypeSchema>;
 
-export const trackKindSchema = z.enum(['video', 'audio', 'text', 'sticker', 'adjustment']);
+export const trackKindSchema = z.enum(['video', 'audio', 'text', 'sticker', 'adjustment', 'effect']);
 export type TrackKind = z.infer<typeof trackKindSchema>;
 
 export const mediaKindSchema = z.enum(['video', 'image', 'audio', 'gif']);
@@ -278,6 +278,28 @@ export const effectSchema = z.object({
   params: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).default({}),
 });
 export type Effect = z.infer<typeof effectSchema>;
+
+/**
+ * v1.0.16 (GAP-02/03/06) — an effect / filter-tool SEGMENT on a track
+ * above its target clip (CapCut's model). A segment is a separate
+ * timeline object with its own id, span and effect; it applies ONLY
+ * within [start, start + duration) — see `activeSegmentEffects` in
+ * `src/lib/timeline.ts` and the gating in `src/lib/renderFrame.ts`.
+ * `kind: 'tool'` = one of the 7 Filters Tools (intensity-only);
+ * `kind: 'effect'` = a classic/GLSL effect. Segments live on
+ * `Track.segments` (track kind 'effect'); the target clip keeps its
+ * own whole-clip `effects` array untouched (backward compatible).
+ */
+export const effectSegmentSchema = z.object({
+  duration: z.number().positive(),
+  effect: effectSchema,
+  id: z.string().min(1),
+  kind: z.enum(['effect', 'tool']),
+  start: z.number().min(0),
+  targetClipId: z.string().min(1),
+  trackId: z.string().min(1),
+});
+export type EffectSegment = z.infer<typeof effectSegmentSchema>;
 
 export const transitionTypeSchema = z.enum([
   'fade',
@@ -642,6 +664,10 @@ export const trackSchema = z.object({
   locked: z.boolean().default(false),
   muted: z.boolean().default(false),
   name: z.string().min(1),
+  /** v1.0.16 (GAP-02/03): effect / filter-tool segments on this track
+   * (only 'effect' tracks carry them). Default [] so old documents
+   * without the field still validate unchanged. */
+  segments: z.array(effectSegmentSchema).default([]),
   /** Phase 4 (J-MIXER): when any track is soloed, only soloed tracks sound. */
   solo: z.boolean().default(false),
   /** Phase 4 (J-MIXER): per-track volume multiplier (0–2, default 1). */
@@ -865,6 +891,7 @@ export const SAMPLE_PROJECT: VidoraProject = {
       locked: false,
       muted: false,
       name: 'Video 1',
+      segments: [],
       solo: false,
       volume: 1,
     },
@@ -876,6 +903,7 @@ export const SAMPLE_PROJECT: VidoraProject = {
       locked: false,
       muted: false,
       name: 'Audio 1',
+      segments: [],
       solo: false,
       volume: 1,
     },

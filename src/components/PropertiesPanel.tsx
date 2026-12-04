@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { SPEED_PRESETS } from '../lib/timeline';
+import { SPEED_PRESETS, findSegment } from '../lib/timeline';
+import { anyEffectDef } from '../lib/effects';
 import { findClip } from '../lib/timeline';
 import { FONT_STACKS, LOOP_ANIMATION_LABELS, TEXT_STYLE_PRESETS } from '../lib/text';
 import type { AnimationKind, AspectRatio, BlendMode, Clip, LoopAnimationKind, TextStyle, VidoraProject } from '../schema/project';
@@ -131,6 +132,9 @@ export default function PropertiesPanel() {
   const updateProjectSettings = useProjectStore((s) => s.updateProjectSettings);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const selectClip = useProjectStore((s) => s.selectClip);
+  const selectedSegmentId = useProjectStore((s) => s.selectedSegmentId);
+  const updateEffectSegment = useProjectStore((s) => s.updateEffectSegment);
+  const removeEffectSegment = useProjectStore((s) => s.removeEffectSegment);
   const updateSelectedClip = useProjectStore((s) => s.updateSelectedClip);
   const updateChromaKey = useProjectStore((s) => s.updateChromaKey);
   const addKeyframeAtPlayhead = useProjectStore((s) => s.addKeyframeAtPlayhead);
@@ -171,6 +175,12 @@ export default function PropertiesPanel() {
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
   const clipId = clip?.id ?? null;
+  /** v1.0.16 (GAP-02/03): the selected effect / tool segment, if any.
+   * Segment selection is exclusive with clip selection, so `clip` is
+   * null while a segment is selected — the panel below shows its
+   * Basic panel (CapCut: selecting a segment shows only Basic). */
+  const segment = project && selectedSegmentId ? findSegment(project, selectedSegmentId)?.segment ?? null : null;
+  const segmentTarget = segment && project ? findClip(project, segment.targetClipId)?.clip ?? null : null;
 
   // When the selection changes, open the first rail item for that clip type.
   useEffect(() => {
@@ -262,6 +272,100 @@ export default function PropertiesPanel() {
     setModifyFps(project.fps);
     setModifyOpen(true);
   };
+
+  /* ---------------- Segment Basic panel (v1.0.16, GAP-02/03) ---------------- */
+  // CapCut: selecting an effect/filter segment shows only "Basic".
+  // Effects show Intensity + their parameters (same controls as the
+  // applied-effect UI); Tools show Intensity ONLY.
+  if (segment && !clip) {
+    const def = anyEffectDef(segment.effect.name);
+    const params = def && 'params' in def ? def.params : undefined;
+    const glslParams: { p1?: { default: number; label: string; max: number; min: number; step: number }; p2?: { default: number; label: string; max: number; min: number; step: number } } | undefined =
+      def && 'body' in def ? { p1: def.p1, p2: def.p2 } : undefined;
+    const isTool = segment.kind === 'tool';
+    return (
+      <aside
+        className="w-[min(520px,28vw)] shrink-0 overflow-y-auto border-l text-[#F2F2F2]"
+        style={{ backgroundColor: BG, borderColor: BORDER }}
+        aria-label="Basic"
+      >
+        <div className="p-4">
+          <h2 className="text-sm font-semibold" style={{ color: TEAL }}>Basic</h2>
+          <p className="mt-1 text-xs font-semibold text-[#D8D8D8]">{def?.name ?? segment.effect.name}</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-[#8A8A8A]">
+            {isTool ? 'Filter tool' : 'Effect'} segment · {segment.start.toFixed(2)}s – {(segment.start + segment.duration).toFixed(2)}s
+            {segmentTarget ? ` on “${segmentTarget.name}”` : ''} · applies only inside its span. Drag the segment’s edges on the timeline to change the span.
+          </p>
+          <label className="mt-3 flex items-center gap-2 text-xs">
+            Intensity
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={segment.effect.intensity}
+              onChange={(e) => updateEffectSegment(segment.id, { intensity: Number(e.target.value) })}
+              className="flex-1"
+              aria-label={`${def?.name ?? segment.effect.name} intensity`}
+            />
+            <span className="w-10 text-right font-mono">{Math.round(segment.effect.intensity * 100)}%</span>
+          </label>
+          {isTool && (
+            <p className="mt-2 text-[11px] leading-relaxed text-[#8A8A8A]">Intensity only — tools have no other settings.</p>
+          )}
+          {!isTool && params &&
+            Object.entries(params).map(([key, p]) => (
+              <label key={key} className="mt-2 flex items-center gap-2 text-xs">
+                {p.label}
+                <input
+                  type="range"
+                  min={p.min}
+                  max={p.max}
+                  step={p.step}
+                  value={typeof segment.effect.params[key] === 'number' ? (segment.effect.params[key] as number) : p.default}
+                  onChange={(e) => updateEffectSegment(segment.id, { params: { [key]: Number(e.target.value) } })}
+                  className="flex-1"
+                  aria-label={p.label}
+                />
+                <span className="w-10 text-right font-mono">{typeof segment.effect.params[key] === 'number' ? (segment.effect.params[key] as number) : p.default}</span>
+              </label>
+            ))}
+          {!isTool && glslParams &&
+            (['p1', 'p2'] as const).map((key) => {
+              const p = glslParams[key];
+              if (!p) return null;
+              return (
+                <label key={key} className="mt-2 flex items-center gap-2 text-xs">
+                  {p.label}
+                  <input
+                    type="range"
+                    min={p.min}
+                    max={p.max}
+                    step={p.step}
+                    value={typeof segment.effect.params[key] === 'number' ? (segment.effect.params[key] as number) : p.default}
+                    onChange={(e) => updateEffectSegment(segment.id, { params: { [key]: Number(e.target.value) } })}
+                    className="flex-1"
+                    aria-label={p.label}
+                  />
+                  <span className="w-10 text-right font-mono">{typeof segment.effect.params[key] === 'number' ? (segment.effect.params[key] as number) : p.default}</span>
+                </label>
+              );
+            })}
+          {!isTool && !params && !glslParams?.p1 && !glslParams?.p2 && (
+            <p className="mt-2 text-[11px] leading-relaxed text-[#8A8A8A]">No additional settings — Intensity only.</p>
+          )}
+          <button
+            type="button"
+            onClick={() => removeEffectSegment(segment.id)}
+            className="mt-4 rounded-md border border-[#3D3D3D] px-2 py-1 text-xs text-red-300 hover:border-red-400"
+            aria-label={`Delete ${def?.name ?? segment.effect.name} segment`}
+          >
+            Delete segment
+          </button>
+        </div>
+      </aside>
+    );
+  }
 
   /* ---------------- Details panel (nothing selected) ---------------- */
   // v1.0.2 D5(a): CapCut shows "Color space — Rec. 709 SDR" only once a
