@@ -149,11 +149,11 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     expect(loadAvatarsCatalog(avatars).some((a) => a.id === 'avatar-tile-99')).toBe(true);
   });
 
-  it('CF-205: the shipped catalogs load with the exact pre-Phase-3 counts and ids', () => {
+  it('CF-205: the shipped catalogs load with the exact counts and ids', () => {
     expect(EFFECT_CATALOG.length).toBe(14);
     expect(TOOL_EFFECT_DEFS.length).toBe(7);
-    expect(GLSL_EFFECT_CATALOG.length).toBe(62);
-    expect(TRANSITION_TYPES.length).toBe(32);
+    expect(GLSL_EFFECT_CATALOG.length).toBe(138);
+    expect(TRANSITION_TYPES.length).toBe(95);
     expect(STICKER_CATALOG.length).toBe(232);
     expect(BASE_DESIGNS.length).toBe(29);
     // Every expanded SVG is a single <svg>…</svg> (no double wrap).
@@ -179,22 +179,33 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     expect(LUT_PRO_ROWS).toEqual(['Christmas']);
     // Only the 4K tool is Pro.
     expect(TOOL_EFFECT_DEFS.filter((t) => t.pro).map((t) => t.id)).toEqual(['tool-4k']);
-    // The Body "Pro" row is exactly the Stylize effects.
+    // The Body "Pro" row is exactly the 12 original Stylize effects, plus
+    // Phase 4's 7 Web-check matches (2026-12-05: Whiplash, Throb,
+    // Super-large Spot, Horizontal Flash, Paper Stroke, Infinite Echoes,
+    // Electro Border 2) — the other 69 new entries stay pro: false.
     expect(GLSL_PRO_ROWS).toEqual(['Pro']);
-    expect(GLSL_EFFECT_CATALOG.filter((d) => d.pro).every((d) => d.category === 'Stylize')).toBe(true);
-    expect(GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Stylize').every((d) => d.pro)).toBe(true);
+    expect(GLSL_EFFECT_CATALOG.filter((d) => d.pro).map((d) => d.id).sort()).toEqual([
+      'chroma-shift', 'comic-ink', 'crt-screen', 'echo-clone', 'edge-ink', 'emboss',
+      'figure-sketch', 'film-grain', 'halftone-dots', 'light-sweep', 'oil-canvas',
+      'outline-pop', 'scanlines', 'sketch-pencil', 'spotlight', 'tilt-shift',
+      'vhs-tape', 'whip-pan', 'zoom-punch',
+    ]);
     // Vision Board / Pumpkin Spice bases are Pro; nothing else.
     expect(STICKER_PRO_ROWS).toEqual(['Vision Board', 'Pumpkin Spice']);
     expect(BASE_DESIGNS.filter((b) => b.pro).length).toBe(14);
     // Featured templates are Pro, and the set is the curated 8.
     expect(FEATURED_TEMPLATE_IDS.size).toBe(8);
     expect(TEMPLATE_CATALOG.filter((t) => t.pro).map((t) => t.id).sort()).toEqual([...FEATURED_TEMPLATE_IDS].sort());
-    // Effects video rows + Transitions rows stay pro: false (ASSUMED, Phase 9).
+    // Effects video rows stay pro: false; Transitions are Pro only for the
+    // two Web-check matches (Firework Spiral = Confetti Rush, Pixel Burst
+    // = Radial Confetti, 2026-12-05) — everything else stays free.
     expect(EFFECT_CATALOG.every((e) => !e.pro)).toBe(true);
-    expect(TRANSITION_TYPES.every((t) => !t.pro)).toBe(true);
+    expect(TRANSITION_TYPES.filter((t) => t.pro).map((t) => t.id).sort()).toEqual([
+      'emoji-burst', 'firework-spiral',
+    ]);
   });
 
-  it('CF-207: every nav row is non-empty except the known empty cases (Outro/Promo templates have no row; 10 GLSL effects have no video row)', () => {
+  it('CF-207: every nav row is non-empty except the known empty cases (Outro/Promo templates have no row; the 12 Body-only GLSL effects have no video row)', () => {
     // Templates: every row in TEMPLATE_NAV except 'For you' has members.
     for (const row of ['Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation']) {
       expect(TEMPLATE_CATALOG.some((t) => t.rows.includes(row)), `template row "${row}" is empty`).toBe(true);
@@ -203,15 +214,18 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     const rowless = TEMPLATE_CATALOG.filter((t) => t.rows.length === 0);
     expect(rowless.length).toBe(12);
     expect(rowless.every((t) => t.category === 'Outro' || t.category === 'Promo')).toBe(true);
-    // GLSL: every video nav row has members; the 10 row-less effects
-    // are the known Phase 5 content gap (7 Distort + 3 Retro).
+    // GLSL: every video nav row has members; the 12 entries with no
+    // video row are the Phase 4 Body-only approximations (Body tab only,
+    // by design) — the old 10 row-less entries got rows in v1.0.19.
     const rowlessGlsl = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.length === 0).map((d) => d.id).sort();
     expect(rowlessGlsl).toEqual([
-      'barrel-bend', 'cross-process', 'eight-mm', 'lomo-pop', 'pinch', 'pixel-mosaic', 'ripple-pond', 'stretch-warp', 'wave-bend', 'wobble',
+      'clone-trail', 'dream-warp', 'echo-clone', 'figure-sketch', 'glitch-visage', 'mood-shift',
+      'mosaic-portrait', 'neon-silhouette', 'outline-pop', 'power-surge', 'storm-gaze', 'twin-frame',
     ]);
-    // The 3D row holds only tilt-shift (the 'tilt' regex matched it,
-    // so the Distort fallback never fired) — pre-existing, preserved.
-    expect(GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('3D')).map((d) => d.id)).toEqual(['tilt-shift']);
+    // The 3D row holds tilt-shift plus the Phase 4 3D entries.
+    expect(GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('3D')).map((d) => d.id)).toEqual([
+      'tilt-shift', 'perspective-tilt', 'depth-tilt', 'card-flip',
+    ]);
     // Featured LUT order is the curated order, not catalog order.
     expect([...FEATURED_LUT_IDS]).toEqual(['golden-hour', 'neon-pop', 'tropical', 'retro-70s', 'soft-pastel', 'deep-ocean', 'vidora-warm', 'sunset-blush']);
     // Mono row is exactly the 4 mono looks.

@@ -20,9 +20,9 @@ const unique = (xs: string[]): boolean => new Set(xs).size === xs.length;
 const finiteState = (s: object): boolean => Object.values(s).every((v) => typeof v === 'number' && Number.isFinite(v));
 
 describe('Phase 5 catalog floors (SPEC N)', () => {
-  it('ships 62 GLSL effects, 32 transitions, 39 LUTs, 232 stickers, 40 fonts', () => {
-    expect(GLSL_EFFECT_CATALOG.length).toBe(62);
-    expect(TRANSITION_TYPES.length).toBe(32);
+  it('ships 138 GLSL effects, 95 transitions, 39 LUTs, 232 stickers, 40 fonts', () => {
+    expect(GLSL_EFFECT_CATALOG.length).toBe(138);
+    expect(TRANSITION_TYPES.length).toBe(95);
     expect(BUILTIN_LUTS.length).toBe(39);
     expect(STICKER_CATALOG.length).toBe(232);
     expect(FONT_CATALOG.length).toBe(40);
@@ -113,16 +113,16 @@ describe('GLSL effects (N-GLSL)', () => {
   });
 });
 
-describe('transitions (E-TRANS, 32)', () => {
+describe('transitions (E-TRANS, 95)', () => {
   it('every transition type is valid in the project schema', () => {
     for (const t of TRANSITION_TYPES) {
       expect(() => transitionTypeSchema.parse(t.id)).not.toThrow();
     }
-    expect(transitionTypeSchema.options.length).toBe(32);
+    expect(transitionTypeSchema.options.length).toBe(95);
   });
 
-  it('transitionDef and categories cover all six groups', () => {
-    expect(new Set(TRANSITION_TYPES.map((t) => t.category)).size).toBe(6);
+  it('transitionDef and categories cover all groups (six original + CapCut names)', () => {
+    expect(new Set(TRANSITION_TYPES.map((t) => t.category)).size).toBe(17);
     expect(transitionDef('heart')?.category).toBe('Shape');
     expect(transitionDef('glitch-cut')?.category).toBe('Camera');
     expect(transitionDef('no-such-transition')).toBeUndefined();

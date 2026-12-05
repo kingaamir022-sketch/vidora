@@ -34,9 +34,10 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'All the content in the side panels (effects, filters, stickers, transitions, templates, fonts, text styles, backgrounds, avatars) now lives in data files instead of code, so new looks and stickers can be added without touching the app. The panels show the same rows as before — and Filters has its Mono row back, with the 4 black-and-white looks.',
-  'Pro badges are now honest: the purple ◆ diamond only appears where CapCut shows it — the Christmas looks, the 4K tool, the Body “Pro” row, the Vision Board and Pumpkin Spice sticker rows, and the 8 featured templates. Everything else has no diamond.',
-  'The Windows installer is now Vidora-Setup-1.0.18.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  '76 new effects (152 in total) and 63 new transitions (95 in total): more looks in every row, including the full Overlay and Light transition lists, new 3D, distortion, colour and retro effects, and 12 new body effects.',
+  'Pro badges are now matched to CapCut tile by tile: 9 new items carry the purple ◆ diamond where CapCut shows it (Whip Pan, Zoom Punch, Spotlight, Light Sweep, Figure Sketch, Echo Clone, Outline Pop, Firework Spiral, Pixel Burst). Everything else has no diamond.',
+  'Two new transition looks built from CapCut itself: Firework Spiral shatters the frame into golden shards, and Pixel Burst dissolves it into pink, magenta, gold, white and purple pixel blocks.',
+  'The Windows installer is now Vidora-Setup-1.0.19.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -50,7 +51,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.18</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.19</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

@@ -204,7 +204,11 @@ export type TransitionPattern =
   | 'fade' | 'slide' | 'push' | 'zoom' | 'wipe' | 'blur' | 'spin' | 'dip-black' | 'dip-white' | 'flash'
   | 'slide-blur' | 'cube' | 'flip' | 'split' | 'diagonal' | 'venetian' | 'bars' | 'shutter' | 'circle'
   | 'diamond' | 'clock' | 'iris' | 'heart' | 'star' | 'checker' | 'pixel-dissolve' | 'blinds'
-  | 'zoom-rotate' | 'ripple' | 'wave' | 'glitch-cut';
+  | 'zoom-rotate' | 'ripple' | 'wave' | 'glitch-cut'
+  | 'whip-pan' | 'page-turn' | 'fold' | 'zoom-out' | 'blend' | 'oil-ripple' | 'firework' | 'prism-flash'
+  | 'stroke-wipe' | 'glowburst' | 'neon-ring' | 'light-leak' | 'slice' | 'split-screen' | 'warp' | 'stretch'
+  | 'rgb-split' | 'tv-static' | 'shake' | 'radial-blur' | 'motion-blur' | 'emoji-burst' | 'slide-rotate'
+  | 'slide-zoom' | 'push-blur' | 'mg-wipe' | 'triangle' | 'hexagon' | 'cross-wipe';
 
 /** Every pattern the `drawTransition` switch knows. A new transition
  *  reuses one of these — an unknown pattern is a loader error. */
@@ -213,6 +217,10 @@ export const TRANSITION_PATTERNS: readonly TransitionPattern[] = [
   'slide-blur', 'cube', 'flip', 'split', 'diagonal', 'venetian', 'bars', 'shutter', 'circle',
   'diamond', 'clock', 'iris', 'heart', 'star', 'checker', 'pixel-dissolve', 'blinds',
   'zoom-rotate', 'ripple', 'wave', 'glitch-cut',
+  'whip-pan', 'page-turn', 'fold', 'zoom-out', 'blend', 'oil-ripple', 'firework', 'prism-flash',
+  'stroke-wipe', 'glowburst', 'neon-ring', 'light-leak', 'slice', 'split-screen', 'warp', 'stretch',
+  'rgb-split', 'tv-static', 'shake', 'radial-blur', 'motion-blur', 'emoji-burst', 'slide-rotate',
+  'slide-zoom', 'push-blur', 'mg-wipe', 'triangle', 'hexagon', 'cross-wipe',
 ];
 
 export interface TransitionJsonEntry {

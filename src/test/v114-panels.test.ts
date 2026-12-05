@@ -165,14 +165,27 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect(src).not.toContain('GLSL_EFFECT_CATALOG.slice(-12)');
     expect(src).not.toContain("d.category === 'Light'");
     expect(src).toContain('d.rows.video.includes');
-    // The data rows reproduce the old slices exactly.
+    // The data rows reproduce the old slices exactly (Phase 3), plus
+    // the Phase 4 (v1.0.19) additions, which extend the rows by design.
     const trending = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('Trending'));
-    expect(trending.map((d) => d.id)).toEqual(GLSL_EFFECT_CATALOG.slice(0, 12).map((d) => d.id));
+    expect(trending.map((d) => d.id)).toEqual([
+      ...GLSL_EFFECT_CATALOG.slice(0, 12).map((d) => d.id),
+      'orbit-rings', 'teal-orange', 'golden-hour',
+    ]);
     const newest = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('NEW'));
-    expect(newest.map((d) => d.id)).toEqual(GLSL_EFFECT_CATALOG.slice(-12).map((d) => d.id));
+    expect(newest.map((d) => d.id)).toEqual([
+      'barrel-bend', 'pinch', 'stretch-warp', 'wobble', 'eight-mm', 'cross-process', 'lomo-pop',
+      'polaroid-fade', 'bleach-pass', 'noir-film', 'technicolor-pop', 'zoom-blur', 'motion-trail',
+      'ghost-echo', 'shake', 'drift', 'smear', 'spin-blur', 'pulse-zoom', 'flash-zoom',
+      'pulse-cross', 'web-zoom', 'ember-drift', 'pixel-sort', 'frost-blue', 'rose-tint',
+      'pop-art', 'neon-sign', 'ascii-art', 'vhs-tracking', 'film-burn', 'super-8', 'aurora',
+    ]);
     const hits = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('Hits'));
-    expect(hits.length).toBe(GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Light').length);
-    expect(hits.every((d) => d.category === 'Light')).toBe(true);
+    expect(hits.map((d) => d.id)).toEqual([
+      'glow-halo', 'bloom-soft', 'vignette-soft', 'light-leak', 'sun-rays', 'sparkle-dust',
+      'bokeh-dream', 'haze-mist', 'lens-flare', 'star-burst', 'light-cascade', 'diamond-flash',
+      'smoke-glitch',
+    ]);
   });
 
   it('CF-111: Transitions nav has B.Duck between Hits and Overlay', () => {
@@ -182,7 +195,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
   });
 
   it('CF-112: every transition has a display name (no raw hyphenated id rendered)', () => {
-    expect(TRANSITION_TYPES.length).toBe(32);
+    expect(TRANSITION_TYPES.length).toBe(95);
     for (const t of TRANSITION_TYPES) {
       expect(t.name.length).toBeGreaterThan(0);
       expect(t.name).not.toContain('-');

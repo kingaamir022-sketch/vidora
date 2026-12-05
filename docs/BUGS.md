@@ -2007,6 +2007,19 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   stays for `shapeSvg`, which builds inner content). Regression
   test in `src/test/v118-data.test.ts` (CF-205: every expanded
   svg has exactly one `<svg` and ends with `</svg>`).
+- BUG-CF-210 | CapCut-fix v1.0.19 | Classic row hid GLSL effects
+  whose data rows include Classic | FIXED 2026-12-05 — Found
+  while writing the v119 verify: `src/components/EffectsPanel.tsx`
+  special-cased the Classic row as `{ classic: EFFECT_CATALOG,
+  glsl: [] }`, so the new Thorn Border entry (rows.video
+  ['Classic', 'Edits']) never appeared on Classic — the panel was
+  not data-driven for that row. Before Phase 4 no GLSL entry
+  carried the Classic row, so the special case was equivalent to
+  the data; the new entry exposed it. Fix: Classic now returns
+  the classic effects AND `GLSL_EFFECT_CATALOG` filtered by
+  `rows.video.includes('Classic')`, like every other row.
+  Verified by `audit/capcut-fix/v119/verify.mjs` (Classic row =
+  14 classic + Thorn Border at all 5 sizes).
 
 ## Deferred (not bugs — scheduled engine work, honestly labelled in the UI)
 

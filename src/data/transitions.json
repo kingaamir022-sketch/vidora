@@ -362,5 +362,699 @@
     "rows": [
       "NEW"
     ]
+  },
+  {
+    "category": "Basic",
+    "description": "A longer cross-fade between the two clips.",
+    "id": "crossfade-ii",
+    "name": "Crossfade II",
+    "pattern": "fade",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "A gentle dissolve into the new clip.",
+    "id": "soft-dissolve",
+    "name": "Soft Dissolve",
+    "pattern": "fade",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Fades out to black, then reveals the new clip.",
+    "id": "fade-through-black",
+    "name": "Fade Through Black",
+    "pattern": "dip-black",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Fades out to white, then reveals the new clip.",
+    "id": "fade-through-white",
+    "name": "Fade Through White",
+    "pattern": "dip-white",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "A fast directional pan with motion blur across the cut.",
+    "id": "whip-pan",
+    "name": "Whip Pan",
+    "pattern": "whip-pan",
+    "pro": false,
+    "rows": [
+      "NEW",
+      "Trending"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "The frame turns like a page to reveal the new clip.",
+    "id": "page-turn",
+    "name": "Page Turn",
+    "pattern": "page-turn",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "The frame folds over in 3D to the new clip.",
+    "id": "fold",
+    "name": "Fold",
+    "pattern": "fold",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "The new clip zooms in from the old frame.",
+    "id": "zoom-in",
+    "name": "Zoom In",
+    "pattern": "zoom",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "The new clip scales down from full frame.",
+    "id": "zoom-out",
+    "name": "Zoom Out",
+    "pattern": "zoom-out",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "The frame rolls around into the new clip.",
+    "id": "camera-roll",
+    "name": "Camera Roll",
+    "pattern": "spin",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "The new clip blends over the old one with an inverted look.",
+    "id": "negative-blend",
+    "name": "Negative Blend",
+    "pattern": "blend",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "A ghosted colour blend carries the cut.",
+    "id": "color-ghosting",
+    "name": "Color Ghosting",
+    "pattern": "blend",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "A rippling distortion with a rainbow shift.",
+    "id": "oil-ripple",
+    "name": "Oil Ripple",
+    "pattern": "oil-ripple",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "The new clip expands out from the centre.",
+    "id": "center-expand",
+    "name": "Center Expand",
+    "pattern": "zoom",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "A diagonal sweep with a flash at the cut.",
+    "id": "diagonal-flash",
+    "name": "Diagonal Flash",
+    "pattern": "diagonal",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "A smooth spin into the new clip.",
+    "id": "smooth-spin",
+    "name": "Smooth Spin",
+    "pattern": "spin",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "Approximation: a plain wipe motion; no snow particles are drawn.",
+    "id": "snow-veil-wipe",
+    "name": "Snow Veil Wipe",
+    "pattern": "wipe",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "Approximation: a plain wipe motion; the seasonal look is tile art only.",
+    "id": "christmas-wipe",
+    "name": "Christmas Wipe",
+    "pattern": "wipe",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "A second dissolve into the new clip.",
+    "id": "dissolve-ii",
+    "name": "Dissolve II",
+    "pattern": "fade",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "Golden crystal shards burst outward like a shattered mirror, with golden flares; both clips fragment and overlap.",
+    "id": "firework-spiral",
+    "name": "Firework Spiral",
+    "pattern": "firework",
+    "pro": true,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "A prism rainbow flash sweeps across the cut.",
+    "id": "prism-flash",
+    "name": "Prism Flash",
+    "pattern": "prism-flash",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "A glowing brush stroke wipes the new clip in.",
+    "id": "stroke-wipe",
+    "name": "Stroke Wipe",
+    "pattern": "stroke-wipe",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "A radial glow burst opens at the cut.",
+    "id": "glowburst",
+    "name": "Glowburst",
+    "pattern": "glowburst",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "A bright glare blooms, then clears to the new clip.",
+    "id": "glare",
+    "name": "Glare",
+    "pattern": "glowburst",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "A cool blue flare wipes the new clip in.",
+    "id": "blue-flare-wipe",
+    "name": "Blue Flare Wipe",
+    "pattern": "glowburst",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "A neon ring grows and the new clip appears inside it.",
+    "id": "neon-ring-grow",
+    "name": "Neon Ring Grow",
+    "pattern": "neon-ring",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "A neon ring slashes across to reveal the new clip.",
+    "id": "neon-slash-wipe",
+    "name": "Neon Slash Wipe",
+    "pattern": "neon-ring",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "A warm light leak washes across the cut.",
+    "id": "light-leak",
+    "name": "Light Leak",
+    "pattern": "light-leak",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "Approximation: a glow-burst reveal; the crack shape is not drawn.",
+    "id": "molten-rift",
+    "name": "Molten Rift",
+    "pattern": "glowburst",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Split",
+    "description": "The frame slices apart to reveal the new clip.",
+    "id": "slice",
+    "name": "Slice",
+    "pattern": "slice",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Split",
+    "description": "Split-screen halves slide apart at the cut.",
+    "id": "split-screen",
+    "name": "Split Screen",
+    "pattern": "split-screen",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Split",
+    "description": "The halves split apart with a blur.",
+    "id": "split-blur",
+    "name": "Split Blur",
+    "pattern": "slide-blur",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "The image warps and morphs into the new clip.",
+    "id": "warp",
+    "name": "Warp",
+    "pattern": "warp",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "The image stretches into the new clip.",
+    "id": "stretch",
+    "name": "Stretch",
+    "pattern": "stretch",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "A water ripple across the cut.",
+    "id": "ripple-cut",
+    "name": "Ripple",
+    "pattern": "ripple",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "A liquid wave sweep across the cut.",
+    "id": "liquid",
+    "name": "Liquid",
+    "pattern": "wave",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "Mosaic cells flip in to reveal the new clip.",
+    "id": "mosaic",
+    "name": "Mosaic",
+    "pattern": "checker",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "The RGB channels split apart at the cut.",
+    "id": "rgb-split",
+    "name": "RGB Split",
+    "pattern": "rgb-split",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "TV static noise cuts to the new clip.",
+    "id": "tv-static",
+    "name": "TV Static",
+    "pattern": "tv-static",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "The frame shakes violently across the cut.",
+    "id": "shake",
+    "name": "Shake",
+    "pattern": "shake",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "Glitch slices, then a clean cut to the new clip.",
+    "id": "digital-glitch",
+    "name": "Digital Glitch",
+    "pattern": "glitch-cut",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "A radial blur zoom at the cut.",
+    "id": "radial-blur",
+    "name": "Radial Blur",
+    "pattern": "radial-blur",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "A directional motion blur across the cut.",
+    "id": "motion-blur",
+    "name": "Motion Blur",
+    "pattern": "motion-blur",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "The new clip blurs in from the old frame.",
+    "id": "blur-in",
+    "name": "Blur In",
+    "pattern": "blur",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "Small square pixel blocks in pink, magenta, gold, white and purple scatter outward from the center; the center stays clear while the edges dissolve.",
+    "id": "emoji-burst",
+    "name": "Pixel Burst",
+    "pattern": "emoji-burst",
+    "pro": true,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "The new clip pops in like a sticker.",
+    "id": "sticker-pop",
+    "name": "Sticker Pop",
+    "pattern": "zoom",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "A heart-shaped reveal pops in.",
+    "id": "heart-pop",
+    "name": "Heart Pop",
+    "pattern": "heart",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "A star-shaped reveal pops in.",
+    "id": "star-pop",
+    "name": "Star Pop",
+    "pattern": "star",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "The new clip slides in with a rotation.",
+    "id": "slide-rotate",
+    "name": "Slide Rotate",
+    "pattern": "slide-rotate",
+    "pro": false,
+    "rows": [
+      "Hits"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "The new clip slides in with a zoom.",
+    "id": "slide-zoom",
+    "name": "Slide Zoom",
+    "pattern": "slide-zoom",
+    "pro": false,
+    "rows": [
+      "Hits"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "The new clip pushes in with a blur.",
+    "id": "push-blur",
+    "name": "Push Blur",
+    "pattern": "push-blur",
+    "pro": false,
+    "rows": [
+      "Hits"
+    ]
+  },
+  {
+    "category": "MG",
+    "description": "A motion-graphics band wipes the new clip in.",
+    "id": "mg-wipe",
+    "name": "MG Wipe",
+    "pattern": "mg-wipe",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "MG",
+    "description": "The new clip slides in with a motion-graphics feel.",
+    "id": "mg-slide",
+    "name": "MG Slide",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "MG",
+    "description": "The new clip pops in with a motion-graphics feel.",
+    "id": "mg-pop",
+    "name": "MG Pop",
+    "pattern": "zoom",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "A triangle mask reveals the new clip.",
+    "id": "triangle",
+    "name": "Triangle",
+    "pattern": "triangle",
+    "pro": false,
+    "rows": [
+      "B.Duck"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "A hexagon mask reveals the new clip.",
+    "id": "hexagon",
+    "name": "Hexagon",
+    "pattern": "hexagon",
+    "pro": false,
+    "rows": [
+      "B.Duck"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "A cross-shaped mask reveals the new clip.",
+    "id": "cross",
+    "name": "Cross",
+    "pattern": "cross-wipe",
+    "pro": false,
+    "rows": [
+      "B.Duck"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Approximation: a plain wipe; the rainbow colouring was not observed in motion.",
+    "id": "rainbow-gift",
+    "name": "Rainbow Gift",
+    "pattern": "wipe",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Approximation: a straight slide; the crooked angle was not observed in motion.",
+    "id": "crooked-slide",
+    "name": "Crooked Slide",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Mosaic cells swap in the new clip.",
+    "id": "mosaic-swap",
+    "name": "Mosaic Swap",
+    "pattern": "checker",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Blocks rotate like a cube face into the new clip.",
+    "id": "rotate-blocks",
+    "name": "Rotate Blocks",
+    "pattern": "cube",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Approximation: a scrolling blurred reveal; the exact look was not observed in motion.",
+    "id": "cave-scroll",
+    "name": "Cave Scroll",
+    "pattern": "slide-blur",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "A liquid wave mutation into the new clip.",
+    "id": "liquid-mutation",
+    "name": "Liquid Mutation",
+    "pattern": "wave",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
   }
 ]

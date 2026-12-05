@@ -340,6 +340,83 @@ export const transitionTypeSchema = z.enum([
   'ripple',
   'wave',
   'glitch-cut',
+  // Phase 4 (v1.0.19): 63 more transitions (95 total).
+  // Basic (P1)
+  'crossfade-ii',
+  'soft-dissolve',
+  'fade-through-black',
+  'fade-through-white',
+  // Camera (P1)
+  'whip-pan',
+  'page-turn',
+  'fold',
+  'zoom-in',
+  'zoom-out',
+  'camera-roll',
+  // Overlay (P1)
+  'negative-blend',
+  'color-ghosting',
+  'oil-ripple',
+  'center-expand',
+  'diagonal-flash',
+  'smooth-spin',
+  'snow-veil-wipe',
+  'christmas-wipe',
+  'dissolve-ii',
+  // Light (P1)
+  'firework-spiral',
+  'prism-flash',
+  'stroke-wipe',
+  'glowburst',
+  'glare',
+  'blue-flare-wipe',
+  'neon-ring-grow',
+  'neon-slash-wipe',
+  'light-leak',
+  'molten-rift',
+  // Split (P1)
+  'slice',
+  'split-screen',
+  'split-blur',
+  // Distortion (P1)
+  'warp',
+  'stretch',
+  'ripple-cut',
+  'liquid',
+  'mosaic',
+  // Glitch (P1)
+  'rgb-split',
+  'tv-static',
+  'shake',
+  'digital-glitch',
+  // Blur (P1)
+  'radial-blur',
+  'motion-blur',
+  'blur-in',
+  // Social Media (P1 1 + P2 3)
+  'emoji-burst',
+  'sticker-pop',
+  'heart-pop',
+  'star-pop',
+  // Slide (P1)
+  'slide-rotate',
+  'slide-zoom',
+  'push-blur',
+  // MG (P1 1 + P2 2)
+  'mg-wipe',
+  'mg-slide',
+  'mg-pop',
+  // Mask (P2)
+  'triangle',
+  'hexagon',
+  'cross',
+  // Trending (P2)
+  'rainbow-gift',
+  'crooked-slide',
+  'mosaic-swap',
+  'rotate-blocks',
+  'cave-scroll',
+  'liquid-mutation',
 ]);
 export type TransitionType = z.infer<typeof transitionTypeSchema>;
 

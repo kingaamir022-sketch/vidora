@@ -223,7 +223,11 @@ export default function EffectsPanel() {
       return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.rows.body.includes(effectNav.category)) };
     }
     if (effectNav.category === 'Classic') {
-      return { classic: EFFECT_CATALOG, glsl: [] };
+      // Classic shows the 14 classic effects AND any GLSL effect whose
+      // data rows include Classic (v1.0.19: Thorn Border). Before Phase 4
+      // no GLSL entry carried the Classic row, so `glsl: []` was
+      // equivalent — it is not anymore; rows come from the data.
+      return { classic: EFFECT_CATALOG, glsl: GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('Classic')) };
     }
     return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes(effectNav.category)) };
   }, [query, effectNav, favorites]);

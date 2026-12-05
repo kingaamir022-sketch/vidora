@@ -79,9 +79,12 @@ const tplByName = byName(templates);
 
 /** Expected tiles for a nav row: { names: string[], pro: Map<name, boolean> }. */
 function fxVideoExpected(nav) {
-  if (nav === 'Classic') return { names: effects.map((e) => e.name), pro: new Map(effects.map((e) => [e.name, e.pro])) };
+  // Classic is classic effects AND GLSL with a Classic row (CF-210:
+  // Thorn Border rows.video ['Classic','Edits'] — the pre-fix special
+  // case hid it, and the v118 script's classic-only expectation was
+  // stale the moment the fix landed).
   const names = [
-    ...effects.filter((e) => (e.rows.video ?? []).includes(nav)).map((e) => e.name),
+    ...effects.filter((e) => nav === 'Classic' || (e.rows.video ?? []).includes(nav)).map((e) => e.name),
     ...glsl.entries.filter((e) => (e.rows.video ?? []).includes(nav)).map((e) => e.name),
   ];
   const pro = new Map([...effects, ...glsl.entries].map((e) => [e.name, e.pro]));
@@ -224,13 +227,26 @@ async function readSubNav(page) {
     }));
   });
 }
-async function clickSubNav(page, label) {
+async function clickSubNav(page, label, group = null) {
   // Exact match on the label span: a substring match for 'NEW' would
   // hit 'New Year' first (same trap as the Home 'AI' chip).
-  const ok = await page.evaluate((label) => {
+  // 'Trending' exists under BOTH Video effects and Body effects — a
+  // plain first-match click lands on the video row (the v119 script had
+  // the same bug). When `group` is given, search only the buttons
+  // between that group's header and the next group header.
+  const ok = await page.evaluate(({ label, group }) => {
     const nav = document.querySelector('nav[aria-label="Panel sections"]');
     if (!nav) return false;
-    const btn = [...nav.querySelectorAll('button')].find((b) => {
+    const btns = [...nav.querySelectorAll('button')];
+    let start = 0, end = btns.length;
+    if (group) {
+      const hIdx = btns.findIndex((b) => (b.querySelector('span')?.textContent ?? b.textContent ?? '').trim() === group);
+      if (hIdx === -1) return false;
+      start = hIdx + 1;
+      const nextHeader = btns.findIndex((b, i) => i > hIdx && b.hasAttribute('aria-expanded'));
+      end = nextHeader === -1 ? btns.length : nextHeader;
+    }
+    const btn = btns.slice(start, end).find((b) => {
       const s = b.querySelector('span');
       return s && s.textContent.trim() === label;
     });
@@ -238,7 +254,7 @@ async function clickSubNav(page, label) {
     btn.scrollIntoView();
     btn.click();
     return true;
-  }, label);
+  }, { label, group });
   if (!ok) throw new Error(`sub-nav item not found: ${label}`);
   await waitPanelSettled(page);
 }
@@ -427,12 +443,12 @@ for (const s of SIZES) {
     const nav = await readSubNav(page);
     navEq(nav, [{ label: 'Favorites' }, { label: 'Video effects', header: true }, ...VIDEO_NAV.map((l) => ({ label: l })), { label: 'Body effects', header: true }, ...BODY_NAV.map((l) => ({ label: l, diamond: l === 'Pro' }))], `effects/${s.name}`);
     for (const row of VIDEO_NAV) {
-      await clickSubNav(page, row);
+      await clickSubNav(page, row, 'Video effects');
       await assertRow(page, `effects/${s.name}`, `video/${row}`, fxVideoExpected(row));
     }
     await page.screenshot({ path: path.join(OUT, `effects-${s.name}.png`) });
     for (const row of BODY_NAV) {
-      await clickSubNav(page, row);
+      await clickSubNav(page, row, 'Body effects');
       await assertRow(page, `effects/${s.name}`, `body/${row}`, fxBodyExpected(row), { enabled: false });
     }
     await page.screenshot({ path: path.join(OUT, `effects-body-pro-${s.name}.png`) });

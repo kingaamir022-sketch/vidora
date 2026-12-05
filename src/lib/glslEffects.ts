@@ -3,7 +3,8 @@ import { loadGlslCatalog } from './catalog';
 
 /**
  * GLSL effect catalog (Phase 5, SPEC N — E-FX).
- * 62 original effects, each a real WebGL2 fragment shader body.
+ * 138 effects (62 original + 76 Phase 4, v1.0.19), each a real WebGL2
+ * fragment shader body.
  * Every body is GLSL that assigns `vec3 o` from `vec3 c` (source colour),
  * `vec2 uv`, `u_time`, `u_p1`, `u_p2`, `u_res`, and the shared helpers
  * `vhash` / `vnoise` / `vblur4` (see `src/lib/glsl.ts` PRELUDE).

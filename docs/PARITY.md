@@ -158,6 +158,48 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | CI (M-CI) | ~ | ~ | ~ | — | ~ | `.github/workflows/ci.yml` (Node 20, `npm ci`, build, test, lint) — no reference; Playwright audits are NOT in CI (documented in the workflow: they need the headless shell + ffmpeg) | ASSUMED |
 | Docker (M-DOCKER) | ~ | ~ | ~ | — | ~ | `Dockerfile` (node:20-alpine build → nginx:alpine serve) + `docker-compose.yml` (4173:80) + `.dockerignore` — no reference; the image was NOT built on this VM (docker not installed), honestly noted in the Dockerfile and the audit | ASSUMED |
 
+## Parity score (Phase 4, v1.0.19, 2026-12-05)
+
+- **MATCH: 66 / 98 — UNCHANGED.** Phase 4 adds no new parity rows;
+  all of its work is inside the already-MATCH Effects and Transitions
+  rows. What changed inside those rows: 76 new GLSL effects (152
+  total: 14 classic + 138 GLSL) and 63 new transitions (95 total,
+  60 draw patterns, 29 new) per `audit/capcut-fix/v119/RESEARCH.md`
+  and the behavior cards `docs/behavior/P4-FX-NEW.md` /
+  `P4-TRANS-NEW.md`; the 10 row-less GLSL effects from Phase 3 now
+  have nav rows; Pro is now evidence-backed per tile from the live
+  CapCut Web check (`audit/capcut-fix/v119/WEB-CHECK-2026-12-05.md`:
+  Video effects 21 rows / 197 tiles / 38 Pro, Body effects 17 rows /
+  153 tiles / 9 Pro, Transitions 15 rows / 150 tiles / 15 Pro) —
+  9 new items match a named CapCut Pro tile by look/kind and ship
+  `pro: true` (Whip Pan ← Whiplash, Zoom Punch ← Throb, Spotlight ←
+  Super-large Spot, Light Sweep ← Horizontal Flash, Figure Sketch ←
+  Paper Stroke, Echo Clone ← Infinite Echoes, Outline Pop ← Electro
+  Border 2, Firework Spiral ← Confetti Rush, Pixel Burst ← Radial
+  Confetti); the other 130 new items stay `pro: false` (no confident
+  kind-match — ASSUMED for Phase 9). The two observed transition
+  motions are built as distinct patterns: Confetti Rush = triangular
+  golden shards, shattered mirror + flares (grid-triangle shatter,
+  both clips fragmented across the frame); Radial Confetti = square
+  pixel blocks in pink/magenta/gold/white/purple, centre clear
+  (grid dissolve, edges first). The body-effects motion check was NOT
+  observable (markers placed, preview never changed), so the
+  honest-approximation decision stands: 12 body effects are
+  whole-frame shaders labelled as approximations; true person
+  tracking is deferred to Phase 7, never faked. Verification also
+  found and fixed 1 real bug: CF-210 (the Classic row special-cased
+  GLSL to `[]`, hiding Thorn Border). **GAP-01 and GAP-05 stay DIFF:**
+  P1 is only partially verified in preview AND export — 7 effects
+  sampled in preview + Teal Orange / Zoom Punch in a real exported
+  MP4, all 29 new transition patterns applied + 11 families probed
+  in preview + Firework Spiral / RGB Split in a real exported MP4 —
+  so the content gap is narrowed, not closed. The v116 verify script
+  is still stale vs Phase 2 behaviour (its 12 failing checks × 5
+  sizes, documented in the CAPCUT-FIX v1.0.18 section); the v118
+  script's 2 stale expectations (first-match 'Trending' nav click,
+  classic-only Classic row) were fixed in this phase and its
+  snapshot diffs are exactly the Phase 4 delta.
+
 ## Parity score (Phase 3, v1.0.18, 2026-12-04)
 
 - **MATCH: 66 / 98 — UNCHANGED.** Phase 3 adds no new parity rows; all

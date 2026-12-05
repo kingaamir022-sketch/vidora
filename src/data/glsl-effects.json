@@ -510,7 +510,9 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "Wild Pics"
+        ]
       }
     },
     {
@@ -529,7 +531,9 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "Wild Pics"
+        ]
       }
     },
     {
@@ -548,7 +552,9 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "Wild Pics"
+        ]
       }
     },
     {
@@ -609,7 +615,9 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "NEW"
+        ]
       }
     },
     {
@@ -628,7 +636,9 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "NEW"
+        ]
       }
     },
     {
@@ -679,7 +689,9 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "NEW"
+        ]
       }
     },
     {
@@ -698,7 +710,9 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "NEW"
+        ]
       }
     },
     {
@@ -987,7 +1001,10 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "NEW",
+          "Intro & Outro"
+        ]
       }
     },
     {
@@ -1020,7 +1037,9 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "NEW"
+        ]
       }
     },
     {
@@ -1032,7 +1051,9 @@
       "pro": false,
       "rows": {
         "body": [],
-        "video": []
+        "video": [
+          "NEW"
+        ]
       }
     },
     {
@@ -1256,6 +1277,1627 @@
           "Motion",
           "Intro & Outro"
         ]
+      }
+    },
+    {
+      "body": "float d = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)); float ang = atan(uv.y - 0.5, uv.x - 0.5); float spike = 0.5 + 0.5 * sin(ang * 24.0 + u_time * 0.5); float band = 0.06 + spike * 0.05 * u_p1; float m = 1.0 - smoothstep(band - 0.01, band, d); vec3 o = mix(c, vec3(0.05, 0.05, 0.08) + vec3(0.6, 0.1, 0.5) * spike, m);",
+      "category": "Stylize",
+      "description": "Spiky thorn frame drawn over the edges; the video stays visible inside.",
+      "id": "thorn-border",
+      "name": "Thorn Border",
+      "p1": {
+        "default": 1,
+        "label": "Spikes",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Classic",
+          "Edits"
+        ]
+      }
+    },
+    {
+      "body": "float d = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)); vec2 g = floor(uv * vec2(24.0, 14.0)); float h = vhash(g + floor(u_time * 3.0)); float tw = 0.5 + 0.5 * sin(u_time * 6.0 + h * 40.0); float m = step(0.92, h) * tw * (1.0 - smoothstep(0.02, 0.12, d)); vec3 o = mix(c, vec3(1.0, 0.95, 0.7) * (1.0 + tw), clamp(m, 0.0, 1.0) * u_p1);",
+      "category": "Stylize",
+      "description": "Glittering sparkle frame around the edges.",
+      "id": "sparkle-border",
+      "name": "Sparkle Border",
+      "p1": {
+        "default": 1,
+        "label": "Sparkle",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "New Year",
+          "Edits"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; p.x *= u_res.x / u_res.y; vec3 o = c; for (int i = 0; i < 5; i++) { float fi = float(i); float a = u_time * (0.6 + 0.15 * fi) + fi * 1.2566; float r = 0.12 + 0.05 * fi; vec2 op = vec2(cos(a), sin(a)) * r; float d = length(p - op); float g = 0.03 / (d + 0.02); o += vec3(0.4, 0.8, 1.0) * g * 0.35 * u_p1; }",
+      "category": "Motion",
+      "description": "Small glowing orbs orbit a centre point over the video.",
+      "id": "orbit-rings",
+      "name": "Orbit Rings",
+      "p1": {
+        "default": 1,
+        "label": "Glow",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Trending",
+          "Motion"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv * 6.0; float n = vnoise(p); float crack = clamp(1.0 - abs(n - 0.5) * 4.0, 0.0, 1.0); vec2 off = vec2(vnoise(p + 3.7), vnoise(p - 2.3)) - 0.5; vec3 shard = texture2D(u_tex, clamp(uv + off * 0.06 * u_p1, 0.0, 1.0)).rgb; vec3 o = mix(shard, vec3(0.9, 0.95, 1.0), pow(crack, 3.0) * 0.7);",
+      "category": "Distort",
+      "description": "Frame cracks into refractive glass shards.",
+      "id": "glass-shatter",
+      "name": "Glass Shatter",
+      "p1": {
+        "default": 1,
+        "label": "Shards",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Magic cutout",
+          "Wild Pics"
+        ]
+      }
+    },
+    {
+      "body": "vec2 off = vec2(vnoise(uv * 4.0 + u_time * 0.1), vnoise(uv * 4.0 - u_time * 0.07)) - 0.5; vec2 ruv = clamp(uv + off * 0.08 * u_p1, 0.0, 1.0); vec3 o = vec3(texture2D(u_tex, clamp(ruv + vec2(0.004, 0.0), 0.0, 1.0)).r, texture2D(u_tex, ruv).g, texture2D(u_tex, clamp(ruv - vec2(0.004, 0.0), 0.0, 1.0)).b);",
+      "category": "Distort",
+      "description": "Image bends as if seen through collapsing glass.",
+      "id": "glass-refract",
+      "name": "Glass Refract",
+      "p1": {
+        "default": 1,
+        "label": "Bend",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Magic cutout"
+        ]
+      }
+    },
+    {
+      "body": "float col = floor(uv.x * 28.0); float h = vhash(vec2(col, 7.0)); float y = fract(uv.y * 0.6 + u_time * (0.3 + 0.4 * h) + h); float streak = step(0.8, h) * smoothstep(0.0, 0.15, y) * (1.0 - smoothstep(0.4, 0.9, y)); vec3 o = c + vec3(1.0, 0.9, 0.65) * streak * u_p1 * 0.6;",
+      "category": "Light",
+      "description": "Streaks of light fall from the top of the frame.",
+      "id": "light-cascade",
+      "name": "Light Cascade",
+      "p1": {
+        "default": 1,
+        "label": "Streaks",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light",
+          "Hits"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; float z = 1.0 + 0.12 * u_p1 * (0.5 + 0.5 * sin(u_time * 2.0)); vec2 zuv = clamp(p / z + 0.5, 0.0, 1.0); float dia = 1.0 - smoothstep(0.15, 0.45, abs(p.x) + abs(p.y)); float fl = dia * (0.5 + 0.5 * sin(u_time * 2.0)); vec3 o = mix(texture2D(u_tex, zuv).rgb, vec3(1.0), fl * 0.7);",
+      "category": "Light",
+      "description": "Zoom punch with a diamond-shaped flash.",
+      "id": "diamond-flash",
+      "name": "Diamond Flash",
+      "p1": {
+        "default": 1,
+        "label": "Zoom",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light",
+          "Hits"
+        ]
+      }
+    },
+    {
+      "body": "float fl = pow(0.5 + 0.5 * sin(u_time * 2.5), 8.0); vec3 o = mix(c, vec3(1.0), fl * 0.8 * u_p1);",
+      "category": "Light",
+      "description": "Whole frame flashes white, then clears.",
+      "id": "white-burst",
+      "name": "White Burst",
+      "p1": {
+        "default": 1,
+        "label": "Flash",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light"
+        ]
+      }
+    },
+    {
+      "body": "float t = fract(u_time * 0.5); float z = 1.0 + t * 0.35 * u_p1; vec2 p = uv - 0.5; vec3 zc = texture2D(u_tex, clamp(p / z + 0.5, 0.0, 1.0)).rgb; float fl = smoothstep(0.7, 1.0, t) * (1.0 - smoothstep(0.9, 1.0, t)); vec3 o = mix(zc, vec3(1.0), fl * 0.8);",
+      "category": "Motion",
+      "description": "Fast zoom-in with a white flash at the peak.",
+      "id": "flash-zoom",
+      "name": "Flash Zoom",
+      "p1": {
+        "default": 1,
+        "label": "Zoom",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion",
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "float n = vnoise(uv * 3.0 + vec2(u_time * 0.1, -u_time * 0.05)); float row = floor(uv.y * 24.0); float gl = step(0.92, vhash(vec2(row, floor(u_time * 8.0)))) * 0.06; vec2 guv = clamp(uv + vec2(gl * (vhash(vec2(row, 1.0)) - 0.5) * 4.0, 0.0), 0.0, 1.0); vec3 o = texture2D(u_tex, guv).rgb * (0.85 + 0.3 * n) + vec3(0.5, 0.5, 0.55) * n * 0.25 * u_p1;",
+      "category": "Motion",
+      "description": "Smoke drifts across a glitching frame.",
+      "id": "smoke-glitch",
+      "name": "Smoke Glitch",
+      "p1": {
+        "default": 1,
+        "label": "Smoke",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Hits",
+          "Motion"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; float t = fract(u_time * 0.6); float cross = (1.0 - smoothstep(0.0, 0.06, abs(p.x))) + (1.0 - smoothstep(0.0, 0.06, abs(p.y))); float ring = 1.0 - smoothstep(0.0, 0.12, abs(length(p) - t * 0.6)); vec3 o = c + vec3(0.4, 0.9, 1.0) * cross * ring * 0.5 * u_p1;",
+      "category": "Motion",
+      "description": "A cross-shaped pulse expands from the centre.",
+      "id": "pulse-cross",
+      "name": "Pulse Cross",
+      "p1": {
+        "default": 1,
+        "label": "Pulse",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion",
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "float t = fract(u_time * 0.5); float z = 1.0 + t * 0.25 * u_p1; vec2 p = uv - 0.5; vec3 zc = texture2D(u_tex, clamp(p / z + 0.5, 0.0, 1.0)).rgb; float ang = atan(p.y, p.x); float web = 0.5 + 0.5 * sin(ang * 12.0); float rad = 0.5 + 0.5 * sin(length(p) * 40.0); float lines = smoothstep(0.85, 0.95, web * rad); vec3 o = mix(zc, vec3(1.0), lines * 0.25);",
+      "category": "Distort",
+      "description": "Zoom with a cobweb-line overlay.",
+      "id": "web-zoom",
+      "name": "Web Zoom",
+      "p1": {
+        "default": 1,
+        "label": "Zoom",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion",
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "vec3 o = c; for (int i = 0; i < 3; i++) { float fi = float(i); vec2 sp = vec2(0.9 + fi * 0.7, 1.4 + fi * 0.9); vec2 g = uv * sp + vec2(u_time * 0.05 * (fi + 1.0), -u_time * (0.25 + 0.15 * fi)); vec2 cell = floor(g); float h = vhash(cell + fi * 13.0); vec2 fpos = fract(g) - 0.5; float d = length(fpos - vec2(h - 0.5, vhash(cell + 5.0) - 0.5) * 0.6); float fl = (1.0 - smoothstep(0.02, 0.12, d)) * step(0.3, h); o += vec3(1.0) * fl * u_p1 * 0.8; }",
+      "category": "Light",
+      "description": "Snowflakes fall over the video.",
+      "id": "snowfall",
+      "name": "Snowfall",
+      "p1": {
+        "default": 1,
+        "label": "Snow",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "New Year",
+          "Party"
+        ]
+      }
+    },
+    {
+      "body": "vec3 o = c; for (int i = 0; i < 3; i++) { float fi = float(i); vec2 g = uv * vec2(10.0 + fi * 4.0, 6.0 + fi * 3.0) + vec2(0.0, -u_time * (0.5 + fi * 0.3)); vec2 cell = floor(g); float h = vhash(cell + fi * 7.0); vec2 fpos = fract(g); float m = step(0.55, h) * step(abs(fpos.x - 0.5), 0.12) * step(abs(fpos.y - 0.5), 0.08); vec3 col = vec3(vhash(cell + 1.0), vhash(cell + 2.0), vhash(cell + 3.0)); o = mix(o, col, m * 0.85 * u_p1); }",
+      "category": "Light",
+      "description": "Confetti bursts and falls over the video.",
+      "id": "confetti-burst",
+      "name": "Confetti Burst",
+      "p1": {
+        "default": 1,
+        "label": "Confetti",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Party",
+          "New Year"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; p.x *= u_res.x / u_res.y; vec3 o = c; for (int i = 0; i < 3; i++) { float fi = float(i); vec2 ctr = vec2(vhash(vec2(fi, 3.0)) - 0.5, vhash(vec2(fi, 9.0)) - 0.5) * 0.5; float t = fract(u_time * 0.4 + fi * 0.33); float r = length(p - ctr); float burst = 1.0 - smoothstep(0.0, 0.1, abs(r - t * 0.45)); float ang = atan(p.y - ctr.y, p.x - ctr.x); float rays = 0.5 + 0.5 * sin(ang * 12.0 + fi * 5.0); o += vec3(1.0, 0.6, 0.2) * burst * rays * (1.0 - t) * 0.9 * u_p1; }",
+      "category": "Light",
+      "description": "Firework blooms over the video.",
+      "id": "firework-burst",
+      "name": "Firework Burst",
+      "p1": {
+        "default": 1,
+        "label": "Bursts",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Party"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv + vec2(uv.y * 0.08, 0.0); float col = floor(p.x * 40.0); float h = vhash(vec2(col, 4.0)); float y = fract(p.y + u_time * (0.6 + 0.5 * h) + h); float streak = step(0.7, h) * (1.0 - smoothstep(0.0, 0.2, y)); vec3 o = c + vec3(0.7, 0.8, 1.0) * streak * 0.35 * u_p1;",
+      "category": "Light",
+      "description": "Rain streaks over the video.",
+      "id": "rain-veil",
+      "name": "Rain Veil",
+      "p1": {
+        "default": 1,
+        "label": "Rain",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light"
+        ]
+      }
+    },
+    {
+      "body": "vec3 o = c; for (int i = 0; i < 3; i++) { float fi = float(i); vec2 g = uv * (4.0 + fi * 2.0) + vec2(u_time * 0.03 * (fi + 1.0), u_time * 0.02); vec2 cell = floor(g); float h = vhash(cell + fi * 11.0); vec2 fpos = fract(g) - 0.5; float d = length(fpos - vec2(vhash(cell + 1.0) - 0.5, vhash(cell + 2.0) - 0.5) * 0.5); float m = (1.0 - smoothstep(0.03, 0.1, d)) * step(0.4, h); o += vec3(1.0, 0.9, 0.7) * m * 0.5 * u_p1; }",
+      "category": "Light",
+      "description": "Dust motes drift in light.",
+      "id": "dust-motes",
+      "name": "Dust Motes",
+      "p1": {
+        "default": 1,
+        "label": "Dust",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light"
+        ]
+      }
+    },
+    {
+      "body": "vec3 o = c; for (int i = 0; i < 4; i++) { float fi = float(i); vec2 ctr = vec2(vhash(vec2(fi, 1.0)), vhash(vec2(fi, 2.0))); ctr += vec2(sin(u_time * 0.2 + fi * 2.0), cos(u_time * 0.15 + fi)) * 0.08; vec2 p = uv - ctr; p.x *= u_res.x / u_res.y; float d = length(p); float r = 0.05 + 0.03 * vhash(vec2(fi, 5.0)); float b = (1.0 - smoothstep(r * 0.5, r, d)) * 0.35; o = mix(o, vec3(1.0, 0.85, 0.6), b * u_p1); }",
+      "category": "Light",
+      "description": "Soft bokeh circles drift over the video.",
+      "id": "bokeh-drift",
+      "name": "Bokeh Drift",
+      "p1": {
+        "default": 1,
+        "label": "Bokeh",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light"
+        ]
+      }
+    },
+    {
+      "body": "vec3 o = c; for (int i = 0; i < 3; i++) { float fi = float(i); vec2 g = uv * vec2(8.0 + fi * 3.0, 5.0 + fi * 2.0) + vec2(sin(u_time * 0.5 + fi) * 0.2, -u_time * (0.3 + 0.1 * fi)); vec2 cell = floor(g); float h = vhash(cell + fi * 17.0); vec2 fpos = fract(g) - 0.5; float d = length(fpos - vec2(vhash(cell + 3.0) - 0.5, vhash(cell + 4.0) - 0.5) * 0.5); float m = (1.0 - smoothstep(0.02, 0.09, d)) * step(0.45, h); float flick = 0.6 + 0.4 * sin(u_time * 5.0 + h * 30.0); o += vec3(1.0, 0.45, 0.1) * m * flick * u_p1; }",
+      "category": "Light",
+      "description": "Glowing embers float upward.",
+      "id": "ember-drift",
+      "name": "Ember Drift",
+      "p1": {
+        "default": 1,
+        "label": "Embers",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Party",
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; float k = 0.15 * u_p1; vec2 t = vec2(p.x / (1.0 + p.y * k * 2.0), p.y * (1.0 + 0.1 * u_p1)); vec3 o = texture2D(u_tex, clamp(t + 0.5, 0.0, 1.0)).rgb;",
+      "category": "Distort",
+      "description": "Frame tilts in 3D perspective.",
+      "id": "perspective-tilt",
+      "name": "Perspective Tilt",
+      "p1": {
+        "default": 1,
+        "label": "Tilt",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "3D"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; float fall = (0.5 - uv.y) * u_p1; vec2 t = vec2(p.x * (1.0 + fall * 0.4), p.y); vec3 o = texture2D(u_tex, clamp(t + 0.5, 0.0, 1.0)).rgb;",
+      "category": "Distort",
+      "description": "Frame tilts with a depth falloff.",
+      "id": "depth-tilt",
+      "name": "Depth Tilt",
+      "p1": {
+        "default": 1,
+        "label": "Depth",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "3D"
+        ]
+      }
+    },
+    {
+      "body": "float t = fract(u_time * 0.3 * u_p1); float a = t * 3.14159; vec2 p = uv - 0.5; float sx = cos(a); vec2 fuv = vec2(p.x / max(abs(sx), 0.05) * sign(sx), p.y) + 0.5; vec3 o = texture2D(u_tex, clamp(fuv, 0.0, 1.0)).rgb * (0.6 + 0.4 * abs(sx));",
+      "category": "Motion",
+      "description": "Frame flips like a card.",
+      "id": "card-flip",
+      "name": "Card Flip",
+      "p1": {
+        "default": 1,
+        "label": "Flip speed",
+        "max": 2,
+        "min": 0.1,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "3D",
+          "Motion"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; float w = sin(p.y * 6.0 + u_time * 0.8) * 0.08 * u_p1; vec2 wuv = clamp(vec2(p.x + w, p.y * (1.0 + 0.2 * u_p1 * sin(u_time * 0.5))) + 0.5, 0.0, 1.0); vec3 o = texture2D(u_tex, wuv).rgb;",
+      "category": "Distort",
+      "description": "Image stretches and warps.",
+      "id": "warp-stretch",
+      "name": "Warp Stretch",
+      "p1": {
+        "default": 1,
+        "label": "Warp",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Wild Pics"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; p.x *= u_res.x / u_res.y; float r = length(p); float bulge = 1.0 + u_p1 * 0.35 * (1.0 - smoothstep(0.0, 0.5, r)); vec2 buv = clamp(p / bulge * vec2(u_res.y / u_res.x, 1.0) + 0.5, 0.0, 1.0); vec3 o = texture2D(u_tex, buv).rgb;",
+      "category": "Distort",
+      "description": "Centre bulges outward.",
+      "id": "bulge",
+      "name": "Bulge",
+      "p1": {
+        "default": 1,
+        "label": "Bulge",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Wild Pics"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; p.x *= u_res.x / u_res.y; float r = length(p); float a = atan(p.y, p.x) + u_p1 * 2.0 * (1.0 - smoothstep(0.0, 0.5, r)); vec2 tuv = vec2(cos(a), sin(a)) * r; tuv.x *= u_res.y / u_res.x; vec3 o = texture2D(u_tex, clamp(tuv + 0.5, 0.0, 1.0)).rgb;",
+      "category": "Distort",
+      "description": "Image twirls around the centre.",
+      "id": "twirl",
+      "name": "Twirl",
+      "p1": {
+        "default": 1,
+        "label": "Twirl",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Wild Pics"
+        ]
+      }
+    },
+    {
+      "body": "float m = u_p1 * 0.15 * vnoise(vec2(uv.x * 8.0, u_time * 0.3)); vec2 muv = clamp(vec2(uv.x, uv.y - m * uv.y), 0.0, 1.0); vec3 o = texture2D(u_tex, muv).rgb;",
+      "category": "Distort",
+      "description": "Image melts downward.",
+      "id": "melt",
+      "name": "Melt",
+      "p1": {
+        "default": 1,
+        "label": "Melt",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Wild Pics",
+          "Edits"
+        ]
+      }
+    },
+    {
+      "body": "vec2 g = floor(uv * 8.0); float h = vhash(g); vec2 off = (vec2(vhash(g + 1.0), vhash(g + 2.0)) - 0.5) * 0.1 * u_p1 * step(0.5, h) * (0.9 + 0.1 * sin(u_time * 2.0 + h * 20.0)); vec3 o = texture2D(u_tex, clamp(uv + off, 0.0, 1.0)).rgb;",
+      "category": "Distort",
+      "description": "Image shatters into pieces.",
+      "id": "shatter",
+      "name": "Shatter",
+      "p1": {
+        "default": 1,
+        "label": "Shatter",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Wild Pics"
+        ]
+      }
+    },
+    {
+      "body": "float row = floor(uv.y * 16.0); float h = vhash(vec2(row, floor(u_time * 2.0))); float shift = (h - 0.5) * 0.2 * u_p1 * step(0.6, vhash(vec2(row, 3.0))); vec3 o = texture2D(u_tex, clamp(vec2(uv.x + shift, uv.y), 0.0, 1.0)).rgb;",
+      "category": "Distort",
+      "description": "Horizontal slices shift apart.",
+      "id": "slice-shift",
+      "name": "Slice Shift",
+      "p1": {
+        "default": 1,
+        "label": "Shift",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Edits"
+        ]
+      }
+    },
+    {
+      "body": "float row = floor(uv.y * 60.0); float h = vhash(vec2(row, 1.0)); float amt = u_p1 * 0.03 * (0.5 + h); vec3 o = (texture2D(u_tex, clamp(uv + vec2(amt, 0.0), 0.0, 1.0)).rgb + texture2D(u_tex, clamp(uv - vec2(amt, 0.0), 0.0, 1.0)).rgb + c) / 3.0;",
+      "category": "Distort",
+      "description": "Pixels sort into streaks.",
+      "id": "pixel-sort",
+      "name": "Pixel Sort",
+      "p1": {
+        "default": 1,
+        "label": "Sort",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Edits",
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "vec3 g = c * vec3(0.92, 1.0, 1.08); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 graded = mix(g * vec3(0.85, 1.0, 1.1), g * vec3(1.1, 0.95, 0.8), smoothstep(0.3, 0.7, l)); vec3 o = mix(c, graded, u_p1);",
+      "category": "Colour",
+      "description": "Cinematic teal shadows / orange highlights.",
+      "id": "teal-orange",
+      "name": "Teal Orange",
+      "p1": {
+        "default": 1,
+        "label": "Grade",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Trending"
+        ]
+      }
+    },
+    {
+      "body": "vec3 warm = c * vec3(1.12, 1.0, 0.82) + vec3(0.05, 0.02, 0.0); vec3 o = mix(c, warm, u_p1);",
+      "category": "Colour",
+      "description": "Warm golden-hour grade.",
+      "id": "golden-hour",
+      "name": "Golden Hour",
+      "p1": {
+        "default": 0.9,
+        "label": "Warmth",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Trending",
+          "Party"
+        ]
+      }
+    },
+    {
+      "body": "vec3 cold = c * vec3(0.85, 0.95, 1.15) + vec3(0.0, 0.02, 0.05); vec3 o = mix(c, cold, u_p1);",
+      "category": "Colour",
+      "description": "Cold blue grade.",
+      "id": "frost-blue",
+      "name": "Frost Blue",
+      "p1": {
+        "default": 0.9,
+        "label": "Cold",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "vec3 rose = c * vec3(1.1, 0.92, 0.98) + vec3(0.04, 0.0, 0.02); vec3 o = mix(c, rose, u_p1);",
+      "category": "Colour",
+      "description": "Warm rose grade.",
+      "id": "rose-tint",
+      "name": "Rose Tint",
+      "p1": {
+        "default": 0.9,
+        "label": "Rose",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 ir = mix(vec3(0.1, 0.0, 0.3), vec3(1.0, 0.3, 0.1), l); ir = mix(ir, vec3(1.0, 1.0, 0.9), smoothstep(0.8, 1.0, l) * 0.8); vec3 o = mix(c, ir, u_p1);",
+      "category": "Colour",
+      "description": "Infrared false-colour look.",
+      "id": "infrared",
+      "name": "Infrared",
+      "p1": {
+        "default": 1,
+        "label": "Infrared",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Wild Pics"
+        ]
+      }
+    },
+    {
+      "body": "float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 nv = vec3(0.0, l * 1.2, 0.1) + vec3(0.0, 0.05, 0.0) * vnoise(uv * 40.0 + u_time); vec3 o = mix(c, nv, u_p1);",
+      "category": "Colour",
+      "description": "Green night-vision look.",
+      "id": "night-vision",
+      "name": "Night Vision",
+      "p1": {
+        "default": 1,
+        "label": "Night",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Wild Pics"
+        ]
+      }
+    },
+    {
+      "body": "float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 xr = vec3(1.0 - l) * vec3(0.8, 0.9, 1.0); vec3 o = mix(c, xr, u_p1);",
+      "category": "Colour",
+      "description": "Inverted-luminance X-ray look.",
+      "id": "x-ray",
+      "name": "X-Ray",
+      "p1": {
+        "default": 1,
+        "label": "X-Ray",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Wild Pics"
+        ]
+      }
+    },
+    {
+      "body": "vec3 q = floor(c * 4.0) / 4.0; float l = dot(q, vec3(0.2126, 0.7152, 0.0722)); vec3 pop = mix(vec3(0.05, 0.05, 0.6), vec3(1.0, 0.85, 0.0), smoothstep(0.3, 0.7, l)); pop = mix(pop, vec3(1.0, 0.1, 0.4), step(0.75, l) * 0.7); vec3 o = mix(c, pop, u_p1);",
+      "category": "Colour",
+      "description": "High-contrast pop-art poster look.",
+      "id": "pop-art",
+      "name": "Pop Art",
+      "p1": {
+        "default": 1,
+        "label": "Pop",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "NEW",
+          "Party"
+        ]
+      }
+    },
+    {
+      "body": "vec3 b = vblur4(uv); float n = vnoise(uv * 6.0); vec3 wc = floor((b + n * 0.15) * 5.0) / 5.0; vec3 o = mix(c, wc, u_p1);",
+      "category": "Stylize",
+      "description": "Watercolour-painting look.",
+      "id": "watercolor",
+      "name": "Watercolor",
+      "p1": {
+        "default": 1,
+        "label": "Paint",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Magic cutout",
+          "Edits"
+        ]
+      }
+    },
+    {
+      "body": "float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); float n = vnoise(uv * vec2(30.0, 6.0) + vec2(0.0, u_time * 0.1)); float ch = smoothstep(0.3, 0.8, l + (n - 0.5) * 0.4); vec3 o = mix(vec3(0.08), vec3(0.95), ch); o = mix(c, o, u_p1);",
+      "category": "Stylize",
+      "description": "Charcoal-drawing look.",
+      "id": "charcoal",
+      "name": "Charcoal",
+      "p1": {
+        "default": 1,
+        "label": "Charcoal",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Magic cutout"
+        ]
+      }
+    },
+    {
+      "body": "vec2 g = uv * vec2(16.0, 9.0); vec2 cell = floor(g); vec2 fpos = fract(g); vec3 tile = texture2D(u_tex, clamp((cell + 0.5) / vec2(16.0, 9.0), 0.0, 1.0)).rgb; float grout = step(fpos.x, 0.08) + step(0.92, fpos.x) + step(fpos.y, 0.08) + step(0.92, fpos.y); vec3 o = mix(tile, vec3(0.9), clamp(grout, 0.0, 1.0) * 0.8); o = mix(c, o, u_p1);",
+      "category": "Stylize",
+      "description": "Mosaic-tile look.",
+      "id": "mosaic-tile",
+      "name": "Mosaic Tile",
+      "p1": {
+        "default": 1,
+        "label": "Mosaic",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Magic cutout",
+          "Edits"
+        ]
+      }
+    },
+    {
+      "body": "vec2 g = uv * vec2(12.0, 8.0); vec2 cell = floor(g); vec2 fpos = fract(g); float h = vhash(cell); vec3 tile = texture2D(u_tex, clamp((cell + 0.5) / vec2(12.0, 8.0), 0.0, 1.0)).rgb; vec3 tint = mix(vec3(1.0, 0.8, 0.4), vec3(0.5, 0.8, 1.0), h); vec3 sg = tile * tint * 1.2; float lead = step(fpos.x, 0.06) + step(0.94, fpos.x) + step(fpos.y, 0.06) + step(0.94, fpos.y); vec3 o = mix(sg, vec3(0.05), clamp(lead, 0.0, 1.0)); o = mix(c, o, u_p1);",
+      "category": "Stylize",
+      "description": "Stained-glass look.",
+      "id": "stained-glass",
+      "name": "Stained Glass",
+      "p1": {
+        "default": 1,
+        "label": "Glass",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Magic cutout"
+        ]
+      }
+    },
+    {
+      "body": "vec3 b = vblur4(uv); float e = length(c - b); float glow = smoothstep(0.05, 0.25, e); vec3 neon = vec3(0.2, 1.0, 0.9) * glow * (1.5 + 0.5 * sin(u_time * 3.0)); vec3 o = c * 0.7 + neon * u_p1;",
+      "category": "Stylize",
+      "description": "Neon-sign glow look.",
+      "id": "neon-sign",
+      "name": "Neon Sign",
+      "p1": {
+        "default": 1,
+        "label": "Neon",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "NEW",
+          "Party"
+        ]
+      }
+    },
+    {
+      "body": "vec2 g = uv * vec2(48.0, 27.0); vec2 cell = floor(g); float l = dot(texture2D(u_tex, clamp((cell + 0.5) / vec2(48.0, 27.0), 0.0, 1.0)).rgb, vec3(0.2126, 0.7152, 0.0722)); float h = vhash(cell); float ch = step(h, l); vec3 o = vec3(ch) * vec3(0.7, 1.0, 0.8); o = mix(c, o, u_p1);",
+      "category": "Stylize",
+      "description": "ASCII-text-art look (dot-matrix approximation of text art).",
+      "id": "ascii-art",
+      "name": "ASCII Art",
+      "p1": {
+        "default": 1,
+        "label": "ASCII",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "NEW",
+          "Edits"
+        ]
+      }
+    },
+    {
+      "body": "vec2 g = uv * vec2(3.0, 2.0); vec2 fpos = fract(g); float line = step(fpos.x, 0.03) + step(0.97, fpos.x) + step(fpos.y, 0.03) + step(0.97, fpos.y); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 manga = vec3(smoothstep(0.35, 0.65, l)); vec3 o = mix(manga, vec3(0.0), clamp(line, 0.0, 1.0)); o = mix(c, o, u_p1);",
+      "category": "Stylize",
+      "description": "Manga-panel grid overlay.",
+      "id": "grid-manga",
+      "name": "Grid Manga",
+      "p1": {
+        "default": 1,
+        "label": "Manga",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Edits"
+        ]
+      }
+    },
+    {
+      "body": "vec3 b = vblur4(uv); float e = length(c - b); float glow = smoothstep(0.04, 0.2, e); vec3 o = c + vec3(0.5, 0.9, 1.0) * glow * u_p1;",
+      "category": "Stylize",
+      "description": "Approximation: edge glow across the whole frame — does not track the person.",
+      "id": "cutout-glow",
+      "name": "Cutout Glow",
+      "p1": {
+        "default": 1,
+        "label": "Glow",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Magic cutout"
+        ]
+      }
+    },
+    {
+      "body": "vec3 b = vblur4(uv); float e = length(c - b); float line = smoothstep(0.06, 0.15, e); vec3 o = mix(c, vec3(0.05, 0.05, 0.1), line * u_p1);",
+      "category": "Stylize",
+      "description": "Approximation: edge outline across the whole frame — does not track the person.",
+      "id": "cutout-outline",
+      "name": "Cutout Outline",
+      "p1": {
+        "default": 1,
+        "label": "Outline",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Magic cutout"
+        ]
+      }
+    },
+    {
+      "body": "float band = fract(u_time * 0.12); float d = abs(uv.y - band); float m = 1.0 - smoothstep(0.0, 0.06, d); float shift = (vnoise(vec2(uv.y * 20.0, u_time)) - 0.5) * 0.1 * m * u_p1; vec3 o = texture2D(u_tex, clamp(vec2(uv.x + shift, uv.y), 0.0, 1.0)).rgb; o = mix(o, vec3(1.0), m * 0.15);",
+      "category": "Retro",
+      "description": "VHS tracking-line wobble.",
+      "id": "vhs-tracking",
+      "name": "VHS Tracking",
+      "p1": {
+        "default": 1,
+        "label": "Tracking",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; float r = length(p); float burn = smoothstep(0.3, 0.7, r) * (0.6 + 0.4 * sin(u_time * 0.7 + uv.x * 4.0)); vec3 o = c + vec3(1.0, 0.55, 0.2) * burn * 0.6 * u_p1;",
+      "category": "Retro",
+      "description": "Film-burn light leak at the edges.",
+      "id": "film-burn",
+      "name": "Film Burn",
+      "p1": {
+        "default": 1,
+        "label": "Burn",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "NEW",
+          "Intro & Outro"
+        ]
+      }
+    },
+    {
+      "body": "float g = vhash(uv * u_res * 0.5 + fract(u_time * 24.0) * 100.0); float flick = 0.92 + 0.08 * sin(u_time * 24.0); vec2 juv = clamp(uv + vec2(vhash(vec2(floor(u_time * 24.0), 1.0)) - 0.5, vhash(vec2(floor(u_time * 24.0), 2.0)) - 0.5) * 0.01 * u_p1, 0.0, 1.0); vec3 o = texture2D(u_tex, juv).rgb * flick + vec3(g - 0.5) * 0.12;",
+      "category": "Retro",
+      "description": "Super-8 grain + flicker + frame jitter.",
+      "id": "super-8",
+      "name": "Super 8",
+      "p1": {
+        "default": 1,
+        "label": "Jitter",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 sep = vec3(l) * vec3(1.1, 0.95, 0.7); float scr = step(0.97, vhash(vec2(floor(uv.x * 200.0), floor(u_time * 12.0)))); float flick = 0.9 + 0.1 * sin(u_time * 18.0); vec3 o = sep * flick + vec3(scr * 0.4); o = mix(c, o, u_p1);",
+      "category": "Retro",
+      "description": "Silent-film sepia + scratches + flicker.",
+      "id": "silent-film",
+      "name": "Silent Film",
+      "p1": {
+        "default": 1,
+        "label": "Silent",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Intro & Outro"
+        ]
+      }
+    },
+    {
+      "body": "vec3 col = vec3(vhash(vec2(floor(u_time * 4.0), 2.0)), vhash(vec2(floor(u_time * 4.0), 3.0)), vhash(vec2(floor(u_time * 4.0), 4.0))); float fl = 0.5 + 0.5 * sin(u_time * 8.0); vec3 o = c + col * fl * 0.35 * u_p1;",
+      "category": "Retro",
+      "description": "Disco light flashes.",
+      "id": "disco-lights",
+      "name": "Disco Lights",
+      "p1": {
+        "default": 1,
+        "label": "Disco",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Party"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; float r = length(p); float vig = smoothstep(0.35, 0.75, r); float fl = 0.5 + 0.5 * sin(u_time * 2.0); vec3 o = mix(c, vec3(1.0), vig * fl * 0.5 * u_p1); o = o * (1.0 - vig * 0.25);",
+      "category": "Retro",
+      "description": "Vignette-flash frame.",
+      "id": "flash-frame",
+      "name": "Flash Frame",
+      "p1": {
+        "default": 1,
+        "label": "Flash",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Intro & Outro"
+        ]
+      }
+    },
+    {
+      "body": "float beat = pow(0.5 + 0.5 * sin(u_time * 4.0), 4.0); float z = 1.0 + beat * 0.25 * u_p1; vec2 p = uv - 0.5; vec3 o = texture2D(u_tex, clamp(p / z + 0.5, 0.0, 1.0)).rgb;",
+      "category": "Motion",
+      "description": "Hard zoom punch on the beat.",
+      "id": "zoom-punch",
+      "name": "Zoom Punch",
+      "p1": {
+        "default": 1,
+        "label": "Punch",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": true,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion"
+        ]
+      }
+    },
+    {
+      "body": "float pan = sin(u_time * 3.0) * 0.15 * u_p1; vec3 o = (texture2D(u_tex, clamp(uv + vec2(pan, 0.0), 0.0, 1.0)).rgb + texture2D(u_tex, clamp(uv + vec2(pan * 0.5, 0.0), 0.0, 1.0)).rgb + c) / 3.0;",
+      "category": "Motion",
+      "description": "Whip-pan motion blur.",
+      "id": "whip-pan",
+      "name": "Whip Pan",
+      "p1": {
+        "default": 1,
+        "label": "Whip",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": true,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; p.x *= u_res.x / u_res.y; float ang = atan(p.y, p.x); float lines = 0.5 + 0.5 * sin(ang * 36.0 + u_time * 2.0); float r = length(p); float m = smoothstep(0.15, 0.4, r) * step(0.75, lines); vec3 o = c + vec3(1.0) * m * 0.4 * u_p1;",
+      "category": "Motion",
+      "description": "Speed lines radiate from the centre.",
+      "id": "speed-lines",
+      "name": "Speed Lines",
+      "p1": {
+        "default": 1,
+        "label": "Speed",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion"
+        ]
+      }
+    },
+    {
+      "body": "float s = step(0.5, fract(u_time * 4.0)); vec3 o = mix(c, vec3(1.0), s * 0.5 * u_p1);",
+      "category": "Motion",
+      "description": "Strobe flashing.",
+      "id": "strobe",
+      "name": "Strobe",
+      "p1": {
+        "default": 1,
+        "label": "Strobe",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion",
+          "Party"
+        ]
+      }
+    },
+    {
+      "body": "vec2 j = vec2(vhash(vec2(floor(u_time * 24.0), 1.0)) - 0.5, vhash(vec2(floor(u_time * 24.0), 2.0)) - 0.5) * 0.02 * u_p1; vec3 o = texture2D(u_tex, clamp(uv + j, 0.0, 1.0)).rgb;",
+      "category": "Motion",
+      "description": "Small random frame jitter.",
+      "id": "jitter",
+      "name": "Jitter",
+      "p1": {
+        "default": 1,
+        "label": "Jitter",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion"
+        ]
+      }
+    },
+    {
+      "body": "float b = abs(sin(u_time * 2.0)) * 0.03 * u_p1; vec3 o = texture2D(u_tex, clamp(uv + vec2(0.0, -b), 0.0, 1.0)).rgb;",
+      "category": "Motion",
+      "description": "Frame bounces gently.",
+      "id": "bounce",
+      "name": "Bounce",
+      "p1": {
+        "default": 1,
+        "label": "Bounce",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion"
+        ]
+      }
+    },
+    {
+      "body": "float z = 1.0 + 0.15 * u_p1; vec2 p = uv - 0.5; vec3 z1 = texture2D(u_tex, clamp(p / z + 0.5, 0.0, 1.0)).rgb; vec3 z2 = texture2D(u_tex, clamp(p / (z * 1.1) + 0.5, 0.0, 1.0)).rgb; vec3 o = mix(z1, z2, 0.35);",
+      "category": "Motion",
+      "description": "Zoom with a motion trail.",
+      "id": "trail-zoom",
+      "name": "Trail Zoom",
+      "p1": {
+        "default": 1,
+        "label": "Trail",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Motion"
+        ]
+      }
+    },
+    {
+      "body": "float x = uv.x - fract(u_time * 0.3) * 1.4 + 0.2; float band = 1.0 - smoothstep(0.0, 0.12, abs(x)); vec3 o = c + vec3(1.0, 0.95, 0.8) * band * 0.6 * u_p1;",
+      "category": "Light",
+      "description": "A band of light sweeps across.",
+      "id": "light-sweep",
+      "name": "Light Sweep",
+      "p1": {
+        "default": 1,
+        "label": "Sweep",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": true,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light",
+          "Intro & Outro"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; p.x *= u_res.x / u_res.y; float ang = atan(p.y, p.x); float r = length(p); float ray = 0.5 + 0.5 * sin(ang * 6.0 + r * 8.0 - u_time); vec3 rainbow = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + ang * 2.0); vec3 o = c + rainbow * ray * (1.0 - smoothstep(0.1, 0.6, r)) * 0.4 * u_p1;",
+      "category": "Light",
+      "description": "Prism rainbow rays.",
+      "id": "prism-rays",
+      "name": "Prism Rays",
+      "p1": {
+        "default": 1,
+        "label": "Rays",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light"
+        ]
+      }
+    },
+    {
+      "body": "float rib = vnoise(vec2(uv.x * 3.0, uv.y * 2.0 - u_time * 0.15)); float band = 1.0 - smoothstep(0.0, 0.25, abs(uv.y - 0.3 - rib * 0.2)); vec3 col = mix(vec3(0.2, 1.0, 0.6), vec3(0.5, 0.3, 1.0), uv.x); vec3 o = c + col * band * 0.5 * u_p1;",
+      "category": "Light",
+      "description": "Aurora ribbons across the frame.",
+      "id": "aurora",
+      "name": "Aurora",
+      "p1": {
+        "default": 1,
+        "label": "Aurora",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light",
+          "NEW"
+        ]
+      }
+    },
+    {
+      "body": "float fl = 0.85 + 0.15 * vnoise(vec2(u_time * 3.0, 0.0)); vec3 warm = c * vec3(1.15, 1.0, 0.75) * fl; vec3 o = mix(c, warm, u_p1);",
+      "category": "Light",
+      "description": "Warm flickering candle light.",
+      "id": "candle-flicker",
+      "name": "Candle Flicker",
+      "p1": {
+        "default": 1,
+        "label": "Flicker",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [],
+        "video": [
+          "Light"
+        ]
+      }
+    },
+    {
+      "body": "vec2 p = uv - vec2(0.5, 0.15); float d = length(p * vec2(1.0, 1.4)); float spot = 1.0 - smoothstep(0.1, 0.55, d); vec3 lit = c * (0.55 + 0.45 * spot) + vec3(1.0, 0.95, 0.8) * spot * 0.25; vec3 o = mix(c, lit, u_p1);",
+      "category": "Light",
+      "description": "A spotlight cone over the frame.",
+      "id": "spotlight",
+      "name": "Spotlight",
+      "p1": {
+        "default": 1,
+        "label": "Spotlight",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": true,
+      "rows": {
+        "body": [],
+        "video": [
+          "Intro & Outro",
+          "Light"
+        ]
+      }
+    },
+    {
+      "body": "vec3 b = vblur4(uv); float e = length(c - b); float glow = smoothstep(0.05, 0.25, e); vec3 o = c * 0.6 + vec3(0.3, 1.0, 0.9) * glow * (1.2 + 0.4 * sin(u_time * 2.0)) * u_p1;",
+      "category": "Light",
+      "description": "Approximation: neon edge glow across the whole frame — does not track the person.",
+      "id": "neon-silhouette",
+      "name": "Neon Silhouette",
+      "p1": {
+        "default": 1,
+        "label": "Glow",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [
+          "Glowing lines",
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec3 b = vblur4(uv); float e = length(c - b); float line = smoothstep(0.04, 0.12, e); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 paper = vec3(0.96, 0.94, 0.88); vec3 o = mix(paper * (0.85 + 0.15 * l), vec3(0.1), line * u_p1);",
+      "category": "Stylize",
+      "description": "Approximation: pencil-sketch edge outline of the whole frame — does not track the person.",
+      "id": "figure-sketch",
+      "name": "Figure Sketch",
+      "p1": {
+        "default": 1,
+        "label": "Sketch",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": true,
+      "rows": {
+        "body": [
+          "Stroke",
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec2 p = uv - vec2(0.5, 0.3); float w = 1.0 - smoothstep(0.0, 0.45, length(p)); float gl = step(0.85, vhash(vec2(floor(uv.y * 20.0), floor(u_time * 10.0)))) * w * 0.02 * u_p1; vec3 o = vec3(texture2D(u_tex, clamp(uv + vec2(gl, 0.0), 0.0, 1.0)).r, c.g, texture2D(u_tex, clamp(uv - vec2(gl, 0.0), 0.0, 1.0)).b);",
+      "category": "Distort",
+      "description": "Approximation: RGB-split glitch weighted to the upper-centre of the frame — does not track the person.",
+      "id": "glitch-visage",
+      "name": "Glitch Visage",
+      "p1": {
+        "default": 1,
+        "label": "Glitch",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec3 dup = texture2D(u_tex, clamp(uv + vec2(0.06, -0.04) * u_p1, 0.0, 1.0)).rgb; vec3 dup2 = texture2D(u_tex, clamp(uv + vec2(-0.05, 0.05) * u_p1, 0.0, 1.0)).rgb; vec3 o = c * 0.6 + dup * 0.25 + dup2 * 0.15;",
+      "category": "Motion",
+      "description": "Approximation: offset duplicates of the whole frame — does not track the person.",
+      "id": "echo-clone",
+      "name": "Echo Clone",
+      "p1": {
+        "default": 1,
+        "label": "Echo",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": true,
+      "rows": {
+        "body": [
+          "Clone",
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec2 muv = vec2(abs(uv.x * 2.0 - 1.0) * 0.5, uv.y); vec3 o = texture2D(u_tex, clamp(muv, 0.0, 1.0)).rgb;",
+      "category": "Distort",
+      "description": "Approximation: side-by-side mirrored duplicate of the whole frame — does not track the person.",
+      "id": "twin-frame",
+      "name": "Twin Frame",
+      "pro": false,
+      "rows": {
+        "body": [
+          "Clone"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec2 p = uv - vec2(0.5, 0.15); float bolt = 0.0; for (int i = 0; i < 3; i++) { float fi = float(i); float x = (vhash(vec2(fi, floor(u_time * 2.0))) - 0.5) * 0.6; float d = abs(p.x - x + sin(p.y * 20.0 + fi * 3.0) * 0.05); bolt += (1.0 - smoothstep(0.0, 0.02, d)) * step(0.6, vhash(vec2(fi, floor(u_time * 2.0) + 1.0))); } float mask = 1.0 - smoothstep(0.1, 0.4, uv.y); vec3 o = c + vec3(0.7, 0.85, 1.0) * bolt * mask * u_p1;",
+      "category": "Light",
+      "description": "Approximation: procedural lightning in the upper frame — does not track the person.",
+      "id": "storm-gaze",
+      "name": "Storm Gaze",
+      "p1": {
+        "default": 1,
+        "label": "Storm",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; float r = length(p); float cells = mix(4.0, 24.0, smoothstep(0.1, 0.45, r)) * u_p1; vec2 g = floor(uv * cells) + 0.5; vec3 o = texture2D(u_tex, clamp(g / cells, 0.0, 1.0)).rgb;",
+      "category": "Stylize",
+      "description": "Approximation: centre-weighted pixelation of the whole frame — does not track the person.",
+      "id": "mosaic-portrait",
+      "name": "Mosaic Portrait",
+      "p1": {
+        "default": 1,
+        "label": "Mosaic",
+        "max": 2,
+        "min": 0.5,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec2 wuv = clamp(uv + vec2(sin(uv.y * 8.0 + u_time) * 0.02, cos(uv.x * 8.0 + u_time * 0.8) * 0.02) * u_p1, 0.0, 1.0); vec3 cc = texture2D(u_tex, wuv).rgb; float hue = u_time * 0.2; vec3 shift = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + hue * 6.2831); vec3 o = cc * mix(vec3(1.0), shift, 0.4);",
+      "category": "Distort",
+      "description": "Approximation: hue-cycling wave warp across the whole frame — does not track the person.",
+      "id": "dream-warp",
+      "name": "Dream Warp",
+      "p1": {
+        "default": 1,
+        "label": "Warp",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec2 p = uv - 0.5; p.x *= u_res.x / u_res.y; float r = length(p); float pulse = 0.5 + 0.5 * sin(u_time * 3.0); float burst = (1.0 - smoothstep(0.0, 0.4, r)) * (0.6 + 0.4 * pulse); vec3 o = c + vec3(0.4, 0.8, 1.0) * burst * u_p1;",
+      "category": "Light",
+      "description": "Approximation: energy glow burst from the centre of the frame — does not track the person.",
+      "id": "power-surge",
+      "name": "Power Surge",
+      "p1": {
+        "default": 1,
+        "label": "Surge",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "float t = u_time * 0.15; vec3 tint = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + t * 6.2831); vec3 mood = c * mix(vec3(1.0), tint * 1.4, 0.5); vec3 o = mix(c, mood, u_p1);",
+      "category": "Colour",
+      "description": "Approximation: slow colour-mood cycling across the whole frame — does not track the person.",
+      "id": "mood-shift",
+      "name": "Mood Shift",
+      "p1": {
+        "default": 1,
+        "label": "Mood",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec3 o = c * 0.5; for (int i = 1; i < 4; i++) { float fi = float(i); vec3 d = texture2D(u_tex, clamp(uv + vec2(0.04, 0.0) * fi * u_p1, 0.0, 1.0)).rgb; o += d * (0.2 - fi * 0.03); }",
+      "category": "Motion",
+      "description": "Approximation: trailing offset duplicates of the whole frame — does not track the person.",
+      "id": "clone-trail",
+      "name": "Clone Trail",
+      "p1": {
+        "default": 1,
+        "label": "Trail",
+        "max": 2,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": false,
+      "rows": {
+        "body": [
+          "Clone",
+          "Trending"
+        ],
+        "video": []
+      }
+    },
+    {
+      "body": "vec3 b = vblur4(uv); float e = length(c - b); float line = smoothstep(0.08, 0.2, e); vec3 o = mix(c, vec3(1.0, 0.9, 0.2), line * u_p1);",
+      "category": "Stylize",
+      "description": "Approximation: bold pop outline on frame edges — does not track the person.",
+      "id": "outline-pop",
+      "name": "Outline Pop",
+      "p1": {
+        "default": 1,
+        "label": "Outline",
+        "max": 1,
+        "min": 0,
+        "step": 0.05
+      },
+      "pro": true,
+      "rows": {
+        "body": [
+          "Glowing lines",
+          "Stroke"
+        ],
+        "video": []
       }
     }
   ],
