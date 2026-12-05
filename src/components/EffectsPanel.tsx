@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
 import { EFFECT_CATALOG, anyEffectDef, type EffectDef } from '../lib/effects';
-import { GLSL_EFFECT_CATALOG, searchGlslEffects, type GlslEffectDef } from '../lib/glslEffects';
+import { GLSL_EFFECT_CATALOG, GLSL_PRO_ROWS, searchGlslEffects, type GlslEffectDef } from '../lib/glslEffects';
 import { glslThumbnail, isGlslSupported, renderGlslFrame } from '../lib/glsl';
 import { downloadDataUrlFile, effectPhotoDataUrl, loadSampleImage, middleTruncate, tileSampleSrc } from '../lib/tileThumbs';
 import { canShowEffects, encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
@@ -84,12 +84,17 @@ function BodyEffectThumb({ def, src }: { def: GlslEffectDef; src: string }) {
  * Stroke). "Cutout" is renamed "Magic cutout" and "Sale" is removed
  * (CF-108); Body "Hits" is removed (CF-109 — CapCut's Body effects
  * are Trending / Pro / Clone / Glowing lines / Stroke only).
- * Trending = first 12 GLSL, NEW = last 12, Hits = the Light category
- * (CF-110 — not arbitrary slices). Body effects apply to the WHOLE
- * clip in this build — there is no body-detection engine, and the
- * panel says so honestly. LUT filters moved to the Filters tab
- * (L1). 2-col card grid (D3) with thumbnails + names below. Effect
- * names stay Vidora Originals.
+ *
+ * Phase 3 (v1.0.18): the rows come from the DATA, not from code —
+ * each effect carries `rows.video` / `rows.body` in
+ * src/data/glsl-effects.json (and `rows.video` for the classic
+ * effects in src/data/effects.json). The old regex keyword filters
+ * and first-12/last-12 slices are gone; adding a row assignment in
+ * the data file is enough to move a tile. The ◆ Pro diamond is
+ * per-item (`def.pro`) and the Pro nav diamond comes from the
+ * data's `proRows` (the Body "Pro" row) — never hard-coded.
+ * LUT filters moved to the Filters tab (L1). 2-col card grid (D3)
+ * with thumbnails + names below. Effect names stay Vidora Originals.
  *
  * v1.0.4 (desktop wins): tiles are desktop's larger 2-column photo
  * tiles — measured from CapCut #23/#25/#27: photo ~130×130, 2 columns,
@@ -128,11 +133,6 @@ export const BODY_EFFECT_NAV = ['Trending', 'Pro', 'Clone', 'Glowing lines', 'St
 
 type EffectNav = { category: string; group: 'video' | 'body' | 'favorites' };
 
-function keywordFilter(re: RegExp, fallbackCategory: string) {
-  const found = GLSL_EFFECT_CATALOG.filter((d) => re.test(`${d.name} ${d.description}`));
-  return found.length > 0 ? found : GLSL_EFFECT_CATALOG.filter((d) => d.category === fallbackCategory);
-}
-
 export default function EffectsPanel() {
   const project = useProjectStore((s) => s.project);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
@@ -166,11 +166,12 @@ export default function EffectsPanel() {
     });
   };
 
-  /** v1.0.14 (CF-096): Body "Pro" is Pro-badged — display-only, the
-   *  click shows the honest note (Vidora has no paid tier). */
+  /** v1.0.14 (CF-096): a Pro nav row is Pro-badged — display-only,
+   *  the click shows the honest note (Vidora has no paid tier).
+   *  Phase 3: which rows are Pro comes from the data's `proRows`. */
   const selectNav = (nav: EffectNav) => {
     setEffectNav(nav);
-    setProNote(nav.group === 'body' && nav.category === 'Pro' ? PRO_NOTE : null);
+    setProNote(nav.group === 'body' && GLSL_PRO_ROWS.includes(nav.category) ? PRO_NOTE : null);
   };
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
@@ -216,49 +217,15 @@ export default function EffectsPanel() {
         glsl: GLSL_EFFECT_CATALOG.filter((d) => favorites.includes(d.id)),
       };
     }
+    // Phase 3: rows come from the data (`rows.video` / `rows.body`
+    // on each def) — no regex filters, no first-12/last-12 slices.
     if (effectNav.group === 'body') {
-      const byCat = (c: string) => GLSL_EFFECT_CATALOG.filter((d) => d.category === c);
-      switch (effectNav.category) {
-        case 'Pro':
-          return { classic: [], glsl: byCat('Stylize') };
-        case 'Clone':
-          return { classic: [], glsl: keywordFilter(/mirror|clone|duplic/i, 'Distort') };
-        case 'Glowing lines':
-          return { classic: [], glsl: keywordFilter(/glow|neon|line/i, 'Light') };
-        case 'Stroke':
-          return { classic: [], glsl: keywordFilter(/edge|outline|stroke/i, 'Stylize') };
-        default:
-          return { classic: [], glsl: GLSL_EFFECT_CATALOG.slice(0, 12) };
-      }
+      return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.rows.body.includes(effectNav.category)) };
     }
-    switch (effectNav.category) {
-      case 'New Year':
-        return { classic: [], glsl: keywordFilter(/sparkle|star|burst|firework|celebrat|glow/i, 'Light') };
-      case 'Classic':
-        return { classic: EFFECT_CATALOG, glsl: [] };
-      case 'Magic cutout':
-        return { classic: [], glsl: keywordFilter(/key|mask|cutout|alpha/i, 'Stylize') };
-      case 'NEW':
-        return { classic: [], glsl: GLSL_EFFECT_CATALOG.slice(-12) };
-      case 'Hits':
-        return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Light') };
-      case 'Intro & Outro':
-        return { classic: [], glsl: keywordFilter(/zoom|spin|drift|pulse|fade|flash/i, 'Motion') };
-      case 'Wild Pics':
-        return { classic: [], glsl: keywordFilter(/kaleido|swirl|fisheye|mirror|wild/i, 'Distort') };
-      case 'Party':
-        return { classic: [], glsl: keywordFilter(/party|neon|glow|disco|sparkle|confetti/i, 'Light') };
-      case 'Motion':
-        return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Motion') };
-      case '3D':
-        return { classic: [], glsl: keywordFilter(/tilt|depth|perspect|cube|3d/i, 'Distort') };
-      case 'Light':
-        return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Light') };
-      case 'Edits':
-        return { classic: [], glsl: keywordFilter(/edge|sketch|comic|mask|cut|emboss/i, 'Stylize') };
-      default:
-        return { classic: [], glsl: GLSL_EFFECT_CATALOG.slice(0, 12) };
+    if (effectNav.category === 'Classic') {
+      return { classic: EFFECT_CATALOG, glsl: [] };
     }
+    return { classic: [], glsl: GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes(effectNav.category)) };
   }, [query, effectNav, favorites]);
 
   const heading = query
@@ -273,8 +240,6 @@ export default function EffectsPanel() {
     e.dataTransfer.effectAllowed = 'copy';
   };
 
-  const isBodyPro = effectNav.group === 'body' && effectNav.category === 'Pro';
-
   return (
     <PanelShell
       subNav={<>
@@ -286,7 +251,7 @@ export default function EffectsPanel() {
         </SubNavGroup>
         <SubNavGroup title="Body effects" collapsible defaultOpen={effectNav.group === 'body'} active={effectNav.group === 'body'}>
           {BODY_EFFECT_NAV.map((n) => (
-            <SubNavItem key={n} active={effectNav.group === 'body' && effectNav.category === n} pro={n === 'Pro'} onClick={() => selectNav({ category: n, group: 'body' })}>{n}</SubNavItem>
+            <SubNavItem key={n} active={effectNav.group === 'body' && effectNav.category === n} pro={GLSL_PRO_ROWS.includes(n)} onClick={() => selectNav({ category: n, group: 'body' })}>{n}</SubNavItem>
           ))}
         </SubNavGroup>
       </>}
@@ -446,6 +411,11 @@ export default function EffectsPanel() {
                       </span>
                     </button>
                     <button type="button" onClick={() => applyEffect(def.id)} disabled={active || !clip} aria-label={`Apply ${def.name}`} title={`Apply ${def.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
+                    {def.pro && (
+                      <span className="absolute left-1 top-1">
+                        <ProDiamond />
+                      </span>
+                    )}
                     <button type="button" onClick={() => toggleFavorite(def.id)} aria-pressed={favorites.includes(def.id)} aria-label={`Favorite ${def.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(def.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
                     <button
                       type="button"
@@ -489,7 +459,7 @@ export default function EffectsPanel() {
                         {active && ' ✓'}
                       </span>
                     </button>
-                    {isBodyPro && (
+                    {def.pro && (
                       <span className="absolute left-1 top-1">
                         <ProDiamond />
                       </span>

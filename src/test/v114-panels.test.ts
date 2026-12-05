@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BUILTIN_LUTS, FEATURED_LUT_IDS, LIFE_SUBCATEGORIES, LUT_CATEGORIES } from '../lib/lut';
-import { GIPHY_GIFS } from '../lib/stickers';
+import { GIPHY_GIFS, STICKER_PRO_ROWS } from '../lib/stickers';
 import { FEATURED_TEMPLATE_IDS, TEMPLATE_CATALOG, templateDef } from '../lib/templates';
+import { GLSL_EFFECT_CATALOG } from '../lib/glslEffects';
 import { canApplyTransitionAt, TRANSITION_TYPES } from '../lib/transitions';
 import { tileSampleSrc } from '../lib/tileThumbs';
 import { FILTER_NAV } from '../components/FiltersPanel';
-import { STICKER_NAV, STICKER_PRO_NAV } from '../components/StickersPanel';
+import { STICKER_NAV } from '../components/StickersPanel';
 import { BODY_EFFECT_NAV, VIDEO_EFFECT_NAV } from '../components/EffectsPanel';
 import { TRANSITION_NAV } from '../components/TransitionsPanel';
-import { TEMPLATE_NAV, templateNavFilter } from '../components/TemplatesPanel';
+import { TEMPLATE_NAV } from '../components/TemplatesPanel';
 import type { VidoraProject } from '../schema/project';
 
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), 'utf8');
@@ -36,9 +37,13 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect(shell).toContain('◆');
     expect(shell).toContain('ProDiamond');
     expect(shell).toContain('no paid tier');
-    expect(read('src/components/FiltersPanel.tsx')).toContain("pro={n === 'Christmas'}");
+    // Phase 3: Pro nav rows come from the data's `proRows`, never a
+    // hard-coded name check; tiles are per-item (`def.pro` / `lut.pro`).
+    expect(read('src/components/FiltersPanel.tsx')).toContain('LUT_PRO_ROWS.includes(n)');
     expect(read('src/components/FiltersPanel.tsx')).toContain('lut.pro');
-    expect([...STICKER_PRO_NAV]).toEqual(expect.arrayContaining(['Vision Board', 'Pumpkin Spice']));
+    expect([...STICKER_PRO_ROWS]).toEqual(expect.arrayContaining(['Vision Board', 'Pumpkin Spice']));
+    expect(read('src/components/EffectsPanel.tsx')).toContain('GLSL_PRO_ROWS.includes(n)');
+    expect(read('src/components/EffectsPanel.tsx')).toContain('def.pro');
     expect(read('src/components/StickersPanel.tsx')).toContain('PRO_NOTE');
     // The old false comment (a ◆ badge "rendered" that was not) is gone.
     expect(read('src/components/StickersPanel.tsx')).not.toContain('with a ◆ badge on');
@@ -51,8 +56,12 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     }
   });
 
-  it('CF-098: Filters nav has Christmas (Pro) and no Mono', () => {
-    expect([...FILTER_NAV]).toEqual(['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait']);
+  it('CF-098: Filters nav has Christmas (Pro) and Mono (between Landscape and Portrait)', () => {
+    // Phase 3 reverses the v1.0.14 Mono removal: CapCut #27's rail
+    // lists Mono, and 4 mono looks exist.
+    expect([...FILTER_NAV]).toEqual(['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Mono', 'Portrait']);
+    expect(FILTER_NAV.indexOf('Mono')).toBe(FILTER_NAV.indexOf('Landscape') + 1);
+    expect(FILTER_NAV.indexOf('Portrait')).toBe(FILTER_NAV.indexOf('Mono') + 1);
   });
 
   it('CF-099: Life is an expandable group with the 11 sub-items in CapCut order (Finish, not Fresh)', () => {
@@ -150,11 +159,20 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect(src).toContain('BodyEffectThumb');
   });
 
-  it('CF-110: Trending = first 12 GLSL, NEW = last 12, Hits = Light category', () => {
+  it('CF-110: Trending / NEW / Hits come from the data rows (no first-12/last-12 slices, no category filter)', () => {
     const src = read('src/components/EffectsPanel.tsx');
-    expect(src).toContain('GLSL_EFFECT_CATALOG.slice(0, 12)');
-    expect(src).toContain('GLSL_EFFECT_CATALOG.slice(-12)');
-    expect(src).toContain("d.category === 'Light'");
+    expect(src).not.toContain('GLSL_EFFECT_CATALOG.slice(0, 12)');
+    expect(src).not.toContain('GLSL_EFFECT_CATALOG.slice(-12)');
+    expect(src).not.toContain("d.category === 'Light'");
+    expect(src).toContain('d.rows.video.includes');
+    // The data rows reproduce the old slices exactly.
+    const trending = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('Trending'));
+    expect(trending.map((d) => d.id)).toEqual(GLSL_EFFECT_CATALOG.slice(0, 12).map((d) => d.id));
+    const newest = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('NEW'));
+    expect(newest.map((d) => d.id)).toEqual(GLSL_EFFECT_CATALOG.slice(-12).map((d) => d.id));
+    const hits = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('Hits'));
+    expect(hits.length).toBe(GLSL_EFFECT_CATALOG.filter((d) => d.category === 'Light').length);
+    expect(hits.every((d) => d.category === 'Light')).toBe(true);
   });
 
   it('CF-111: Transitions nav has B.Duck between Hits and Overlay', () => {
@@ -220,7 +238,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     const ai = TEMPLATE_CATALOG.filter((t) => t.category === 'AI');
     expect(ai.length).toBeGreaterThanOrEqual(3);
     for (const t of ai) {
-      expect(templateNavFilter('AI')(t)).toBe(true);
+      expect(t.rows).toContain('AI');
       expect(templateDef(t.id)).toBeDefined();
     }
     expect(read('src/components/TemplatesPanel.tsx')).not.toContain('() => false');
@@ -245,25 +263,30 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect(read('src/components/home/TemplatesPage.tsx')).toContain('FEATURED_TEMPLATE_IDS');
   });
 
-  it('CF-119: templateNavFilter follows CapCut categories (not the invented Intro/Outro/Promo/Social/Vlog map)', () => {
+  it('CF-119: template rows follow CapCut categories in the data (not the invented Intro/Outro/Promo/Social/Vlog map)', () => {
     const byCategory = (category: string) => TEMPLATE_CATALOG.find((t) => t.category === category)!;
-    expect(templateNavFilter('Meme')(byCategory('Meme'))).toBe(true);
-    expect(templateNavFilter('School life')(byCategory('School'))).toBe(true);
-    expect(templateNavFilter('Travel')(byCategory('Travel'))).toBe(true);
-    expect(templateNavFilter('Anniversary')(byCategory('Anniversary'))).toBe(true);
-    expect(templateNavFilter('Fashion')(byCategory('Fashion'))).toBe(true);
-    expect(templateNavFilter('Sports')(byCategory('Sports'))).toBe(true);
-    expect(templateNavFilter('Motivation')(byCategory('Motivation'))).toBe(true);
-    expect(templateNavFilter('Lyrics')(byCategory('Lyrics'))).toBe(true);
-    expect(templateNavFilter('AI')(byCategory('AI'))).toBe(true);
-    expect(templateNavFilter('Daily life')(byCategory('Vlog'))).toBe(true);
-    expect(templateNavFilter('Selfie')(byCategory('Social'))).toBe(true);
-    expect(templateNavFilter('Velocity')(byCategory('Intro'))).toBe(true);
+    const inRow = (nav: string, category: string) => byCategory(category).rows.includes(nav);
+    expect(inRow('Meme', 'Meme')).toBe(true);
+    expect(inRow('School life', 'School')).toBe(true);
+    expect(inRow('Travel', 'Travel')).toBe(true);
+    expect(inRow('Anniversary', 'Anniversary')).toBe(true);
+    expect(inRow('Fashion', 'Fashion')).toBe(true);
+    expect(inRow('Sports', 'Sports')).toBe(true);
+    expect(inRow('Motivation', 'Motivation')).toBe(true);
+    expect(inRow('Lyrics', 'Lyrics')).toBe(true);
+    expect(inRow('AI', 'AI')).toBe(true);
+    expect(inRow('Daily life', 'Vlog')).toBe(true);
+    expect(inRow('Selfie', 'Social')).toBe(true);
+    expect(inRow('Velocity', 'Intro')).toBe(true);
     // Cross-checks: a Meme template is not Daily life, an AI template is not Lyrics.
-    expect(templateNavFilter('Daily life')(byCategory('Meme'))).toBe(false);
-    expect(templateNavFilter('Lyrics')(byCategory('AI'))).toBe(false);
-    // Pro is the curated Featured set.
-    expect(templateNavFilter('Pro')(templateDef('bold-open')!)).toBe(true);
-    expect(templateNavFilter('Pro')(byCategory('AI'))).toBe(false);
+    expect(inRow('Daily life', 'Meme')).toBe(false);
+    expect(inRow('Lyrics', 'AI')).toBe(false);
+    // Pro is the curated Featured set (featured ⟺ pro).
+    expect(templateDef('bold-open')!.pro).toBe(true);
+    expect(templateDef('bold-open')!.rows).toContain('Pro');
+    expect(byCategory('AI').pro).toBe(false);
+    // The panel renders rows from the data, not a filter function.
+    expect(read('src/components/TemplatesPanel.tsx')).not.toContain('templateNavFilter');
+    expect(read('src/components/TemplatesPanel.tsx')).toContain('t.rows.includes(category)');
   });
 });

@@ -1915,6 +1915,98 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   the lanes reserve, at least 30 s) fills the lanes' visible
   width (`setZoom` clamps to 8–120 px/s). Regression test in
   Playwright (`zoom/<size>: Shift+Z zoom-to-fit changes the zoom`).
+- BUG-CF-203 | CapCut-fix v1.0.18 | Content hard-coded in code;
+  a bad data file would render silently wrong | FIXED 2026-12-04 —
+  Phase 3 (master build): all 11 catalogs (14 classic effects, 7
+  filter tools, 62 GLSL effects, 32 transitions, 29 sticker bases,
+  46 templates, 30 backgrounds, 39 LUTs, 40 fonts, 50 text presets,
+  24 avatars) lived as code literals in 10 lib modules, so adding
+  one look meant editing code. Fix: the catalogs now live in
+  `src/data/*.json` and one loader (`src/lib/catalog.ts`)
+  validates every entry — duplicate id, missing field, unknown
+  row, unknown engine/pattern, dangling template reference — and
+  THROWS naming the catalog, the entry id and the problem (dev and
+  prod; never silently renders wrong). The 10 lib modules are thin
+  loaders; public APIs and ids are unchanged. Regression test in
+  `src/test/v118-data.test.ts` (CF-203: duplicate id, missing
+  field, unknown row, unknown engine, unknown pattern, dangling
+  presetId all throw).
+- BUG-CF-204 | CapCut-fix v1.0.18 | Row assignment by regex /
+  first-12 slices in the panels | FIXED 2026-12-04 — The panels
+  assigned tiles to rows with hand-written regexes
+  (`keywordFilter`) and `slice(0, 12)` / `slice(-12)`, so a row
+  could silently show the wrong tiles and adding a tile meant
+  editing panel code. Fix: every entry carries its `rows` in the
+  data file; the panels filter on `rows` only
+  (`d.rows.video.includes(...)`, `t.rows.includes(...)`). The
+  migration (`scripts/migrate-catalogs-to-json.mts`) replicated
+  the old panel filters verbatim and verified the JSON against the
+  pre-move catalogs (counts, fields, CSS outputs, all 232 sticker
+  SVGs, all 39 LUT data arrays with max diff 2.2e-16); the snapshot
+  is `audit/capcut-fix/v118/pre-move-snapshot.json`. Regression
+  test in `src/test/v118-data.test.ts` (CF-204: one test item per
+  shipped data file loads with its row, no code change).
+- BUG-CF-205 | CapCut-fix v1.0.18 | Catalog move could silently
+  lose entries | FIXED 2026-12-04 — Moving 11 catalogs to JSON
+  by hand risks dropping or renaming an entry with no signal.
+  Fix: the migration verified every catalog against the pre-move
+  source (see CF-204), and the suite pins the shipped counts and
+  ids: 14 + 7 effects/tools, 62 GLSL, 32 transitions, 232 stickers
+  (29 bases), 46 templates, 39 LUTs. Regression test in
+  `src/test/v118-data.test.ts` (CF-205).
+- BUG-CF-206 | CapCut-fix v1.0.18 | Pro badges hard-coded and
+  inconsistent across panels | FIXED 2026-12-04 — Pro was a
+  per-panel hard-code: Filters checked `n === 'Christmas'`,
+  Stickers had `STICKER_PRO_NAV`, Effects gated the whole Body
+  "Pro" row (`isBodyPro`), and Transitions had an explicit NO-Pro
+  rule — so a Pro diamond could appear on the wrong tiles and the
+  nav diamond disagreed with the tiles. Fix: Pro is per-item
+  (`pro` on each entry, evidence-backed only — 4 Christmas LUTs,
+  the 4K tool, the 12 Stylize effects, the 14 Vision Board /
+  Pumpkin Spice sticker bases, the 8 featured templates) and the
+  nav diamond comes from each file's `proRows`; the Transitions
+  NO-Pro rule is reversed (all 32 are `pro: false` today — v15
+  frames show diamonds but at 640w they cannot be attributed to
+  named tiles, so the exact set stays ASSUMED for Phase 9).
+  Regression test in `src/test/v118-data.test.ts` (CF-206) +
+  updated `src/test/v114-panels.test.ts` (CF-096).
+- BUG-CF-207 | CapCut-fix v1.0.18 | Rows could silently go empty;
+  10 GLSL effects and 12 templates have no nav row | FIXED
+  2026-12-04 — The row move exposed pre-existing gaps the old
+  regexes hid: 10 GLSL effects have no video row (7 Distort —
+  pixel-mosaic, wave-bend, ripple-pond, barrel-bend, pinch,
+  stretch-warp, wobble — plus 3 Retro: eight-mm, cross-process,
+  lomo-pop) and 12 templates have no row (6 Outro + 6 Promo).
+  They are reachable only via Search / 'For you' today — a Phase
+  5 content gap, not a migration error; the migration preserves
+  the behaviour exactly (the 3D row holds only tilt-shift: the
+  'tilt' regex matched it, so the Distort fallback never fired).
+  The suite now pins the exact empty sets so a future content
+  change shows up as a test failure, not a silent disappearance.
+  Regression test in `src/test/v118-data.test.ts` (CF-207).
+- BUG-CF-208 | CapCut-fix v1.0.18 | LUTs were code-only arrow
+  functions | FIXED 2026-12-04 — Each built-in look was an inline
+  arrow function, so the looks could not live in a data file.
+  Fix: every look is a declarative `transform` (affine / lum /
+  lum-affine) in `src/data/luts.json`; `interpretLutTransform`
+  turns it back into the colour function and `generateLut(8, …)`
+  rebuilds the data — verified by the migration at max abs diff
+  2.2e-16 (one floating-point rounding) across all 39 looks.
+  Regression test in `src/test/v118-data.test.ts` (CF-208: every
+  look's generated data matches the shipped data to < 1e-9).
+- BUG-CF-209 | CapCut-fix v1.0.18 | Sticker SVGs double-wrapped
+  `<svg><svg>` | FIXED 2026-12-04 — Found by the v118 probe
+  (not the suite — the old regex only checked the svg prefix):
+  the migration stored each sticker base's `svgTemplate` as the
+  FULL `<svg>…</svg>` string, but `src/lib/stickers.ts` wrapped
+  it again with `wrapSvg`, so every one of the 232 stickers
+  rendered as a nested `<svg>` inside `<svg>` (visually identical
+  by luck — the inner svg defaults to 100% of the outer viewport
+  — but not byte-identical to the catalog). Fix: the expansion
+  uses `resolveStickerSvg(...)` with no extra wrap (`wrapSvg`
+  stays for `shapeSvg`, which builds inner content). Regression
+  test in `src/test/v118-data.test.ts` (CF-205: every expanded
+  svg has exactly one `<svg` and ends with `</svg>`).
 
 ## Deferred (not bugs — scheduled engine work, honestly labelled in the UI)
 

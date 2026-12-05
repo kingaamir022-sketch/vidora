@@ -12,7 +12,7 @@ import {
   transitionStillDataUrl,
 } from '../lib/tileThumbs';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
-import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import PanelShell, { PanelLoading, PanelSearch, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /** Transitions panel (Phase 2, SPEC E; Phase 5: 32 transitions with
  * search + category filter). CapCut-fix (2026-11-25, J1–J3): sub-nav
@@ -53,31 +53,19 @@ import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, Sub
  * frozen mid-way between two sample photos, rendered through the
  * preview's own drawTransition — never a single big letter (CapCut #25
  * shows real photo thumbnails). The download icon is REAL: it
- * downloads that mid-transition still as a PNG. There is NO Pro badge
- * — Vidora has no paid tier and every transition is included, so a Pro
- * diamond would be misleading.
+ * downloads that mid-transition still as a PNG.
+ *
+ * Phase 3 (v1.0.18): the rows come from the DATA — each transition
+ * carries `rows` in src/data/transitions.json (the old
+ * `transitionNavFilter` category switch and the first-12 Trending
+ * slice are gone). The ◆ Pro diamond is per-item (`t.pro`); every
+ * transition is pro: false today — v15 frames show diamonds but at
+ * 640w they cannot be attributed to named tiles, so the exact set
+ * stays ASSUMED for Phase 9 (see docs/behavior/P3-PRO.md). The
+ * old explicit NO-Pro rule is reversed: when the data says a
+ * transition is Pro, the diamond shows.
  */
 export const TRANSITION_NAV = ['Trending', 'Classic', 'NEW', 'Hits', 'B.Duck', 'Overlay', 'Light'] as const;
-
-function transitionNavFilter(nav: string): (t: { category: string }) => boolean {
-  switch (nav) {
-    case 'Classic':
-      return (t) => t.category === 'Fade';
-    case 'NEW':
-      return (t) => t.category === 'Camera';
-    case 'Hits':
-      return (t) => t.category === 'Slide';
-    case 'B.Duck':
-      // Playful shape reveals, curated for the B.Duck slot (v15).
-      return (t) => t.category === 'Shape';
-    case 'Overlay':
-      return (t) => t.category === 'Wipe';
-    case 'Light':
-      return (t) => t.category === 'Pixel';
-    default:
-      return () => true;
-  }
-}
 
 /** One tile's photo thumbnail: the transition frozen mid-way. The
  * still is computed once per tile and exposed for the download icon
@@ -146,8 +134,8 @@ export default function TransitionsPanel() {
     const found = searchTransitions(query);
     if (query) return found;
     if (category === 'Favorites') return found.filter((t) => favorites.includes(t.id));
-    if (category === 'Trending') return found.slice(0, 12);
-    return found.filter(transitionNavFilter(category));
+    // Phase 3: rows come from the data (`rows` on each def).
+    return found.filter((t) => t.rows.includes(category));
   }, [query, category, favorites]);
 
   /** v1.0.14 (CF-113): a transition sits BETWEEN two consecutive
@@ -212,6 +200,11 @@ export default function TransitionsPanel() {
                 <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={t.name}>{middleTruncate(t.name)}</span>
               </button>
               <button type="button" onClick={() => applyTransition(t.id)} aria-label={`Apply transition ${t.name}`} title={`Apply transition ${t.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
+              {t.pro && (
+                <span className="absolute left-1 top-1">
+                  <ProDiamond />
+                </span>
+              )}
               <button type="button" onClick={() => toggleFavorite(t.id)} aria-pressed={favorites.includes(t.id)} aria-label={`Favorite ${t.name}`} className={`absolute right-1 top-1 rounded bg-black/50 p-0.5 ${favorites.includes(t.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
               <button
                 type="button"

@@ -5,9 +5,8 @@ import { TOOL_EFFECT_DEFS } from '../lib/effects';
 import {
   BUILTIN_LUTS,
   FEATURED_LUT_IDS,
-  LANDSCAPE_LUT_IDS,
   LIFE_SUBCATEGORIES,
-  PORTRAIT_LUT_IDS,
+  LUT_PRO_ROWS,
   lutToCubeText,
   type BuiltinLut,
 } from '../lib/lut';
@@ -28,7 +27,7 @@ import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHea
  * Filters tab (CapCut-fix 2026-11-25, L1–L3; v1.0.14, BUG-CF-098–104).
  * Sub-nav: Favorites, Filters ^ (Featured, Christmas ◆ Pro, NEW, Hits,
  * Life ^ [Natural, Creamy, Digital, Mobile, Film, Sundown, Beach,
- * Action, Early 2000s, Finish, Flash], Landscape, Portrait).
+ * Action, Early 2000s, Finish, Flash], Landscape, Mono, Portrait).
  * 2-col grid of the 39 Vidora looks (D3).
  *
  * v1.0.14: "Mono" is gone (no frame counterpart) and "Christmas" is a
@@ -43,6 +42,15 @@ import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHea
  * "Import .cube file" section are removed too (CF-104); LUT import
  * lives in the Adjust LUT view. The "Applied filter" intensity card
  * stays — it is the only intensity control (accepted Vidora extra).
+ *
+ * Phase 3 (v1.0.18): the rows come from the DATA — each look carries
+ * `rows` in src/data/luts.json (the old `filterNavFilter` category
+ * switch is gone). "Mono" is back as its own nav row (CapCut #27's
+ * rail lists Mono between Landscape and Portrait, and 4 mono looks
+ * exist) — CF-098's removal is reversed. The ◆ Pro diamond is
+ * per-item (`lut.pro` — the 4 Christmas looks) and the Pro nav
+ * diamond comes from the data's `proRows`. The 4K tool carries the
+ * diamond too (its `pro` flag); tools get no download arrow.
  *
  * v1.0.2 (W4, D14): the applied-filter card (name + intensity + Clear)
  * renders ABOVE the tile grid — it used to sit below the grid, below
@@ -68,27 +76,9 @@ import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHea
  * `repeat(2, minmax(0, clamp(72px, 6.8vw, 130px)))` so tiles are 130px at 1920 and scale down with the viewport (v1.0.12, BUG-CF-057)
  * and shrink gracefully on narrow panels.
  */
-export const FILTER_NAV = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait'] as const;
+export const FILTER_NAV = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Mono', 'Portrait'] as const;
 
 const LIFE_SET = new Set<string>(LIFE_SUBCATEGORIES);
-
-function filterNavFilter(nav: string): (l: { category: string; id: string }) => boolean {
-  switch (nav) {
-    case 'NEW':
-    case 'Hits':
-    case 'Christmas':
-      return (l) => l.category === nav;
-    case 'Life':
-      return (l) => LIFE_SET.has(l.category);
-    case 'Landscape':
-      return (l) => l.category === 'Landscape' || LANDSCAPE_LUT_IDS.has(l.id);
-    case 'Portrait':
-      return (l) => l.category === 'Portrait' || PORTRAIT_LUT_IDS.has(l.id);
-    default:
-      // A Life sub-category, or an unknown nav value (show all).
-      return (l) => (LIFE_SET.has(nav) ? l.category === nav : true);
-  }
-}
 
 /** One tile's photo thumbnail: the sample photo with this LUT applied.
  *  `src` varies per tile (CF-102) — one of Vidora's own posters. */
@@ -149,11 +139,12 @@ export default function FiltersPanel() {
     return () => window.clearTimeout(t);
   }, [category]);
 
-  /** v1.0.14 (CF-096): Christmas is Pro-badged — the badge is display
-   *  only; clicking shows the honest note (Vidora has no paid tier). */
+  /** v1.0.14 (CF-096): a Pro nav row is Pro-badged — the badge is
+   *  display only; clicking shows the honest note (Vidora has no paid
+   *  tier). Phase 3: which rows are Pro comes from the data. */
   const selectCategory = (nav: string) => {
     setCategory(nav);
-    setProNote(nav === 'Christmas' ? PRO_NOTE : null);
+    setProNote(LUT_PRO_ROWS.includes(nav) ? PRO_NOTE : null);
   };
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
@@ -164,7 +155,8 @@ export default function FiltersPanel() {
       const order = new Map<string, number>(FEATURED_LUT_IDS.map((id, i) => [id, i]));
       return found.filter((l) => order.has(l.id)).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
     }
-    return found.filter(filterNavFilter(category));
+    // Phase 3: rows come from the data (`rows` on each look).
+    return found.filter((l) => l.rows.includes(category));
   }, [query, category, favorites]);
 
   const applyFilter = (lutName: string) => {
@@ -204,8 +196,8 @@ export default function FiltersPanel() {
       subNav={<>
         <SubNavItem active={category === 'Favorites'} onClick={() => selectCategory('Favorites')}>Favorites</SubNavItem>
         <SubNavGroup title="Filters" active={inFiltersGroup}>
-          {FILTER_NAV.filter((n) => n !== 'Life' && n !== 'Landscape' && n !== 'Portrait').map((n) => (
-            <SubNavItem key={n} active={category === n} pro={n === 'Christmas'} onClick={() => selectCategory(n)}>{n}</SubNavItem>
+          {FILTER_NAV.filter((n) => n !== 'Life' && n !== 'Landscape' && n !== 'Mono' && n !== 'Portrait').map((n) => (
+            <SubNavItem key={n} active={category === n} pro={LUT_PRO_ROWS.includes(n)} onClick={() => selectCategory(n)}>{n}</SubNavItem>
           ))}
           {/* Life is its own expandable group inside Filters (v15/f026):
               the header selects "all Life" and toggles the 11 subs. */}
@@ -237,6 +229,7 @@ export default function FiltersPanel() {
             )}
           </div>
           <SubNavItem active={category === 'Landscape'} onClick={() => selectCategory('Landscape')}>Landscape</SubNavItem>
+          <SubNavItem active={category === 'Mono'} onClick={() => selectCategory('Mono')}>Mono</SubNavItem>
           <SubNavItem active={category === 'Portrait'} onClick={() => selectCategory('Portrait')}>Portrait</SubNavItem>
         </SubNavGroup>
       </>}
@@ -295,10 +288,15 @@ export default function FiltersPanel() {
               onClick={() => clip && applyTool(tool.id, tool.name)}
               disabled={!clip}
               title={`${tool.name} — ${tool.description}`}
-              className="rounded-lg border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-left hover:border-[#3D3D3D] disabled:opacity-60"
+              className="relative rounded-lg border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-left hover:border-[#3D3D3D] disabled:opacity-60"
             >
               <span className="block text-[12px] font-semibold text-zinc-100">{tool.name}</span>
               <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">{tool.description}</span>
+              {tool.pro && (
+                <span className="absolute right-1 top-1">
+                  <ProDiamond />
+                </span>
+              )}
             </button>
           ))}
         </div>

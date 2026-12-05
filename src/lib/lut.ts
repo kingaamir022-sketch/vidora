@@ -1,4 +1,17 @@
-/** .cube LUT parsing + application (Phase 2, SPEC E). Pure functions. */
+import lutsJson from '../data/luts.json';
+import { interpretLutTransform, loadLutsCatalog } from './catalog';
+
+/** .cube LUT parsing + application (Phase 2, SPEC E). Pure functions.
+ *
+ * The 39 built-in looks live in src/data/luts.json (Phase 3) as
+ * declarative `transform` objects (affine / lum / lum-affine) — the
+ * old per-look arrow functions are gone; `interpretLutTransform`
+ * turns a transform back into the same colour function, and
+ * `generateLut(8, …)` rebuilds the identical data (verified by the
+ * migration: max abs diff 2.2e-16 vs the pre-Phase-3 data, i.e. one
+ * floating-point rounding). `rows` is the CapCut row assignment;
+ * `pro` is the ◆ Pro badge (the 4 Christmas looks only).
+ */
 
 export interface ParsedCube {
   data: number[];
@@ -100,100 +113,47 @@ export interface BuiltinLut {
   name: string;
   /** CapCut marks this look Pro (purple diamond). Vidora has no paid
    *  tier, so the badge is display-only — the look is included. */
-  pro?: boolean;
+  pro: boolean;
+  /** CapCut row assignment (home category + Featured / Life /
+   *  Landscape / Portrait / Mono membership). */
+  rows: string[];
   size: number;
 }
 
+const loaded = loadLutsCatalog(lutsJson);
+
 /** CapCut Filters nav categories (v15). 'Featured' is not a per-LUT
  *  category — it is the curated FEATURED_LUT_IDS set below. */
-export const LUT_CATEGORIES = ['Christmas', 'NEW', 'Hits', 'Natural', 'Creamy', 'Digital', 'Mobile', 'Film', 'Sundown', 'Beach', 'Action', 'Early 2000s', 'Finish', 'Flash', 'Landscape', 'Portrait'] as const;
+export const LUT_CATEGORIES: readonly string[] = ['Christmas', 'NEW', 'Hits', ...loaded.lifeSubcategories, 'Landscape', 'Portrait'];
 
 /** The 11 sub-items of the expandable 'Life' group (v15/f026, v11/f001). */
-export const LIFE_SUBCATEGORIES = ['Natural', 'Creamy', 'Digital', 'Mobile', 'Film', 'Sundown', 'Beach', 'Action', 'Early 2000s', 'Finish', 'Flash'] as const;
+export const LIFE_SUBCATEGORIES: readonly string[] = loaded.lifeSubcategories;
 
 /** 'Featured' is an explicit curated set in this order — NOT the first
  *  N looks in list order (v1.0.14, BUG-CF-100). */
-export const FEATURED_LUT_IDS = ['golden-hour', 'neon-pop', 'tropical', 'retro-70s', 'soft-pastel', 'deep-ocean', 'vidora-warm', 'sunset-blush'] as const;
+export const FEATURED_LUT_IDS: readonly string[] = loaded.featuredOrder;
 
 /** Landscape / Portrait also match these scenic / portrait-friendly
  *  looks by id — a look can suit a scene and still live in its home
- *  (Life) category (v1.0.14, BUG-CF-100). */
-export const LANDSCAPE_LUT_IDS = new Set(['glacier', 'deep-ocean', 'arctic-mist', 'highland-mist']);
-export const PORTRAIT_LUT_IDS = new Set(['soft-pastel', 'blush-mist', 'honey-light', 'portrait-glow']);
+ *  (Life) category (v1.0.14, BUG-CF-100). Derived from the `rows`. */
+export const LANDSCAPE_LUT_IDS = new Set(loaded.entries.filter((e) => e.rows.includes('Landscape')).map((e) => e.id));
+export const PORTRAIT_LUT_IDS = new Set(loaded.entries.filter((e) => e.rows.includes('Portrait')).map((e) => e.id));
+
+/** Nav rows that carry a ◆ Pro diamond (data-driven, from the JSON). */
+export const LUT_PRO_ROWS: readonly string[] = loaded.proRows;
 
 /** 39 built-in original Vidora looks (generated, no third-party LUTs).
  *  Home categories follow CapCut's Filters nav (v15): Christmas (Pro),
  *  NEW, Hits, the 11 Life sub-categories, Landscape, Portrait. */
-export const BUILTIN_LUTS: BuiltinLut[] = (() => {
-  const make = (id: string, name: string, category: string, fn: (r: number, g: number, b: number) => [number, number, number], pro = false): BuiltinLut => ({
-    category,
-    data: generateLut(8, fn),
-    id,
-    name,
-    ...(pro ? { pro: true as const } : {}),
-    size: 8,
-  });
-  const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return [
-    make('vidora-warm', 'Vidora Warm', 'Mobile', (r, g, b) => [r * 1.08 + 0.04, g * 1.0, b * 0.92]),
-    make('vidora-cool-teal', 'Vidora Cool Teal', 'Digital', (r, g, b) => [r * 0.94, g * 1.02, b * 1.1 + 0.03]),
-    make('vidora-mono', 'Vidora Mono', 'Finish', (r, g, b) => {
-      const l = lum(r, g, b);
-      return [l, l, l];
-    }),
-    // ---- Phase 5 (Section N): 27 more original looks, 30 total. ----
-    make('golden-hour', 'Golden Hour', 'Hits', (r, g, b) => [r * 1.12 + 0.05, g * 1.02, b * 0.85]),
-    make('amber-glow', 'Amber Glow', 'Sundown', (r, g, b) => [r * 1.1 + 0.06, g * 1.05 + 0.02, b * 0.8]),
-    make('sunset-blush', 'Sunset Blush', 'Mobile', (r, g, b) => [r * 1.08 + 0.03, g * 0.97, b * 1.05 + 0.02]),
-    make('desert-sand', 'Desert Sand', 'Sundown', (r, g, b) => [r * 1.06 + 0.05, g * 1.02 + 0.03, b * 0.82]),
-    make('honey-light', 'Honey Light', 'NEW', (r, g, b) => [r * 1.09 + 0.04, g * 1.04 + 0.02, b * 0.88]),
-    make('frost-blue', 'Frost Blue', 'Action', (r, g, b) => [r * 0.88, g * 1.0, b * 1.12 + 0.03]),
-    make('deep-ocean', 'Deep Ocean', 'Beach', (r, g, b) => [r * 0.82, g * 1.06, b * 1.15 + 0.02]),
-    make('arctic-mist', 'Arctic Mist', 'Beach', (r, g, b) => [r * 0.96 + 0.04, g * 1.02 + 0.03, b * 1.08 + 0.04]),
-    make('moonlit', 'Moonlit', 'Flash', (r, g, b) => [r * 0.9, g * 1.04, b * 1.14 + 0.02]),
-    make('glacier', 'Glacier', 'NEW', (r, g, b) => [r * 0.92, g * 1.05 + 0.01, b * 1.1 + 0.02]),
-    make('retro-70s', 'Retro 70s', 'Hits', (r, g, b) => [r * 1.1 + 0.03, g * 0.95, b * 0.85]),
-    make('vintage-fade', 'Vintage Fade', 'Film', (r, g, b) => [r * 0.95 + 0.05, g * 0.95 + 0.04, b * 0.92 + 0.05]),
-    make('grainy-film', 'Grainy Film', 'Film', (r, g, b) => [r * 1.04 + 0.02, g * 1.03 + 0.01, b * 0.96]),
-    make('cinema-scope', 'Cinema Scope', 'Film', (r, g, b) => [r * 1.05, g * 1.02, b * 0.94]),
-    make('old-reel', 'Old Reel', 'Film', (r, g, b) => [r * 1.02 + 0.06, g * 0.98 + 0.04, b * 0.88 + 0.02]),
-    make('sepia-soft', 'Sepia Soft', 'Film', (r, g, b) => {
-      const l = lum(r, g, b);
-      return [l * 1.1 + 0.05, l * 0.95 + 0.02, l * 0.8];
-    }),
-    make('graphite', 'Graphite', 'Early 2000s', (r, g, b) => {
-      const v = (lum(r, g, b) - 0.5) * 1.2 + 0.5;
-      return [v, v, v];
-    }),
-    make('silver-mono', 'Silver Mono', 'Early 2000s', (r, g, b) => {
-      const v = lum(r, g, b) * 1.05 + 0.05;
-      return [v, v * 0.99, v * 0.98];
-    }),
-    make('charcoal', 'Charcoal', 'Finish', (r, g, b) => {
-      const v = lum(r, g, b) * 0.9 - 0.03;
-      return [v, v, v * 1.05];
-    }),
-    make('neon-pop', 'Neon Pop', 'Hits', (r, g, b) => [r * 1.25, g * 1.2, b * 1.25]),
-    make('candy-bright', 'Candy Bright', 'Digital', (r, g, b) => [r * 1.15 + 0.03, g * 1.12 + 0.03, b * 1.15 + 0.03]),
-    make('electric-day', 'Electric Day', 'Action', (r, g, b) => [r * 1.2, g * 1.15, b * 1.1]),
-    make('tropical', 'Tropical', 'Hits', (r, g, b) => [r * 1.1 + 0.02, g * 1.18, b * 1.12 + 0.02]),
-    make('vivid-bloom', 'Vivid Bloom', 'NEW', (r, g, b) => [r * 1.18 + 0.01, g * 1.16 + 0.01, b * 1.18 + 0.01]),
-    make('soft-pastel', 'Soft Pastel', 'Creamy', (r, g, b) => [r * 0.9 + 0.08, g * 0.9 + 0.08, b * 0.92 + 0.08]),
-    make('morning-haze', 'Morning Haze', 'Natural', (r, g, b) => [r * 0.96 + 0.06, g * 0.98 + 0.05, b * 1.0 + 0.05]),
-    make('cotton-cloud', 'Cotton Cloud', 'Natural', (r, g, b) => [r * 0.93 + 0.06, g * 0.93 + 0.06, b * 0.94 + 0.06]),
-    make('blush-mist', 'Blush Mist', 'Creamy', (r, g, b) => [r * 0.97 + 0.05, g * 0.95 + 0.04, b * 0.98 + 0.03]),
-    make('airy-light', 'Airy Light', 'NEW', (r, g, b) => [r * 0.95 + 0.07, g * 0.96 + 0.06, b * 0.97 + 0.06]),
-    // ---- v1.0.14 (BUG-CF-098/099/100): Christmas (Pro) + Flash /
-    // Landscape / Portrait homes so every CapCut nav item is non-empty. ----
-    make('christmas-glow', 'Christmas Glow', 'Christmas', (r, g, b) => [r * 1.12 + 0.04, g * 0.98, b * 0.95], true),
-    make('winter-pine', 'Winter Pine', 'Christmas', (r, g, b) => [r * 0.9, g * 1.08 + 0.01, b * 0.98], true),
-    make('candy-cane', 'Candy Cane', 'Christmas', (r, g, b) => [r * 1.15 + 0.03, g * 0.95, b * 1.02 + 0.02], true),
-    make('frosted-lights', 'Frosted Lights', 'Christmas', (r, g, b) => [r * 0.98 + 0.04, g * 1.0 + 0.03, b * 1.12 + 0.04], true),
-    make('flash-white', 'Flash White', 'Flash', (r, g, b) => [r * 1.05 + 0.06, g * 1.05 + 0.06, b * 1.05 + 0.06]),
-    make('highland-mist', 'Highland Mist', 'Landscape', (r, g, b) => [r * 0.94 + 0.03, g * 1.03 + 0.02, b * 1.06 + 0.03]),
-    make('portrait-glow', 'Portrait Glow', 'Portrait', (r, g, b) => [r * 1.07 + 0.03, g * 1.02 + 0.02, b * 0.96]),
-  ];
-})();
+export const BUILTIN_LUTS: BuiltinLut[] = loaded.entries.map((e) => ({
+  category: e.category,
+  data: generateLut(8, interpretLutTransform(e.transform)),
+  id: e.id,
+  name: e.name,
+  pro: e.pro,
+  rows: e.rows,
+  size: 8,
+}));
 
 export function builtinLutById(id: string): BuiltinLut | undefined {
   return BUILTIN_LUTS.find((l) => l.id === id);

@@ -1,0 +1,22 @@
+{
+  "checks": 1524,
+  "fails": [],
+  "pageErrors": [],
+  "results": {
+    "1024": {
+      "done": true
+    },
+    "1280": {
+      "done": true
+    },
+    "1366": {
+      "done": true
+    },
+    "1920": {
+      "done": true
+    },
+    "150pct": {
+      "done": true
+    }
+  }
+}

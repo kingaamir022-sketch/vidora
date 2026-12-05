@@ -17,45 +17,14 @@ import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, Sub
  * 46 original templates built only from Vidora's own assets. The AI
  * category is populated with real AI templates (CF-116). "Use template"
  * always creates a NEW project — it never overwrites the current one. A slot
- * with no media shows its label on the canvas until footage is added. */
+ * with no media shows its label on the canvas until footage is added.
+ *
+ * Phase 3 (v1.0.18): the rows come from the DATA — each template
+ * carries `rows` in src/data/templates.json (the old category-switch
+ * filter function is gone; "For you" stays the show-all default).
+ * The "Featured" badge still comes from the curated
+ * FEATURED_TEMPLATE_IDS set (derived from the JSON `featured` flags). */
 export const TEMPLATE_NAV = ['For you', 'Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation'] as const;
-
-/** v1.0.14 (CF-119): mappings follow CapCut's nav categories — the
- *  old Intro/Outro/Promo/Social/Vlog mapping was invented. Most nav
- *  items now match the template's own CapCut category (see
- *  lib/templates.ts); Pro is the curated Featured set. */
-export function templateNavFilter(nav: string): (t: TemplateDef) => boolean {
-  switch (nav) {
-    case 'Pro':
-      return (t) => FEATURED_TEMPLATE_IDS.has(t.id);
-    case 'Daily life':
-      return (t) => t.category === 'Vlog';
-    case 'Selfie':
-      return (t) => t.category === 'Social';
-    case 'Velocity':
-      return (t) => t.category === 'Intro';
-    case 'AI':
-      return (t) => t.category === 'AI';
-    case 'Lyrics':
-      return (t) => t.category === 'Lyrics';
-    case 'Meme':
-      return (t) => t.category === 'Meme';
-    case 'School life':
-      return (t) => t.category === 'School';
-    case 'Travel':
-      return (t) => t.category === 'Travel';
-    case 'Anniversary':
-      return (t) => t.category === 'Anniversary';
-    case 'Fashion':
-      return (t) => t.category === 'Fashion';
-    case 'Sports':
-      return (t) => t.category === 'Sports';
-    case 'Motivation':
-      return (t) => t.category === 'Motivation';
-    default:
-      return () => true;
-  }
-}
 
 export default function TemplatesPanel() {
   const project = useProjectStore((s) => s.project);
@@ -98,7 +67,14 @@ export default function TemplatesPanel() {
 
   const results = useMemo(() => {
     const found = searchTemplates(query);
-    const byNav = category === 'Favorites' ? found.filter((t) => favorites.includes(t.id)) : found.filter(templateNavFilter(category));
+    // Phase 3: rows come from the data (`rows` on each template);
+    // "For you" stays the show-all default.
+    const byNav =
+      category === 'Favorites'
+        ? found.filter((t) => favorites.includes(t.id))
+        : category === 'For you'
+          ? found
+          : found.filter((t) => t.rows.includes(category));
     return byNav.filter(
       (t) =>
         (orientation === 'All' || t.ratio === orientation) &&

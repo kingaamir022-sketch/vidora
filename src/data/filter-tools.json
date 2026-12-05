@@ -1,0 +1,79 @@
+[
+  {
+    "description": "Low-light lift + retouch (local approximation, no detail recovery).",
+    "engine": "tool-enhance",
+    "id": "tool-enhance",
+    "name": "Enhance",
+    "params": {},
+    "pro": false,
+    "rows": [
+      "Tools"
+    ]
+  },
+  {
+    "description": "Upscale feel (resample + sharpen — no detail recovery).",
+    "engine": "tool-4k",
+    "id": "tool-4k",
+    "name": "4K",
+    "params": {},
+    "pro": true,
+    "rows": [
+      "Tools"
+    ]
+  },
+  {
+    "description": "Upscale feel (resample + sharpen — no detail recovery).",
+    "engine": "tool-hd-upscale",
+    "id": "tool-hd-upscale",
+    "name": "HD Upscale",
+    "params": {},
+    "pro": false,
+    "rows": [
+      "Tools"
+    ]
+  },
+  {
+    "description": "Denoise + sharpen feel (no detail recovery).",
+    "engine": "tool-quality-restoration",
+    "id": "tool-quality-restoration",
+    "name": "Quality Restoration",
+    "params": {},
+    "pro": false,
+    "rows": [
+      "Tools"
+    ]
+  },
+  {
+    "description": "Low-light colour lift (local approximation).",
+    "engine": "tool-night-view",
+    "id": "tool-night-view",
+    "name": "Night-view Color",
+    "params": {},
+    "pro": false,
+    "rows": [
+      "Tools"
+    ]
+  },
+  {
+    "description": "High-contrast cam look (local approximation).",
+    "engine": "tool-hd-cam-2",
+    "id": "tool-hd-cam-2",
+    "name": "HD Cam 2",
+    "params": {},
+    "pro": false,
+    "rows": [
+      "Tools"
+    ]
+  },
+  {
+    "description": "Pet-photo colour lift (local approximation).",
+    "engine": "tool-hd-pet",
+    "id": "tool-hd-pet",
+    "name": "HD Pet",
+    "params": {},
+    "pro": false,
+    "rows": [
+      "Tools"
+    ]
+  }
+]

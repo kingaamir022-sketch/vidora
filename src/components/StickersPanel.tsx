@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { GIPHY_GIFS, searchStickers } from '../lib/stickers';
+import { GIPHY_GIFS, STICKER_PRO_ROWS, searchStickers } from '../lib/stickers';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
@@ -23,6 +23,14 @@ import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGr
  * stills); clicking one adds it to the media library. GIPHY Sticker
  * tiles are cut-outs from the procedural catalog.
  *
+ * Phase 3 (v1.0.18): the rows come from the DATA — each base design
+ * carries `rows` in src/data/stickers.json (the old
+ * `stickerNavFilter` category switch is gone; the expanded catalog
+ * entries carry their base's rows). The ◆ Pro diamond is per-item
+ * (`sticker.pro` — the Vision Board / Pumpkin Spice bases) and the
+ * Pro nav diamond comes from the data's `proRows` (the old hard-coded
+ * `STICKER_PRO_NAV` set is gone).
+ *
  * The old Shapes picker, Draw section and Motion section below the
  * grid are removed (CF-107) — Shapes stays as a nav item only, and
  * shape/motion editing lives where the selected clip is inspected.
@@ -30,41 +38,6 @@ import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGr
  * removed (CF-106, no frame counterpart in v15).
  */
 export const STICKER_NAV = ['Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes'] as const;
-
-/** v1.0.14 (BUG-CF-096): Pro-badged nav items — badge is display-only,
- *  clicking shows the honest note (Vidora has no paid tier). */
-export const STICKER_PRO_NAV = new Set(['Vision Board', 'Pumpkin Spice']);
-
-function stickerNavFilter(nav: string): (s: { category: string }) => boolean {
-  switch (nav) {
-    case 'Trending':
-      return (s) => s.category === 'Faces' || s.category === 'Badges';
-    case 'Black Friday':
-      return (s) => s.category === 'Badges' || s.category === 'Celebration';
-    case 'Christmas':
-      return (s) => s.category === 'Celebration' || s.category === 'Nature';
-    case 'Vision Board':
-      return (s) => s.category === 'Symbols' || s.category === 'Faces';
-    case 'Classic':
-      return (s) => s.category === 'Faces' || s.category === 'Symbols';
-    case 'NEW':
-      return (s) => s.category === 'Celebration' || s.category === 'Nature';
-    case 'Plog':
-      return (s) => s.category === 'Nature' || s.category === 'Faces';
-    case 'Cyber':
-      return (s) => s.category === 'Symbols' || s.category === 'Arrows';
-    case 'Stylish':
-      return (s) => s.category === 'Badges' || s.category === 'Speech';
-    case 'Food':
-      return (s) => s.category === 'Nature' || s.category === 'Celebration';
-    case 'Pumpkin Spice':
-      return (s) => s.category === 'Celebration' || s.category === 'Badges';
-    case 'Shapes':
-      return (s) => s.category === 'Shapes';
-    default:
-      return () => true;
-  }
-}
 
 function downloadSvg(svg: string, name: string) {
   const blob = new Blob([svg], { type: 'image/svg+xml' });
@@ -104,11 +77,13 @@ export default function StickersPanel() {
   };
 
   const isGiphy = (GIPHY_NAV as readonly string[]).includes(category);
-  const isProCategory = STICKER_PRO_NAV.has(category);
 
   const selectCategory = (nav: string) => {
     setCategory(nav);
-    setProNote(STICKER_PRO_NAV.has(nav) ? PRO_NOTE : null);
+    // v1.0.14 (BUG-CF-096): Pro-badged nav items — badge is
+    // display-only, clicking shows the honest note (Vidora has no
+    // paid tier). Phase 3: which rows are Pro comes from the data.
+    setProNote(STICKER_PRO_ROWS.includes(nav) ? PRO_NOTE : null);
     setGiphyNote(null);
   };
 
@@ -116,9 +91,9 @@ export default function StickersPanel() {
     const found = searchStickers(query);
     if (query) return found;
     if (category === 'Favorites') return found.filter((s) => favorites.includes(s.id));
-    if (category === 'Trending') return found.filter(stickerNavFilter('Trending'));
-    if (category === 'NEW') return found.filter(stickerNavFilter('NEW'));
-    return found.filter(stickerNavFilter(category));
+    // Phase 3: rows come from the data (`rows` on each sticker,
+    // copied from its base design).
+    return found.filter((s) => s.rows.includes(category));
   }, [query, category, favorites]);
 
   const giphyGifs = useMemo(() => {
@@ -163,7 +138,7 @@ export default function StickersPanel() {
         </SubNavGroup>
         <SubNavGroup title="Stickers" active={!isGiphy}>
           {STICKER_NAV.map((n) => (
-            <SubNavItem key={n} active={category === n} pro={STICKER_PRO_NAV.has(n)} onClick={() => selectCategory(n)}>{n}</SubNavItem>
+            <SubNavItem key={n} active={category === n} pro={STICKER_PRO_ROWS.includes(n)} onClick={() => selectCategory(n)}>{n}</SubNavItem>
           ))}
         </SubNavGroup>
         <SubNavGroup title="GIPHY" active={isGiphy}>
@@ -252,7 +227,7 @@ export default function StickersPanel() {
                 >
                   <img src={`data:image/svg+xml;utf8,${encodeURIComponent(sticker.svg)}`} alt={sticker.name} className="aspect-square w-full object-cover" draggable={false} />
                 </button>
-                {isProCategory && (
+                {sticker.pro && (
                   <span className="absolute left-1 top-1">
                     <ProDiamond />
                   </span>

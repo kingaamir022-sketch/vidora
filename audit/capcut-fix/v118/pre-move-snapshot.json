@@ -1,0 +1,676 @@
+{
+  "counts": {
+    "avatars": 24,
+    "backgrounds": 30,
+    "effectsClassic": 14,
+    "filterTools": 7,
+    "fonts": 40,
+    "glslEffects": 62,
+    "luts": 39,
+    "stickerBases": 29,
+    "stickerExpanded": 232,
+    "templates": 46,
+    "textPresets": 50,
+    "transitions": 32
+  },
+  "emptyRows": {
+    "glslVideo": [
+      "pixel-mosaic",
+      "wave-bend",
+      "ripple-pond",
+      "barrel-bend",
+      "pinch",
+      "stretch-warp",
+      "wobble",
+      "eight-mm",
+      "cross-process",
+      "lomo-pop"
+    ],
+    "templates": [
+      "thanks-outro (Outro)",
+      "subscribe-outro (Outro)",
+      "next-video-outro (Outro)",
+      "credits-outro (Outro)",
+      "flash-sale (Promo)",
+      "brand-story (Promo)",
+      "event-invite (Promo)",
+      "app-promo (Promo)",
+      "wave-outro (Outro)",
+      "see-you-outro (Outro)",
+      "launch-teaser (Promo)",
+      "coupon-promo (Promo)"
+    ]
+  },
+  "homeRegexExtrasDropped": {
+    "ai": [],
+    "travel": []
+  },
+  "lutTransformMaxDiff": 2.220446049250313e-16,
+  "notes": [
+    "GLSL effects with NO video row (invisible in nav rows today, Search-only): pixel-mosaic, wave-bend, ripple-pond, barrel-bend, pinch, stretch-warp, wobble, eight-mm, cross-process, lomo-pop — Phase 5 content gap, not a migration error.",
+    "Templates with NO row (Outro/Promo — only 'For you' shows them): thanks-outro (Outro), subscribe-outro (Outro), next-video-outro (Outro), credits-outro (Outro), flash-sale (Promo), brand-story (Promo), event-invite (Promo), app-promo (Promo), wave-outro (Outro), see-you-outro (Outro), launch-teaser (Promo), coupon-promo (Promo)."
+  ],
+  "rowCounts": {
+    "effectsVideo": {
+      "Classic": 14
+    },
+    "glslBody": {
+      "Trending": 12,
+      "Glowing lines": 4,
+      "Clone": 2,
+      "Pro": 12,
+      "Stroke": 1
+    },
+    "glslVideo": {
+      "Trending": 12,
+      "New Year": 4,
+      "Party": 3,
+      "Intro & Outro": 9,
+      "Hits": 10,
+      "Light": 10,
+      "Wild Pics": 4,
+      "Magic cutout": 12,
+      "Edits": 4,
+      "3D": 1,
+      "NEW": 12,
+      "Motion": 8
+    },
+    "luts": {
+      "Featured": 8,
+      "Life": 25,
+      "Mobile": 2,
+      "Digital": 2,
+      "Finish": 2,
+      "Mono": 4,
+      "Hits": 4,
+      "Sundown": 2,
+      "NEW": 4,
+      "Portrait": 4,
+      "Action": 2,
+      "Beach": 2,
+      "Landscape": 4,
+      "Flash": 2,
+      "Film": 5,
+      "Early 2000s": 2,
+      "Creamy": 2,
+      "Natural": 2,
+      "Christmas": 4
+    },
+    "stickers": {
+      "Trending": 7,
+      "Vision Board": 8,
+      "Classic": 8,
+      "Plog": 8,
+      "Cyber": 8,
+      "Shapes": 4,
+      "Black Friday": 6,
+      "Stylish": 6,
+      "Pumpkin Spice": 6,
+      "Christmas": 7,
+      "NEW": 7,
+      "Food": 7
+    },
+    "templates": {
+      "Velocity": 6,
+      "Pro": 8,
+      "Selfie": 6,
+      "Lyrics": 2,
+      "Meme": 1,
+      "Daily life": 3,
+      "Travel": 2,
+      "Sports": 2,
+      "AI": 3,
+      "School life": 2,
+      "Anniversary": 2,
+      "Fashion": 2,
+      "Motivation": 2
+    },
+    "transitions": {
+      "Trending": 12,
+      "Classic": 5,
+      "Hits": 6,
+      "Overlay": 5,
+      "B.Duck": 6,
+      "Light": 3,
+      "NEW": 7
+    }
+  },
+  "rowMembers": {
+    "effectsVideo": {
+      "Classic": [
+        "blur",
+        "brightness",
+        "grayscale",
+        "sepia",
+        "invert",
+        "hue-rotate",
+        "contrast",
+        "saturate",
+        "pixelate",
+        "vignette",
+        "rgb-split",
+        "glitch",
+        "glow",
+        "vivid"
+      ]
+    },
+    "glslBody": {
+      "Trending": [
+        "warm-glow",
+        "cool-dusk",
+        "mono-ink",
+        "sepia-deep",
+        "duotone-violet",
+        "duotone-ember",
+        "posterize-pop",
+        "solarize",
+        "channel-swap",
+        "saturation-surge",
+        "contrast-punch",
+        "hue-drift"
+      ],
+      "Glowing lines": [
+        "warm-glow",
+        "glow-halo",
+        "edge-ink",
+        "scanlines"
+      ],
+      "Clone": [
+        "kaleidoscope",
+        "mirror-split"
+      ],
+      "Pro": [
+        "edge-ink",
+        "emboss",
+        "sketch-pencil",
+        "halftone-dots",
+        "scanlines",
+        "crt-screen",
+        "vhs-tape",
+        "film-grain",
+        "chroma-shift",
+        "tilt-shift",
+        "oil-canvas",
+        "comic-ink"
+      ],
+      "Stroke": [
+        "edge-ink"
+      ]
+    },
+    "glslVideo": {
+      "Trending": [
+        "warm-glow",
+        "cool-dusk",
+        "mono-ink",
+        "sepia-deep",
+        "duotone-violet",
+        "duotone-ember",
+        "posterize-pop",
+        "solarize",
+        "channel-swap",
+        "saturation-surge",
+        "contrast-punch",
+        "hue-drift"
+      ],
+      "New Year": [
+        "warm-glow",
+        "glow-halo",
+        "sparkle-dust",
+        "star-burst"
+      ],
+      "Party": [
+        "warm-glow",
+        "glow-halo",
+        "sparkle-dust"
+      ],
+      "Intro & Outro": [
+        "hue-drift",
+        "haze-mist",
+        "liquid",
+        "faded-memory",
+        "polaroid-fade",
+        "zoom-blur",
+        "drift",
+        "spin-blur",
+        "pulse-zoom"
+      ],
+      "Hits": [
+        "glow-halo",
+        "bloom-soft",
+        "vignette-soft",
+        "light-leak",
+        "sun-rays",
+        "sparkle-dust",
+        "bokeh-dream",
+        "haze-mist",
+        "lens-flare",
+        "star-burst"
+      ],
+      "Light": [
+        "glow-halo",
+        "bloom-soft",
+        "vignette-soft",
+        "light-leak",
+        "sun-rays",
+        "sparkle-dust",
+        "bokeh-dream",
+        "haze-mist",
+        "lens-flare",
+        "star-burst"
+      ],
+      "Wild Pics": [
+        "swirl-twist",
+        "fisheye",
+        "kaleidoscope",
+        "mirror-split"
+      ],
+      "Magic cutout": [
+        "edge-ink",
+        "emboss",
+        "sketch-pencil",
+        "halftone-dots",
+        "scanlines",
+        "crt-screen",
+        "vhs-tape",
+        "film-grain",
+        "chroma-shift",
+        "tilt-shift",
+        "oil-canvas",
+        "comic-ink"
+      ],
+      "Edits": [
+        "edge-ink",
+        "emboss",
+        "sketch-pencil",
+        "comic-ink"
+      ],
+      "3D": [
+        "tilt-shift"
+      ],
+      "NEW": [
+        "polaroid-fade",
+        "bleach-pass",
+        "noir-film",
+        "technicolor-pop",
+        "zoom-blur",
+        "motion-trail",
+        "ghost-echo",
+        "shake",
+        "drift",
+        "smear",
+        "spin-blur",
+        "pulse-zoom"
+      ],
+      "Motion": [
+        "zoom-blur",
+        "motion-trail",
+        "ghost-echo",
+        "shake",
+        "drift",
+        "smear",
+        "spin-blur",
+        "pulse-zoom"
+      ]
+    },
+    "luts": {
+      "Featured": [
+        "vidora-warm",
+        "golden-hour",
+        "sunset-blush",
+        "deep-ocean",
+        "retro-70s",
+        "neon-pop",
+        "tropical",
+        "soft-pastel"
+      ],
+      "Life": [
+        "vidora-warm",
+        "vidora-cool-teal",
+        "vidora-mono",
+        "amber-glow",
+        "sunset-blush",
+        "desert-sand",
+        "frost-blue",
+        "deep-ocean",
+        "arctic-mist",
+        "moonlit",
+        "vintage-fade",
+        "grainy-film",
+        "cinema-scope",
+        "old-reel",
+        "sepia-soft",
+        "graphite",
+        "silver-mono",
+        "charcoal",
+        "candy-bright",
+        "electric-day",
+        "soft-pastel",
+        "morning-haze",
+        "cotton-cloud",
+        "blush-mist",
+        "flash-white"
+      ],
+      "Mobile": [
+        "vidora-warm",
+        "sunset-blush"
+      ],
+      "Digital": [
+        "vidora-cool-teal",
+        "candy-bright"
+      ],
+      "Finish": [
+        "vidora-mono",
+        "charcoal"
+      ],
+      "Mono": [
+        "vidora-mono",
+        "graphite",
+        "silver-mono",
+        "charcoal"
+      ],
+      "Hits": [
+        "golden-hour",
+        "retro-70s",
+        "neon-pop",
+        "tropical"
+      ],
+      "Sundown": [
+        "amber-glow",
+        "desert-sand"
+      ],
+      "NEW": [
+        "honey-light",
+        "glacier",
+        "vivid-bloom",
+        "airy-light"
+      ],
+      "Portrait": [
+        "honey-light",
+        "soft-pastel",
+        "blush-mist",
+        "portrait-glow"
+      ],
+      "Action": [
+        "frost-blue",
+        "electric-day"
+      ],
+      "Beach": [
+        "deep-ocean",
+        "arctic-mist"
+      ],
+      "Landscape": [
+        "deep-ocean",
+        "arctic-mist",
+        "glacier",
+        "highland-mist"
+      ],
+      "Flash": [
+        "moonlit",
+        "flash-white"
+      ],
+      "Film": [
+        "vintage-fade",
+        "grainy-film",
+        "cinema-scope",
+        "old-reel",
+        "sepia-soft"
+      ],
+      "Early 2000s": [
+        "graphite",
+        "silver-mono"
+      ],
+      "Creamy": [
+        "soft-pastel",
+        "blush-mist"
+      ],
+      "Natural": [
+        "morning-haze",
+        "cotton-cloud"
+      ],
+      "Christmas": [
+        "christmas-glow",
+        "winter-pine",
+        "candy-cane",
+        "frosted-lights"
+      ]
+    },
+    "stickers": {
+      "Trending": [
+        "smile",
+        "wink",
+        "heart-eyes",
+        "cool",
+        "ribbon",
+        "check-badge",
+        "medal"
+      ],
+      "Vision Board": [
+        "smile",
+        "wink",
+        "heart-eyes",
+        "cool",
+        "check",
+        "cross",
+        "play",
+        "pause"
+      ],
+      "Classic": [
+        "smile",
+        "wink",
+        "heart-eyes",
+        "cool",
+        "check",
+        "cross",
+        "play",
+        "pause"
+      ],
+      "Plog": [
+        "smile",
+        "wink",
+        "heart-eyes",
+        "cool",
+        "sun",
+        "leaf",
+        "flower",
+        "wave"
+      ],
+      "Cyber": [
+        "arrow-right",
+        "arrow-down",
+        "arrow-up",
+        "arrow-curve",
+        "check",
+        "cross",
+        "play",
+        "pause"
+      ],
+      "Shapes": [
+        "star",
+        "heart",
+        "bolt",
+        "diamond"
+      ],
+      "Black Friday": [
+        "ribbon",
+        "check-badge",
+        "medal",
+        "burst",
+        "party-hat",
+        "balloon"
+      ],
+      "Stylish": [
+        "ribbon",
+        "check-badge",
+        "medal",
+        "bubble",
+        "bubble-exclaim",
+        "thought"
+      ],
+      "Pumpkin Spice": [
+        "ribbon",
+        "check-badge",
+        "medal",
+        "burst",
+        "party-hat",
+        "balloon"
+      ],
+      "Christmas": [
+        "sun",
+        "leaf",
+        "flower",
+        "wave",
+        "burst",
+        "party-hat",
+        "balloon"
+      ],
+      "NEW": [
+        "sun",
+        "leaf",
+        "flower",
+        "wave",
+        "burst",
+        "party-hat",
+        "balloon"
+      ],
+      "Food": [
+        "sun",
+        "leaf",
+        "flower",
+        "wave",
+        "burst",
+        "party-hat",
+        "balloon"
+      ]
+    },
+    "templates": {
+      "Velocity": [
+        "bold-open",
+        "minimal-intro",
+        "neon-intro",
+        "retro-intro",
+        "sunset-intro",
+        "sunrise-intro"
+      ],
+      "Pro": [
+        "bold-open",
+        "neon-intro",
+        "reel-hook",
+        "sale-reel",
+        "product-launch",
+        "travel-vlog",
+        "sunrise-intro",
+        "dance-reel"
+      ],
+      "Selfie": [
+        "reel-hook",
+        "sale-reel",
+        "story-promo",
+        "tutorial-reel",
+        "dance-reel",
+        "food-reel"
+      ],
+      "Lyrics": [
+        "quote-reel",
+        "quote-intro"
+      ],
+      "Meme": [
+        "meme-reel"
+      ],
+      "Daily life": [
+        "day-in-life",
+        "food-vlog",
+        "morning-routine"
+      ],
+      "Travel": [
+        "travel-vlog",
+        "travel-diary"
+      ],
+      "Sports": [
+        "workout-vlog",
+        "gym-vlog"
+      ],
+      "AI": [
+        "ai-avatar-intro",
+        "ai-voiceover-reel",
+        "ai-story-remix"
+      ],
+      "School life": [
+        "school-day-vlog",
+        "study-with-me"
+      ],
+      "Anniversary": [
+        "anniversary-card",
+        "years-together"
+      ],
+      "Fashion": [
+        "fashion-lookbook",
+        "style-edit"
+      ],
+      "Motivation": [
+        "morning-motivation",
+        "keep-going-reel"
+      ]
+    },
+    "transitions": {
+      "Trending": [
+        "fade",
+        "dissolve",
+        "dip-black",
+        "dip-white",
+        "flash",
+        "slide",
+        "push",
+        "slide-blur",
+        "cube",
+        "flip",
+        "split",
+        "wipe"
+      ],
+      "Classic": [
+        "fade",
+        "dissolve",
+        "dip-black",
+        "dip-white",
+        "flash"
+      ],
+      "Hits": [
+        "slide",
+        "push",
+        "slide-blur",
+        "cube",
+        "flip",
+        "split"
+      ],
+      "Overlay": [
+        "wipe",
+        "diagonal",
+        "venetian",
+        "bars",
+        "shutter"
+      ],
+      "B.Duck": [
+        "circle",
+        "diamond",
+        "clock",
+        "iris",
+        "heart",
+        "star"
+      ],
+      "Light": [
+        "checker",
+        "pixel-dissolve",
+        "blinds"
+      ],
+      "NEW": [
+        "zoom",
+        "spin",
+        "blur",
+        "zoom-rotate",
+        "ripple",
+        "wave",
+        "glitch-cut"
+      ]
+    }
+  },
+  "verification": "PASS"
+}

@@ -34,10 +34,9 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Timeline editing now works like CapCut: a teal snap line shows where a clip will snap, the main video track packs itself so there are no gaps (press P to turn the magnet off), Shift+click selects a whole range of clips, drag a box to select several at once, and click an empty gap to select it and close it.',
-  'Linked clips follow their video: a detached audio clip and a text overlay now move, trim and delete with the clip underneath them. Press ~ to unlink them, or use the Arrange menu (right-click a clip) to link and unlink.',
-  'New shortcuts: Q and W trim a clip to the playhead, Ctrl+Shift+B splits every clip at the playhead, Ctrl+G groups clips, Ctrl+T adds a text clip, M adds a marker, Shift+Z fits the timeline to the screen, and the arrow keys step one frame at a time.',
-  'The Windows installer is now Vidora-Setup-1.0.17.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'All the content in the side panels (effects, filters, stickers, transitions, templates, fonts, text styles, backgrounds, avatars) now lives in data files instead of code, so new looks and stickers can be added without touching the app. The panels show the same rows as before — and Filters has its Mono row back, with the 4 black-and-white looks.',
+  'Pro badges are now honest: the purple ◆ diamond only appears where CapCut shows it — the Christmas looks, the 4K tool, the Body “Pro” row, the Vision Board and Pumpkin Spice sticker rows, and the 8 featured templates. Everything else has no diamond.',
+  'The Windows installer is now Vidora-Setup-1.0.18.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -51,7 +50,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.17</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.18</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

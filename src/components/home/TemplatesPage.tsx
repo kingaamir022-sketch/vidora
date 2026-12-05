@@ -80,37 +80,20 @@ function clipCountOf(t: TemplateDef): number {
   return t.slots.length > 0 ? t.slots.length : t.items.length;
 }
 
+/** A chip matches when the template's data rows contain it — the
+ *  old category / description-regex switches are gone (Phase 3).
+ *  'For you' stays the show-all default; 'Pro' is the template's
+ *  own `pro` flag (the featured set). Relationship / Friendship /
+ *  Family have no rows — they fall through to the substring check,
+ *  which matches nothing today (no template mentions them). */
 function chipMatches(t: TemplateDef, chip: string): boolean {
   switch (chip) {
     case 'For you':
       return true;
     case 'Pro':
-      return FEATURED_IDS.has(t.id);
-    case 'Daily life':
-      return t.category === 'Vlog';
-    case 'Selfie':
-      return t.category === 'Social';
-    case 'Velocity':
-      return t.category === 'Intro';
-    case 'AI':
-      return t.category === 'AI' || t.description.toLowerCase().includes('ai');
-    case 'Lyrics':
-      return t.category === 'Lyrics';
-    case 'Meme':
-      return t.category === 'Meme';
-    case 'School life':
-      return t.category === 'School';
-    case 'Travel':
-      return t.category === 'Travel' || (t.category === 'Vlog' && /travel|wander|road|diary/i.test(`${t.name} ${t.description}`));
-    case 'Anniversary':
-      return t.category === 'Anniversary';
-    case 'Fashion':
-      return t.category === 'Fashion';
-    case 'Sports':
-      return t.category === 'Sports';
-    case 'Motivation':
-      return t.category === 'Motivation';
+      return t.pro;
     default: {
+      if (t.rows.includes(chip)) return true;
       const q = chip.toLowerCase();
       return `${t.name} ${t.description} ${t.category}`.toLowerCase().includes(q);
     }

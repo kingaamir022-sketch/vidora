@@ -1,0 +1,1077 @@
+{
+  "entries": [
+    {
+      "category": "Mobile",
+      "featured": true,
+      "id": "vidora-warm",
+      "landscape": false,
+      "mono": false,
+      "name": "Vidora Warm",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Featured",
+        "Life",
+        "Mobile"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.04,
+          0,
+          0
+        ],
+        "scale": [
+          1.08,
+          1,
+          0.92
+        ]
+      }
+    },
+    {
+      "category": "Digital",
+      "featured": false,
+      "id": "vidora-cool-teal",
+      "landscape": false,
+      "mono": false,
+      "name": "Vidora Cool Teal",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Digital"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0,
+          0,
+          0.03
+        ],
+        "scale": [
+          0.94,
+          1.02,
+          1.1
+        ]
+      }
+    },
+    {
+      "category": "Finish",
+      "featured": false,
+      "id": "vidora-mono",
+      "landscape": false,
+      "mono": true,
+      "name": "Vidora Mono",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Finish",
+        "Mono"
+      ],
+      "transform": {
+        "kind": "lum"
+      }
+    },
+    {
+      "category": "Hits",
+      "featured": true,
+      "id": "golden-hour",
+      "landscape": false,
+      "mono": false,
+      "name": "Golden Hour",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Featured",
+        "Hits"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.05,
+          0,
+          0
+        ],
+        "scale": [
+          1.12,
+          1.02,
+          0.85
+        ]
+      }
+    },
+    {
+      "category": "Sundown",
+      "featured": false,
+      "id": "amber-glow",
+      "landscape": false,
+      "mono": false,
+      "name": "Amber Glow",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Sundown"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.06,
+          0.02,
+          0
+        ],
+        "scale": [
+          1.1,
+          1.05,
+          0.8
+        ]
+      }
+    },
+    {
+      "category": "Mobile",
+      "featured": true,
+      "id": "sunset-blush",
+      "landscape": false,
+      "mono": false,
+      "name": "Sunset Blush",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Featured",
+        "Life",
+        "Mobile"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.03,
+          0,
+          0.02
+        ],
+        "scale": [
+          1.08,
+          0.97,
+          1.05
+        ]
+      }
+    },
+    {
+      "category": "Sundown",
+      "featured": false,
+      "id": "desert-sand",
+      "landscape": false,
+      "mono": false,
+      "name": "Desert Sand",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Sundown"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.05,
+          0.03,
+          0
+        ],
+        "scale": [
+          1.06,
+          1.02,
+          0.82
+        ]
+      }
+    },
+    {
+      "category": "NEW",
+      "featured": false,
+      "id": "honey-light",
+      "landscape": false,
+      "mono": false,
+      "name": "Honey Light",
+      "portrait": true,
+      "pro": false,
+      "rows": [
+        "NEW",
+        "Portrait"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.04,
+          0.02,
+          0
+        ],
+        "scale": [
+          1.09,
+          1.04,
+          0.88
+        ]
+      }
+    },
+    {
+      "category": "Action",
+      "featured": false,
+      "id": "frost-blue",
+      "landscape": false,
+      "mono": false,
+      "name": "Frost Blue",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Action"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0,
+          0,
+          0.03
+        ],
+        "scale": [
+          0.88,
+          1,
+          1.12
+        ]
+      }
+    },
+    {
+      "category": "Beach",
+      "featured": true,
+      "id": "deep-ocean",
+      "landscape": true,
+      "mono": false,
+      "name": "Deep Ocean",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Featured",
+        "Life",
+        "Beach",
+        "Landscape"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0,
+          0,
+          0.02
+        ],
+        "scale": [
+          0.82,
+          1.06,
+          1.15
+        ]
+      }
+    },
+    {
+      "category": "Beach",
+      "featured": false,
+      "id": "arctic-mist",
+      "landscape": true,
+      "mono": false,
+      "name": "Arctic Mist",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Beach",
+        "Landscape"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.04,
+          0.03,
+          0.04
+        ],
+        "scale": [
+          0.96,
+          1.02,
+          1.08
+        ]
+      }
+    },
+    {
+      "category": "Flash",
+      "featured": false,
+      "id": "moonlit",
+      "landscape": false,
+      "mono": false,
+      "name": "Moonlit",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Flash"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0,
+          0,
+          0.02
+        ],
+        "scale": [
+          0.9,
+          1.04,
+          1.14
+        ]
+      }
+    },
+    {
+      "category": "NEW",
+      "featured": false,
+      "id": "glacier",
+      "landscape": true,
+      "mono": false,
+      "name": "Glacier",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "NEW",
+        "Landscape"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0,
+          0.01,
+          0.02
+        ],
+        "scale": [
+          0.92,
+          1.05,
+          1.1
+        ]
+      }
+    },
+    {
+      "category": "Hits",
+      "featured": true,
+      "id": "retro-70s",
+      "landscape": false,
+      "mono": false,
+      "name": "Retro 70s",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Featured",
+        "Hits"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.03,
+          0,
+          0
+        ],
+        "scale": [
+          1.1,
+          0.95,
+          0.85
+        ]
+      }
+    },
+    {
+      "category": "Film",
+      "featured": false,
+      "id": "vintage-fade",
+      "landscape": false,
+      "mono": false,
+      "name": "Vintage Fade",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Film"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.05,
+          0.04,
+          0.05
+        ],
+        "scale": [
+          0.95,
+          0.95,
+          0.92
+        ]
+      }
+    },
+    {
+      "category": "Film",
+      "featured": false,
+      "id": "grainy-film",
+      "landscape": false,
+      "mono": false,
+      "name": "Grainy Film",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Film"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.02,
+          0.01,
+          0
+        ],
+        "scale": [
+          1.04,
+          1.03,
+          0.96
+        ]
+      }
+    },
+    {
+      "category": "Film",
+      "featured": false,
+      "id": "cinema-scope",
+      "landscape": false,
+      "mono": false,
+      "name": "Cinema Scope",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Film"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.05,
+          1.02,
+          0.94
+        ]
+      }
+    },
+    {
+      "category": "Film",
+      "featured": false,
+      "id": "old-reel",
+      "landscape": false,
+      "mono": false,
+      "name": "Old Reel",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Film"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.06,
+          0.04,
+          0.02
+        ],
+        "scale": [
+          1.02,
+          0.98,
+          0.88
+        ]
+      }
+    },
+    {
+      "category": "Film",
+      "featured": false,
+      "id": "sepia-soft",
+      "landscape": false,
+      "mono": false,
+      "name": "Sepia Soft",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Film"
+      ],
+      "transform": {
+        "kind": "lum-affine",
+        "offset": [
+          0.05,
+          0.02,
+          0
+        ],
+        "scale": [
+          1.1,
+          0.95,
+          0.8
+        ]
+      }
+    },
+    {
+      "category": "Early 2000s",
+      "featured": false,
+      "id": "graphite",
+      "landscape": false,
+      "mono": true,
+      "name": "Graphite",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Early 2000s",
+        "Mono"
+      ],
+      "transform": {
+        "kind": "lum-affine",
+        "offset": [
+          -0.1,
+          -0.1,
+          -0.1
+        ],
+        "scale": [
+          1.2,
+          1.2,
+          1.2
+        ]
+      }
+    },
+    {
+      "category": "Early 2000s",
+      "featured": false,
+      "id": "silver-mono",
+      "landscape": false,
+      "mono": true,
+      "name": "Silver Mono",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Early 2000s",
+        "Mono"
+      ],
+      "transform": {
+        "kind": "lum-affine",
+        "offset": [
+          0.05,
+          0.0495,
+          0.049
+        ],
+        "scale": [
+          1.05,
+          1.0395,
+          1.029
+        ]
+      }
+    },
+    {
+      "category": "Finish",
+      "featured": false,
+      "id": "charcoal",
+      "landscape": false,
+      "mono": true,
+      "name": "Charcoal",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Finish",
+        "Mono"
+      ],
+      "transform": {
+        "kind": "lum-affine",
+        "offset": [
+          -0.03,
+          -0.03,
+          -0.0315
+        ],
+        "scale": [
+          0.9,
+          0.9,
+          0.945
+        ]
+      }
+    },
+    {
+      "category": "Hits",
+      "featured": true,
+      "id": "neon-pop",
+      "landscape": false,
+      "mono": false,
+      "name": "Neon Pop",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Featured",
+        "Hits"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.25,
+          1.2,
+          1.25
+        ]
+      }
+    },
+    {
+      "category": "Digital",
+      "featured": false,
+      "id": "candy-bright",
+      "landscape": false,
+      "mono": false,
+      "name": "Candy Bright",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Digital"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.03,
+          0.03,
+          0.03
+        ],
+        "scale": [
+          1.15,
+          1.12,
+          1.15
+        ]
+      }
+    },
+    {
+      "category": "Action",
+      "featured": false,
+      "id": "electric-day",
+      "landscape": false,
+      "mono": false,
+      "name": "Electric Day",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Action"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.2,
+          1.15,
+          1.1
+        ]
+      }
+    },
+    {
+      "category": "Hits",
+      "featured": true,
+      "id": "tropical",
+      "landscape": false,
+      "mono": false,
+      "name": "Tropical",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Featured",
+        "Hits"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.02,
+          0,
+          0.02
+        ],
+        "scale": [
+          1.1,
+          1.18,
+          1.12
+        ]
+      }
+    },
+    {
+      "category": "NEW",
+      "featured": false,
+      "id": "vivid-bloom",
+      "landscape": false,
+      "mono": false,
+      "name": "Vivid Bloom",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "NEW"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.01,
+          0.01,
+          0.01
+        ],
+        "scale": [
+          1.18,
+          1.16,
+          1.18
+        ]
+      }
+    },
+    {
+      "category": "Creamy",
+      "featured": true,
+      "id": "soft-pastel",
+      "landscape": false,
+      "mono": false,
+      "name": "Soft Pastel",
+      "portrait": true,
+      "pro": false,
+      "rows": [
+        "Featured",
+        "Life",
+        "Creamy",
+        "Portrait"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.08,
+          0.08,
+          0.08
+        ],
+        "scale": [
+          0.9,
+          0.9,
+          0.92
+        ]
+      }
+    },
+    {
+      "category": "Natural",
+      "featured": false,
+      "id": "morning-haze",
+      "landscape": false,
+      "mono": false,
+      "name": "Morning Haze",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Natural"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.06,
+          0.05,
+          0.05
+        ],
+        "scale": [
+          0.96,
+          0.98,
+          1
+        ]
+      }
+    },
+    {
+      "category": "Natural",
+      "featured": false,
+      "id": "cotton-cloud",
+      "landscape": false,
+      "mono": false,
+      "name": "Cotton Cloud",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Natural"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.06,
+          0.06,
+          0.06
+        ],
+        "scale": [
+          0.93,
+          0.93,
+          0.94
+        ]
+      }
+    },
+    {
+      "category": "Creamy",
+      "featured": false,
+      "id": "blush-mist",
+      "landscape": false,
+      "mono": false,
+      "name": "Blush Mist",
+      "portrait": true,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Creamy",
+        "Portrait"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.05,
+          0.04,
+          0.03
+        ],
+        "scale": [
+          0.97,
+          0.95,
+          0.98
+        ]
+      }
+    },
+    {
+      "category": "NEW",
+      "featured": false,
+      "id": "airy-light",
+      "landscape": false,
+      "mono": false,
+      "name": "Airy Light",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "NEW"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.07,
+          0.06,
+          0.06
+        ],
+        "scale": [
+          0.95,
+          0.96,
+          0.97
+        ]
+      }
+    },
+    {
+      "category": "Christmas",
+      "featured": false,
+      "id": "christmas-glow",
+      "landscape": false,
+      "mono": false,
+      "name": "Christmas Glow",
+      "portrait": false,
+      "pro": true,
+      "rows": [
+        "Christmas"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.04,
+          0,
+          0
+        ],
+        "scale": [
+          1.12,
+          0.98,
+          0.95
+        ]
+      }
+    },
+    {
+      "category": "Christmas",
+      "featured": false,
+      "id": "winter-pine",
+      "landscape": false,
+      "mono": false,
+      "name": "Winter Pine",
+      "portrait": false,
+      "pro": true,
+      "rows": [
+        "Christmas"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0,
+          0.01,
+          0
+        ],
+        "scale": [
+          0.9,
+          1.08,
+          0.98
+        ]
+      }
+    },
+    {
+      "category": "Christmas",
+      "featured": false,
+      "id": "candy-cane",
+      "landscape": false,
+      "mono": false,
+      "name": "Candy Cane",
+      "portrait": false,
+      "pro": true,
+      "rows": [
+        "Christmas"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.03,
+          0,
+          0.02
+        ],
+        "scale": [
+          1.15,
+          0.95,
+          1.02
+        ]
+      }
+    },
+    {
+      "category": "Christmas",
+      "featured": false,
+      "id": "frosted-lights",
+      "landscape": false,
+      "mono": false,
+      "name": "Frosted Lights",
+      "portrait": false,
+      "pro": true,
+      "rows": [
+        "Christmas"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.04,
+          0.03,
+          0.04
+        ],
+        "scale": [
+          0.98,
+          1,
+          1.12
+        ]
+      }
+    },
+    {
+      "category": "Flash",
+      "featured": false,
+      "id": "flash-white",
+      "landscape": false,
+      "mono": false,
+      "name": "Flash White",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Life",
+        "Flash"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.06,
+          0.06,
+          0.06
+        ],
+        "scale": [
+          1.05,
+          1.05,
+          1.05
+        ]
+      }
+    },
+    {
+      "category": "Landscape",
+      "featured": false,
+      "id": "highland-mist",
+      "landscape": true,
+      "mono": false,
+      "name": "Highland Mist",
+      "portrait": false,
+      "pro": false,
+      "rows": [
+        "Landscape"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.03,
+          0.02,
+          0.03
+        ],
+        "scale": [
+          0.94,
+          1.03,
+          1.06
+        ]
+      }
+    },
+    {
+      "category": "Portrait",
+      "featured": false,
+      "id": "portrait-glow",
+      "landscape": false,
+      "mono": false,
+      "name": "Portrait Glow",
+      "portrait": true,
+      "pro": false,
+      "rows": [
+        "Portrait"
+      ],
+      "transform": {
+        "kind": "affine",
+        "offset": [
+          0.03,
+          0.02,
+          0
+        ],
+        "scale": [
+          1.07,
+          1.02,
+          0.96
+        ]
+      }
+    }
+  ],
+  "featuredOrder": [
+    "golden-hour",
+    "neon-pop",
+    "tropical",
+    "retro-70s",
+    "soft-pastel",
+    "deep-ocean",
+    "vidora-warm",
+    "sunset-blush"
+  ],
+  "lifeSubcategories": [
+    "Natural",
+    "Creamy",
+    "Digital",
+    "Mobile",
+    "Film",
+    "Sundown",
+    "Beach",
+    "Action",
+    "Early 2000s",
+    "Finish",
+    "Flash"
+  ],
+  "proRows": [
+    "Christmas"
+  ]
+}

@@ -1,0 +1,1793 @@
+[
+  {
+    "category": "Intro",
+    "description": "Bold violet opening title.",
+    "duration": 5,
+    "featured": true,
+    "id": "bold-open",
+    "items": [
+      {
+        "backgroundId": "violet-dusk",
+        "duration": 5,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "Your Title Here",
+        "duration": 4.4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.3,
+        "animationIn": "fade"
+      },
+      {
+        "duration": 4,
+        "kind": "sticker",
+        "start": 0.5,
+        "stickerId": "star",
+        "motion": "motion-sparkle",
+        "positionX": 28,
+        "positionY": -18
+      }
+    ],
+    "name": "Bold Opening",
+    "pro": true,
+    "ratio": "16:9",
+    "rows": [
+      "Velocity",
+      "Pro"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Intro",
+    "description": "Quiet paper-textured welcome.",
+    "duration": 4,
+    "featured": false,
+    "id": "minimal-intro",
+    "items": [
+      {
+        "backgroundId": "paper-grain",
+        "duration": 4,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "Welcome",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 0.5,
+        "animationIn": "rise",
+        "positionY": -10
+      }
+    ],
+    "name": "Minimal Intro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Velocity"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Intro",
+    "description": "Glowing neon title on midnight.",
+    "duration": 5,
+    "featured": true,
+    "id": "neon-intro",
+    "items": [
+      {
+        "backgroundId": "midnight-sky",
+        "duration": 5,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "NEON",
+        "duration": 4.2,
+        "kind": "text",
+        "presetId": "neon-glow",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "duration": 3.5,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "bolt",
+        "motion": "motion-lightning",
+        "positionX": 30
+      }
+    ],
+    "name": "Neon Intro",
+    "pro": true,
+    "ratio": "16:9",
+    "rows": [
+      "Velocity",
+      "Pro"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Intro",
+    "description": "Warm retro stamp opening.",
+    "duration": 5,
+    "featured": false,
+    "id": "retro-intro",
+    "items": [
+      {
+        "backgroundId": "film-dust",
+        "duration": 5,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "RETRO",
+        "duration": 4.2,
+        "kind": "text",
+        "presetId": "retro-stamp",
+        "start": 0.4,
+        "animationIn": "zoom-in"
+      },
+      {
+        "duration": 3.6,
+        "kind": "sticker",
+        "start": 0.8,
+        "stickerId": "sun",
+        "motion": "motion-sun",
+        "positionX": -30,
+        "positionY": -20
+      }
+    ],
+    "name": "Retro Intro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Velocity"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Intro",
+    "description": "Sunset title over your footage.",
+    "duration": 6,
+    "featured": false,
+    "id": "sunset-intro",
+    "items": [
+      {
+        "content": "SUNSET",
+        "duration": 5.2,
+        "kind": "text",
+        "presetId": "sunset-banner",
+        "start": 0.4,
+        "animationIn": "fade",
+        "positionY": -14
+      },
+      {
+        "duration": 6,
+        "fill": "#FDBA74",
+        "kind": "shape",
+        "shapeKind": "circle",
+        "start": 0,
+        "positionX": -34,
+        "positionY": 18,
+        "scale": 0.6
+      }
+    ],
+    "name": "Sunset Intro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Velocity"
+    ],
+    "slots": [
+      {
+        "duration": 6,
+        "id": "main",
+        "label": "Main clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Outro",
+    "description": "Simple thank-you end card.",
+    "duration": 5,
+    "featured": false,
+    "id": "thanks-outro",
+    "items": [
+      {
+        "backgroundId": "slate-rain",
+        "duration": 5,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "Thanks for watching",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.5,
+        "animationIn": "fade"
+      },
+      {
+        "duration": 3.5,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "heart",
+        "motion": "motion-heart",
+        "positionX": 0,
+        "positionY": 18
+      }
+    ],
+    "name": "Thanks Outro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": []
+  },
+  {
+    "category": "Outro",
+    "description": "Subscribe call-to-action card.",
+    "duration": 6,
+    "featured": false,
+    "id": "subscribe-outro",
+    "items": [
+      {
+        "backgroundId": "violet-dusk",
+        "duration": 6,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "Subscribe",
+        "duration": 5.2,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "New videos every week",
+        "duration": 3.2,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 2.2,
+        "positionY": 14
+      },
+      {
+        "duration": 4,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "ribbon",
+        "motion": "motion-bell",
+        "positionX": 30,
+        "positionY": -16
+      }
+    ],
+    "name": "Subscribe Outro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": []
+  },
+  {
+    "category": "Outro",
+    "description": "Point viewers at the next video.",
+    "duration": 5,
+    "featured": false,
+    "id": "next-video-outro",
+    "items": [
+      {
+        "content": "Watch next",
+        "duration": 4.2,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "slide-left",
+        "positionX": -18
+      },
+      {
+        "duration": 3.5,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "arrow-right",
+        "motion": "motion-arrow",
+        "positionX": 32
+      }
+    ],
+    "name": "Next Video Outro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": [
+      {
+        "duration": 5,
+        "id": "next",
+        "label": "Next video",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Outro",
+    "description": "Slow credit roll on midnight.",
+    "duration": 8,
+    "featured": false,
+    "id": "credits-outro",
+    "items": [
+      {
+        "backgroundId": "midnight-sky",
+        "duration": 8,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "Made with Vidora",
+        "duration": 7,
+        "kind": "text",
+        "presetId": "quote-card",
+        "start": 0.5,
+        "animationIn": "rise"
+      },
+      {
+        "duration": 6,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "star",
+        "motion": "motion-star",
+        "positionX": -28,
+        "positionY": -20
+      }
+    ],
+    "name": "Credits Outro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": []
+  },
+  {
+    "category": "Social",
+    "description": "Hook line over your reel.",
+    "duration": 8,
+    "featured": true,
+    "id": "reel-hook",
+    "items": [
+      {
+        "content": "Wait for it...",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.3,
+        "animationIn": "pop"
+      },
+      {
+        "content": "The ending is worth it",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4.5,
+        "positionY": 20
+      }
+    ],
+    "name": "Reel Hook",
+    "pro": true,
+    "ratio": "9:16",
+    "rows": [
+      "Selfie",
+      "Pro"
+    ],
+    "slots": [
+      {
+        "duration": 8,
+        "id": "main",
+        "label": "Main clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Lyrics",
+    "description": "Centred quote on rose dawn.",
+    "duration": 6,
+    "featured": false,
+    "id": "quote-reel",
+    "items": [
+      {
+        "backgroundId": "rose-dawn",
+        "duration": 6,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "“Make it shine.”",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "quote-card",
+        "start": 0.5,
+        "animationIn": "fade"
+      }
+    ],
+    "name": "Quote Reel",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Lyrics"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Social",
+    "description": "Big sale banner for stories.",
+    "duration": 7,
+    "featured": true,
+    "id": "sale-reel",
+    "items": [
+      {
+        "backgroundId": "ember-glow",
+        "duration": 7,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "SALE",
+        "duration": 6.2,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "50% OFF",
+        "duration": 4.5,
+        "kind": "text",
+        "presetId": "sunset-banner",
+        "start": 2,
+        "positionY": 16
+      },
+      {
+        "duration": 5,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "bolt",
+        "motion": "motion-lightning",
+        "positionX": 28,
+        "positionY": -20
+      }
+    ],
+    "name": "Sale Reel",
+    "pro": true,
+    "ratio": "9:16",
+    "rows": [
+      "Selfie",
+      "Pro"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Social",
+    "description": "New-drop announcement.",
+    "duration": 6,
+    "featured": false,
+    "id": "story-promo",
+    "items": [
+      {
+        "backgroundId": "berry-blush",
+        "duration": 6,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "New drop",
+        "duration": 5.2,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "rise"
+      },
+      {
+        "content": "Out now",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 2.4,
+        "positionY": 16
+      }
+    ],
+    "name": "Story Promo",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Selfie"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Social",
+    "description": "How-to title over your clip.",
+    "duration": 10,
+    "featured": false,
+    "id": "tutorial-reel",
+    "items": [
+      {
+        "content": "How to...",
+        "duration": 3.5,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.3,
+        "animationIn": "slide-left"
+      },
+      {
+        "content": "Step 1: watch closely",
+        "duration": 5.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4,
+        "positionY": 22
+      }
+    ],
+    "name": "Tutorial Reel",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Selfie"
+    ],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "main",
+        "label": "Tutorial clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Meme",
+    "description": "Playful POV opener.",
+    "duration": 5,
+    "featured": false,
+    "id": "meme-reel",
+    "items": [
+      {
+        "backgroundId": "checker-soft",
+        "duration": 5,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "POV:",
+        "duration": 4.2,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "when the edit is perfect",
+        "duration": 2.8,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 2,
+        "positionY": 16
+      }
+    ],
+    "name": "Meme Reel",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Meme"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Promo",
+    "description": "Product reveal with your footage.",
+    "duration": 10,
+    "featured": true,
+    "id": "product-launch",
+    "items": [
+      {
+        "content": "Introducing",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.3,
+        "animationIn": "fade"
+      },
+      {
+        "content": "Something new is here",
+        "duration": 5.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4,
+        "positionY": 18
+      }
+    ],
+    "name": "Product Launch",
+    "pro": true,
+    "ratio": "16:9",
+    "rows": [
+      "Pro"
+    ],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "product",
+        "label": "Product clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Promo",
+    "description": "Urgent flash-sale banner.",
+    "duration": 8,
+    "featured": false,
+    "id": "flash-sale",
+    "items": [
+      {
+        "backgroundId": "ember-glow",
+        "duration": 8,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "FLASH SALE",
+        "duration": 7.2,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "duration": 6.5,
+        "kind": "sticker",
+        "start": 0.8,
+        "stickerId": "bolt",
+        "motion": "motion-lightning",
+        "positionX": 30,
+        "positionY": -18
+      },
+      {
+        "content": "Ends tonight",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 3.5,
+        "positionY": 18
+      }
+    ],
+    "name": "Flash Sale",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": []
+  },
+  {
+    "category": "Promo",
+    "description": "Calm brand story layout.",
+    "duration": 12,
+    "featured": false,
+    "id": "brand-story",
+    "items": [
+      {
+        "content": "Our story",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "quote-card",
+        "start": 0.4,
+        "animationIn": "rise"
+      },
+      {
+        "content": "Made with care, since day one",
+        "duration": 6.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 5,
+        "positionY": 16
+      }
+    ],
+    "name": "Brand Story",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": [
+      {
+        "duration": 12,
+        "id": "story",
+        "label": "Story clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Promo",
+    "description": "Soft invitation card.",
+    "duration": 8,
+    "featured": false,
+    "id": "event-invite",
+    "items": [
+      {
+        "backgroundId": "lavender-soft",
+        "duration": 8,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "You are invited",
+        "duration": 7,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.5,
+        "animationIn": "fade"
+      },
+      {
+        "content": "Save the date",
+        "duration": 4.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 3,
+        "positionY": 16
+      }
+    ],
+    "name": "Event Invite",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": []
+  },
+  {
+    "category": "Promo",
+    "description": "App download call-to-action.",
+    "duration": 10,
+    "featured": false,
+    "id": "app-promo",
+    "items": [
+      {
+        "content": "Download now",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "Free on every device",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4.5,
+        "positionY": 16
+      },
+      {
+        "duration": 8,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "balloon",
+        "motion": "motion-rocket",
+        "positionX": 32,
+        "positionY": -14
+      }
+    ],
+    "name": "App Promo",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "app",
+        "label": "App clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Vlog",
+    "description": "Day-in-my-life opener.",
+    "duration": 15,
+    "featured": false,
+    "id": "day-in-life",
+    "items": [
+      {
+        "content": "A day in my life",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "fade"
+      },
+      {
+        "content": "Come along with me",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 5,
+        "positionY": 18
+      }
+    ],
+    "name": "Day In My Life",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Daily life"
+    ],
+    "slots": [
+      {
+        "duration": 15,
+        "id": "day",
+        "label": "Day footage",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Travel",
+    "description": "Wanderlust travel title.",
+    "duration": 12,
+    "featured": true,
+    "id": "travel-vlog",
+    "items": [
+      {
+        "content": "Wander",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "rise"
+      },
+      {
+        "content": "Episode 1 — the coast",
+        "duration": 6,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4.5,
+        "positionY": 16
+      },
+      {
+        "duration": 10,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "sun",
+        "motion": "motion-sun",
+        "positionX": 32,
+        "positionY": -18
+      }
+    ],
+    "name": "Travel Vlog",
+    "pro": true,
+    "ratio": "16:9",
+    "rows": [
+      "Travel",
+      "Pro"
+    ],
+    "slots": [
+      {
+        "duration": 12,
+        "id": "travel",
+        "label": "Travel clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Vlog",
+    "description": "Tasty food title.",
+    "duration": 10,
+    "featured": false,
+    "id": "food-vlog",
+    "items": [
+      {
+        "content": "Tasty",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "sunset-banner",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "Today we cook...",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4.5,
+        "positionY": 18
+      }
+    ],
+    "name": "Food Vlog",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Daily life"
+    ],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "food",
+        "label": "Food clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Vlog",
+    "description": "Calm morning routine opener.",
+    "duration": 12,
+    "featured": false,
+    "id": "morning-routine",
+    "items": [
+      {
+        "backgroundId": "mint-breeze",
+        "duration": 3,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "Morning",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "fade"
+      },
+      {
+        "content": "Slow starts, good coffee",
+        "duration": 6,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 5,
+        "positionY": 16
+      }
+    ],
+    "name": "Morning Routine",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Daily life"
+    ],
+    "slots": [
+      {
+        "duration": 9,
+        "id": "morning",
+        "label": "Morning clip",
+        "start": 3
+      }
+    ]
+  },
+  {
+    "category": "Sports",
+    "description": "High-energy workout title.",
+    "duration": 10,
+    "featured": false,
+    "id": "workout-vlog",
+    "items": [
+      {
+        "content": "Train hard",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "No excuses today",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4.5,
+        "positionY": 18
+      },
+      {
+        "duration": 8,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "burst",
+        "motion": "motion-flame",
+        "positionX": 32,
+        "positionY": -16
+      }
+    ],
+    "name": "Workout Vlog",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Sports"
+    ],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "workout",
+        "label": "Workout clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Intro",
+    "description": "Soft sunrise title over your footage.",
+    "duration": 6,
+    "featured": true,
+    "id": "sunrise-intro",
+    "items": [
+      {
+        "content": "Good morning",
+        "duration": 5.2,
+        "kind": "text",
+        "presetId": "sunset-banner",
+        "start": 0.4,
+        "animationIn": "rise"
+      },
+      {
+        "duration": 4.5,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "sun",
+        "motion": "motion-sun",
+        "positionX": -30,
+        "positionY": -18
+      }
+    ],
+    "name": "Sunrise Intro",
+    "pro": true,
+    "ratio": "16:9",
+    "rows": [
+      "Velocity",
+      "Pro"
+    ],
+    "slots": [
+      {
+        "duration": 6,
+        "id": "main",
+        "label": "Main clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Lyrics",
+    "description": "A quote to open with.",
+    "duration": 5,
+    "featured": false,
+    "id": "quote-intro",
+    "items": [
+      {
+        "backgroundId": "rose-dawn",
+        "duration": 5,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "“Begin anywhere.”",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "quote-card",
+        "start": 0.5,
+        "animationIn": "fade"
+      }
+    ],
+    "name": "Quote Intro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Lyrics"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Outro",
+    "description": "Gentle wave goodbye.",
+    "duration": 5,
+    "featured": false,
+    "id": "wave-outro",
+    "items": [
+      {
+        "backgroundId": "slate-rain",
+        "duration": 5,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "See you next time",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 0.5,
+        "animationIn": "rise"
+      },
+      {
+        "duration": 3.5,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "heart",
+        "motion": "motion-heart",
+        "positionX": 0,
+        "positionY": 16
+      }
+    ],
+    "name": "Wave Outro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": []
+  },
+  {
+    "category": "Outro",
+    "description": "Point at the next clip.",
+    "duration": 6,
+    "featured": false,
+    "id": "see-you-outro",
+    "items": [
+      {
+        "content": "See you soon",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "Watch the next one",
+        "duration": 2.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 3,
+        "positionY": 16
+      }
+    ],
+    "name": "See You Outro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": [
+      {
+        "duration": 6,
+        "id": "next",
+        "label": "Next clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Social",
+    "description": "Dance hook for your reel.",
+    "duration": 7,
+    "featured": true,
+    "id": "dance-reel",
+    "items": [
+      {
+        "content": "Watch me",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.3,
+        "animationIn": "pop"
+      },
+      {
+        "duration": 5,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "star",
+        "motion": "motion-sparkle",
+        "positionX": 26,
+        "positionY": -20
+      }
+    ],
+    "name": "Dance Reel",
+    "pro": true,
+    "ratio": "9:16",
+    "rows": [
+      "Selfie",
+      "Pro"
+    ],
+    "slots": [
+      {
+        "duration": 7,
+        "id": "main",
+        "label": "Main clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Social",
+    "description": "Tasty food teaser.",
+    "duration": 6,
+    "featured": false,
+    "id": "food-reel",
+    "items": [
+      {
+        "content": "Yum",
+        "duration": 4.5,
+        "kind": "text",
+        "presetId": "sunset-banner",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "Recipe in the comments",
+        "duration": 2.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 3,
+        "positionY": 18
+      }
+    ],
+    "name": "Food Reel",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Selfie"
+    ],
+    "slots": [
+      {
+        "duration": 6,
+        "id": "food",
+        "label": "Food clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Promo",
+    "description": "Short teaser for a launch.",
+    "duration": 8,
+    "featured": false,
+    "id": "launch-teaser",
+    "items": [
+      {
+        "content": "Coming soon",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.3,
+        "animationIn": "fade"
+      },
+      {
+        "content": "Stay tuned",
+        "duration": 3.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4,
+        "positionY": 18
+      }
+    ],
+    "name": "Launch Teaser",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": [
+      {
+        "duration": 8,
+        "id": "product",
+        "label": "Product clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Promo",
+    "description": "Coupon code card.",
+    "duration": 6,
+    "featured": false,
+    "id": "coupon-promo",
+    "items": [
+      {
+        "backgroundId": "ember-glow",
+        "duration": 6,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "Use code VIDORA",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.5,
+        "animationIn": "pop"
+      }
+    ],
+    "name": "Coupon Promo",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [],
+    "slots": []
+  },
+  {
+    "category": "Travel",
+    "description": "Travel diary opener.",
+    "duration": 12,
+    "featured": false,
+    "id": "travel-diary",
+    "items": [
+      {
+        "content": "On the road",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "rise"
+      },
+      {
+        "content": "Day 1 — the journey begins",
+        "duration": 6,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 5,
+        "positionY": 16
+      }
+    ],
+    "name": "Travel Diary",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Travel"
+    ],
+    "slots": [
+      {
+        "duration": 12,
+        "id": "travel",
+        "label": "Travel clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Sports",
+    "description": "Gym session opener.",
+    "duration": 10,
+    "featured": false,
+    "id": "gym-vlog",
+    "items": [
+      {
+        "content": "Gym time",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "Warm up, then work",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4.5,
+        "positionY": 18
+      }
+    ],
+    "name": "Gym Vlog",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Sports"
+    ],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "gym",
+        "label": "Gym clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "AI",
+    "description": "AI avatar opener with a neon title.",
+    "duration": 6,
+    "featured": false,
+    "id": "ai-avatar-intro",
+    "items": [
+      {
+        "backgroundId": "midnight-sky",
+        "duration": 6,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "AI AVATAR",
+        "duration": 5.2,
+        "kind": "text",
+        "presetId": "neon-glow",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "duration": 4.5,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "star",
+        "motion": "motion-sparkle",
+        "positionX": 28,
+        "positionY": -18
+      }
+    ],
+    "name": "AI Avatar Intro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "AI"
+    ],
+    "slots": []
+  },
+  {
+    "category": "AI",
+    "description": "AI voiceover hook over your clip.",
+    "duration": 8,
+    "featured": false,
+    "id": "ai-voiceover-reel",
+    "items": [
+      {
+        "content": "AI Voiceover",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.3,
+        "animationIn": "pop"
+      },
+      {
+        "content": "Narrated by AI",
+        "duration": 3.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4,
+        "positionY": 20
+      }
+    ],
+    "name": "AI Voiceover Reel",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "AI"
+    ],
+    "slots": [
+      {
+        "duration": 8,
+        "id": "main",
+        "label": "Main clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "AI",
+    "description": "Let AI remix your story clips.",
+    "duration": 10,
+    "featured": false,
+    "id": "ai-story-remix",
+    "items": [
+      {
+        "content": "Remixed by AI",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "quote-card",
+        "start": 0.4,
+        "animationIn": "rise"
+      },
+      {
+        "content": "Your moments, retold",
+        "duration": 4.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 5,
+        "positionY": 16
+      }
+    ],
+    "name": "AI Story Remix",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "AI"
+    ],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "story",
+        "label": "Story clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "School",
+    "description": "A day at school, told fast.",
+    "duration": 12,
+    "featured": false,
+    "id": "school-day-vlog",
+    "items": [
+      {
+        "content": "School Day",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "fade"
+      },
+      {
+        "content": "Classes, friends, lunch",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 5,
+        "positionY": 18
+      }
+    ],
+    "name": "School Day Vlog",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "School life"
+    ],
+    "slots": [
+      {
+        "duration": 12,
+        "id": "school",
+        "label": "School footage",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "School",
+    "description": "Quiet study session opener.",
+    "duration": 10,
+    "featured": false,
+    "id": "study-with-me",
+    "items": [
+      {
+        "backgroundId": "paper-grain",
+        "duration": 10,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "Study with me",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 0.5,
+        "animationIn": "rise"
+      },
+      {
+        "content": "Focus time",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "quote-card",
+        "start": 5,
+        "positionY": 14
+      }
+    ],
+    "name": "Study With Me",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "School life"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Anniversary",
+    "description": "Soft anniversary card.",
+    "duration": 8,
+    "featured": false,
+    "id": "anniversary-card",
+    "items": [
+      {
+        "backgroundId": "rose-dawn",
+        "duration": 8,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "Happy Anniversary",
+        "duration": 7,
+        "kind": "text",
+        "presetId": "quote-card",
+        "start": 0.5,
+        "animationIn": "fade"
+      },
+      {
+        "duration": 6,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "heart",
+        "motion": "motion-heart",
+        "positionX": 0,
+        "positionY": 18
+      }
+    ],
+    "name": "Anniversary Card",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Anniversary"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Anniversary",
+    "description": "Years together, in pictures.",
+    "duration": 10,
+    "featured": false,
+    "id": "years-together",
+    "items": [
+      {
+        "content": "Years Together",
+        "duration": 4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "rise"
+      },
+      {
+        "content": "And still counting",
+        "duration": 4.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 5,
+        "positionY": 16
+      }
+    ],
+    "name": "Years Together",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Anniversary"
+    ],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "memories",
+        "label": "Memory clips",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Fashion",
+    "description": "Lookbook opener for your fits.",
+    "duration": 8,
+    "featured": false,
+    "id": "fashion-lookbook",
+    "items": [
+      {
+        "content": "Lookbook",
+        "duration": 3.5,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "Today’s fit",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4.5,
+        "positionY": 18
+      }
+    ],
+    "name": "Fashion Lookbook",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Fashion"
+    ],
+    "slots": [
+      {
+        "duration": 8,
+        "id": "look",
+        "label": "Look clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Fashion",
+    "description": "Bold style statement card.",
+    "duration": 7,
+    "featured": false,
+    "id": "style-edit",
+    "items": [
+      {
+        "backgroundId": "berry-blush",
+        "duration": 7,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "STYLE",
+        "duration": 6.2,
+        "kind": "text",
+        "presetId": "sunset-banner",
+        "start": 0.4,
+        "animationIn": "pop"
+      }
+    ],
+    "name": "Style Edit",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Fashion"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Motivation",
+    "description": "Morning push to start the day.",
+    "duration": 6,
+    "featured": false,
+    "id": "morning-motivation",
+    "items": [
+      {
+        "backgroundId": "violet-dusk",
+        "duration": 6,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "content": "You can do it",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.5,
+        "animationIn": "fade"
+      }
+    ],
+    "name": "Morning Motivation",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Motivation"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Motivation",
+    "description": "Keep going — short and punchy.",
+    "duration": 7,
+    "featured": false,
+    "id": "keep-going-reel",
+    "items": [
+      {
+        "content": "Keep Going",
+        "duration": 3,
+        "kind": "text",
+        "presetId": "sunset-banner",
+        "start": 0.4,
+        "animationIn": "pop"
+      },
+      {
+        "content": "One step at a time",
+        "duration": 2.5,
+        "kind": "text",
+        "presetId": "clean-subtitle",
+        "start": 4,
+        "positionY": 18
+      },
+      {
+        "duration": 5,
+        "kind": "sticker",
+        "start": 1,
+        "stickerId": "bolt",
+        "motion": "motion-lightning",
+        "positionX": 28,
+        "positionY": -20
+      }
+    ],
+    "name": "Keep Going Reel",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Motivation"
+    ],
+    "slots": [
+      {
+        "duration": 7,
+        "id": "main",
+        "label": "Main clip",
+        "start": 0
+      }
+    ]
+  }
+]

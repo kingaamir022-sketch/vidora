@@ -1,0 +1,366 @@
+[
+  {
+    "category": "Fade",
+    "description": "Cross-fade to the new clip.",
+    "id": "fade",
+    "name": "Fade",
+    "pattern": "fade",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Classic"
+    ]
+  },
+  {
+    "category": "Fade",
+    "description": "Soft dissolve.",
+    "id": "dissolve",
+    "name": "Dissolve",
+    "pattern": "fade",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Classic"
+    ]
+  },
+  {
+    "category": "Fade",
+    "description": "Dip to black, then reveal.",
+    "id": "dip-black",
+    "name": "Dip to Black",
+    "pattern": "dip-black",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Classic"
+    ]
+  },
+  {
+    "category": "Fade",
+    "description": "Dip to white, then reveal.",
+    "id": "dip-white",
+    "name": "Dip to White",
+    "pattern": "dip-white",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Classic"
+    ]
+  },
+  {
+    "category": "Fade",
+    "description": "White flash at the cut.",
+    "id": "flash",
+    "name": "Flash",
+    "pattern": "flash",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Classic"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "New clip slides in.",
+    "id": "slide",
+    "name": "Slide",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Hits"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "New clip pushes the old one out.",
+    "id": "push",
+    "name": "Push",
+    "pattern": "push",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Hits"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Slide in with a blur.",
+    "id": "slide-blur",
+    "name": "Slide Blur",
+    "pattern": "slide-blur",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Hits"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Rotate like a cube face.",
+    "id": "cube",
+    "name": "Cube",
+    "pattern": "cube",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Hits"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Flip over like a card.",
+    "id": "flip",
+    "name": "Flip",
+    "pattern": "flip",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Hits"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Two halves split apart.",
+    "id": "split",
+    "name": "Split",
+    "pattern": "split",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Hits"
+    ]
+  },
+  {
+    "category": "Wipe",
+    "description": "A wipe edge sweeps across.",
+    "id": "wipe",
+    "name": "Wipe",
+    "pattern": "wipe",
+    "pro": false,
+    "rows": [
+      "Trending",
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Wipe",
+    "description": "Diagonal wipe sweep.",
+    "id": "diagonal",
+    "name": "Diagonal",
+    "pattern": "diagonal",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Wipe",
+    "description": "Venetian slats open.",
+    "id": "venetian",
+    "name": "Venetian",
+    "pattern": "venetian",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Wipe",
+    "description": "Vertical bars sweep in.",
+    "id": "bars",
+    "name": "Bars",
+    "pattern": "bars",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Wipe",
+    "description": "Shutter strips open.",
+    "id": "shutter",
+    "name": "Shutter",
+    "pattern": "shutter",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Shape",
+    "description": "Circle iris opens.",
+    "id": "circle",
+    "name": "Circle",
+    "pattern": "circle",
+    "pro": false,
+    "rows": [
+      "B.Duck"
+    ]
+  },
+  {
+    "category": "Shape",
+    "description": "Diamond iris opens.",
+    "id": "diamond",
+    "name": "Diamond",
+    "pattern": "diamond",
+    "pro": false,
+    "rows": [
+      "B.Duck"
+    ]
+  },
+  {
+    "category": "Shape",
+    "description": "Clock-hand sweep.",
+    "id": "clock",
+    "name": "Clock",
+    "pattern": "clock",
+    "pro": false,
+    "rows": [
+      "B.Duck"
+    ]
+  },
+  {
+    "category": "Shape",
+    "description": "Rounded-rect iris opens.",
+    "id": "iris",
+    "name": "Iris",
+    "pattern": "iris",
+    "pro": false,
+    "rows": [
+      "B.Duck"
+    ]
+  },
+  {
+    "category": "Shape",
+    "description": "Heart-shaped reveal.",
+    "id": "heart",
+    "name": "Heart",
+    "pattern": "heart",
+    "pro": false,
+    "rows": [
+      "B.Duck"
+    ]
+  },
+  {
+    "category": "Shape",
+    "description": "Star-shaped reveal.",
+    "id": "star",
+    "name": "Star",
+    "pattern": "star",
+    "pro": false,
+    "rows": [
+      "B.Duck"
+    ]
+  },
+  {
+    "category": "Pixel",
+    "description": "Checkerboard cells flip in.",
+    "id": "checker",
+    "name": "Checker",
+    "pattern": "checker",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Pixel",
+    "description": "Pixels dissolve in.",
+    "id": "pixel-dissolve",
+    "name": "Pixel Dissolve",
+    "pattern": "pixel-dissolve",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Pixel",
+    "description": "Horizontal blinds flip open.",
+    "id": "blinds",
+    "name": "Blinds",
+    "pattern": "blinds",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Zoom from the old frame into the new.",
+    "id": "zoom",
+    "name": "Zoom",
+    "pattern": "zoom",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Spin into the new clip.",
+    "id": "spin",
+    "name": "Spin",
+    "pattern": "spin",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Blur through the cut.",
+    "id": "blur",
+    "name": "Blur",
+    "pattern": "blur",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Zoom and rotate in.",
+    "id": "zoom-rotate",
+    "name": "Zoom Rotate",
+    "pattern": "zoom-rotate",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Water ripple across the cut.",
+    "id": "ripple",
+    "name": "Ripple",
+    "pattern": "ripple",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Wave sweep across the cut.",
+    "id": "wave",
+    "name": "Wave",
+    "pattern": "wave",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Glitch slices, then clean cut.",
+    "id": "glitch-cut",
+    "name": "Glitch Cut",
+    "pattern": "glitch-cut",
+    "pro": false,
+    "rows": [
+      "NEW"
+    ]
+  }
+]

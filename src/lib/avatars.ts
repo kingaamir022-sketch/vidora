@@ -1,3 +1,6 @@
+import avatarsJson from '../data/avatars.json';
+import { loadAvatarsCatalog } from './catalog';
+
 /**
  * Original avatar portraits for the AI avatar tab (CapCut-fix 2026-11-25).
  * CapCut's avatar library shows portrait photos; Vidora ships no photos,
@@ -5,6 +8,9 @@
  * a simple person silhouette — generated as inline SVG data URIs (no files
  * to download, nothing copied). 24 tiles: Trending takes the first 12,
  * Marketing the last 12, Fashion model the middle 12.
+ *
+ * The tiles live in src/data/avatars.json (Phase 3) as name + gradient
+ * pair; the SVG generator below is unchanged code.
  */
 export interface AvatarTile {
   id: string;
@@ -12,23 +18,14 @@ export interface AvatarTile {
   src: string;
 }
 
-const NAMES = [
-  'Ava', 'Kai', 'Mira', 'Leo', 'Nora', 'Zain', 'Lila', 'Omar',
-  'Ivy', 'Ravi', 'Sara', 'Eli', 'Maya', 'Finn', 'Zoe', 'Adam',
-  'Ruby', 'Noah', 'Lena', 'Hugo', 'Aria', 'Milo', 'Eden', 'Jade',
-];
+const loaded = loadAvatarsCatalog(avatarsJson);
+
+/** Tile names, in catalog order (kept exported for the migration
+ *  script's reference — see scripts/migrate-catalogs-to-json.mts). */
+export const NAMES: string[] = loaded.map((a) => a.name);
 
 /** Gradient pairs — one per avatar, all distinct. */
-const PALETTES: [string, string][] = [
-  ['#0EA5E9', '#7C3AED'], ['#F59E0B', '#EF4444'], ['#10B981', '#0EA5E9'],
-  ['#EC4899', '#8B5CF6'], ['#F97316', '#F59E0B'], ['#06B6D4', '#3B82F6'],
-  ['#84CC16', '#10B981'], ['#EF4444', '#EC4899'], ['#8B5CF6', '#EC4899'],
-  ['#14B8A6', '#84CC16'], ['#F43F5E', '#F97316'], ['#6366F1', '#0EA5E9'],
-  ['#22C55E', '#14B8A6'], ['#EAB308', '#22C55E'], ['#A855F7', '#6366F1'],
-  ['#0D9488', '#0EA5E9'], ['#DB2777', '#F59E0B'], ['#4F46E5', '#06B6D4'],
-  ['#65A30D', '#EAB308'], ['#BE185D', '#8B5CF6'], ['#0891B2', '#10B981'],
-  ['#C2410C', '#DB2777'], ['#7C2D12', '#F97316'], ['#1D4ED8', '#A855F7'],
-];
+export const PALETTES: [string, string][] = loaded.map((a) => a.colors as [string, string]);
 
 function avatarTileSvg(c1: string, c2: string): string {
   const svg =
@@ -46,8 +43,8 @@ function avatarTileSvg(c1: string, c2: string): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-export const AVATAR_TILES: AvatarTile[] = NAMES.map((name, i) => ({
-  id: `avatar-tile-${i + 1}`,
-  name,
-  src: avatarTileSvg(PALETTES[i][0], PALETTES[i][1]),
+export const AVATAR_TILES: AvatarTile[] = loaded.map((a) => ({
+  id: a.id,
+  name: a.name,
+  src: avatarTileSvg(a.colors[0], a.colors[1]),
 }));

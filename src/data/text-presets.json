@@ -1,0 +1,1702 @@
+[
+  {
+    "category": "Titles",
+    "description": "Big white title with a soft drop shadow.",
+    "id": "bold-title",
+    "name": "Bold Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Bold Title",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 8,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 3,
+        "offsetY": 4
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Small name bar, lower-left style caption.",
+    "id": "lower-third",
+    "name": "Lower Third",
+    "style": {
+      "align": "left",
+      "backgroundColor": "rgba(0,0,0,0.65)",
+      "backgroundPadding": 10,
+      "bold": true,
+      "content": "Your Name",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 28,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Bright cyan text with a strong glow.",
+    "id": "neon-glow",
+    "name": "Neon Glow",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Neon Glow",
+      "fill": "#A5F3FC",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 24,
+        "color": "#06B6D4",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Plain centred subtitle, easy to read.",
+    "id": "clean-subtitle",
+    "name": "Clean Subtitle",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Clean Subtitle",
+      "fill": "#F4F4F5",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 24,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 1,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Warm retro stamp with a thick outline.",
+    "id": "retro-stamp",
+    "name": "Retro Stamp",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "RETRO",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#7C2D12",
+      "strokeWidth": 3,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Casual handwritten-style note.",
+    "id": "handwritten-note",
+    "name": "Handwritten Note",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "a little note",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "\"Segoe Script\", \"Comic Sans MS\", cursive",
+      "fontSize": 32,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Violet-to-cyan gradient fill title.",
+    "id": "violet-gradient",
+    "name": "Violet Gradient",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Gradient",
+      "fill": "#FFFFFF",
+      "fillGradient": "linear-gradient(90deg, #7C3AED 0%, #06B6D4 100%)",
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Hollow outline text that pops on video.",
+    "id": "outline-pop",
+    "name": "Outline Pop",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "OUTLINE",
+      "fill": "transparent",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#FFFFFF",
+      "strokeWidth": 4,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Centred serif quote with generous line spacing.",
+    "id": "quote-card",
+    "name": "Quote Card",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "“Make it shine.”",
+      "fill": "#FAFAFA",
+      "fillGradient": null,
+      "fontFamily": "Georgia, \"Times New Roman\", serif",
+      "fontSize": 40,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.6,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Terminal-style monospace caption.",
+    "id": "mono-terminal",
+    "name": "Mono Terminal",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(9,9,11,0.8)",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "> hello, world",
+      "fill": "#4ADE80",
+      "fillGradient": null,
+      "fontFamily": "ui-monospace, \"Cascadia Mono\", Consolas, monospace",
+      "fontSize": 24,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Warm sunset fill with a dark shadow.",
+    "id": "sunset-banner",
+    "name": "Sunset Banner",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "SUNSET",
+      "fill": "#FDBA74",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 72,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 6,
+        "color": "#7C2D12",
+        "enabled": true,
+        "offsetX": 0,
+        "offsetY": 4
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Small grey caption with a soft box.",
+    "id": "soft-caption",
+    "name": "Soft Caption",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(255,255,255,0.12)",
+      "backgroundPadding": 6,
+      "bold": false,
+      "content": "soft caption",
+      "fill": "#E4E4E7",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 18,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Huge outlined number for countdowns and lists.",
+    "id": "big-number",
+    "name": "Big Number",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "01",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 120,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#7C3AED",
+      "strokeWidth": 2,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Underlined callout line for emphasis.",
+    "id": "underlined-callout",
+    "name": "Underlined Callout",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Watch this",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": true
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Wide-spaced cinematic title.",
+    "id": "cinema-title",
+    "name": "Cinema Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "CINEMA",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 68,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Red breaking-news banner.",
+    "id": "breaking-news",
+    "name": "Breaking News",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#DC2626",
+      "backgroundPadding": 12,
+      "bold": true,
+      "content": "BREAKING NEWS",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 44,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Friendly rounded vlog title.",
+    "id": "vlog-title",
+    "name": "Vlog Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "My Vlog",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Nunito', Arial, sans-serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 6,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 2,
+        "offsetY": 3
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Rich gold gradient title.",
+    "id": "gold-title",
+    "name": "Gold Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "GOLD",
+      "fill": "#FFFFFF",
+      "fillGradient": "linear-gradient(90deg, #F59E0B 0%, #FDE68A 50%, #B45309 100%)",
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 72,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Small clean title, lots of air.",
+    "id": "minimal-title",
+    "name": "Minimal Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "minimal",
+      "fill": "#FAFAFA",
+      "fillGradient": null,
+      "fontFamily": "'Inter', system-ui, sans-serif",
+      "fontSize": 36,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Heavy display poster title.",
+    "id": "poster-title",
+    "name": "Poster Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "POSTER",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Anton', Arial Narrow, sans-serif",
+      "fontSize": 88,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Casual handwritten story title.",
+    "id": "story-title",
+    "name": "Story Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "my story",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Elegant serif title for films.",
+    "id": "elegant-title",
+    "name": "Elegant Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Elegant",
+      "fill": "#F5F3FF",
+      "fillGradient": null,
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Tiny subtitle for dense scenes.",
+    "id": "subtitle-small",
+    "name": "Subtitle Small",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "small subtitle",
+      "fill": "#E4E4E7",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 16,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 3,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 1,
+        "offsetY": 1
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Classic yellow subtitle.",
+    "id": "subtitle-yellow",
+    "name": "Subtitle Yellow",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Yellow subtitle",
+      "fill": "#FDE047",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 26,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 1,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Subtitle on a solid dark box.",
+    "id": "subtitle-boxed",
+    "name": "Subtitle Boxed",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(0,0,0,0.8)",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "boxed subtitle",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 24,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Subtitle meant for the top of frame.",
+    "id": "subtitle-top",
+    "name": "Subtitle Top",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "top subtitle",
+      "fill": "#F4F4F5",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 24,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 1,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Small pill tag caption.",
+    "id": "caption-tag",
+    "name": "Caption Tag",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(124,58,237,0.85)",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "TAG",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 18,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Subtitles",
+    "description": "Centred lyric line with spacing.",
+    "id": "lyric-line",
+    "name": "Lyric Line",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "sing along",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Lora', Georgia, serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.4,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Hot orange text with a warm glow.",
+    "id": "fire-text",
+    "name": "Fire Text",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "FIRE",
+      "fill": "#FDBA74",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 20,
+        "color": "#EA580C",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Cold cyan text with a frosty glow.",
+    "id": "ice-text",
+    "name": "Ice Text",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "ICE",
+      "fill": "#A5F3FC",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 20,
+        "color": "#06B6D4",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Rainbow gradient title.",
+    "id": "rainbow-text",
+    "name": "Rainbow Text",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "RAINBOW",
+      "fill": "#FFFFFF",
+      "fillGradient": "linear-gradient(90deg, #EF4444 0%, #F59E0B 25%, #22C55E 50%, #3B82F6 75%, #A855F7 100%)",
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Brushed-metal gradient title.",
+    "id": "metal-text",
+    "name": "Metal Text",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "METAL",
+      "fill": "#FFFFFF",
+      "fillGradient": "linear-gradient(180deg, #F8FAFC 0%, #94A3B8 50%, #F8FAFC 100%)",
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Hard offset shadow for punch.",
+    "id": "shadow-pop",
+    "name": "Shadow Pop",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "POP",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#7C3AED",
+        "enabled": true,
+        "offsetX": 6,
+        "offsetY": 6
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Glitchy cyan-magenta title.",
+    "id": "glitch-text",
+    "name": "Glitch Text",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "GLITCH",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#06B6D4",
+        "enabled": true,
+        "offsetX": -4,
+        "offsetY": 0
+      },
+      "strokeColor": "#EC4899",
+      "strokeWidth": 1,
+      "underline": false
+    }
+  },
+  {
+    "category": "Effects",
+    "description": "Holographic gradient title.",
+    "id": "hologram-text",
+    "name": "Hologram Text",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "HOLO",
+      "fill": "#FFFFFF",
+      "fillGradient": "linear-gradient(90deg, #06B6D4 0%, #A855F7 50%, #EC4899 100%)",
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social",
+    "description": "Story-ready bold caption.",
+    "id": "insta-story",
+    "name": "Insta Story",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "new post",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Montserrat', Arial, sans-serif",
+      "fontSize": 40,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 6,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 0,
+        "offsetY": 3
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social",
+    "description": "Hook line for short video.",
+    "id": "reel-hook",
+    "name": "Reel Hook",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Wait for it...",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Poppins', Arial, sans-serif",
+      "fontSize": 36,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 6,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 0,
+        "offsetY": 3
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social",
+    "description": "Short punchy caption.",
+    "id": "tiktok-caption",
+    "name": "TikTok Caption",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "POV: the edit",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 32,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 1,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social",
+    "description": "Hashtag line in cyan.",
+    "id": "hashtag-line",
+    "name": "Hashtag Line",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "#vidora #edit",
+      "fill": "#67E8F9",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 24,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social",
+    "description": "Call-to-action pill text.",
+    "id": "cta-button",
+    "name": "CTA Button",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#7C3AED",
+      "backgroundPadding": 12,
+      "bold": true,
+      "content": "Follow now",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 28,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social",
+    "description": "Red live badge text.",
+    "id": "live-badge",
+    "name": "Live Badge",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#DC2626",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "● LIVE",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 22,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Retro",
+    "description": "Old typewriter-style line.",
+    "id": "typewriter",
+    "name": "Typewriter",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Typewriter",
+      "fill": "#E7E5E4",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Mono', ui-monospace, Consolas, monospace",
+      "fontSize": 32,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Retro",
+    "description": "Chunky arcade display title.",
+    "id": "arcade-title",
+    "name": "Arcade Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "ARCADE",
+      "fill": "#FDE047",
+      "fillGradient": null,
+      "fontFamily": "'Bebas Neue', Arial Narrow, sans-serif",
+      "fontSize": 72,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Retro",
+    "description": "Dusty western poster title.",
+    "id": "western-title",
+    "name": "Western Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "WESTERN",
+      "fill": "#D6D3D1",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Slab', Georgia, serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Retro",
+    "description": "Bold comic-book title.",
+    "id": "comic-title",
+    "name": "Comic Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "POW!",
+      "fill": "#FDE047",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 72,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#18181B",
+      "strokeWidth": 4,
+      "underline": false
+    }
+  },
+  {
+    "category": "Retro",
+    "description": "Ruled-notebook handwriting.",
+    "id": "notebook-title",
+    "name": "Notebook Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Dear diary",
+      "fill": "#1C1917",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 48,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Minimal",
+    "description": "Ultra-light thin title.",
+    "id": "thin-title",
+    "name": "Thin Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "thin",
+      "fill": "#FAFAFA",
+      "fillGradient": null,
+      "fontFamily": "'Raleway', Arial, sans-serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Minimal",
+    "description": "Small dotted leader caption.",
+    "id": "dot-leader",
+    "name": "Dot Leader",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "• • •",
+      "fill": "#A1A1AA",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 24,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Minimal",
+    "description": "Small-caps style title.",
+    "id": "small-caps",
+    "name": "Small Caps",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "SMALL CAPS",
+      "fill": "#E4E4E7",
+      "fillGradient": null,
+      "fontFamily": "'Montserrat', Arial, sans-serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Minimal",
+    "description": "Bare caption, no decoration.",
+    "id": "bare-caption",
+    "name": "Bare Caption",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "bare caption",
+      "fill": "#D4D4D8",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 20,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  }
+]

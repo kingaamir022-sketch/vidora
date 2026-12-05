@@ -158,6 +158,32 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | CI (M-CI) | ~ | ~ | ~ | — | ~ | `.github/workflows/ci.yml` (Node 20, `npm ci`, build, test, lint) — no reference; Playwright audits are NOT in CI (documented in the workflow: they need the headless shell + ffmpeg) | ASSUMED |
 | Docker (M-DOCKER) | ~ | ~ | ~ | — | ~ | `Dockerfile` (node:20-alpine build → nginx:alpine serve) + `docker-compose.yml` (4173:80) + `.dockerignore` — no reference; the image was NOT built on this VM (docker not installed), honestly noted in the Dockerfile and the audit | ASSUMED |
 
+## Parity score (Phase 3, v1.0.18, 2026-12-04)
+
+- **MATCH: 66 / 98 — UNCHANGED.** Phase 3 adds no new parity rows; all
+  of its work is inside already-MATCH rows (Effects, Filters,
+  Transitions, Stickers, Templates, Home). What changed inside those
+  rows: catalogs moved from hard-coded TypeScript to JSON data files
+  under `src/data/` behind one validating loader
+  (`src/lib/catalog.ts` — throws on any invalid entry, never silently
+  renders wrong); category assignment moved from panel regex/slices/
+  switches into data as `rows` per entry; the Filters Mono row is
+  restored (CapCut has it; 4 mono looks); Pro flags are data-driven
+  and evidence-backed only (Christmas LUTs, 4K tool, GLSL Stylize
+  body row, Vision Board/Pumpkin Spice sticker rows, 8 featured
+  templates) — Effects video rows + Transitions rows stay
+  `pro: false` (the exact Pro set is ASSUMED for Phase 9, per the
+  v15 frames at 640w). Stale comments fixed (GAP-22: 28→29 sticker
+  bases, 25→46 templates, 30→39 filter looks). Verification also
+  found and fixed 1 real bug: CF-209 (sticker SVG double-wrap —
+  the shipped template already carries the `<svg>` wrapper). The
+  v116 verify script is now stale vs Phase 2 behaviour (its 12
+  failing checks × 5 sizes encode the v1.0.16 absolute-span segment
+  rule, magnet-off movement, and the old Hide/Lock/Show track
+  buttons) — documented in the CAPCUT-FIX v1.0.18 section; the
+  product behaviour it encodes was intentionally replaced in
+  Phase 2 and is verified by the v117 script (681/681).
+
 ## Parity score (Phase 2, v1.0.17, 2026-12-04)
 
 - **MATCH: 66 / 98** — recomputed, not carried forward blindly: 7 new

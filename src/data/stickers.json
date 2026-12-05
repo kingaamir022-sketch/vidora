@@ -1,0 +1,568 @@
+{
+  "bases": [
+    {
+      "category": "Faces",
+      "giphySticker": true,
+      "id": "smile",
+      "name": "Smile",
+      "pro": true,
+      "rows": [
+        "Trending",
+        "Vision Board",
+        "Classic",
+        "Plog"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"46\" fill=\"{c1}\"/><circle cx=\"44\" cy=\"50\" r=\"5\" fill=\"#18181B\"/><circle cx=\"76\" cy=\"50\" r=\"5\" fill=\"#18181B\"/><path d=\"M42 72 Q60 88 78 72\" fill=\"none\" stroke=\"#18181B\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "category": "Faces",
+      "giphySticker": true,
+      "id": "wink",
+      "name": "Wink",
+      "pro": true,
+      "rows": [
+        "Trending",
+        "Vision Board",
+        "Classic",
+        "Plog"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"46\" fill=\"{c1}\"/><circle cx=\"44\" cy=\"50\" r=\"5\" fill=\"#18181B\"/><path d=\"M70 48 Q78 42 86 48\" fill=\"none\" stroke=\"#18181B\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M42 72 Q60 88 78 72\" fill=\"none\" stroke=\"#18181B\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "category": "Faces",
+      "giphySticker": true,
+      "id": "heart-eyes",
+      "name": "Heart Eyes",
+      "pro": true,
+      "rows": [
+        "Trending",
+        "Vision Board",
+        "Classic",
+        "Plog"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"46\" fill=\"{c1}\"/><path d=\"M36 52 L44 44 L52 52 L44 60 Z M68 52 L76 44 L84 52 L76 60 Z\" fill=\"{c2}\"/><path d=\"M42 72 Q60 88 78 72\" fill=\"none\" stroke=\"#18181B\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "category": "Faces",
+      "giphySticker": true,
+      "id": "cool",
+      "name": "Cool Shades",
+      "pro": true,
+      "rows": [
+        "Trending",
+        "Vision Board",
+        "Classic",
+        "Plog"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"46\" fill=\"{c1}\"/><rect x=\"26\" y=\"44\" width=\"30\" height=\"16\" rx=\"8\" fill=\"{c3}\"/><rect x=\"64\" y=\"44\" width=\"30\" height=\"16\" rx=\"8\" fill=\"{c3}\"/><rect x=\"52\" y=\"50\" width=\"16\" height=\"4\" fill=\"{c3}\"/><path d=\"M46 76 Q60 84 74 76\" fill=\"none\" stroke=\"#18181B\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "category": "Arrows",
+      "giphySticker": false,
+      "id": "arrow-right",
+      "name": "Arrow Right",
+      "pro": false,
+      "rows": [
+        "Cyber"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M14 54 H78 V38 L106 60 L78 82 V66 H14 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Arrows",
+      "giphySticker": false,
+      "id": "arrow-down",
+      "name": "Arrow Down",
+      "pro": false,
+      "rows": [
+        "Cyber"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M54 14 V78 H38 L60 106 L82 78 H66 V14 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Arrows",
+      "giphySticker": false,
+      "id": "arrow-up",
+      "name": "Arrow Up",
+      "pro": false,
+      "rows": [
+        "Cyber"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M54 106 V42 H38 L60 14 L82 42 H66 V106 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Arrows",
+      "giphySticker": false,
+      "id": "arrow-curve",
+      "name": "Curved Arrow",
+      "pro": false,
+      "rows": [
+        "Cyber"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M20 96 Q20 40 72 40 H78\" fill=\"none\" stroke=\"{c1}\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M60 24 L82 40 L60 56 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Shapes",
+      "giphySticker": true,
+      "id": "star",
+      "name": "Star",
+      "pro": false,
+      "rows": [
+        "Shapes"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 14 L74 46 L108 48 L82 70 L90 104 L60 86 L30 104 L38 70 L12 48 L46 46 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Shapes",
+      "giphySticker": true,
+      "id": "heart",
+      "name": "Heart",
+      "pro": false,
+      "rows": [
+        "Shapes"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 100 C20 72 14 40 34 26 C46 18 58 26 60 36 C62 26 74 18 86 26 C106 40 100 72 60 100 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Shapes",
+      "giphySticker": true,
+      "id": "bolt",
+      "name": "Bolt",
+      "pro": false,
+      "rows": [
+        "Shapes"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M66 12 L34 68 H56 L48 108 L86 52 H62 Z\" fill=\"{c1}\"/><path d=\"M66 12 L34 68 H56 L48 108 L86 52 H62 Z\" fill=\"none\" stroke=\"{c2}\" stroke-width=\"3\"/></svg>"
+    },
+    {
+      "category": "Shapes",
+      "giphySticker": true,
+      "id": "diamond",
+      "name": "Diamond",
+      "pro": false,
+      "rows": [
+        "Shapes"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 14 L106 60 L60 106 L14 60 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Badges",
+      "giphySticker": false,
+      "id": "ribbon",
+      "name": "Ribbon",
+      "pro": true,
+      "rows": [
+        "Trending",
+        "Black Friday",
+        "Stylish",
+        "Pumpkin Spice"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"48\" r=\"30\" fill=\"{c1}\"/><path d=\"M42 70 L36 104 L60 90 L84 104 L78 70 Z\" fill=\"{c2}\"/><circle cx=\"60\" cy=\"48\" r=\"12\" fill=\"#FFFFFF\"/></svg>"
+    },
+    {
+      "category": "Badges",
+      "giphySticker": false,
+      "id": "check-badge",
+      "name": "Check Badge",
+      "pro": true,
+      "rows": [
+        "Trending",
+        "Black Friday",
+        "Stylish",
+        "Pumpkin Spice"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"52\" r=\"32\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"52\" r=\"22\" fill=\"{c2}\"/><path d=\"M48 52 L57 61 L74 43\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    },
+    {
+      "category": "Badges",
+      "giphySticker": false,
+      "id": "medal",
+      "name": "Medal",
+      "pro": true,
+      "rows": [
+        "Trending",
+        "Black Friday",
+        "Stylish",
+        "Pumpkin Spice"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 12 L72 34 L96 36 L78 52 L84 76 L60 64 L36 76 L42 52 L24 36 L48 34 Z\" fill=\"{c1}\"/><path d=\"M52 44 L58 52 L70 38\" fill=\"none\" stroke=\"{c2}\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "category": "Speech",
+      "giphySticker": false,
+      "id": "bubble",
+      "name": "Speech Bubble",
+      "pro": false,
+      "rows": [
+        "Stylish"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M18 22 H102 V74 H62 L40 98 V74 H18 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Speech",
+      "giphySticker": false,
+      "id": "bubble-exclaim",
+      "name": "Shout Bubble",
+      "pro": false,
+      "rows": [
+        "Stylish"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M18 22 H102 V74 H62 L40 98 V74 H18 Z\" fill=\"{c1}\"/><rect x=\"57\" y=\"34\" width=\"6\" height=\"26\" rx=\"3\" fill=\"{c3}\"/><circle cx=\"60\" cy=\"66\" r=\"3\" fill=\"{c3}\"/></svg>"
+    },
+    {
+      "category": "Speech",
+      "giphySticker": false,
+      "id": "thought",
+      "name": "Thought Bubble",
+      "pro": false,
+      "rows": [
+        "Stylish"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><ellipse cx=\"62\" cy=\"46\" rx=\"42\" ry=\"28\" fill=\"{c1}\"/><circle cx=\"38\" cy=\"82\" r=\"8\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"96\" r=\"5\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Nature",
+      "giphySticker": false,
+      "id": "sun",
+      "name": "Sun",
+      "pro": false,
+      "rows": [
+        "Christmas",
+        "NEW",
+        "Plog",
+        "Food"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"26\" fill=\"{c1}\"/><line x1=\"94.0\" y1=\"60.0\" x2=\"106.0\" y2=\"60.0\" stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"84.0\" y1=\"84.0\" x2=\"92.5\" y2=\"92.5\" stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"60.0\" y1=\"94.0\" x2=\"60.0\" y2=\"106.0\" stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"36.0\" y1=\"84.0\" x2=\"27.5\" y2=\"92.5\" stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"26.0\" y1=\"60.0\" x2=\"14.0\" y2=\"60.0\" stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"36.0\" y1=\"36.0\" x2=\"27.5\" y2=\"27.5\" stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"60.0\" y1=\"26.0\" x2=\"60.0\" y2=\"14.0\" stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"84.0\" y1=\"36.0\" x2=\"92.5\" y2=\"27.5\" stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "category": "Nature",
+      "giphySticker": false,
+      "id": "leaf",
+      "name": "Leaf",
+      "pro": false,
+      "rows": [
+        "Christmas",
+        "NEW",
+        "Plog",
+        "Food"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 100 C20 84 16 40 60 16 C104 40 100 84 60 100 Z\" fill=\"{c1}\"/><path d=\"M60 92 V28\" stroke=\"{c2}\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "category": "Nature",
+      "giphySticker": false,
+      "id": "flower",
+      "name": "Flower",
+      "pro": false,
+      "rows": [
+        "Christmas",
+        "NEW",
+        "Plog",
+        "Food"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><ellipse cx=\"82.0\" cy=\"60.0\" rx=\"14\" ry=\"20\" fill=\"{c1}\" transform=\"rotate(0 82.0 60.0)\"/><ellipse cx=\"71.0\" cy=\"79.1\" rx=\"14\" ry=\"20\" fill=\"{c1}\" transform=\"rotate(60 71.0 79.1)\"/><ellipse cx=\"49.0\" cy=\"79.1\" rx=\"14\" ry=\"20\" fill=\"{c1}\" transform=\"rotate(120 49.0 79.1)\"/><ellipse cx=\"38.0\" cy=\"60.0\" rx=\"14\" ry=\"20\" fill=\"{c1}\" transform=\"rotate(180 38.0 60.0)\"/><ellipse cx=\"49.0\" cy=\"40.9\" rx=\"14\" ry=\"20\" fill=\"{c1}\" transform=\"rotate(240 49.0 40.9)\"/><ellipse cx=\"71.0\" cy=\"40.9\" rx=\"14\" ry=\"20\" fill=\"{c1}\" transform=\"rotate(300 71.0 40.9)\"/><circle cx=\"60\" cy=\"60\" r=\"12\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Nature",
+      "giphySticker": false,
+      "id": "wave",
+      "name": "Wave",
+      "pro": false,
+      "rows": [
+        "Christmas",
+        "NEW",
+        "Plog",
+        "Food"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M12 52 Q30 34 48 52 T84 52 T108 52\" fill=\"none\" stroke=\"{c1}\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M12 76 Q30 58 48 76 T84 76 T108 76\" fill=\"none\" stroke=\"{c2}\" stroke-width=\"9\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "category": "Celebration",
+      "giphySticker": false,
+      "id": "burst",
+      "name": "Confetti Burst",
+      "pro": true,
+      "rows": [
+        "Black Friday",
+        "Christmas",
+        "NEW",
+        "Food",
+        "Pumpkin Spice"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"14\" fill=\"{c1}\"/><circle cx=\"100.0\" cy=\"60.0\" r=\"6\" fill=\"{c1}\"/><circle cx=\"88.3\" cy=\"88.3\" r=\"6\" fill=\"{c2}\"/><circle cx=\"60.0\" cy=\"100.0\" r=\"6\" fill=\"{c3}\"/><circle cx=\"31.7\" cy=\"88.3\" r=\"6\" fill=\"{c1}\"/><circle cx=\"20.0\" cy=\"60.0\" r=\"6\" fill=\"{c2}\"/><circle cx=\"31.7\" cy=\"31.7\" r=\"6\" fill=\"{c3}\"/><circle cx=\"60.0\" cy=\"20.0\" r=\"6\" fill=\"{c1}\"/><circle cx=\"88.3\" cy=\"31.7\" r=\"6\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Celebration",
+      "giphySticker": false,
+      "id": "party-hat",
+      "name": "Party Hat",
+      "pro": true,
+      "rows": [
+        "Black Friday",
+        "Christmas",
+        "NEW",
+        "Food",
+        "Pumpkin Spice"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M30 78 L84 30 L96 42 L42 90 Z\" fill=\"{c1}\"/><path d=\"M84 30 L96 42\" stroke=\"{c2}\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"34\" cy=\"86\" r=\"6\" fill=\"{c2}\"/><circle cx=\"46\" cy=\"72\" r=\"5\" fill=\"{c2}\"/><circle cx=\"58\" cy=\"60\" r=\"5\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Celebration",
+      "giphySticker": false,
+      "id": "balloon",
+      "name": "Balloon",
+      "pro": true,
+      "rows": [
+        "Black Friday",
+        "Christmas",
+        "NEW",
+        "Food",
+        "Pumpkin Spice"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><ellipse cx=\"60\" cy=\"48\" rx=\"28\" ry=\"34\" fill=\"{c1}\"/><path d=\"M60 82 L54 94 H66 Z\" fill=\"{c2}\"/><path d=\"M60 94 V108\" stroke=\"{c2}\" stroke-width=\"3\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "giphySticker": false,
+      "id": "check",
+      "name": "Check Mark",
+      "pro": true,
+      "rows": [
+        "Vision Board",
+        "Classic",
+        "Cyber"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M26 62 L52 88 L96 34\" fill=\"none\" stroke=\"{c1}\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "giphySticker": false,
+      "id": "cross",
+      "name": "Cross Mark",
+      "pro": true,
+      "rows": [
+        "Vision Board",
+        "Classic",
+        "Cyber"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M32 32 L88 88 M88 32 L32 88\" stroke=\"{c1}\" stroke-width=\"14\" stroke-linecap=\"round\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "giphySticker": false,
+      "id": "play",
+      "name": "Play Button",
+      "pro": true,
+      "rows": [
+        "Vision Board",
+        "Classic",
+        "Cyber"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"46\" fill=\"{c1}\"/><path d=\"M48 38 L84 60 L48 82 Z\" fill=\"#FFFFFF\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "giphySticker": false,
+      "id": "pause",
+      "name": "Pause Button",
+      "pro": true,
+      "rows": [
+        "Vision Board",
+        "Classic",
+        "Cyber"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"46\" fill=\"{c1}\"/><rect x=\"42\" y=\"42\" width=\"8\" height=\"36\" rx=\"4\" fill=\"{c2}\"/><rect x=\"70\" y=\"42\" width=\"8\" height=\"36\" rx=\"4\" fill=\"{c2}\"/></svg>"
+    }
+  ],
+  "gifs": [
+    {
+      "id": "giphy-golden-hour",
+      "name": "Golden Hour Loop",
+      "src": "/ai-library/clips/posters/ai-clip-001.jpg"
+    },
+    {
+      "id": "giphy-ocean-wave",
+      "name": "Ocean Wave Loop",
+      "src": "/ai-library/clips/posters/ai-clip-002.jpg"
+    },
+    {
+      "id": "giphy-city-lights",
+      "name": "City Lights Loop",
+      "src": "/ai-library/clips/posters/ai-clip-003.jpg"
+    },
+    {
+      "id": "giphy-forest-mist",
+      "name": "Forest Mist Loop",
+      "src": "/ai-library/clips/posters/ai-clip-004.jpg"
+    },
+    {
+      "id": "giphy-desert-dusk",
+      "name": "Desert Dusk Loop",
+      "src": "/ai-library/clips/posters/ai-clip-005.jpg"
+    },
+    {
+      "id": "giphy-neon-night",
+      "name": "Neon Night Loop",
+      "src": "/ai-library/clips/posters/ai-clip-006.jpg"
+    },
+    {
+      "id": "giphy-morning-coffee",
+      "name": "Morning Coffee Loop",
+      "src": "/ai-library/clips/posters/ai-clip-007.jpg"
+    },
+    {
+      "id": "giphy-mountain-air",
+      "name": "Mountain Air Loop",
+      "src": "/ai-library/clips/posters/ai-clip-008.jpg"
+    },
+    {
+      "id": "giphy-rainy-window",
+      "name": "Rainy Window Loop",
+      "src": "/ai-library/clips/posters/ai-clip-009.jpg"
+    },
+    {
+      "id": "giphy-sunset-drive",
+      "name": "Sunset Drive Loop",
+      "src": "/ai-library/clips/posters/ai-clip-010.jpg"
+    },
+    {
+      "id": "giphy-winter-calm",
+      "name": "Winter Calm Loop",
+      "src": "/ai-library/clips/posters/ai-clip-011.jpg"
+    },
+    {
+      "id": "giphy-festival-glow",
+      "name": "Festival Glow Loop",
+      "src": "/ai-library/clips/posters/ai-clip-012.jpg"
+    }
+  ],
+  "palettes": [
+    {
+      "colors": [
+        "#7C3AED",
+        "#06B6D4",
+        "#4C1D95"
+      ],
+      "id": "violet",
+      "name": "Violet"
+    },
+    {
+      "colors": [
+        "#F97316",
+        "#FDBA74",
+        "#7C2D12"
+      ],
+      "id": "sunset",
+      "name": "Sunset"
+    },
+    {
+      "colors": [
+        "#22C55E",
+        "#A7F3D0",
+        "#14532D"
+      ],
+      "id": "forest",
+      "name": "Forest"
+    },
+    {
+      "colors": [
+        "#F43F5E",
+        "#FDA4AF",
+        "#881337"
+      ],
+      "id": "rose",
+      "name": "Rose"
+    },
+    {
+      "colors": [
+        "#0EA5E9",
+        "#A5F3FC",
+        "#0C4A6E"
+      ],
+      "id": "ocean",
+      "name": "Ocean"
+    },
+    {
+      "colors": [
+        "#EAB308",
+        "#FDE68A",
+        "#713F12"
+      ],
+      "id": "gold",
+      "name": "Gold"
+    },
+    {
+      "colors": [
+        "#FAFAFA",
+        "#A1A1AA",
+        "#27272A"
+      ],
+      "id": "mono",
+      "name": "Mono"
+    },
+    {
+      "colors": [
+        "#EC4899",
+        "#F9A8D4",
+        "#831843"
+      ],
+      "id": "candy",
+      "name": "Candy"
+    }
+  ],
+  "proRows": [
+    "Vision Board",
+    "Pumpkin Spice"
+  ],
+  "shapes": [
+    {
+      "description": "Filled rectangle",
+      "id": "rectangle",
+      "name": "Rectangle"
+    },
+    {
+      "description": "Filled circle",
+      "id": "circle",
+      "name": "Circle"
+    },
+    {
+      "description": "Filled triangle",
+      "id": "triangle",
+      "name": "Triangle"
+    },
+    {
+      "description": "Five-point star",
+      "id": "star",
+      "name": "Star"
+    },
+    {
+      "description": "Heart",
+      "id": "heart",
+      "name": "Heart"
+    },
+    {
+      "description": "Right-pointing arrow",
+      "id": "arrow",
+      "name": "Arrow"
+    },
+    {
+      "description": "Horizontal line",
+      "id": "line",
+      "name": "Line"
+    },
+    {
+      "description": "Speech bubble outline",
+      "id": "speech-bubble",
+      "name": "Speech Bubble"
+    },
+    {
+      "description": "Round badge with a dot",
+      "id": "badge",
+      "name": "Badge"
+    },
+    {
+      "description": "Rounded frame border",
+      "id": "frame",
+      "name": "Frame"
+    }
+  ]
+}

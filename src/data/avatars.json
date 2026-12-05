@@ -1,0 +1,194 @@
+[
+  {
+    "colors": [
+      "#0EA5E9",
+      "#7C3AED"
+    ],
+    "id": "avatar-tile-1",
+    "name": "Ava"
+  },
+  {
+    "colors": [
+      "#F59E0B",
+      "#EF4444"
+    ],
+    "id": "avatar-tile-2",
+    "name": "Kai"
+  },
+  {
+    "colors": [
+      "#10B981",
+      "#0EA5E9"
+    ],
+    "id": "avatar-tile-3",
+    "name": "Mira"
+  },
+  {
+    "colors": [
+      "#EC4899",
+      "#8B5CF6"
+    ],
+    "id": "avatar-tile-4",
+    "name": "Leo"
+  },
+  {
+    "colors": [
+      "#F97316",
+      "#F59E0B"
+    ],
+    "id": "avatar-tile-5",
+    "name": "Nora"
+  },
+  {
+    "colors": [
+      "#06B6D4",
+      "#3B82F6"
+    ],
+    "id": "avatar-tile-6",
+    "name": "Zain"
+  },
+  {
+    "colors": [
+      "#84CC16",
+      "#10B981"
+    ],
+    "id": "avatar-tile-7",
+    "name": "Lila"
+  },
+  {
+    "colors": [
+      "#EF4444",
+      "#EC4899"
+    ],
+    "id": "avatar-tile-8",
+    "name": "Omar"
+  },
+  {
+    "colors": [
+      "#8B5CF6",
+      "#EC4899"
+    ],
+    "id": "avatar-tile-9",
+    "name": "Ivy"
+  },
+  {
+    "colors": [
+      "#14B8A6",
+      "#84CC16"
+    ],
+    "id": "avatar-tile-10",
+    "name": "Ravi"
+  },
+  {
+    "colors": [
+      "#F43F5E",
+      "#F97316"
+    ],
+    "id": "avatar-tile-11",
+    "name": "Sara"
+  },
+  {
+    "colors": [
+      "#6366F1",
+      "#0EA5E9"
+    ],
+    "id": "avatar-tile-12",
+    "name": "Eli"
+  },
+  {
+    "colors": [
+      "#22C55E",
+      "#14B8A6"
+    ],
+    "id": "avatar-tile-13",
+    "name": "Maya"
+  },
+  {
+    "colors": [
+      "#EAB308",
+      "#22C55E"
+    ],
+    "id": "avatar-tile-14",
+    "name": "Finn"
+  },
+  {
+    "colors": [
+      "#A855F7",
+      "#6366F1"
+    ],
+    "id": "avatar-tile-15",
+    "name": "Zoe"
+  },
+  {
+    "colors": [
+      "#0D9488",
+      "#0EA5E9"
+    ],
+    "id": "avatar-tile-16",
+    "name": "Adam"
+  },
+  {
+    "colors": [
+      "#DB2777",
+      "#F59E0B"
+    ],
+    "id": "avatar-tile-17",
+    "name": "Ruby"
+  },
+  {
+    "colors": [
+      "#4F46E5",
+      "#06B6D4"
+    ],
+    "id": "avatar-tile-18",
+    "name": "Noah"
+  },
+  {
+    "colors": [
+      "#65A30D",
+      "#EAB308"
+    ],
+    "id": "avatar-tile-19",
+    "name": "Lena"
+  },
+  {
+    "colors": [
+      "#BE185D",
+      "#8B5CF6"
+    ],
+    "id": "avatar-tile-20",
+    "name": "Hugo"
+  },
+  {
+    "colors": [
+      "#0891B2",
+      "#10B981"
+    ],
+    "id": "avatar-tile-21",
+    "name": "Aria"
+  },
+  {
+    "colors": [
+      "#C2410C",
+      "#DB2777"
+    ],
+    "id": "avatar-tile-22",
+    "name": "Milo"
+  },
+  {
+    "colors": [
+      "#7C2D12",
+      "#F97316"
+    ],
+    "id": "avatar-tile-23",
+    "name": "Eden"
+  },
+  {
+    "colors": [
+      "#1D4ED8",
+      "#A855F7"
+    ],
+    "id": "avatar-tile-24",
+    "name": "Jade"
+  }
+]

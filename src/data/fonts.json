@@ -1,0 +1,402 @@
+[
+  {
+    "category": "Sans",
+    "family": "Inter",
+    "fallback": "system-ui, sans-serif",
+    "file": "inter.woff2",
+    "id": "inter",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Inter&display=swap",
+    "stack": "'Inter', system-ui, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Roboto",
+    "fallback": "Arial, sans-serif",
+    "file": "roboto.woff2",
+    "id": "roboto",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Roboto&display=swap",
+    "stack": "'Roboto', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Open Sans",
+    "fallback": "Arial, sans-serif",
+    "file": "open-sans.woff2",
+    "id": "open-sans",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Open%20Sans&display=swap",
+    "stack": "'Open Sans', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Lato",
+    "fallback": "Arial, sans-serif",
+    "file": "lato.woff2",
+    "id": "lato",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Lato&display=swap",
+    "stack": "'Lato', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Montserrat",
+    "fallback": "Arial, sans-serif",
+    "file": "montserrat.woff2",
+    "id": "montserrat",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Montserrat&display=swap",
+    "stack": "'Montserrat', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Poppins",
+    "fallback": "Arial, sans-serif",
+    "file": "poppins.woff2",
+    "id": "poppins",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Poppins&display=swap",
+    "stack": "'Poppins', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Raleway",
+    "fallback": "Arial, sans-serif",
+    "file": "raleway.woff2",
+    "id": "raleway",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Raleway&display=swap",
+    "stack": "'Raleway', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Nunito",
+    "fallback": "Arial, sans-serif",
+    "file": "nunito.woff2",
+    "id": "nunito",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Nunito&display=swap",
+    "stack": "'Nunito', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Quicksand",
+    "fallback": "Arial, sans-serif",
+    "file": "quicksand.woff2",
+    "id": "quicksand",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Quicksand&display=swap",
+    "stack": "'Quicksand', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Work Sans",
+    "fallback": "Arial, sans-serif",
+    "file": "work-sans.woff2",
+    "id": "work-sans",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Work%20Sans&display=swap",
+    "stack": "'Work Sans', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "DM Sans",
+    "fallback": "Arial, sans-serif",
+    "file": "dm-sans.woff2",
+    "id": "dm-sans",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=DM%20Sans&display=swap",
+    "stack": "'DM Sans', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Manrope",
+    "fallback": "Arial, sans-serif",
+    "file": "manrope.woff2",
+    "id": "manrope",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Manrope&display=swap",
+    "stack": "'Manrope', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Outfit",
+    "fallback": "Arial, sans-serif",
+    "file": "outfit.woff2",
+    "id": "outfit",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Outfit&display=swap",
+    "stack": "'Outfit', Arial, sans-serif"
+  },
+  {
+    "category": "Sans",
+    "family": "Plus Jakarta Sans",
+    "fallback": "Arial, sans-serif",
+    "file": "plus-jakarta-sans.woff2",
+    "id": "plus-jakarta-sans",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Plus%20Jakarta%20Sans&display=swap",
+    "stack": "'Plus Jakarta Sans', Arial, sans-serif"
+  },
+  {
+    "category": "Serif",
+    "family": "Playfair Display",
+    "fallback": "Georgia, serif",
+    "file": "playfair-display.woff2",
+    "id": "playfair-display",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Playfair%20Display&display=swap",
+    "stack": "'Playfair Display', Georgia, serif"
+  },
+  {
+    "category": "Serif",
+    "family": "Merriweather",
+    "fallback": "Georgia, serif",
+    "file": "merriweather.woff2",
+    "id": "merriweather",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Merriweather&display=swap",
+    "stack": "'Merriweather', Georgia, serif"
+  },
+  {
+    "category": "Serif",
+    "family": "Roboto Slab",
+    "fallback": "Georgia, serif",
+    "file": "roboto-slab.woff2",
+    "id": "roboto-slab",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Roboto%20Slab&display=swap",
+    "stack": "'Roboto Slab', Georgia, serif"
+  },
+  {
+    "category": "Serif",
+    "family": "Source Serif 4",
+    "fallback": "Georgia, serif",
+    "file": "source-serif-4.woff2",
+    "id": "source-serif-4",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Source%20Serif%204&display=swap",
+    "stack": "'Source Serif 4', Georgia, serif"
+  },
+  {
+    "category": "Serif",
+    "family": "DM Serif Display",
+    "fallback": "Georgia, serif",
+    "file": "dm-serif-display.woff2",
+    "id": "dm-serif-display",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=DM%20Serif%20Display&display=swap",
+    "stack": "'DM Serif Display', Georgia, serif"
+  },
+  {
+    "category": "Serif",
+    "family": "Lora",
+    "fallback": "Georgia, serif",
+    "file": "lora.woff2",
+    "id": "lora",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Lora&display=swap",
+    "stack": "'Lora', Georgia, serif"
+  },
+  {
+    "category": "Serif",
+    "family": "Bitter",
+    "fallback": "Georgia, serif",
+    "file": "bitter.woff2",
+    "id": "bitter",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Bitter&display=swap",
+    "stack": "'Bitter', Georgia, serif"
+  },
+  {
+    "category": "Serif",
+    "family": "Noto Serif",
+    "fallback": "Georgia, serif",
+    "file": "noto-serif.woff2",
+    "id": "noto-serif",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Noto%20Serif&display=swap",
+    "stack": "'Noto Serif', Georgia, serif"
+  },
+  {
+    "category": "Mono",
+    "family": "Roboto Mono",
+    "fallback": "ui-monospace, Consolas, monospace",
+    "file": "roboto-mono.woff2",
+    "id": "roboto-mono",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Roboto%20Mono&display=swap",
+    "stack": "'Roboto Mono', ui-monospace, Consolas, monospace"
+  },
+  {
+    "category": "Mono",
+    "family": "JetBrains Mono",
+    "fallback": "ui-monospace, Consolas, monospace",
+    "file": "jetbrains-mono.woff2",
+    "id": "jetbrains-mono",
+    "license": "Apache-2.0",
+    "source": "https://fonts.googleapis.com/css2?family=JetBrains%20Mono&display=swap",
+    "stack": "'JetBrains Mono', ui-monospace, Consolas, monospace"
+  },
+  {
+    "category": "Mono",
+    "family": "Fira Code",
+    "fallback": "ui-monospace, Consolas, monospace",
+    "file": "fira-code.woff2",
+    "id": "fira-code",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Fira%20Code&display=swap",
+    "stack": "'Fira Code', ui-monospace, Consolas, monospace"
+  },
+  {
+    "category": "Mono",
+    "family": "Source Code Pro",
+    "fallback": "ui-monospace, Consolas, monospace",
+    "file": "source-code-pro.woff2",
+    "id": "source-code-pro",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Source%20Code%20Pro&display=swap",
+    "stack": "'Source Code Pro', ui-monospace, Consolas, monospace"
+  },
+  {
+    "category": "Mono",
+    "family": "IBM Plex Mono",
+    "fallback": "ui-monospace, Consolas, monospace",
+    "file": "ibm-plex-mono.woff2",
+    "id": "ibm-plex-mono",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=IBM%20Plex%20Mono&display=swap",
+    "stack": "'IBM Plex Mono', ui-monospace, Consolas, monospace"
+  },
+  {
+    "category": "Mono",
+    "family": "Space Mono",
+    "fallback": "ui-monospace, Consolas, monospace",
+    "file": "space-mono.woff2",
+    "id": "space-mono",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Space%20Mono&display=swap",
+    "stack": "'Space Mono', ui-monospace, Consolas, monospace"
+  },
+  {
+    "category": "Display",
+    "family": "Oswald",
+    "fallback": "Arial Narrow, sans-serif",
+    "file": "oswald.woff2",
+    "id": "oswald",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Oswald&display=swap",
+    "stack": "'Oswald', Arial Narrow, sans-serif"
+  },
+  {
+    "category": "Display",
+    "family": "Bebas Neue",
+    "fallback": "Arial Narrow, sans-serif",
+    "file": "bebas-neue.woff2",
+    "id": "bebas-neue",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Bebas%20Neue&display=swap",
+    "stack": "'Bebas Neue', Arial Narrow, sans-serif"
+  },
+  {
+    "category": "Display",
+    "family": "Anton",
+    "fallback": "Arial Narrow, sans-serif",
+    "file": "anton.woff2",
+    "id": "anton",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Anton&display=swap",
+    "stack": "'Anton', Arial Narrow, sans-serif"
+  },
+  {
+    "category": "Display",
+    "family": "Archivo Black",
+    "fallback": "Arial, sans-serif",
+    "file": "archivo-black.woff2",
+    "id": "archivo-black",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Archivo%20Black&display=swap",
+    "stack": "'Archivo Black', Arial, sans-serif"
+  },
+  {
+    "category": "Display",
+    "family": "Righteous",
+    "fallback": "Arial, sans-serif",
+    "file": "righteous.woff2",
+    "id": "righteous",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Righteous&display=swap",
+    "stack": "'Righteous', Arial, sans-serif"
+  },
+  {
+    "category": "Display",
+    "family": "Russo One",
+    "fallback": "Arial, sans-serif",
+    "file": "russo-one.woff2",
+    "id": "russo-one",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Russo%20One&display=swap",
+    "stack": "'Russo One', Arial, sans-serif"
+  },
+  {
+    "category": "Display",
+    "family": "Orbitron",
+    "fallback": "Arial, sans-serif",
+    "file": "orbitron.woff2",
+    "id": "orbitron",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Orbitron&display=swap",
+    "stack": "'Orbitron', Arial, sans-serif"
+  },
+  {
+    "category": "Handwriting",
+    "family": "Caveat",
+    "fallback": "cursive",
+    "file": "caveat.woff2",
+    "id": "caveat",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Caveat&display=swap",
+    "stack": "'Caveat', cursive"
+  },
+  {
+    "category": "Handwriting",
+    "family": "Dancing Script",
+    "fallback": "cursive",
+    "file": "dancing-script.woff2",
+    "id": "dancing-script",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Dancing%20Script&display=swap",
+    "stack": "'Dancing Script', cursive"
+  },
+  {
+    "category": "Handwriting",
+    "family": "Pacifico",
+    "fallback": "cursive",
+    "file": "pacifico.woff2",
+    "id": "pacifico",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Pacifico&display=swap",
+    "stack": "'Pacifico', cursive"
+  },
+  {
+    "category": "Handwriting",
+    "family": "Lobster",
+    "fallback": "cursive",
+    "file": "lobster.woff2",
+    "id": "lobster",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Lobster&display=swap",
+    "stack": "'Lobster', cursive"
+  },
+  {
+    "category": "Handwriting",
+    "family": "Permanent Marker",
+    "fallback": "cursive",
+    "file": "permanent-marker.woff2",
+    "id": "permanent-marker",
+    "license": "SIL OFL 1.1",
+    "source": "https://fonts.googleapis.com/css2?family=Permanent%20Marker&display=swap",
+    "stack": "'Permanent Marker', cursive"
+  }
+]
