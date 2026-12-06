@@ -21,9 +21,9 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
-  it('version is 1.0.20', () => {
-    expect(pkg.version).toBe('1.0.20');
-    expect(APP_VERSION).toBe('1.0.20');
+  it('version is 1.0.21', () => {
+    expect(pkg.version).toBe('1.0.21');
+    expect(APP_VERSION).toBe('1.0.21');
   });
 
   it('electron-updater is a runtime dependency (the main process requires it)', () => {
@@ -71,15 +71,19 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     expect(src).toContain("ipcRenderer.removeListener('vidora:update-event'");
     expect(src).not.toContain('nodeIntegration');
     expect(src).not.toContain("require('node:");
-    expect(src).not.toContain('ipcRenderer.send');
+    // Phase 6 (v1.0.21): exactly ONE ipcRenderer.send exists — the
+    // fire-and-forget frame stream ('vidora:ffmpeg-frame'). Everything
+    // else is invoke/on, and the raw ipcRenderer is never exposed.
+    expect(src).toContain("ipcRenderer.send('vidora:ffmpeg-frame'");
+    expect(src.split('ipcRenderer.send(').length - 1).toBe(1);
     expect(src).not.toContain('ipcRenderer:');
   });
 
-  it('HelpCenter has the Updates section and says what is new in v1.0.20', () => {
+  it('HelpCenter has the Updates section and says what is new in v1.0.21', () => {
     const src = read('src/components/HelpCenter.tsx');
     expect(src).toContain('UpdatesPanel');
-    expect(src).toContain('What’s new in v1.0.20');
-    expect(src).toContain('Vidora-Setup-1.0.20.exe');
+    expect(src).toContain('What’s new in v1.0.21');
+    expect(src).toContain('Vidora-Setup-1.0.21.exe');
   });
 
   it('Updates panel shows version, status, progress and the Update Now / Restart buttons', () => {
@@ -123,9 +127,9 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     expect(src).toContain('Vidora-Setup-1.0.13.exe');
   });
 
-  it('audit version expectation is 1.0.20', () => {
+  it('audit version expectation is 1.0.21', () => {
     const src = read('audit/run-audit-phase9.mjs');
-    expect(src).toContain("pkg.version === '1.0.20'");
+    expect(src).toContain("pkg.version === '1.0.21'");
   });
 });
 

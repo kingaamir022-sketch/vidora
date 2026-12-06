@@ -44,12 +44,15 @@ export type ExportFps = 24 | 25 | 30 | 50 | 60;
 export type ExportQuality = 'fast' | 'recommended' | 'high';
 export type ExportFormat = 'mp4' | 'webm' | 'mov';
 export type ExportKind = 'video' | 'audio' | 'gif' | 'frames' | 'cover';
+/** Audio-only file kind: WAV everywhere; MP3 only via desktop FFmpeg (Phase 6). */
+export type ExportAudioFormat = 'wav' | 'mp3';
 
 export const EXPORT_RESOLUTIONS: ExportResolution[] = [360, 480, 720, 1080, 1440, 2160];
 export const EXPORT_FPS: ExportFps[] = [24, 25, 30, 50, 60];
 export const EXPORT_FORMATS: ExportFormat[] = ['mp4', 'webm', 'mov'];
 
 export interface ExportOptions {
+  audioFormat?: ExportAudioFormat;
   coverTime?: number;
   fileName?: string;
   format: ExportFormat;
@@ -62,7 +65,7 @@ export interface ExportOptions {
 }
 
 export function defaultExportOptions(): ExportOptions {
-  return { format: 'mp4', fps: 30, gifWidth: 320, includeAudio: true, kind: 'video', quality: 'recommended', resolution: 720 };
+  return { audioFormat: 'wav', format: 'mp4', fps: 30, gifWidth: 320, includeAudio: true, kind: 'video', quality: 'recommended', resolution: 720 };
 }
 
 /** Output size for a resolution, honouring the project's aspect ratio. */
@@ -336,8 +339,9 @@ export async function buildAudioMix(
 /** Warning for clips that had no media for a real share of the export.
  * A clip skipped on a frame or two (e.g. while its video element was
  * still loading) is not worth warning about — only clips missing for
- * more than 10% of frames, which is what "rendered as a label" means. */
-function skipWarnings(counts: Map<string, number>, total: number, suffix: string): string[] {
+ * more than 10% of frames, which is what "rendered as a label" means.
+ * Shared by the web export and the native export (same rule). */
+export function skipWarnings(counts: Map<string, number>, total: number, suffix: string): string[] {
   const bad = [...counts.entries()].filter(([, n]) => n > Math.max(1, total * 0.1)).map(([name]) => name);
   return bad.length > 0 ? [`${bad.join(', ')} had no media loaded in this session and rendered as a label${suffix}.`] : [];
 }

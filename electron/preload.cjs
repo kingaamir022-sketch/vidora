@@ -19,4 +19,25 @@ contextBridge.exposeInMainWorld('vidoraDesktop', {
       return () => ipcRenderer.removeListener('vidora:update-event', handler);
     },
   },
+  // Phase 6 (v1.0.21): native FFmpeg export. The renderer renders frames
+  // and mixes audio; the main process owns the binary, the Save dialog
+  // and the temp files. Frames stream to ffmpeg's stdin (sendFrame is
+  // fire-and-forget; checkpoint is the backpressure valve).
+  nativeExport: {
+    probe: () => ipcRenderer.invoke('vidora:ffmpeg-probe'),
+    start: (spec) => ipcRenderer.invoke('vidora:ffmpeg-start', spec),
+    sendAudio: (jobId, wavBytes) => ipcRenderer.invoke('vidora:ffmpeg-send-audio', jobId, wavBytes),
+    begin: (jobId) => ipcRenderer.invoke('vidora:ffmpeg-begin', jobId),
+    sendFrame: (jobId, rgba) => ipcRenderer.send('vidora:ffmpeg-frame', jobId, rgba),
+    checkpoint: (jobId) => ipcRenderer.invoke('vidora:ffmpeg-checkpoint', jobId),
+    finish: (jobId) => ipcRenderer.invoke('vidora:ffmpeg-finish', jobId),
+    cancel: (jobId) => ipcRenderer.invoke('vidora:ffmpeg-cancel', jobId),
+    transcodeAudio: (spec) => ipcRenderer.invoke('vidora:ffmpeg-transcode-audio', spec),
+    reveal: (filePath) => ipcRenderer.invoke('vidora:ffmpeg-reveal', filePath),
+    onProgress: (cb) => {
+      const handler = (_event, payload) => cb(payload);
+      ipcRenderer.on('vidora:native-export-progress', handler);
+      return () => ipcRenderer.removeListener('vidora:native-export-progress', handler);
+    },
+  },
 });

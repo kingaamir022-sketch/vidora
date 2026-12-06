@@ -142,9 +142,9 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | Script-to-Video (K-SCRIPT) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (script → scenes) + Phase 6 `lib/aiGenerate.ts` visuals + text overlays with narration cues — the reference flow (write → scenes → video) is the standard shape; the assembly is Vidora's own composition of its generators | ASSUMED |
 | Upscale to 4K (K-UPSCALE) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (canvas resample + unsharp-mask sharpen) renders a 2K/4K copy via MediaRecorder — the reference flow (upscale → 4K file) is matched; the engine is Vidora's own resample, honestly labelled (no detail recovery, not AI upscaling) | ASSUMED |
 | AI Providers (K-PROVIDERS) | ~ | ~ | ~ | — | ~ | `lib/aiProviders.ts` (Local provider ready; OpenAI/Stability/Replicate stubs, not configured) — no reference provider UI was observed; the adapter shape is Vidora's own, no cloud call is made | ASSUMED |
-| Full export (L-EXPORT) | ✓ | ✓ | ✓ | — | ✓ | `lib/exportEngine.ts` (WebCodecs/mediabunny MP4/WebM/MOV, 360p–4K, 24/25/30/50/60fps, Fast/Recommended/High, real audio mix) + `ExportPanel.tsx` — matches the signed-in Web export panel (WEB-CHECK-2026-11-23.md §3) option for option; H.265 honestly not offered (no browser encoder); AAC unavailable in this browser so MP4/MOV is video-only with a visible note | MATCH |
-| Export queue (L-EXPORT-QUEUE) | ~ | ~ | ~ | — | ~ | `lib/exportQueue.ts` (one job at a time, cancel, re-run, background while editing) + queue section in `ExportPanel.tsx` — no reference queue UI was observed; the background-queue shape is the standard editor pattern, honestly labelled (finished files live in memory only) | ASSUMED |
-| Audio / GIF / frames / cover export (L-EXPORT-AUDIO) | ~ | ~ | ~ | — | ~ | `lib/exportEngine.ts` (WAV audio-only, GIF 10fps/320px/30s, PNG frame sequence, cover frame) + "More export kinds" in `ExportPanel.tsx` — no reference UI for these kinds was observed; the kinds are the standard export extras, each honestly limited in the UI | ASSUMED |
+| Full export (L-EXPORT) | ✓ | ✓ | ✓ | — | ✓ | `lib/exportEngine.ts` (WebCodecs/mediabunny MP4/WebM/MOV, 360p–4K, 24/25/30/50/60fps, Fast/Recommended/High, real audio mix) + `ExportPanel.tsx` — matches the signed-in Web export panel (WEB-CHECK-2026-11-23.md §3) option for option; H.265 honestly not offered (no browser encoder); AAC unavailable in this browser so MP4/MOV is video-only with a visible note · v1.0.21: native FFmpeg engine in the desktop app (libx264 + AAC, Save dialog, same option set — options unchanged, engine swapped behind the panel) | MATCH |
+| Export queue (L-EXPORT-QUEUE) | ~ | ~ | ~ | — | ~ | `lib/exportQueue.ts` (one job at a time, cancel, re-run, background while editing) + queue section in `ExportPanel.tsx` — no reference queue UI was observed; the background-queue shape is the standard editor pattern, honestly labelled (finished files live in memory only) · v1.0.21: native jobs save a real file on disk (Save dialog, survives app restarts, "Show in folder"); web jobs keep the memory-only limit, labelled in the panel | ASSUMED |
+| Audio / GIF / frames / cover export (L-EXPORT-AUDIO) | ~ | ~ | ~ | — | ~ | `lib/exportEngine.ts` (WAV audio-only, GIF 10fps/320px/30s, PNG frame sequence, cover frame) + "More export kinds" in `ExportPanel.tsx` — no reference UI for these kinds was observed; the kinds are the standard export extras, each honestly limited in the UI · v1.0.21: MP3 audio-only (libmp3lame 192k, same mix) on desktop via FFmpeg; WAV now saves to disk on desktop too | ASSUMED |
 | Template slots (L-TEMPLATES-SLOTS) | ~ | ~ | ~ | — | ~ | `lib/templates.ts` (35 templates, `applyTemplateWithSlots`) + slot pickers in `TemplatesPanel.tsx` — no reference slot UI was observed; the "choose media for each slot" shape is the standard template flow, unfilled slots keep the placeholder clip | ASSUMED |
 | Cloud backup (L-CLOUD) | ~ | ~ | ~ | — | ~ | `lib/cloudBackup.ts` (.vidora bundle: project JSON + media list, media files NOT inside) + Backups on the Spaces page (moved from the dashboard in v1.0.1, Y11) — no reference cloud UI was observed; Drive is the user's cloud (bundle downloads, user saves it to Drive), honestly labelled, no rented server | ASSUMED |
 | Review comments (L-COLLAB) | ✓ | ✓ | ✓ | — | ✓ | `lib/collab.ts` (time-anchored comments, resolve/reopen) + review tab in `ExportPanel.tsx` (ruler markers removed in v1.0.1, Y6) — the review flow mirrors CapCut's "Share for review" (people can add comments); the local-first storage (comments live in the project file) is Vidora's own, honestly labelled | MATCH |
@@ -202,6 +202,27 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
   section); the v118 script's snapshot diffs are now the Phase 4
   delta (24) PLUS the Phase 5 delta (43) — its frozen pre-move
   snapshot predates both phases.
+
+## Parity score (Phase 6, v1.0.21, 2026-12-06)
+
+- **MATCH: 66 / 98 — UNCHANGED.** Phase 6 adds no new parity rows;
+  all of its work is inside the already-MATCH Full export row and the
+  ASSUMED Export queue / Audio rows. What changed: a native FFmpeg
+  engine in the Electron desktop app (`electron/ffmpegArgs.cjs` +
+  `electron/main.cjs` job manager + `electron/preload.cjs` bridge +
+  `src/lib/nativeExport.ts`) — MP4/MOV via libx264 + AAC, same option
+  set (360p–4K, 24/25/30/50/60 fps, High/Recommended/Fast), real Save
+  dialog, queue jobs that persist on disk with "Show in folder", and
+  MP3 audio-only (libmp3lame 192k) on desktop. The web build is
+  unchanged (no bridge; mediabunny path; MP3 option absent, badge
+  absent). ffmpeg-static is an optionalDependency (its install-time
+  binary download is blocked on this VM — verified — but works on the
+  GitHub Actions runner; the packaged binary ships via
+  extraResources). Verified: unit + real-ffmpeg integration tests
+  (real MP4/MOV/MP3 probed with ffprobe), Playwright v121 verify at
+  5 sizes. Remaining ASSUMED: the desktop Export dialog was never
+  observed; no CapCut queue/audio-only UI was observed; ffmpeg-static
+  landing on the EXE runner is assumed until EXE run #14.
 
 ## Parity score (Phase 4, v1.0.19, 2026-12-05)
 

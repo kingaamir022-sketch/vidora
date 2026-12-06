@@ -20,8 +20,8 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
-  it('version is 1.0.20', () => {
-    expect(pkg.version).toBe('1.0.20');
+  it('version is 1.0.21', () => {
+    expect(pkg.version).toBe('1.0.21');
   });
 
   it('electron + electron-builder are devDependencies (house pattern)', () => {
@@ -83,9 +83,12 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(src).toContain('isDesktop: true');
     // v1.0.13 (BUG-CF-076): the updater bridge uses invoke/on only —
     // the raw ipcRenderer object is never exposed to the page.
+    // Phase 6 (v1.0.21): exactly ONE ipcRenderer.send exists — the
+    // fire-and-forget frame stream ('vidora:ffmpeg-frame').
     expect(src).toContain("ipcRenderer.invoke('vidora:update-check')");
     expect(src).toContain("ipcRenderer.on('vidora:update-event'");
-    expect(src).not.toContain('ipcRenderer.send');
+    expect(src).toContain("ipcRenderer.send('vidora:ffmpeg-frame'");
+    expect(src.split('ipcRenderer.send(').length - 1).toBe(1);
     expect(src).not.toContain('ipcRenderer:');
     expect(src).not.toContain("require('node:");
     expect(src).not.toContain('nodeIntegration');
@@ -100,10 +103,38 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(pkg.scripts?.['dist:win']).toContain('node scripts/make-icon.mjs');
   });
 
-  it('HelpCenter says what is new in v1.0.20', () => {
+  it('HelpCenter says what is new in v1.0.21', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.20');
-    expect(src).toContain('Vidora-Setup-1.0.20.exe');
+    expect(src).toContain('What’s new in v1.0.21');
+    expect(src).toContain('Vidora-Setup-1.0.21.exe');
+  });
+
+  it('ffmpeg-static is an optionalDependency (its install download must never fail npm ci)', () => {
+    const raw = read('package.json');
+    const full = JSON.parse(raw) as { optionalDependencies?: Record<string, string>; dependencies?: Record<string, string> };
+    expect(full.optionalDependencies?.['ffmpeg-static']).toMatch(/^\^5\./);
+    expect(full.dependencies?.['ffmpeg-static']).toBeUndefined();
+  });
+
+  it('extraResources bundles the ffmpeg binary into the installed app', () => {
+    const resources = (pkg as { build?: { extraResources?: { filter?: string[]; from?: string; to?: string }[] } }).build?.extraResources ?? [];
+    const entry = resources.find((r) => r.from === 'node_modules/ffmpeg-static' && r.to === 'ffmpeg');
+    expect(entry).toBeDefined();
+    expect(entry?.filter).toContain('ffmpeg.exe');
+    expect(entry?.filter).toContain('ffmpeg');
+  });
+
+  it('main process + preload expose the native export bridge', () => {
+    const main = read('electron/main.cjs');
+    expect(main).toContain('vidora:ffmpeg-probe');
+    expect(main).toContain('vidora:ffmpeg-start');
+    expect(main).toContain('vidora:ffmpeg-finish');
+    expect(main).toContain('vidora:ffmpeg-cancel');
+    expect(main).toContain('vidora:ffmpeg-transcode-audio');
+    expect(main).toContain('before-quit');
+    const preload = read('electron/preload.cjs');
+    expect(preload).toContain('nativeExport');
+    expect(preload).toContain('vidora:ffmpeg-frame');
   });
 
   it('CHANGELOG has the v1.0.13 entry', () => {

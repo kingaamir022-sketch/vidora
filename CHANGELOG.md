@@ -2,6 +2,14 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.21] — 2026-12-06 — Native FFmpeg export in Electron (Phase 6 of the master build)
+
+Trigger: Phase 6 of the 9-phase master build — native FFmpeg export per `audit/capcut-fix/v121/RESEARCH.md` and the behavior cards `docs/behavior/P6-*.md`. The gap it closes: GAP-11 (export engine) — the web engine (MediaRecorder/WebM) is replaced on desktop by a real FFmpeg pipeline; the export panel's option set (360p–4K, High/Recommended/Fast, 24/25/30/50/60 fps, MP4/MOV) was already CapCut-matched and is unchanged.
+
+**What changed:** (1) `ffmpeg-static` 5.3.0 is an `optionalDependencies` entry (a failed install warns instead of breaking `npm ci`; it installs on the GitHub Actions EXE runner and ships via electron-builder `extraResources` into `resources/ffmpeg/`). Local dev/tests use the system ffmpeg via the resolution order env → packaged → node_modules → PATH. (2) Main process owns the binary, Save dialog and temp files; raw RGBA frames stream to ffmpeg stdin (never a temp file), audio goes as one temp WAV, backpressure via a checkpoint `invoke` every N frames. Quality tiers → libx264 CRF/preset: fast = veryfast/28, recommended = medium/23, high = slow/18; audio AAC 128k; MP3 audio-only via libmp3lame 192k. (3) Renderer renders frames with the existing compositor and mixes audio with the existing `buildAudioMix` — only the encoder changes. Export queue jobs carry `engine` + `filePath`; desktop rows get "Show in folder"; native badge + MP3 option in the Export panel. Web build unchanged.
+
+**Verification:** tsc clean, build passes, suite 793 passed / 1 skipped (21 new v121 unit tests + 6 real-ffmpeg integration tests: MP4 H.264+AAC, MP4 video-only, MOV, MP3 192k, quality size ordering fast < recommended < high, real stderr progress parsing). Playwright v121 verify 130/130, 0 page errors, 5 sizes. Regressions match baselines exactly: v117 681/681, v119 923/923, v120 1427/1427, v118 1467/1534 (67 known), v116 276/336 (60 known-stale). ASSUMED: CapCut's desktop Export dialog layout was never observed (30 screenshots + 17 videos); CRF/preset values (CapCut publishes none); the packaged-app binary run is unproven until EXE run #14 — if the binary is missing the app degrades honestly (probe reports unavailable, exports fall back to the web engine).
+
 ## [1.0.20] — 2026-12-05 — Stickers + GIFs, text presets, templates (Phase 5 of the master build)
 
 Trigger: Phase 5 of the 9-phase master build — stickers + GIFs, text presets, templates per `audit/capcut-fix/v120/RESEARCH.md` and the behavior cards `docs/behavior/P5-STICKERS-NEW.md` / `P5-TEXT-NEW.md` / `P5-TEMPLATES-NEW.md`. The gaps it closes: 20 missing sticker kinds and the fake GIPHY section (12 placeholder loops); 30 missing text-preset kinds; 14 missing template kinds plus 12 templates with no nav row.

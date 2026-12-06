@@ -26,10 +26,13 @@ import {
   downloadJobFile,
   loadJobs,
   newExportJob,
+  pickEngine,
+  revealJobFile,
   runQueue,
   saveJobs,
   type ExportJob,
 } from '../lib/exportQueue';
+import { probeNativeExport, type NativeExportProbe } from '../lib/nativeExport';
 import { buildBundle, bundleFileName, bundleToText, loadBackupRecords, saveBackupRecords } from '../lib/cloudBackup';
 import { formatCommentTime } from '../lib/collab';
 import { SOCIAL_TARGETS, buildPresentationHtml, buildShareCaption } from '../lib/share';
@@ -59,6 +62,7 @@ export default function ExportPanel() {
 
   const [options, setOptions] = useState<ExportOptions>(defaultExportOptions());
   const [caps, setCaps] = useState<ExportCapabilities | null>(null);
+  const [native, setNative] = useState<NativeExportProbe | null>(null);
   const [jobs, setJobs] = useState<ExportJob[]>([]);
   const [status, setStatus] = useState('');
   const [cover, setCover] = useState<string | null>(null);
@@ -74,6 +78,7 @@ export default function ExportPanel() {
     if (!exportOpen) return;
     setJobs(loadJobs());
     void probeExportCapabilities().then(setCaps);
+    void probeNativeExport().then(setNative);
     // Cover thumbnail from the preview canvas.
     const canvas = document.querySelector<HTMLCanvasElement>('#vidora-export-canvas');
     if (canvas) {
@@ -94,7 +99,18 @@ export default function ExportPanel() {
   const plan = useMemo(() => (caps ? resolveExportPlan(options.format, caps) : null), [caps, options.format]);
   const size = project ? exportSizeFor(project, options.resolution) : { height: 720, width: 1280 };
   const estimate = estimateFileSizeBytes(duration, options);
-  const videoBlocked = !caps ? 'Checking what this browser can encode…' : !caps.videoEncoder ? 'This browser has no WebCodecs VideoEncoder — video export is unavailable here.' : plan && !plan.videoCodec ? plan.videoNote : null;
+  // Desktop FFmpeg handles MP4/MOV itself (H.264 + AAC always available),
+  // so the browser's codec limits do not apply to those formats there.
+  const willUseNative = Boolean(native?.available) && (options.format === 'mp4' || options.format === 'mov');
+  const videoBlocked = willUseNative
+    ? null
+    : !caps
+      ? 'Checking what this browser can encode…'
+      : !caps.videoEncoder
+        ? 'This browser has no WebCodecs VideoEncoder — video export is unavailable here.'
+        : plan && !plan.videoCodec
+          ? plan.videoNote
+          : null;
   const framesCount = Math.ceil(duration * options.fps);
 
   if (!exportOpen || !project) return null;
@@ -108,7 +124,7 @@ export default function ExportPanel() {
       const ok = window.confirm(`This will download ${framesCount} PNG files, one by one. Continue?`);
       if (!ok) return;
     }
-    const job = newExportJob(project, kind, opts);
+    const job = newExportJob(project, kind, opts, pickEngine(kind, opts, native));
     const all = [job, ...loadJobs()];
     saveJobs(all);
     setJobs(all);
@@ -121,7 +137,7 @@ export default function ExportPanel() {
   };
 
   const rerun = (job: ExportJob) => {
-    const next = newExportJob(project, job.kind, job.options);
+    const next = newExportJob(project, job.kind, job.options, job.engine ?? pickEngine(job.kind, job.options, native));
     const all = [next, ...loadJobs()];
     saveJobs(all);
     setJobs(all);
@@ -273,7 +289,12 @@ export default function ExportPanel() {
               </label>
             </div>
             {options.resolution === 2160 && <p className="mt-2 text-[11px] text-amber-300">4K renders a 3840×2160 canvas — slow on long projects. Use 1080p for a quick check.</p>}
-            {caps && caps.notes.length > 0 && (
+            {willUseNative && (
+              <p className="mt-2 rounded-md border border-[#00D9D9]/40 bg-[#00D9D9]/10 px-2 py-1.5 text-[11px] leading-relaxed text-[#7FE8E8]">
+                Desktop export — this file is made with FFmpeg and saved with the Save dialog, so it stays on your computer after you close the app. H.264 + AAC are always available here.
+              </p>
+            )}
+            {caps && caps.notes.length > 0 && !willUseNative && (
               <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-zinc-500">
                 {caps.notes.map((n) => (
                   <li key={n}>• {n}</li>
@@ -301,10 +322,21 @@ export default function ExportPanel() {
             <div className="mt-5 border-t border-zinc-800 pt-3">
               <h3 className="text-sm font-semibold">More export kinds</h3>
               <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-                <button type="button" onClick={() => enqueue('audio', { ...options, kind: 'audio' })} className="rounded-lg border border-zinc-700 px-3 py-2 text-left hover:bg-zinc-900">
+                <button type="button" onClick={() => enqueue('audio', { ...options, audioFormat: 'wav', kind: 'audio' })} className="rounded-lg border border-zinc-700 px-3 py-2 text-left hover:bg-zinc-900">
                   <span className="font-semibold">Audio only (WAV)</span>
-                  <span className="block text-zinc-500">48 kHz stereo mix. MP3 is not offered — no MP3 encoder is bundled.</span>
+                  <span className="block text-zinc-500">48 kHz stereo mix.</span>
                 </button>
+                {native?.available ? (
+                  <button type="button" onClick={() => enqueue('audio', { ...options, audioFormat: 'mp3', kind: 'audio' })} className="rounded-lg border border-zinc-700 px-3 py-2 text-left hover:bg-zinc-900">
+                    <span className="font-semibold">Audio only (MP3)</span>
+                    <span className="block text-zinc-500">192 kbps MP3 of the same mix (desktop FFmpeg).</span>
+                  </button>
+                ) : (
+                  <div className="rounded-lg border border-zinc-700 px-3 py-2">
+                    <span className="font-semibold">Audio only (MP3)</span>
+                    <span className="block text-zinc-500">MP3 needs the desktop app with FFmpeg — on the web, WAV only.</span>
+                  </div>
+                )}
                 <button type="button" onClick={() => enqueue('gif', { ...options, kind: 'gif' })} className="rounded-lg border border-zinc-700 px-3 py-2 text-left hover:bg-zinc-900">
                   <span className="font-semibold">Animated GIF</span>
                   <span className="block text-zinc-500">10 fps, max 320 px, first 30 s, no audio.</span>
@@ -348,7 +380,7 @@ export default function ExportPanel() {
                   Clear finished
                 </button>
               </div>
-              <p className="mt-1 text-[11px] text-zinc-500">Jobs run one at a time. Finished files can be re-downloaded until you close the app.</p>
+              <p className="mt-1 text-[11px] text-zinc-500">Jobs run one at a time. Desktop exports save a real file that stays after you close the app; web exports can be re-downloaded until you close the app.</p>
               {jobs.length === 0 ? (
                 <p className="mt-2 text-xs text-zinc-500">No exports yet.</p>
               ) : (
@@ -370,7 +402,9 @@ export default function ExportPanel() {
                         {job.step}
                         {job.progress > 0 && job.status === 'running' ? ` — ${job.progress}%` : ''}
                         {job.size ? ` · ${formatBytesShort(job.size)}` : ''}
+                        {job.engine === 'native' ? ' · saved on your computer' : ''}
                       </p>
+                      {job.filePath && <p className="mt-0.5 truncate text-[11px] text-zinc-500" title={job.filePath}>{job.filePath}</p>}
                       {job.warnings?.map((w) => (
                         <p key={w} className="mt-0.5 text-[11px] text-amber-300">
                           ⚠ {w}
@@ -383,7 +417,20 @@ export default function ExportPanel() {
                             Cancel
                           </button>
                         )}
-                        {job.status === 'done' && (
+                        {job.status === 'done' && job.engine === 'native' && job.filePath && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void revealJobFile(job).then((ok) => {
+                                if (!ok) setStatus('That file is gone — re-run the export to make it again.');
+                              });
+                            }}
+                            className="rounded border border-zinc-700 px-2 py-0.5 text-[11px]"
+                          >
+                            Show in folder
+                          </button>
+                        )}
+                        {job.status === 'done' && job.engine !== 'native' && (
                           <button
                             type="button"
                             onClick={() => {

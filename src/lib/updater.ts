@@ -12,7 +12,7 @@
 // a check result) ever notifies the user — the quiet startup check in the
 // main process stays silent when there is nothing new.
 
-export const APP_VERSION = '1.0.20';
+export const APP_VERSION = '1.0.21';
 
 export type UpdaterStatus =
   | 'idle'
@@ -45,11 +45,15 @@ export interface UpdaterBridge {
   onEvent: (cb: (e: UpdaterEvent) => void) => () => void;
 }
 
+import type { NativeExportBridge } from './nativeExport';
+
 export interface VidoraDesktop {
   platform: string;
   isDesktop: true;
   getVersion: () => Promise<string>;
   updates: UpdaterBridge;
+  /** Phase 6 (v1.0.21): native FFmpeg export — desktop app only, absent on the web build. */
+  nativeExport: NativeExportBridge;
 }
 
 export function getUpdaterBridge(): UpdaterBridge | null {

@@ -23,11 +23,26 @@ import {
 } from './exportEngine';
 import type { VidoraProject } from '../schema/project';
 
+import {
+  exportAudioNative,
+  exportVideoNative,
+  revealNativeFile,
+  shouldUseNative,
+  type NativeExportProbe,
+} from './nativeExport';
+
 export type ExportJobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | 'interrupted';
+
+/** Which engine made the job: 'web' (mediabunny, browser download) or
+ * 'native' (desktop FFmpeg, real file on disk — survives app restarts). */
+export type ExportJobEngine = 'web' | 'native';
 
 export interface ExportJob {
   createdAt: string;
+  engine?: ExportJobEngine;
   error?: string;
+  /** Native jobs only: the real file path on disk. */
+  filePath?: string;
   fileName?: string;
   id: string;
   kind: ExportKind;
@@ -88,9 +103,10 @@ export function saveJobs(jobs: ExportJob[]): void {
   }
 }
 
-export function newExportJob(project: VidoraProject, kind: ExportKind, options: ExportOptions): ExportJob {
+export function newExportJob(project: VidoraProject, kind: ExportKind, options: ExportOptions, engine: ExportJobEngine = 'web'): ExportJob {
   return {
     createdAt: new Date().toISOString(),
+    engine,
     id: `job-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
     kind,
     options: { ...defaultExportOptions(), ...options, kind },
@@ -100,6 +116,20 @@ export function newExportJob(project: VidoraProject, kind: ExportKind, options: 
     status: 'queued',
     step: 'Queued',
   };
+}
+
+/** Pick the engine for a new job: native when the desktop FFmpeg
+ * bridge is available and the kind/format it handles (MP4/MOV video,
+ * WAV/MP3 audio) — everything else uses the web engine. */
+export function pickEngine(kind: ExportKind, options: ExportOptions, probe: NativeExportProbe | null): ExportJobEngine {
+  return shouldUseNative(kind, options, probe) ? 'native' : 'web';
+}
+
+/** Open a native job's file location (desktop only). Returns false when
+ * there is no file on disk (web jobs, or a missing path). */
+export async function revealJobFile(job: ExportJob): Promise<boolean> {
+  if (!job.filePath) return false;
+  return revealNativeFile(job.filePath);
 }
 
 export function downloadJobFile(job: ExportJob): boolean {
@@ -142,7 +172,15 @@ export async function runQueue(
         const opts = next.options;
         const onProgress = (p: { done: number; step: string; total: number }) =>
           update({ progress: Math.round((p.done / Math.max(1, p.total)) * 100), step: stepLabel(p.step) });
-        if (next.kind === 'video') {
+        if (next.kind === 'video' && next.engine === 'native') {
+          const res = await exportVideoNative(project, opts, onProgress, controller.signal);
+          const base = res.filePath.split(/[\\/]/).pop() ?? res.filePath;
+          update({ fileName: base, filePath: res.filePath, progress: 100, size: res.size, status: 'done', step: 'Done', warnings: res.warnings });
+        } else if (next.kind === 'audio' && next.engine === 'native') {
+          const res = await exportAudioNative(project, opts.audioFormat ?? 'wav', opts, onProgress, controller.signal);
+          const base = res.filePath.split(/[\\/]/).pop() ?? res.filePath;
+          update({ fileName: base, filePath: res.filePath, progress: 100, size: res.size, status: 'done', step: 'Done' });
+        } else if (next.kind === 'video') {
           const res = await exportVideo(project, opts, caps, onProgress, controller.signal);
           jobBlobs.set(next.id, res.blob);
           update({ fileName: res.fileName, progress: 100, size: res.blob.size, status: 'done', step: 'Done', warnings: res.warnings });
