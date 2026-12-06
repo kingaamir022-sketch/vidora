@@ -13,21 +13,21 @@
         "start": 0
       },
       {
+        "animationIn": "fade",
         "content": "Your Title Here",
         "duration": 4.4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.3,
-        "animationIn": "fade"
+        "start": 0.3
       },
       {
         "duration": 4,
         "kind": "sticker",
-        "start": 0.5,
-        "stickerId": "star",
         "motion": "motion-sparkle",
         "positionX": 28,
-        "positionY": -18
+        "positionY": -18,
+        "start": 0.5,
+        "stickerId": "star"
       }
     ],
     "name": "Bold Opening",
@@ -53,13 +53,13 @@
         "start": 0
       },
       {
+        "animationIn": "rise",
         "content": "Welcome",
         "duration": 3,
         "kind": "text",
+        "positionY": -10,
         "presetId": "clean-subtitle",
-        "start": 0.5,
-        "animationIn": "rise",
-        "positionY": -10
+        "start": 0.5
       }
     ],
     "name": "Minimal Intro",
@@ -84,20 +84,20 @@
         "start": 0
       },
       {
+        "animationIn": "pop",
         "content": "NEON",
         "duration": 4.2,
         "kind": "text",
         "presetId": "neon-glow",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "duration": 3.5,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "bolt",
         "motion": "motion-lightning",
-        "positionX": 30
+        "positionX": 30,
+        "start": 1,
+        "stickerId": "bolt"
       }
     ],
     "name": "Neon Intro",
@@ -123,21 +123,21 @@
         "start": 0
       },
       {
+        "animationIn": "zoom-in",
         "content": "RETRO",
         "duration": 4.2,
         "kind": "text",
         "presetId": "retro-stamp",
-        "start": 0.4,
-        "animationIn": "zoom-in"
+        "start": 0.4
       },
       {
         "duration": 3.6,
         "kind": "sticker",
-        "start": 0.8,
-        "stickerId": "sun",
         "motion": "motion-sun",
         "positionX": -30,
-        "positionY": -20
+        "positionY": -20,
+        "start": 0.8,
+        "stickerId": "sun"
       }
     ],
     "name": "Retro Intro",
@@ -156,23 +156,23 @@
     "id": "sunset-intro",
     "items": [
       {
+        "animationIn": "fade",
         "content": "SUNSET",
         "duration": 5.2,
         "kind": "text",
+        "positionY": -14,
         "presetId": "sunset-banner",
-        "start": 0.4,
-        "animationIn": "fade",
-        "positionY": -14
+        "start": 0.4
       },
       {
         "duration": 6,
         "fill": "#FDBA74",
         "kind": "shape",
-        "shapeKind": "circle",
-        "start": 0,
         "positionX": -34,
         "positionY": 18,
-        "scale": 0.6
+        "scale": 0.6,
+        "shapeKind": "circle",
+        "start": 0
       }
     ],
     "name": "Sunset Intro",
@@ -204,27 +204,29 @@
         "start": 0
       },
       {
+        "animationIn": "fade",
         "content": "Thanks for watching",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.5,
-        "animationIn": "fade"
+        "start": 0.5
       },
       {
         "duration": 3.5,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "heart",
         "motion": "motion-heart",
         "positionX": 0,
-        "positionY": 18
+        "positionY": 18,
+        "start": 1,
+        "stickerId": "heart"
       }
     ],
     "name": "Thanks Outro",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Outro"
+    ],
     "slots": []
   },
   {
@@ -241,35 +243,37 @@
         "start": 0
       },
       {
+        "animationIn": "pop",
         "content": "Subscribe",
         "duration": 5.2,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "New videos every week",
         "duration": 3.2,
         "kind": "text",
+        "positionY": 14,
         "presetId": "clean-subtitle",
-        "start": 2.2,
-        "positionY": 14
+        "start": 2.2
       },
       {
         "duration": 4,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "ribbon",
         "motion": "motion-bell",
         "positionX": 30,
-        "positionY": -16
+        "positionY": -16,
+        "start": 1,
+        "stickerId": "ribbon"
       }
     ],
     "name": "Subscribe Outro",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Outro"
+    ],
     "slots": []
   },
   {
@@ -280,27 +284,29 @@
     "id": "next-video-outro",
     "items": [
       {
+        "animationIn": "slide-left",
         "content": "Watch next",
         "duration": 4.2,
         "kind": "text",
+        "positionX": -18,
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "slide-left",
-        "positionX": -18
+        "start": 0.4
       },
       {
         "duration": 3.5,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "arrow-right",
         "motion": "motion-arrow",
-        "positionX": 32
+        "positionX": 32,
+        "start": 1,
+        "stickerId": "arrow-right"
       }
     ],
     "name": "Next Video Outro",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Outro"
+    ],
     "slots": [
       {
         "duration": 5,
@@ -324,27 +330,29 @@
         "start": 0
       },
       {
+        "animationIn": "rise",
         "content": "Made with Vidora",
         "duration": 7,
         "kind": "text",
         "presetId": "quote-card",
-        "start": 0.5,
-        "animationIn": "rise"
+        "start": 0.5
       },
       {
         "duration": 6,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "star",
         "motion": "motion-star",
         "positionX": -28,
-        "positionY": -20
+        "positionY": -20,
+        "start": 1,
+        "stickerId": "star"
       }
     ],
     "name": "Credits Outro",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Outro"
+    ],
     "slots": []
   },
   {
@@ -355,20 +363,20 @@
     "id": "reel-hook",
     "items": [
       {
+        "animationIn": "pop",
         "content": "Wait for it...",
         "duration": 3,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.3,
-        "animationIn": "pop"
+        "start": 0.3
       },
       {
         "content": "The ending is worth it",
         "duration": 3,
         "kind": "text",
+        "positionY": 20,
         "presetId": "clean-subtitle",
-        "start": 4.5,
-        "positionY": 20
+        "start": 4.5
       }
     ],
     "name": "Reel Hook",
@@ -401,12 +409,12 @@
         "start": 0
       },
       {
-        "content": "“Make it shine.”",
+        "animationIn": "fade",
+        "content": "\u201cMake it shine.\u201d",
         "duration": 5,
         "kind": "text",
         "presetId": "quote-card",
-        "start": 0.5,
-        "animationIn": "fade"
+        "start": 0.5
       }
     ],
     "name": "Quote Reel",
@@ -431,29 +439,29 @@
         "start": 0
       },
       {
+        "animationIn": "pop",
         "content": "SALE",
         "duration": 6.2,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "50% OFF",
         "duration": 4.5,
         "kind": "text",
+        "positionY": 16,
         "presetId": "sunset-banner",
-        "start": 2,
-        "positionY": 16
+        "start": 2
       },
       {
         "duration": 5,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "bolt",
         "motion": "motion-lightning",
         "positionX": 28,
-        "positionY": -20
+        "positionY": -20,
+        "start": 1,
+        "stickerId": "bolt"
       }
     ],
     "name": "Sale Reel",
@@ -479,20 +487,20 @@
         "start": 0
       },
       {
+        "animationIn": "rise",
         "content": "New drop",
         "duration": 5.2,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "rise"
+        "start": 0.4
       },
       {
         "content": "Out now",
         "duration": 3,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 2.4,
-        "positionY": 16
+        "start": 2.4
       }
     ],
     "name": "Story Promo",
@@ -511,20 +519,20 @@
     "id": "tutorial-reel",
     "items": [
       {
+        "animationIn": "slide-left",
         "content": "How to...",
         "duration": 3.5,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.3,
-        "animationIn": "slide-left"
+        "start": 0.3
       },
       {
         "content": "Step 1: watch closely",
         "duration": 5.5,
         "kind": "text",
+        "positionY": 22,
         "presetId": "clean-subtitle",
-        "start": 4,
-        "positionY": 22
+        "start": 4
       }
     ],
     "name": "Tutorial Reel",
@@ -556,20 +564,20 @@
         "start": 0
       },
       {
+        "animationIn": "pop",
         "content": "POV:",
         "duration": 4.2,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "when the edit is perfect",
         "duration": 2.8,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 2,
-        "positionY": 16
+        "start": 2
       }
     ],
     "name": "Meme Reel",
@@ -588,27 +596,28 @@
     "id": "product-launch",
     "items": [
       {
+        "animationIn": "fade",
         "content": "Introducing",
         "duration": 3,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.3,
-        "animationIn": "fade"
+        "start": 0.3
       },
       {
         "content": "Something new is here",
         "duration": 5.5,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 4,
-        "positionY": 18
+        "start": 4
       }
     ],
     "name": "Product Launch",
     "pro": true,
     "ratio": "16:9",
     "rows": [
-      "Pro"
+      "Pro",
+      "Promo"
     ],
     "slots": [
       {
@@ -633,35 +642,37 @@
         "start": 0
       },
       {
+        "animationIn": "pop",
         "content": "FLASH SALE",
         "duration": 7.2,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "duration": 6.5,
         "kind": "sticker",
-        "start": 0.8,
-        "stickerId": "bolt",
         "motion": "motion-lightning",
         "positionX": 30,
-        "positionY": -18
+        "positionY": -18,
+        "start": 0.8,
+        "stickerId": "bolt"
       },
       {
         "content": "Ends tonight",
         "duration": 4,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 3.5,
-        "positionY": 18
+        "start": 3.5
       }
     ],
     "name": "Flash Sale",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Promo"
+    ],
     "slots": []
   },
   {
@@ -672,26 +683,28 @@
     "id": "brand-story",
     "items": [
       {
+        "animationIn": "rise",
         "content": "Our story",
         "duration": 4,
         "kind": "text",
         "presetId": "quote-card",
-        "start": 0.4,
-        "animationIn": "rise"
+        "start": 0.4
       },
       {
         "content": "Made with care, since day one",
         "duration": 6.5,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 5,
-        "positionY": 16
+        "start": 5
       }
     ],
     "name": "Brand Story",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Promo"
+    ],
     "slots": [
       {
         "duration": 12,
@@ -715,26 +728,28 @@
         "start": 0
       },
       {
+        "animationIn": "fade",
         "content": "You are invited",
         "duration": 7,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.5,
-        "animationIn": "fade"
+        "start": 0.5
       },
       {
         "content": "Save the date",
         "duration": 4.5,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 3,
-        "positionY": 16
+        "start": 3
       }
     ],
     "name": "Event Invite",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Promo"
+    ],
     "slots": []
   },
   {
@@ -745,35 +760,37 @@
     "id": "app-promo",
     "items": [
       {
+        "animationIn": "pop",
         "content": "Download now",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "Free on every device",
         "duration": 5,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 4.5,
-        "positionY": 16
+        "start": 4.5
       },
       {
         "duration": 8,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "balloon",
         "motion": "motion-rocket",
         "positionX": 32,
-        "positionY": -14
+        "positionY": -14,
+        "start": 1,
+        "stickerId": "balloon"
       }
     ],
     "name": "App Promo",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Promo"
+    ],
     "slots": [
       {
         "duration": 10,
@@ -791,20 +808,20 @@
     "id": "day-in-life",
     "items": [
       {
+        "animationIn": "fade",
         "content": "A day in my life",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "fade"
+        "start": 0.4
       },
       {
         "content": "Come along with me",
         "duration": 4,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 5,
-        "positionY": 18
+        "start": 5
       }
     ],
     "name": "Day In My Life",
@@ -830,29 +847,29 @@
     "id": "travel-vlog",
     "items": [
       {
+        "animationIn": "rise",
         "content": "Wander",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "rise"
+        "start": 0.4
       },
       {
-        "content": "Episode 1 — the coast",
+        "content": "Episode 1 \u2014 the coast",
         "duration": 6,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 4.5,
-        "positionY": 16
+        "start": 4.5
       },
       {
         "duration": 10,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "sun",
         "motion": "motion-sun",
         "positionX": 32,
-        "positionY": -18
+        "positionY": -18,
+        "start": 1,
+        "stickerId": "sun"
       }
     ],
     "name": "Travel Vlog",
@@ -879,20 +896,20 @@
     "id": "food-vlog",
     "items": [
       {
+        "animationIn": "pop",
         "content": "Tasty",
         "duration": 4,
         "kind": "text",
         "presetId": "sunset-banner",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "Today we cook...",
         "duration": 5,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 4.5,
-        "positionY": 18
+        "start": 4.5
       }
     ],
     "name": "Food Vlog",
@@ -924,20 +941,20 @@
         "start": 0
       },
       {
+        "animationIn": "fade",
         "content": "Morning",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "fade"
+        "start": 0.4
       },
       {
         "content": "Slow starts, good coffee",
         "duration": 6,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 5,
-        "positionY": 16
+        "start": 5
       }
     ],
     "name": "Morning Routine",
@@ -963,29 +980,29 @@
     "id": "workout-vlog",
     "items": [
       {
+        "animationIn": "pop",
         "content": "Train hard",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "No excuses today",
         "duration": 5,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 4.5,
-        "positionY": 18
+        "start": 4.5
       },
       {
         "duration": 8,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "burst",
         "motion": "motion-flame",
         "positionX": 32,
-        "positionY": -16
+        "positionY": -16,
+        "start": 1,
+        "stickerId": "burst"
       }
     ],
     "name": "Workout Vlog",
@@ -1011,21 +1028,21 @@
     "id": "sunrise-intro",
     "items": [
       {
+        "animationIn": "rise",
         "content": "Good morning",
         "duration": 5.2,
         "kind": "text",
         "presetId": "sunset-banner",
-        "start": 0.4,
-        "animationIn": "rise"
+        "start": 0.4
       },
       {
         "duration": 4.5,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "sun",
         "motion": "motion-sun",
         "positionX": -30,
-        "positionY": -18
+        "positionY": -18,
+        "start": 1,
+        "stickerId": "sun"
       }
     ],
     "name": "Sunrise Intro",
@@ -1058,12 +1075,12 @@
         "start": 0
       },
       {
-        "content": "“Begin anywhere.”",
+        "animationIn": "fade",
+        "content": "\u201cBegin anywhere.\u201d",
         "duration": 4,
         "kind": "text",
         "presetId": "quote-card",
-        "start": 0.5,
-        "animationIn": "fade"
+        "start": 0.5
       }
     ],
     "name": "Quote Intro",
@@ -1088,27 +1105,29 @@
         "start": 0
       },
       {
+        "animationIn": "rise",
         "content": "See you next time",
         "duration": 4,
         "kind": "text",
         "presetId": "clean-subtitle",
-        "start": 0.5,
-        "animationIn": "rise"
+        "start": 0.5
       },
       {
         "duration": 3.5,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "heart",
         "motion": "motion-heart",
         "positionX": 0,
-        "positionY": 16
+        "positionY": 16,
+        "start": 1,
+        "stickerId": "heart"
       }
     ],
     "name": "Wave Outro",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Outro"
+    ],
     "slots": []
   },
   {
@@ -1119,26 +1138,28 @@
     "id": "see-you-outro",
     "items": [
       {
+        "animationIn": "pop",
         "content": "See you soon",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "Watch the next one",
         "duration": 2.5,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 3,
-        "positionY": 16
+        "start": 3
       }
     ],
     "name": "See You Outro",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Outro"
+    ],
     "slots": [
       {
         "duration": 6,
@@ -1156,21 +1177,21 @@
     "id": "dance-reel",
     "items": [
       {
+        "animationIn": "pop",
         "content": "Watch me",
         "duration": 3,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.3,
-        "animationIn": "pop"
+        "start": 0.3
       },
       {
         "duration": 5,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "star",
         "motion": "motion-sparkle",
         "positionX": 26,
-        "positionY": -20
+        "positionY": -20,
+        "start": 1,
+        "stickerId": "star"
       }
     ],
     "name": "Dance Reel",
@@ -1197,20 +1218,20 @@
     "id": "food-reel",
     "items": [
       {
+        "animationIn": "pop",
         "content": "Yum",
         "duration": 4.5,
         "kind": "text",
         "presetId": "sunset-banner",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "Recipe in the comments",
         "duration": 2.5,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 3,
-        "positionY": 18
+        "start": 3
       }
     ],
     "name": "Food Reel",
@@ -1236,26 +1257,28 @@
     "id": "launch-teaser",
     "items": [
       {
+        "animationIn": "fade",
         "content": "Coming soon",
         "duration": 3,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.3,
-        "animationIn": "fade"
+        "start": 0.3
       },
       {
         "content": "Stay tuned",
         "duration": 3.5,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 4,
-        "positionY": 18
+        "start": 4
       }
     ],
     "name": "Launch Teaser",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Promo"
+    ],
     "slots": [
       {
         "duration": 8,
@@ -1279,18 +1302,20 @@
         "start": 0
       },
       {
+        "animationIn": "pop",
         "content": "Use code VIDORA",
         "duration": 5,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.5,
-        "animationIn": "pop"
+        "start": 0.5
       }
     ],
     "name": "Coupon Promo",
     "pro": false,
     "ratio": "16:9",
-    "rows": [],
+    "rows": [
+      "Promo"
+    ],
     "slots": []
   },
   {
@@ -1301,20 +1326,20 @@
     "id": "travel-diary",
     "items": [
       {
+        "animationIn": "rise",
         "content": "On the road",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "rise"
+        "start": 0.4
       },
       {
-        "content": "Day 1 — the journey begins",
+        "content": "Day 1 \u2014 the journey begins",
         "duration": 6,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 5,
-        "positionY": 16
+        "start": 5
       }
     ],
     "name": "Travel Diary",
@@ -1340,20 +1365,20 @@
     "id": "gym-vlog",
     "items": [
       {
+        "animationIn": "pop",
         "content": "Gym time",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "Warm up, then work",
         "duration": 5,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 4.5,
-        "positionY": 18
+        "start": 4.5
       }
     ],
     "name": "Gym Vlog",
@@ -1385,21 +1410,21 @@
         "start": 0
       },
       {
+        "animationIn": "pop",
         "content": "AI AVATAR",
         "duration": 5.2,
         "kind": "text",
         "presetId": "neon-glow",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "duration": 4.5,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "star",
         "motion": "motion-sparkle",
         "positionX": 28,
-        "positionY": -18
+        "positionY": -18,
+        "start": 1,
+        "stickerId": "star"
       }
     ],
     "name": "AI Avatar Intro",
@@ -1418,20 +1443,20 @@
     "id": "ai-voiceover-reel",
     "items": [
       {
+        "animationIn": "pop",
         "content": "AI Voiceover",
         "duration": 3,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.3,
-        "animationIn": "pop"
+        "start": 0.3
       },
       {
         "content": "Narrated by AI",
         "duration": 3.5,
         "kind": "text",
+        "positionY": 20,
         "presetId": "clean-subtitle",
-        "start": 4,
-        "positionY": 20
+        "start": 4
       }
     ],
     "name": "AI Voiceover Reel",
@@ -1457,20 +1482,20 @@
     "id": "ai-story-remix",
     "items": [
       {
+        "animationIn": "rise",
         "content": "Remixed by AI",
         "duration": 4,
         "kind": "text",
         "presetId": "quote-card",
-        "start": 0.4,
-        "animationIn": "rise"
+        "start": 0.4
       },
       {
         "content": "Your moments, retold",
         "duration": 4.5,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 5,
-        "positionY": 16
+        "start": 5
       }
     ],
     "name": "AI Story Remix",
@@ -1496,20 +1521,20 @@
     "id": "school-day-vlog",
     "items": [
       {
+        "animationIn": "fade",
         "content": "School Day",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "fade"
+        "start": 0.4
       },
       {
         "content": "Classes, friends, lunch",
         "duration": 4,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 5,
-        "positionY": 18
+        "start": 5
       }
     ],
     "name": "School Day Vlog",
@@ -1541,20 +1566,20 @@
         "start": 0
       },
       {
+        "animationIn": "rise",
         "content": "Study with me",
         "duration": 4,
         "kind": "text",
         "presetId": "clean-subtitle",
-        "start": 0.5,
-        "animationIn": "rise"
+        "start": 0.5
       },
       {
         "content": "Focus time",
         "duration": 4,
         "kind": "text",
+        "positionY": 14,
         "presetId": "quote-card",
-        "start": 5,
-        "positionY": 14
+        "start": 5
       }
     ],
     "name": "Study With Me",
@@ -1579,21 +1604,21 @@
         "start": 0
       },
       {
+        "animationIn": "fade",
         "content": "Happy Anniversary",
         "duration": 7,
         "kind": "text",
         "presetId": "quote-card",
-        "start": 0.5,
-        "animationIn": "fade"
+        "start": 0.5
       },
       {
         "duration": 6,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "heart",
         "motion": "motion-heart",
         "positionX": 0,
-        "positionY": 18
+        "positionY": 18,
+        "start": 1,
+        "stickerId": "heart"
       }
     ],
     "name": "Anniversary Card",
@@ -1612,20 +1637,20 @@
     "id": "years-together",
     "items": [
       {
+        "animationIn": "rise",
         "content": "Years Together",
         "duration": 4,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "rise"
+        "start": 0.4
       },
       {
         "content": "And still counting",
         "duration": 4.5,
         "kind": "text",
+        "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 5,
-        "positionY": 16
+        "start": 5
       }
     ],
     "name": "Years Together",
@@ -1651,20 +1676,20 @@
     "id": "fashion-lookbook",
     "items": [
       {
+        "animationIn": "pop",
         "content": "Lookbook",
         "duration": 3.5,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
-        "content": "Today’s fit",
+        "content": "Today\u2019s fit",
         "duration": 3,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 4.5,
-        "positionY": 18
+        "start": 4.5
       }
     ],
     "name": "Fashion Lookbook",
@@ -1696,12 +1721,12 @@
         "start": 0
       },
       {
+        "animationIn": "pop",
         "content": "STYLE",
         "duration": 6.2,
         "kind": "text",
         "presetId": "sunset-banner",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       }
     ],
     "name": "Style Edit",
@@ -1726,12 +1751,12 @@
         "start": 0
       },
       {
+        "animationIn": "fade",
         "content": "You can do it",
         "duration": 5,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.5,
-        "animationIn": "fade"
+        "start": 0.5
       }
     ],
     "name": "Morning Motivation",
@@ -1744,35 +1769,35 @@
   },
   {
     "category": "Motivation",
-    "description": "Keep going — short and punchy.",
+    "description": "Keep going \u2014 short and punchy.",
     "duration": 7,
     "featured": false,
     "id": "keep-going-reel",
     "items": [
       {
+        "animationIn": "pop",
         "content": "Keep Going",
         "duration": 3,
         "kind": "text",
         "presetId": "sunset-banner",
-        "start": 0.4,
-        "animationIn": "pop"
+        "start": 0.4
       },
       {
         "content": "One step at a time",
         "duration": 2.5,
         "kind": "text",
+        "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 4,
-        "positionY": 18
+        "start": 4
       },
       {
         "duration": 5,
         "kind": "sticker",
-        "start": 1,
-        "stickerId": "bolt",
         "motion": "motion-lightning",
         "positionX": 28,
-        "positionY": -20
+        "positionY": -20,
+        "start": 1,
+        "stickerId": "bolt"
       }
     ],
     "name": "Keep Going Reel",
@@ -1786,6 +1811,533 @@
         "duration": 7,
         "id": "main",
         "label": "Main clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Logo",
+    "description": "Spinning logo reveal on a midnight background.",
+    "duration": 5,
+    "featured": false,
+    "id": "logo-reveal-spin",
+    "items": [
+      {
+        "backgroundId": "midnight-sky",
+        "duration": 5,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "animationIn": "spin",
+        "content": "YOUR LOGO",
+        "duration": 4.4,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.3
+      },
+      {
+        "duration": 4,
+        "kind": "sticker",
+        "motion": "motion-star",
+        "positionX": 28,
+        "positionY": -18,
+        "start": 0.5,
+        "stickerId": "star"
+      }
+    ],
+    "name": "Logo Reveal Spin",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Intro"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Logo",
+    "description": "Glowing neon logo reveal on midnight.",
+    "duration": 6,
+    "featured": false,
+    "id": "logo-reveal-glow",
+    "items": [
+      {
+        "backgroundId": "midnight-sky",
+        "duration": 6,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "animationIn": "fade",
+        "content": "YOUR LOGO",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "neon-glow",
+        "start": 0.4
+      },
+      {
+        "duration": 4.5,
+        "kind": "sticker",
+        "motion": "motion-lightning",
+        "positionX": 30,
+        "start": 0.8,
+        "stickerId": "bolt"
+      }
+    ],
+    "name": "Logo Reveal Glow",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Intro"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Gaming",
+    "description": "High-energy gaming opener with a bold title.",
+    "duration": 6,
+    "featured": false,
+    "id": "gaming-intro",
+    "items": [
+      {
+        "backgroundId": "ember-glow",
+        "duration": 6,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "animationIn": "pop",
+        "content": "GAME ON",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4
+      },
+      {
+        "duration": 4.5,
+        "kind": "sticker",
+        "motion": "motion-lightning",
+        "positionX": 30,
+        "start": 0.8,
+        "stickerId": "bolt"
+      }
+    ],
+    "name": "Gaming Intro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Gaming"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Gaming",
+    "description": "Golden victory screen with a medal accent.",
+    "duration": 8,
+    "featured": false,
+    "id": "victory-screen",
+    "items": [
+      {
+        "backgroundId": "golden-sand",
+        "duration": 8,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "animationIn": "pop",
+        "content": "VICTORY!",
+        "duration": 6.5,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.5
+      },
+      {
+        "duration": 6,
+        "kind": "sticker",
+        "motion": "motion-party",
+        "positionX": 28,
+        "positionY": -16,
+        "start": 1,
+        "stickerId": "medal"
+      }
+    ],
+    "name": "Victory Screen",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Gaming"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Fitness",
+    "description": "Vertical countdown card to start a workout.",
+    "duration": 7,
+    "featured": false,
+    "id": "workout-countdown",
+    "items": [
+      {
+        "backgroundId": "slate-rain",
+        "duration": 7,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "animationIn": "zoom-in",
+        "content": "3 \u2022 2 \u2022 1",
+        "duration": 6,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.5
+      }
+    ],
+    "name": "Workout Countdown",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Fitness"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Fitness",
+    "description": "Your workout clip under a 30-day challenge title.",
+    "duration": 8,
+    "featured": false,
+    "id": "fitness-challenge",
+    "items": [
+      {
+        "animationIn": "rise",
+        "content": "30-DAY CHALLENGE",
+        "duration": 7,
+        "kind": "text",
+        "positionY": -14,
+        "presetId": "bold-title",
+        "start": 0.5
+      }
+    ],
+    "name": "Fitness Challenge",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Fitness"
+    ],
+    "slots": [
+      {
+        "duration": 8,
+        "id": "main",
+        "label": "Workout clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Business",
+    "description": "Your pitch footage with a title and a one-line subtitle.",
+    "duration": 10,
+    "featured": false,
+    "id": "business-pitch",
+    "items": [
+      {
+        "animationIn": "fade",
+        "content": "OUR PITCH",
+        "duration": 9,
+        "kind": "text",
+        "positionY": -16,
+        "presetId": "bold-title",
+        "start": 0.4
+      },
+      {
+        "animationIn": "rise",
+        "content": "The big idea, in one line.",
+        "duration": 8,
+        "kind": "text",
+        "positionY": 14,
+        "presetId": "clean-subtitle",
+        "start": 1.2
+      }
+    ],
+    "name": "Business Pitch",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Business"
+    ],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "story",
+        "label": "Pitch clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Business",
+    "description": "Soft team introduction title card.",
+    "duration": 8,
+    "featured": false,
+    "id": "team-intro",
+    "items": [
+      {
+        "backgroundId": "lavender-soft",
+        "duration": 8,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "animationIn": "rise",
+        "content": "MEET THE TEAM",
+        "duration": 6.5,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.5
+      },
+      {
+        "duration": 5.5,
+        "kind": "sticker",
+        "motion": "motion-sparkle",
+        "positionX": 30,
+        "positionY": -14,
+        "start": 1,
+        "stickerId": "star"
+      }
+    ],
+    "name": "Team Intro",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Business"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Social",
+    "description": "Your photo clip with a caption and a heart accent.",
+    "duration": 8,
+    "featured": false,
+    "id": "photo-collage",
+    "items": [
+      {
+        "animationIn": "fade",
+        "content": "Our favourite moments",
+        "duration": 6.5,
+        "kind": "text",
+        "positionY": -16,
+        "presetId": "clean-subtitle",
+        "start": 0.6
+      },
+      {
+        "duration": 6,
+        "kind": "sticker",
+        "motion": "motion-heart",
+        "positionX": 30,
+        "positionY": 14,
+        "start": 1,
+        "stickerId": "heart"
+      }
+    ],
+    "name": "Photo Collage",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Daily life"
+    ],
+    "slots": [
+      {
+        "duration": 8,
+        "id": "main",
+        "label": "Photo clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "Vlog",
+    "description": "Your memory clip under a quiet quote title.",
+    "duration": 10,
+    "featured": false,
+    "id": "memory-slideshow",
+    "items": [
+      {
+        "animationIn": "fade",
+        "content": "Remember this?",
+        "duration": 8.5,
+        "kind": "text",
+        "positionY": -14,
+        "presetId": "quote-card",
+        "start": 0.6
+      }
+    ],
+    "name": "Memory Slideshow",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Daily life"
+    ],
+    "slots": [
+      {
+        "duration": 10,
+        "id": "main",
+        "label": "Memory clip",
+        "start": 0
+      }
+    ]
+  },
+  {
+    "category": "School",
+    "description": "Golden graduation congratulations card.",
+    "duration": 8,
+    "featured": false,
+    "id": "graduation-day",
+    "items": [
+      {
+        "backgroundId": "golden-sand",
+        "duration": 8,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "animationIn": "pop",
+        "content": "CONGRATS, GRAD!",
+        "duration": 6.5,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.5
+      },
+      {
+        "duration": 5.5,
+        "kind": "sticker",
+        "motion": "motion-star",
+        "positionX": 30,
+        "positionY": -14,
+        "start": 1,
+        "stickerId": "star"
+      }
+    ],
+    "name": "Graduation Day",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "School life"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Christmas",
+    "description": "Festive Christmas greeting with a tree accent.",
+    "duration": 6,
+    "featured": false,
+    "id": "christmas-greeting",
+    "items": [
+      {
+        "backgroundId": "midnight-sky",
+        "duration": 6,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "animationIn": "fade",
+        "content": "Merry Christmas",
+        "duration": 5,
+        "kind": "text",
+        "presetId": "christmas-lights",
+        "start": 0.4
+      },
+      {
+        "duration": 4.5,
+        "kind": "sticker",
+        "motion": "motion-sparkle",
+        "positionX": 30,
+        "positionY": -12,
+        "start": 0.8,
+        "stickerId": "xmas-tree"
+      }
+    ],
+    "name": "Christmas Greeting",
+    "pro": false,
+    "ratio": "16:9",
+    "rows": [
+      "Christmas"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Celebration",
+    "description": "Vertical birthday party card with a balloon accent.",
+    "duration": 7,
+    "featured": false,
+    "id": "birthday-bash",
+    "items": [
+      {
+        "backgroundId": "rose-dawn",
+        "duration": 7,
+        "kind": "background",
+        "start": 0
+      },
+      {
+        "animationIn": "pop",
+        "content": "HAPPY BIRTHDAY!",
+        "duration": 6,
+        "kind": "text",
+        "presetId": "bold-title",
+        "start": 0.4
+      },
+      {
+        "duration": 5,
+        "kind": "sticker",
+        "motion": "motion-party",
+        "positionX": 28,
+        "positionY": -14,
+        "start": 0.8,
+        "stickerId": "balloon"
+      }
+    ],
+    "name": "Birthday Bash",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Celebration"
+    ],
+    "slots": []
+  },
+  {
+    "category": "Social",
+    "description": "Your friends clip with a caption and a heart accent.",
+    "duration": 7,
+    "featured": false,
+    "id": "friends-forever",
+    "items": [
+      {
+        "animationIn": "fade",
+        "content": "Friends forever",
+        "duration": 6,
+        "kind": "text",
+        "positionY": -16,
+        "presetId": "clean-subtitle",
+        "start": 0.5
+      },
+      {
+        "duration": 5.5,
+        "kind": "sticker",
+        "motion": "motion-heart",
+        "positionX": 28,
+        "positionY": 14,
+        "start": 0.8,
+        "stickerId": "heart"
+      }
+    ],
+    "name": "Friends Forever",
+    "pro": false,
+    "ratio": "9:16",
+    "rows": [
+      "Daily life"
+    ],
+    "slots": [
+      {
+        "duration": 7,
+        "id": "main",
+        "label": "Friends clip",
         "start": 0
       }
     ]

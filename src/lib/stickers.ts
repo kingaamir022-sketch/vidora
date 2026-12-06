@@ -5,7 +5,7 @@ import { loadStickersCatalog, resolveStickerSvg } from './catalog';
  * Procedural sticker library (Phase 3, SPEC H — H-STICKER, H-SHAPE).
  * Every sticker is ORIGINAL inline SVG generated deterministically from
  * a base design × a palette — no third-party artwork, no copied sticker
- * art. 29 base designs × 8 palettes = 232 stickers.
+ * art. 49 base designs × 8 palettes = 392 stickers.
  * Shapes (H-SHAPE) are separate entries whose fill colour is picked
  * when the shape is added.
  *
@@ -18,9 +18,9 @@ import { loadStickersCatalog, resolveStickerSvg } from './catalog';
  * the pre-Phase-3 catalog, so the expansion does NOT wrap again).
  */
 
-export type StickerCategory = 'Faces' | 'Arrows' | 'Shapes' | 'Badges' | 'Speech' | 'Nature' | 'Celebration' | 'Symbols';
+export type StickerCategory = 'Faces' | 'Arrows' | 'Shapes' | 'Badges' | 'Speech' | 'Nature' | 'Celebration' | 'Symbols' | 'Food';
 
-export const STICKER_CATEGORIES: StickerCategory[] = ['Faces', 'Arrows', 'Shapes', 'Badges', 'Speech', 'Nature', 'Celebration', 'Symbols'];
+export const STICKER_CATEGORIES: StickerCategory[] = ['Faces', 'Arrows', 'Shapes', 'Badges', 'Speech', 'Nature', 'Celebration', 'Symbols', 'Food'];
 
 export interface StickerDef {
   category: StickerCategory;
@@ -112,6 +112,19 @@ export interface GiphyGifDef {
   id: string;
   name: string;
   src: string;
+  /** Search tags (local substring search over name + tags). */
+  tags: string[];
+}
+
+/** Local substring search over GIF name + tags (Phase 5, v1.0.20).
+ * Operates on a passed list so callers/tests never depend on the
+ * catalog data having landed. */
+export function searchGifs(query: string, list: GiphyGifDef[]): GiphyGifDef[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return list;
+  return list.filter(
+    (g) => g.name.toLowerCase().includes(q) || (g.tags ?? []).some((t) => t.toLowerCase().includes(q)),
+  );
 }
 
 export const GIPHY_GIFS: GiphyGifDef[] = loaded.gifs;

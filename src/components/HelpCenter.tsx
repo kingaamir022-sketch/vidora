@@ -34,10 +34,11 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  '76 new effects (152 in total) and 63 new transitions (95 in total): more looks in every row, including the full Overlay and Light transition lists, new 3D, distortion, colour and retro effects, and 12 new body effects.',
-  'Pro badges are now matched to CapCut tile by tile: 9 new items carry the purple ◆ diamond where CapCut shows it (Whip Pan, Zoom Punch, Spotlight, Light Sweep, Figure Sketch, Echo Clone, Outline Pop, Firework Spiral, Pixel Burst). Everything else has no diamond.',
-  'Two new transition looks built from CapCut itself: Firework Spiral shatters the frame into golden shards, and Pixel Burst dissolves it into pink, magenta, gold, white and purple pixel blocks.',
-  'The Windows installer is now Vidora-Setup-1.0.19.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  '20 new sticker designs (49 in total, 392 tiles): animals (Cat, Dog, Butterfly, Bird, Bee, Rabbit) in a new Animal Meme row, SUBSCRIBE / FOLLOW / Like buttons, Christmas art, and real food stickers (Pizza, Coffee, Burger, Ice Cream) in a new Food category.',
+  'GIPHY is real now: 24 animated GIFs (Confetti Rain, Falling Snow, Beating Heart, Blinking SALE and more) that actually move on the timeline — click one to add it as an animated sticker, search it by name or tag, or download the real .gif file. Imported GIFs animate too.',
+  '28 new text styles (78 in total): new 3D, Seasonal, Textures and Handwritten groups, plus more Titles and Social styles.',
+  '14 new templates (60 in total): Logo Reveal, Gaming, Fitness, Business, Photo Collage, Graduation, Christmas Greeting, Birthday Bash and more — and the 12 Outro/Promo templates that had no row now appear under new Outro and Promo rows (with Gaming, Fitness, Business, Christmas and Celebration rows too).',
+  'The Windows installer is now Vidora-Setup-1.0.20.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -51,7 +52,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.19</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.20</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

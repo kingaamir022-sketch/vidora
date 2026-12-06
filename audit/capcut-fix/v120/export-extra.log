@@ -1,0 +1,14 @@
+  PASS export-extra: Cat sticker clip on the timeline
+  PASS export-extra: Extruded Block text clip on the timeline
+  PASS export-extra: sticker + text preview is non-black at 1s — lit=2.9%
+  PASS export-extra: sticker + text export completes — 27224 B
+  PASS export-extra: exported MP4 frame at 1s is non-black (sticker + text render in export) — lit=4.9%
+  PASS export-extra: exported frame at 1s matches the preview frame at 1s — mean diff=3.02
+  PASS export-extra: Logo Reveal Spin builds a project — 59 clips
+  PASS export-extra: template preview is non-black at 1s — lit=100.0%
+  PASS export-extra: template export completes — 491189 B
+  PASS export-extra: exported MP4 frame at 1s is non-black (template renders in export) — lit=100.0%
+  PASS export-extra: exported frame at 1s matches the preview frame at 1s — mean diff=2.67
+  PASS export-extra: 0 page errors
+
+12/12 checks passed

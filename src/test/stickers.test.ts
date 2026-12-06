@@ -14,8 +14,8 @@ describe('procedural sticker catalog (Phase 3, H-STICKER)', () => {
     expect(STICKER_CATALOG.length).toBeGreaterThanOrEqual(200);
   });
 
-  it('covers all 8 categories', () => {
-    expect(STICKER_CATEGORIES).toHaveLength(8);
+  it('covers all 9 categories', () => {
+    expect(STICKER_CATEGORIES).toHaveLength(9);
     for (const category of STICKER_CATEGORIES) {
       expect(stickersByCategory(category).length).toBeGreaterThan(0);
     }

@@ -24,7 +24,7 @@ import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, Sub
  * filter function is gone; "For you" stays the show-all default).
  * The "Featured" badge still comes from the curated
  * FEATURED_TEMPLATE_IDS set (derived from the JSON `featured` flags). */
-export const TEMPLATE_NAV = ['For you', 'Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation'] as const;
+export const TEMPLATE_NAV = ['For you', 'Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation', 'Intro', 'Outro', 'Promo', 'Gaming', 'Fitness', 'Business', 'Christmas', 'Celebration'] as const;
 
 export default function TemplatesPanel() {
   const project = useProjectStore((s) => s.project);

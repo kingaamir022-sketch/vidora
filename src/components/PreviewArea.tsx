@@ -57,6 +57,7 @@ export default function PreviewArea() {
   const setBuiltinLut = useProjectStore((s) => s.setBuiltinLut);
   const setTransition = useProjectStore((s) => s.setTransition);
   const addStickerClip = useProjectStore((s) => s.addStickerClip);
+  const addGifClip = useProjectStore((s) => s.addGifClip);
   const addShapeClip = useProjectStore((s) => s.addShapeClip);
   const addTextClip = useProjectStore((s) => s.addTextClip);
   const maskEditing = useProjectStore((s) => s.maskEditing);
@@ -709,6 +710,7 @@ export default function PreviewArea() {
             })();
             if (top) setTransition({ direction: 'right', duration: 0.5, type: payload.id as never }, top.id);
           } else if (payload.kind === 'sticker') addStickerClip(payload.id);
+          else if (payload.kind === 'gif') addGifClip(payload.id);
           else if (payload.kind === 'shape') addShapeClip(payload.id, payload.fill ?? '#7C3AED');
           else addTextClip(payload.id);
           return;

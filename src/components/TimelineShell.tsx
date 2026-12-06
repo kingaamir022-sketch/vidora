@@ -212,6 +212,7 @@ export default function TimelineShell() {
   const setBuiltinLut = useProjectStore((s) => s.setBuiltinLut);
   const setTransition = useProjectStore((s) => s.setTransition);
   const addStickerClip = useProjectStore((s) => s.addStickerClip);
+  const addGifClip = useProjectStore((s) => s.addGifClip);
   const addShapeClip = useProjectStore((s) => s.addShapeClip);
   const addTextClip = useProjectStore((s) => s.addTextClip);
   // v1.0.2 (W4, D15): HTML5 drop targets on clips + a transient hint
@@ -278,6 +279,7 @@ export default function TimelineShell() {
       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
       const at = Math.max(target.start, Math.min(target.start + target.duration, target.start + (e.clientX - rect.left) / zoom));
       if (payload.kind === 'sticker') addStickerClip(payload.id, at);
+      else if (payload.kind === 'gif') addGifClip(payload.id, at);
       else if (payload.kind === 'shape') addShapeClip(payload.id, payload.fill ?? '#7C3AED', at);
       else addTextClip(payload.id, at);
       setDropHint('Added at the drop position.');

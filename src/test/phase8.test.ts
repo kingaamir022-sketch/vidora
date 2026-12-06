@@ -21,9 +21,9 @@ function fakeProject(): VidoraProject {
 }
 
 describe('Phase 8 — export options math (L-EXPORT)', () => {
-  it('exports 46 templates in the catalog', () => {
-    expect(TEMPLATE_CATALOG.length).toBe(46);
-    expect(new Set(TEMPLATE_CATALOG.map((t) => t.id)).size).toBe(46);
+  it('exports 60 templates in the catalog', () => {
+    expect(TEMPLATE_CATALOG.length).toBe(60);
+    expect(new Set(TEMPLATE_CATALOG.map((t) => t.id)).size).toBe(60);
   });
 
   it('qualityBitrate rises with quality and resolution', () => {

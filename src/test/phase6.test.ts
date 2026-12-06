@@ -229,6 +229,7 @@ describe('Phase 6 asset library counts', () => {
     // CapCut-fix (2026-11-25, K5): base 673 + 3 Word caption styles = 676.
     // v1.0.14 (BUG-CF-100/115/116): +11 templates + 7 LUTs = +18.
     // v1.0.19 (Phase 4): +76 GLSL effects + 63 transitions = +139.
-    expect(entries.length).toBe(676 + 100 + 100 + 100 + 110 + 16 + 18 + 76 + 63);
+    // v1.0.20 (Phase 5): +160 sticker tiles (20 bases x 8 palettes) + 28 text presets + 14 templates = +202.
+    expect(entries.length).toBe(676 + 100 + 100 + 100 + 110 + 16 + 18 + 76 + 63 + 160 + 28 + 14);
   });
 });

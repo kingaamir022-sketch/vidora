@@ -120,15 +120,17 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect(src).toContain('GIPHY');
     expect(src).toContain('Search GIPHY');
     expect(src).toContain('GIFs');
-    expect(GIPHY_GIFS.length).toBe(12);
+    expect(GIPHY_GIFS.length).toBe(24);
     for (const gif of GIPHY_GIFS) {
-      expect(gif.src.startsWith('/ai-library/clips/posters/')).toBe(true);
+      expect(gif.src.startsWith('/gifs/')).toBe(true);
+      expect(gif.src.endsWith('.gif')).toBe(true);
+      expect(gif.tags.length).toBeGreaterThan(0);
     }
   });
 
   it('CF-106: Sticker categories renamed/added/removed per v15', () => {
     expect([...STICKER_NAV]).toEqual([
-      'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes',
+      'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Animal Meme', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes',
     ]);
   });
 
@@ -242,7 +244,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
 
   it('CF-115: Templates nav in CapCut order with the 7 missing categories + Favorites', () => {
     expect([...TEMPLATE_NAV]).toEqual([
-      'For you', 'Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation',
+      'For you', 'Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation', 'Intro', 'Outro', 'Promo', 'Gaming', 'Fitness', 'Business', 'Christmas', 'Celebration',
     ]);
     expect(read('src/components/TemplatesPanel.tsx')).toContain("category === 'Favorites'");
   });

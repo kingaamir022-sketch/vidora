@@ -5,7 +5,7 @@
  * (media import) keep using `dataTransfer.files` and are unaffected.
  */
 
-export type PanelDragKind = 'effect' | 'filter' | 'transition' | 'sticker' | 'shape' | 'text';
+export type PanelDragKind = 'effect' | 'filter' | 'transition' | 'sticker' | 'shape' | 'text' | 'gif';
 
 export interface PanelDragPayload {
   /** Fill colour for shape drops. */

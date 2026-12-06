@@ -1,0 +1,943 @@
+fixture /tmp/v119-a.webm 2566042 B
+fixture /tmp/v119-b.webm 2387015 B
+fixture /tmp/v119-short.webm 1548607 B
+
+[phase4] 1920 (1920x1080)
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS import: v119-b.webm card appears
+  PASS import: v119-b.webm clip on timeline
+  PASS effects/1920: sub-nav order + diamonds match CapCut
+  PASS effects/1920/video/Trending: tiles match the data (15)
+  PASS effects/1920/video/Trending: Pro diamond iff data pro:true
+  PASS effects/1920/video/Trending: every tile has a download arrow
+  PASS effects/1920/video/Trending: every download arrow is enabled
+  PASS effects/1920/video/New Year: tiles match the data (7)
+  PASS effects/1920/video/New Year: Pro diamond iff data pro:true
+  PASS effects/1920/video/New Year: every tile has a download arrow
+  PASS effects/1920/video/New Year: every download arrow is enabled
+  PASS effects/1920/video/Classic: tiles match the data (15)
+  PASS effects/1920/video/Classic: Pro diamond iff data pro:true
+  PASS effects/1920/video/Classic: every tile has a download arrow
+  PASS effects/1920/video/Classic: every download arrow is enabled
+  PASS effects/1920/video/Magic cutout: tiles match the data (20)
+  PASS effects/1920/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/1920/video/Magic cutout: every tile has a download arrow
+  PASS effects/1920/video/Magic cutout: every download arrow is enabled
+  PASS effects/1920/video/NEW: tiles match the data (33)
+  PASS effects/1920/video/NEW: Pro diamond iff data pro:true
+  PASS effects/1920/video/NEW: every tile has a download arrow
+  PASS effects/1920/video/NEW: every download arrow is enabled
+  PASS effects/1920/video/Hits: tiles match the data (13)
+  PASS effects/1920/video/Hits: Pro diamond iff data pro:true
+  PASS effects/1920/video/Hits: every tile has a download arrow
+  PASS effects/1920/video/Hits: every download arrow is enabled
+  PASS effects/1920/video/Intro & Outro: tiles match the data (15)
+  PASS effects/1920/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/1920/video/Intro & Outro: every tile has a download arrow
+  PASS effects/1920/video/Intro & Outro: every download arrow is enabled
+  PASS effects/1920/video/Wild Pics: tiles match the data (16)
+  PASS effects/1920/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/1920/video/Wild Pics: every tile has a download arrow
+  PASS effects/1920/video/Wild Pics: every download arrow is enabled
+  PASS effects/1920/video/Party: tiles match the data (12)
+  PASS effects/1920/video/Party: Pro diamond iff data pro:true
+  PASS effects/1920/video/Party: every tile has a download arrow
+  PASS effects/1920/video/Party: every download arrow is enabled
+  PASS effects/1920/video/Motion: tiles match the data (21)
+  PASS effects/1920/video/Motion: Pro diamond iff data pro:true
+  PASS effects/1920/video/Motion: every tile has a download arrow
+  PASS effects/1920/video/Motion: every download arrow is enabled
+  PASS effects/1920/video/3D: tiles match the data (4)
+  PASS effects/1920/video/3D: Pro diamond iff data pro:true
+  PASS effects/1920/video/3D: every tile has a download arrow
+  PASS effects/1920/video/3D: every download arrow is enabled
+  PASS effects/1920/video/Light: tiles match the data (21)
+  PASS effects/1920/video/Light: Pro diamond iff data pro:true
+  PASS effects/1920/video/Light: every tile has a download arrow
+  PASS effects/1920/video/Light: every download arrow is enabled
+  PASS effects/1920/video/Edits: tiles match the data (13)
+  PASS effects/1920/video/Edits: Pro diamond iff data pro:true
+  PASS effects/1920/video/Edits: every tile has a download arrow
+  PASS effects/1920/video/Edits: every download arrow is enabled
+  PASS effects/1920/body/Trending: tiles match the data (22)
+  PASS effects/1920/body/Trending: Pro diamond iff data pro:true
+  PASS effects/1920/body/Trending: every tile has a download arrow
+  PASS effects/1920/body/Pro: tiles match the data (12)
+  PASS effects/1920/body/Pro: Pro diamond iff data pro:true
+  PASS effects/1920/body/Pro: every tile has a download arrow
+  PASS effects/1920/body/Clone: tiles match the data (5)
+  PASS effects/1920/body/Clone: Pro diamond iff data pro:true
+  PASS effects/1920/body/Clone: every tile has a download arrow
+  PASS effects/1920/body/Glowing lines: tiles match the data (6)
+  PASS effects/1920/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/1920/body/Glowing lines: every tile has a download arrow
+  PASS effects/1920/body/Stroke: tiles match the data (3)
+  PASS effects/1920/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/1920/body/Stroke: every tile has a download arrow
+  PASS effects/1920/rowless: pixel-mosaic / wave-bend / ripple-pond now on Wild Pics — Pixel Mosaic, Wave Bend, Ripple Pond, Swirl Twist, Fisheye, Kaleidoscope, Mirror Split, Glass Shatter, Warp Stretch, Bulge, Twirl, Melt, Shatter, Infrared, Night Vision, X-Ray
+  PASS effects/1920/rowless: barrel-bend / pinch / stretch-warp / wobble / eight-mm / cross-process / lomo-pop now on NEW — Barrel Bend, Pinch, Stretch Warp, Wobble, Eight MM, Cross Process, Lomo Pop, Polaroid Fade, Bleach Pass, Noir Film, Technicolor Pop, Zoom Blur, Motion Trail, Ghost Echo, Shake, Drift, Smear, Spin Blur, Pulse Zoom, Flash Zoom, Pulse Cross, Web Zoom, Ember Drift, Pixel Sort, Frost Blue, Rose Tint, Pop Art, Neon Sign, ASCII Art, VHS Tracking, Film Burn, Super 8, Aurora
+  PASS transitions/1920: sub-nav order + diamonds match CapCut
+  PASS transitions/1920/Trending: tiles match the data (19)
+  PASS transitions/1920/Trending: Pro diamond iff data pro:true
+  PASS transitions/1920/Trending: every tile has a download arrow
+  PASS transitions/1920/Trending: every download arrow is enabled
+  PASS transitions/1920/Classic: tiles match the data (9)
+  PASS transitions/1920/Classic: Pro diamond iff data pro:true
+  PASS transitions/1920/Classic: every tile has a download arrow
+  PASS transitions/1920/Classic: every download arrow is enabled
+  PASS transitions/1920/NEW: tiles match the data (35)
+  PASS transitions/1920/NEW: Pro diamond iff data pro:true
+  PASS transitions/1920/NEW: every tile has a download arrow
+  PASS transitions/1920/NEW: every download arrow is enabled
+  PASS transitions/1920/Hits: tiles match the data (9)
+  PASS transitions/1920/Hits: Pro diamond iff data pro:true
+  PASS transitions/1920/Hits: every tile has a download arrow
+  PASS transitions/1920/Hits: every download arrow is enabled
+  PASS transitions/1920/B.Duck: tiles match the data (9)
+  PASS transitions/1920/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/1920/B.Duck: every tile has a download arrow
+  PASS transitions/1920/B.Duck: every download arrow is enabled
+  PASS transitions/1920/Overlay: tiles match the data (14)
+  PASS transitions/1920/Overlay: Pro diamond iff data pro:true
+  PASS transitions/1920/Overlay: every tile has a download arrow
+  PASS transitions/1920/Overlay: every download arrow is enabled
+  PASS transitions/1920/Light: tiles match the data (13)
+  PASS transitions/1920/Light: Pro diamond iff data pro:true
+  PASS transitions/1920/Light: every tile has a download arrow
+  PASS transitions/1920/Light: every download arrow is enabled
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1920: Teal Orange baseline seek lands on frame 15 exactly
+  PASS apply/1920: Teal Orange baseline seek lands on frame 30 exactly
+  PASS apply/1920: Teal Orange baseline seek lands on frame 45 exactly
+  PASS apply/1920: Teal Orange baseline seek lands on frame 150 exactly
+  PASS apply/1920: effect "+" creates a Teal Orange segment — segments 0 → 1
+  PASS apply/1920: Teal Orange segment Basic panel shows Intensity — inputs 1
+  PASS apply/1920: Teal Orange segment Basic panel shows Grade — inputs 1
+  PASS apply/1920: Teal Orange changes the preview inside its span (max per-pixel diff 22.1) — maxIn 22.1
+  PASS apply/1920: Teal Orange leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1920: Light Cascade baseline seek lands on frame 15 exactly
+  PASS apply/1920: Light Cascade baseline seek lands on frame 30 exactly
+  PASS apply/1920: Light Cascade baseline seek lands on frame 45 exactly
+  PASS apply/1920: Light Cascade baseline seek lands on frame 150 exactly
+  PASS apply/1920: effect "+" creates a Light Cascade segment — segments 0 → 1
+  PASS apply/1920: Light Cascade segment Basic panel shows Intensity — inputs 1
+  PASS apply/1920: Light Cascade segment Basic panel shows Streaks — inputs 1
+  PASS apply/1920: Light Cascade changes the preview inside its span (max per-pixel diff 21.6) — maxIn 21.6
+  PASS apply/1920: Light Cascade leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1920: Glass Shatter baseline seek lands on frame 15 exactly
+  PASS apply/1920: Glass Shatter baseline seek lands on frame 30 exactly
+  PASS apply/1920: Glass Shatter baseline seek lands on frame 45 exactly
+  PASS apply/1920: Glass Shatter baseline seek lands on frame 150 exactly
+  PASS apply/1920: effect "+" creates a Glass Shatter segment — segments 0 → 1
+  PASS apply/1920: Glass Shatter segment Basic panel shows Intensity — inputs 1
+  PASS apply/1920: Glass Shatter segment Basic panel shows Shards — inputs 1
+  PASS apply/1920: Glass Shatter changes the preview inside its span (max per-pixel diff 33.5) — maxIn 33.5
+  PASS apply/1920: Glass Shatter leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1920: Watercolor baseline seek lands on frame 15 exactly
+  PASS apply/1920: Watercolor baseline seek lands on frame 30 exactly
+  PASS apply/1920: Watercolor baseline seek lands on frame 45 exactly
+  PASS apply/1920: Watercolor baseline seek lands on frame 150 exactly
+  PASS apply/1920: effect "+" creates a Watercolor segment — segments 0 → 1
+  PASS apply/1920: Watercolor segment Basic panel shows Intensity — inputs 1
+  PASS apply/1920: Watercolor segment Basic panel shows Paint — inputs 1
+  PASS apply/1920: Watercolor changes the preview inside its span (max per-pixel diff 15.1) — maxIn 15.1
+  PASS apply/1920: Watercolor leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1920: Super 8 baseline seek lands on frame 15 exactly
+  PASS apply/1920: Super 8 baseline seek lands on frame 30 exactly
+  PASS apply/1920: Super 8 baseline seek lands on frame 45 exactly
+  PASS apply/1920: Super 8 baseline seek lands on frame 150 exactly
+  PASS apply/1920: effect "+" creates a Super 8 segment — segments 0 → 1
+  PASS apply/1920: Super 8 segment Basic panel shows Intensity — inputs 1
+  PASS apply/1920: Super 8 segment Basic panel shows Jitter — inputs 1
+  PASS apply/1920: Super 8 changes the preview inside its span (max per-pixel diff 33.8) — maxIn 33.8
+  PASS apply/1920: Super 8 leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1920: Zoom Punch baseline seek lands on frame 15 exactly
+  PASS apply/1920: Zoom Punch baseline seek lands on frame 30 exactly
+  PASS apply/1920: Zoom Punch baseline seek lands on frame 45 exactly
+  PASS apply/1920: Zoom Punch baseline seek lands on frame 150 exactly
+  PASS apply/1920: effect "+" creates a Zoom Punch segment — segments 0 → 1
+  PASS apply/1920: Zoom Punch segment Basic panel shows Intensity — inputs 1
+  PASS apply/1920: Zoom Punch segment Basic panel shows Punch — inputs 1
+  PASS apply/1920: Zoom Punch changes the preview inside its span (max per-pixel diff 39.7) — maxIn 39.7
+  PASS apply/1920: Zoom Punch leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1920: Neon Silhouette baseline seek lands on frame 15 exactly
+  PASS apply/1920: Neon Silhouette baseline seek lands on frame 30 exactly
+  PASS apply/1920: Neon Silhouette baseline seek lands on frame 45 exactly
+  PASS apply/1920: Neon Silhouette baseline seek lands on frame 150 exactly
+  PASS apply/1920: effect "+" creates a Neon Silhouette segment — segments 0 → 1
+  PASS apply/1920: Neon Silhouette segment Basic panel shows Intensity — inputs 1
+  PASS apply/1920: Neon Silhouette segment Basic panel shows Glow — inputs 1
+  PASS apply/1920: Neon Silhouette changes the preview inside its span (max per-pixel diff 57.9) — maxIn 57.9
+  PASS apply/1920: Neon Silhouette leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS import: v119-b.webm card appears
+  PASS import: v119-b.webm clip on timeline
+  PASS apply/1920: 29 new transition patterns exist in the data — got 29
+  PASS apply/1920: transition "Whip Pan" (whip-pan) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Page Turn" (page-turn) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Fold" (fold) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Zoom Out" (zoom-out) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Negative Blend" (blend) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Oil Ripple" (oil-ripple) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Firework Spiral" (firework) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Prism Flash" (prism-flash) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Stroke Wipe" (stroke-wipe) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Glowburst" (glowburst) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Neon Ring Grow" (neon-ring) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Light Leak" (light-leak) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Slice" (slice) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Split Screen" (split-screen) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Warp" (warp) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Stretch" (stretch) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "RGB Split" (rgb-split) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "TV Static" (tv-static) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Shake" (shake) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Radial Blur" (radial-blur) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Motion Blur" (motion-blur) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Pixel Burst" (emoji-burst) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Slide Rotate" (slide-rotate) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Slide Zoom" (slide-zoom) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Push Blur" (push-blur) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "MG Wipe" (mg-wipe) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Triangle" (triangle) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Hexagon" (hexagon) applies between two clips — duration inputs 1
+  PASS apply/1920: transition "Cross" (cross-wipe) applies between two clips — duration inputs 1
+  PASS apply/1920: Whip Pan seek lands on frame 299 exactly
+  PASS apply/1920: Whip Pan seek lands on frame 303 exactly
+  PASS apply/1920: Whip Pan seek lands on frame 307 exactly
+  PASS apply/1920: Whip Pan seek lands on frame 311 exactly
+  PASS apply/1920: Whip Pan seek lands on frame 316 exactly
+  PASS apply/1920: Whip Pan seek lands on frame 325 exactly
+  PASS apply/1920: Whip Pan transition shows both clips (best frame 311, min fraction 0.82, motion baseline 0.09) — a–b mean 150.5, best 0.82 at frame 311, motion 0.09
+  PASS apply/1920: Negative Blend seek lands on frame 299 exactly
+  PASS apply/1920: Negative Blend seek lands on frame 303 exactly
+  PASS apply/1920: Negative Blend seek lands on frame 307 exactly
+  PASS apply/1920: Negative Blend seek lands on frame 311 exactly
+  PASS apply/1920: Negative Blend seek lands on frame 316 exactly
+  PASS apply/1920: Negative Blend seek lands on frame 325 exactly
+  PASS apply/1920: Negative Blend transition shows both clips (best frame 307, min fraction 1.00, motion baseline 0.09) — a–b mean 150.5, best 1.00 at frame 307, motion 0.09
+  PASS apply/1920: Firework Spiral seek lands on frame 299 exactly
+  PASS apply/1920: Firework Spiral seek lands on frame 303 exactly
+  PASS apply/1920: Firework Spiral seek lands on frame 307 exactly
+  PASS apply/1920: Firework Spiral seek lands on frame 311 exactly
+  PASS apply/1920: Firework Spiral seek lands on frame 316 exactly
+  PASS apply/1920: Firework Spiral seek lands on frame 325 exactly
+  PASS apply/1920: Firework Spiral transition shows both clips (best frame 307, min fraction 0.36, motion baseline 0.09) — a–b mean 150.5, best 0.36 at frame 307, motion 0.09
+  PASS apply/1920: Slice seek lands on frame 299 exactly
+  PASS apply/1920: Slice seek lands on frame 303 exactly
+  PASS apply/1920: Slice seek lands on frame 307 exactly
+  PASS apply/1920: Slice seek lands on frame 311 exactly
+  PASS apply/1920: Slice seek lands on frame 316 exactly
+  PASS apply/1920: Slice seek lands on frame 325 exactly
+  PASS apply/1920: Slice transition shows both clips (best frame 303, min fraction 0.28, motion baseline 0.09) — a–b mean 150.5, best 0.28 at frame 303, motion 0.09
+  PASS apply/1920: Warp seek lands on frame 299 exactly
+  PASS apply/1920: Warp seek lands on frame 303 exactly
+  PASS apply/1920: Warp seek lands on frame 307 exactly
+  PASS apply/1920: Warp seek lands on frame 311 exactly
+  PASS apply/1920: Warp seek lands on frame 316 exactly
+  PASS apply/1920: Warp seek lands on frame 325 exactly
+  PASS apply/1920: Warp transition shows both clips (best frame 311, min fraction 0.25, motion baseline 0.09) — a–b mean 150.5, best 0.25 at frame 311, motion 0.09
+  PASS apply/1920: RGB Split seek lands on frame 299 exactly
+  PASS apply/1920: RGB Split seek lands on frame 303 exactly
+  PASS apply/1920: RGB Split seek lands on frame 307 exactly
+  PASS apply/1920: RGB Split seek lands on frame 311 exactly
+  PASS apply/1920: RGB Split seek lands on frame 316 exactly
+  PASS apply/1920: RGB Split seek lands on frame 325 exactly
+  PASS apply/1920: RGB Split transition shows both clips (best frame 307, min fraction 1.00, motion baseline 0.09) — a–b mean 150.5, best 1.00 at frame 307, motion 0.09
+  PASS apply/1920: Radial Blur seek lands on frame 299 exactly
+  PASS apply/1920: Radial Blur seek lands on frame 303 exactly
+  PASS apply/1920: Radial Blur seek lands on frame 307 exactly
+  PASS apply/1920: Radial Blur seek lands on frame 311 exactly
+  PASS apply/1920: Radial Blur seek lands on frame 316 exactly
+  PASS apply/1920: Radial Blur seek lands on frame 325 exactly
+  PASS apply/1920: Radial Blur transition shows both clips (best frame 307, min fraction 1.00, motion baseline 0.09) — a–b mean 150.5, best 1.00 at frame 307, motion 0.09
+  PASS apply/1920: Pixel Burst seek lands on frame 299 exactly
+  PASS apply/1920: Pixel Burst seek lands on frame 303 exactly
+  PASS apply/1920: Pixel Burst seek lands on frame 307 exactly
+  PASS apply/1920: Pixel Burst seek lands on frame 311 exactly
+  PASS apply/1920: Pixel Burst seek lands on frame 316 exactly
+  PASS apply/1920: Pixel Burst seek lands on frame 325 exactly
+  PASS apply/1920: Pixel Burst transition shows both clips (best frame 311, min fraction 0.25, motion baseline 0.09) — a–b mean 150.5, best 0.25 at frame 311, motion 0.09
+  PASS apply/1920: Slide Rotate seek lands on frame 299 exactly
+  PASS apply/1920: Slide Rotate seek lands on frame 303 exactly
+  PASS apply/1920: Slide Rotate seek lands on frame 307 exactly
+  PASS apply/1920: Slide Rotate seek lands on frame 311 exactly
+  PASS apply/1920: Slide Rotate seek lands on frame 316 exactly
+  PASS apply/1920: Slide Rotate seek lands on frame 325 exactly
+  PASS apply/1920: Slide Rotate transition shows both clips (best frame 311, min fraction 0.78, motion baseline 0.09) — a–b mean 150.5, best 0.78 at frame 311, motion 0.09
+  PASS apply/1920: MG Wipe seek lands on frame 299 exactly
+  PASS apply/1920: MG Wipe seek lands on frame 303 exactly
+  PASS apply/1920: MG Wipe seek lands on frame 307 exactly
+  PASS apply/1920: MG Wipe seek lands on frame 311 exactly
+  PASS apply/1920: MG Wipe seek lands on frame 316 exactly
+  PASS apply/1920: MG Wipe seek lands on frame 325 exactly
+  PASS apply/1920: MG Wipe transition shows both clips (best frame 307, min fraction 0.45, motion baseline 0.09) — a–b mean 150.5, best 0.45 at frame 307, motion 0.09
+  PASS apply/1920: Triangle seek lands on frame 299 exactly
+  PASS apply/1920: Triangle seek lands on frame 303 exactly
+  PASS apply/1920: Triangle seek lands on frame 307 exactly
+  PASS apply/1920: Triangle seek lands on frame 311 exactly
+  PASS apply/1920: Triangle seek lands on frame 316 exactly
+  PASS apply/1920: Triangle seek lands on frame 325 exactly
+  PASS apply/1920: Triangle transition shows both clips (best frame 307, min fraction 0.50, motion baseline 0.09) — a–b mean 150.5, best 0.50 at frame 307, motion 0.09
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1920: single-clip transition shows the inline first-clip note — notes 1
+  PASS apply/1920: single-clip transition applies nothing (no duration input)
+
+[phase4] 150pct (1280x720, dsf 1.5)
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS import: v119-b.webm card appears
+  PASS import: v119-b.webm clip on timeline
+  PASS effects/150pct: sub-nav order + diamonds match CapCut
+  PASS effects/150pct/video/Trending: tiles match the data (15)
+  PASS effects/150pct/video/Trending: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Trending: every tile has a download arrow
+  PASS effects/150pct/video/Trending: every download arrow is enabled
+  PASS effects/150pct/video/New Year: tiles match the data (7)
+  PASS effects/150pct/video/New Year: Pro diamond iff data pro:true
+  PASS effects/150pct/video/New Year: every tile has a download arrow
+  PASS effects/150pct/video/New Year: every download arrow is enabled
+  PASS effects/150pct/video/Classic: tiles match the data (15)
+  PASS effects/150pct/video/Classic: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Classic: every tile has a download arrow
+  PASS effects/150pct/video/Classic: every download arrow is enabled
+  PASS effects/150pct/video/Magic cutout: tiles match the data (20)
+  PASS effects/150pct/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Magic cutout: every tile has a download arrow
+  PASS effects/150pct/video/Magic cutout: every download arrow is enabled
+  PASS effects/150pct/video/NEW: tiles match the data (33)
+  PASS effects/150pct/video/NEW: Pro diamond iff data pro:true
+  PASS effects/150pct/video/NEW: every tile has a download arrow
+  PASS effects/150pct/video/NEW: every download arrow is enabled
+  PASS effects/150pct/video/Hits: tiles match the data (13)
+  PASS effects/150pct/video/Hits: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Hits: every tile has a download arrow
+  PASS effects/150pct/video/Hits: every download arrow is enabled
+  PASS effects/150pct/video/Intro & Outro: tiles match the data (15)
+  PASS effects/150pct/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Intro & Outro: every tile has a download arrow
+  PASS effects/150pct/video/Intro & Outro: every download arrow is enabled
+  PASS effects/150pct/video/Wild Pics: tiles match the data (16)
+  PASS effects/150pct/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Wild Pics: every tile has a download arrow
+  PASS effects/150pct/video/Wild Pics: every download arrow is enabled
+  PASS effects/150pct/video/Party: tiles match the data (12)
+  PASS effects/150pct/video/Party: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Party: every tile has a download arrow
+  PASS effects/150pct/video/Party: every download arrow is enabled
+  PASS effects/150pct/video/Motion: tiles match the data (21)
+  PASS effects/150pct/video/Motion: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Motion: every tile has a download arrow
+  PASS effects/150pct/video/Motion: every download arrow is enabled
+  PASS effects/150pct/video/3D: tiles match the data (4)
+  PASS effects/150pct/video/3D: Pro diamond iff data pro:true
+  PASS effects/150pct/video/3D: every tile has a download arrow
+  PASS effects/150pct/video/3D: every download arrow is enabled
+  PASS effects/150pct/video/Light: tiles match the data (21)
+  PASS effects/150pct/video/Light: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Light: every tile has a download arrow
+  PASS effects/150pct/video/Light: every download arrow is enabled
+  PASS effects/150pct/video/Edits: tiles match the data (13)
+  PASS effects/150pct/video/Edits: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Edits: every tile has a download arrow
+  PASS effects/150pct/video/Edits: every download arrow is enabled
+  PASS effects/150pct/body/Trending: tiles match the data (22)
+  PASS effects/150pct/body/Trending: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Trending: every tile has a download arrow
+  PASS effects/150pct/body/Pro: tiles match the data (12)
+  PASS effects/150pct/body/Pro: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Pro: every tile has a download arrow
+  PASS effects/150pct/body/Clone: tiles match the data (5)
+  PASS effects/150pct/body/Clone: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Clone: every tile has a download arrow
+  PASS effects/150pct/body/Glowing lines: tiles match the data (6)
+  PASS effects/150pct/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Glowing lines: every tile has a download arrow
+  PASS effects/150pct/body/Stroke: tiles match the data (3)
+  PASS effects/150pct/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Stroke: every tile has a download arrow
+  PASS effects/150pct/rowless: pixel-mosaic / wave-bend / ripple-pond now on Wild Pics — Pixel Mosaic, Wave Bend, Ripple Pond, Swirl Twist, Fisheye, Kaleidoscope, Mirror Split, Glass Shatter, Warp Stretch, Bulge, Twirl, Melt, Shatter, Infrared, Night Vision, X-Ray
+  PASS effects/150pct/rowless: barrel-bend / pinch / stretch-warp / wobble / eight-mm / cross-process / lomo-pop now on NEW — Barrel Bend, Pinch, Stretch Warp, Wobble, Eight MM, Cross Process, Lomo Pop, Polaroid Fade, Bleach Pass, Noir Film, Technicolor Pop, Zoom Blur, Motion Trail, Ghost Echo, Shake, Drift, Smear, Spin Blur, Pulse Zoom, Flash Zoom, Pulse Cross, Web Zoom, Ember Drift, Pixel Sort, Frost Blue, Rose Tint, Pop Art, Neon Sign, ASCII Art, VHS Tracking, Film Burn, Super 8, Aurora
+  PASS transitions/150pct: sub-nav order + diamonds match CapCut
+  PASS transitions/150pct/Trending: tiles match the data (19)
+  PASS transitions/150pct/Trending: Pro diamond iff data pro:true
+  PASS transitions/150pct/Trending: every tile has a download arrow
+  PASS transitions/150pct/Trending: every download arrow is enabled
+  PASS transitions/150pct/Classic: tiles match the data (9)
+  PASS transitions/150pct/Classic: Pro diamond iff data pro:true
+  PASS transitions/150pct/Classic: every tile has a download arrow
+  PASS transitions/150pct/Classic: every download arrow is enabled
+  PASS transitions/150pct/NEW: tiles match the data (35)
+  PASS transitions/150pct/NEW: Pro diamond iff data pro:true
+  PASS transitions/150pct/NEW: every tile has a download arrow
+  PASS transitions/150pct/NEW: every download arrow is enabled
+  PASS transitions/150pct/Hits: tiles match the data (9)
+  PASS transitions/150pct/Hits: Pro diamond iff data pro:true
+  PASS transitions/150pct/Hits: every tile has a download arrow
+  PASS transitions/150pct/Hits: every download arrow is enabled
+  PASS transitions/150pct/B.Duck: tiles match the data (9)
+  PASS transitions/150pct/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/150pct/B.Duck: every tile has a download arrow
+  PASS transitions/150pct/B.Duck: every download arrow is enabled
+  PASS transitions/150pct/Overlay: tiles match the data (14)
+  PASS transitions/150pct/Overlay: Pro diamond iff data pro:true
+  PASS transitions/150pct/Overlay: every tile has a download arrow
+  PASS transitions/150pct/Overlay: every download arrow is enabled
+  PASS transitions/150pct/Light: tiles match the data (13)
+  PASS transitions/150pct/Light: Pro diamond iff data pro:true
+  PASS transitions/150pct/Light: every tile has a download arrow
+  PASS transitions/150pct/Light: every download arrow is enabled
+
+[phase4] 1366 (1366x768)
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS import: v119-b.webm card appears
+  PASS import: v119-b.webm clip on timeline
+  PASS effects/1366: sub-nav order + diamonds match CapCut
+  PASS effects/1366/video/Trending: tiles match the data (15)
+  PASS effects/1366/video/Trending: Pro diamond iff data pro:true
+  PASS effects/1366/video/Trending: every tile has a download arrow
+  PASS effects/1366/video/Trending: every download arrow is enabled
+  PASS effects/1366/video/New Year: tiles match the data (7)
+  PASS effects/1366/video/New Year: Pro diamond iff data pro:true
+  PASS effects/1366/video/New Year: every tile has a download arrow
+  PASS effects/1366/video/New Year: every download arrow is enabled
+  PASS effects/1366/video/Classic: tiles match the data (15)
+  PASS effects/1366/video/Classic: Pro diamond iff data pro:true
+  PASS effects/1366/video/Classic: every tile has a download arrow
+  PASS effects/1366/video/Classic: every download arrow is enabled
+  PASS effects/1366/video/Magic cutout: tiles match the data (20)
+  PASS effects/1366/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/1366/video/Magic cutout: every tile has a download arrow
+  PASS effects/1366/video/Magic cutout: every download arrow is enabled
+  PASS effects/1366/video/NEW: tiles match the data (33)
+  PASS effects/1366/video/NEW: Pro diamond iff data pro:true
+  PASS effects/1366/video/NEW: every tile has a download arrow
+  PASS effects/1366/video/NEW: every download arrow is enabled
+  PASS effects/1366/video/Hits: tiles match the data (13)
+  PASS effects/1366/video/Hits: Pro diamond iff data pro:true
+  PASS effects/1366/video/Hits: every tile has a download arrow
+  PASS effects/1366/video/Hits: every download arrow is enabled
+  PASS effects/1366/video/Intro & Outro: tiles match the data (15)
+  PASS effects/1366/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/1366/video/Intro & Outro: every tile has a download arrow
+  PASS effects/1366/video/Intro & Outro: every download arrow is enabled
+  PASS effects/1366/video/Wild Pics: tiles match the data (16)
+  PASS effects/1366/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/1366/video/Wild Pics: every tile has a download arrow
+  PASS effects/1366/video/Wild Pics: every download arrow is enabled
+  PASS effects/1366/video/Party: tiles match the data (12)
+  PASS effects/1366/video/Party: Pro diamond iff data pro:true
+  PASS effects/1366/video/Party: every tile has a download arrow
+  PASS effects/1366/video/Party: every download arrow is enabled
+  PASS effects/1366/video/Motion: tiles match the data (21)
+  PASS effects/1366/video/Motion: Pro diamond iff data pro:true
+  PASS effects/1366/video/Motion: every tile has a download arrow
+  PASS effects/1366/video/Motion: every download arrow is enabled
+  PASS effects/1366/video/3D: tiles match the data (4)
+  PASS effects/1366/video/3D: Pro diamond iff data pro:true
+  PASS effects/1366/video/3D: every tile has a download arrow
+  PASS effects/1366/video/3D: every download arrow is enabled
+  PASS effects/1366/video/Light: tiles match the data (21)
+  PASS effects/1366/video/Light: Pro diamond iff data pro:true
+  PASS effects/1366/video/Light: every tile has a download arrow
+  PASS effects/1366/video/Light: every download arrow is enabled
+  PASS effects/1366/video/Edits: tiles match the data (13)
+  PASS effects/1366/video/Edits: Pro diamond iff data pro:true
+  PASS effects/1366/video/Edits: every tile has a download arrow
+  PASS effects/1366/video/Edits: every download arrow is enabled
+  PASS effects/1366/body/Trending: tiles match the data (22)
+  PASS effects/1366/body/Trending: Pro diamond iff data pro:true
+  PASS effects/1366/body/Trending: every tile has a download arrow
+  PASS effects/1366/body/Pro: tiles match the data (12)
+  PASS effects/1366/body/Pro: Pro diamond iff data pro:true
+  PASS effects/1366/body/Pro: every tile has a download arrow
+  PASS effects/1366/body/Clone: tiles match the data (5)
+  PASS effects/1366/body/Clone: Pro diamond iff data pro:true
+  PASS effects/1366/body/Clone: every tile has a download arrow
+  PASS effects/1366/body/Glowing lines: tiles match the data (6)
+  PASS effects/1366/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/1366/body/Glowing lines: every tile has a download arrow
+  PASS effects/1366/body/Stroke: tiles match the data (3)
+  PASS effects/1366/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/1366/body/Stroke: every tile has a download arrow
+  PASS effects/1366/rowless: pixel-mosaic / wave-bend / ripple-pond now on Wild Pics — Pixel Mosaic, Wave Bend, Ripple Pond, Swirl Twist, Fisheye, Kaleidoscope, Mirror Split, Glass Shatter, Warp Stretch, Bulge, Twirl, Melt, Shatter, Infrared, Night Vision, X-Ray
+  PASS effects/1366/rowless: barrel-bend / pinch / stretch-warp / wobble / eight-mm / cross-process / lomo-pop now on NEW — Barrel Bend, Pinch, Stretch Warp, Wobble, Eight MM, Cross Process, Lomo Pop, Polaroid Fade, Bleach Pass, Noir Film, Technicolor Pop, Zoom Blur, Motion Trail, Ghost Echo, Shake, Drift, Smear, Spin Blur, Pulse Zoom, Flash Zoom, Pulse Cross, Web Zoom, Ember Drift, Pixel Sort, Frost Blue, Rose Tint, Pop Art, Neon Sign, ASCII Art, VHS Tracking, Film Burn, Super 8, Aurora
+  PASS transitions/1366: sub-nav order + diamonds match CapCut
+  PASS transitions/1366/Trending: tiles match the data (19)
+  PASS transitions/1366/Trending: Pro diamond iff data pro:true
+  PASS transitions/1366/Trending: every tile has a download arrow
+  PASS transitions/1366/Trending: every download arrow is enabled
+  PASS transitions/1366/Classic: tiles match the data (9)
+  PASS transitions/1366/Classic: Pro diamond iff data pro:true
+  PASS transitions/1366/Classic: every tile has a download arrow
+  PASS transitions/1366/Classic: every download arrow is enabled
+  PASS transitions/1366/NEW: tiles match the data (35)
+  PASS transitions/1366/NEW: Pro diamond iff data pro:true
+  PASS transitions/1366/NEW: every tile has a download arrow
+  PASS transitions/1366/NEW: every download arrow is enabled
+  PASS transitions/1366/Hits: tiles match the data (9)
+  PASS transitions/1366/Hits: Pro diamond iff data pro:true
+  PASS transitions/1366/Hits: every tile has a download arrow
+  PASS transitions/1366/Hits: every download arrow is enabled
+  PASS transitions/1366/B.Duck: tiles match the data (9)
+  PASS transitions/1366/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/1366/B.Duck: every tile has a download arrow
+  PASS transitions/1366/B.Duck: every download arrow is enabled
+  PASS transitions/1366/Overlay: tiles match the data (14)
+  PASS transitions/1366/Overlay: Pro diamond iff data pro:true
+  PASS transitions/1366/Overlay: every tile has a download arrow
+  PASS transitions/1366/Overlay: every download arrow is enabled
+  PASS transitions/1366/Light: tiles match the data (13)
+  PASS transitions/1366/Light: Pro diamond iff data pro:true
+  PASS transitions/1366/Light: every tile has a download arrow
+  PASS transitions/1366/Light: every download arrow is enabled
+
+[phase4] 1280 (1280x720)
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS import: v119-b.webm card appears
+  PASS import: v119-b.webm clip on timeline
+  PASS effects/1280: sub-nav order + diamonds match CapCut
+  PASS effects/1280/video/Trending: tiles match the data (15)
+  PASS effects/1280/video/Trending: Pro diamond iff data pro:true
+  PASS effects/1280/video/Trending: every tile has a download arrow
+  PASS effects/1280/video/Trending: every download arrow is enabled
+  PASS effects/1280/video/New Year: tiles match the data (7)
+  PASS effects/1280/video/New Year: Pro diamond iff data pro:true
+  PASS effects/1280/video/New Year: every tile has a download arrow
+  PASS effects/1280/video/New Year: every download arrow is enabled
+  PASS effects/1280/video/Classic: tiles match the data (15)
+  PASS effects/1280/video/Classic: Pro diamond iff data pro:true
+  PASS effects/1280/video/Classic: every tile has a download arrow
+  PASS effects/1280/video/Classic: every download arrow is enabled
+  PASS effects/1280/video/Magic cutout: tiles match the data (20)
+  PASS effects/1280/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/1280/video/Magic cutout: every tile has a download arrow
+  PASS effects/1280/video/Magic cutout: every download arrow is enabled
+  PASS effects/1280/video/NEW: tiles match the data (33)
+  PASS effects/1280/video/NEW: Pro diamond iff data pro:true
+  PASS effects/1280/video/NEW: every tile has a download arrow
+  PASS effects/1280/video/NEW: every download arrow is enabled
+  PASS effects/1280/video/Hits: tiles match the data (13)
+  PASS effects/1280/video/Hits: Pro diamond iff data pro:true
+  PASS effects/1280/video/Hits: every tile has a download arrow
+  PASS effects/1280/video/Hits: every download arrow is enabled
+  PASS effects/1280/video/Intro & Outro: tiles match the data (15)
+  PASS effects/1280/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/1280/video/Intro & Outro: every tile has a download arrow
+  PASS effects/1280/video/Intro & Outro: every download arrow is enabled
+  PASS effects/1280/video/Wild Pics: tiles match the data (16)
+  PASS effects/1280/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/1280/video/Wild Pics: every tile has a download arrow
+  PASS effects/1280/video/Wild Pics: every download arrow is enabled
+  PASS effects/1280/video/Party: tiles match the data (12)
+  PASS effects/1280/video/Party: Pro diamond iff data pro:true
+  PASS effects/1280/video/Party: every tile has a download arrow
+  PASS effects/1280/video/Party: every download arrow is enabled
+  PASS effects/1280/video/Motion: tiles match the data (21)
+  PASS effects/1280/video/Motion: Pro diamond iff data pro:true
+  PASS effects/1280/video/Motion: every tile has a download arrow
+  PASS effects/1280/video/Motion: every download arrow is enabled
+  PASS effects/1280/video/3D: tiles match the data (4)
+  PASS effects/1280/video/3D: Pro diamond iff data pro:true
+  PASS effects/1280/video/3D: every tile has a download arrow
+  PASS effects/1280/video/3D: every download arrow is enabled
+  PASS effects/1280/video/Light: tiles match the data (21)
+  PASS effects/1280/video/Light: Pro diamond iff data pro:true
+  PASS effects/1280/video/Light: every tile has a download arrow
+  PASS effects/1280/video/Light: every download arrow is enabled
+  PASS effects/1280/video/Edits: tiles match the data (13)
+  PASS effects/1280/video/Edits: Pro diamond iff data pro:true
+  PASS effects/1280/video/Edits: every tile has a download arrow
+  PASS effects/1280/video/Edits: every download arrow is enabled
+  PASS effects/1280/body/Trending: tiles match the data (22)
+  PASS effects/1280/body/Trending: Pro diamond iff data pro:true
+  PASS effects/1280/body/Trending: every tile has a download arrow
+  PASS effects/1280/body/Pro: tiles match the data (12)
+  PASS effects/1280/body/Pro: Pro diamond iff data pro:true
+  PASS effects/1280/body/Pro: every tile has a download arrow
+  PASS effects/1280/body/Clone: tiles match the data (5)
+  PASS effects/1280/body/Clone: Pro diamond iff data pro:true
+  PASS effects/1280/body/Clone: every tile has a download arrow
+  PASS effects/1280/body/Glowing lines: tiles match the data (6)
+  PASS effects/1280/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/1280/body/Glowing lines: every tile has a download arrow
+  PASS effects/1280/body/Stroke: tiles match the data (3)
+  PASS effects/1280/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/1280/body/Stroke: every tile has a download arrow
+  PASS effects/1280/rowless: pixel-mosaic / wave-bend / ripple-pond now on Wild Pics — Pixel Mosaic, Wave Bend, Ripple Pond, Swirl Twist, Fisheye, Kaleidoscope, Mirror Split, Glass Shatter, Warp Stretch, Bulge, Twirl, Melt, Shatter, Infrared, Night Vision, X-Ray
+  PASS effects/1280/rowless: barrel-bend / pinch / stretch-warp / wobble / eight-mm / cross-process / lomo-pop now on NEW — Barrel Bend, Pinch, Stretch Warp, Wobble, Eight MM, Cross Process, Lomo Pop, Polaroid Fade, Bleach Pass, Noir Film, Technicolor Pop, Zoom Blur, Motion Trail, Ghost Echo, Shake, Drift, Smear, Spin Blur, Pulse Zoom, Flash Zoom, Pulse Cross, Web Zoom, Ember Drift, Pixel Sort, Frost Blue, Rose Tint, Pop Art, Neon Sign, ASCII Art, VHS Tracking, Film Burn, Super 8, Aurora
+  PASS transitions/1280: sub-nav order + diamonds match CapCut
+  PASS transitions/1280/Trending: tiles match the data (19)
+  PASS transitions/1280/Trending: Pro diamond iff data pro:true
+  PASS transitions/1280/Trending: every tile has a download arrow
+  PASS transitions/1280/Trending: every download arrow is enabled
+  PASS transitions/1280/Classic: tiles match the data (9)
+  PASS transitions/1280/Classic: Pro diamond iff data pro:true
+  PASS transitions/1280/Classic: every tile has a download arrow
+  PASS transitions/1280/Classic: every download arrow is enabled
+  PASS transitions/1280/NEW: tiles match the data (35)
+  PASS transitions/1280/NEW: Pro diamond iff data pro:true
+  PASS transitions/1280/NEW: every tile has a download arrow
+  PASS transitions/1280/NEW: every download arrow is enabled
+  PASS transitions/1280/Hits: tiles match the data (9)
+  PASS transitions/1280/Hits: Pro diamond iff data pro:true
+  PASS transitions/1280/Hits: every tile has a download arrow
+  PASS transitions/1280/Hits: every download arrow is enabled
+  PASS transitions/1280/B.Duck: tiles match the data (9)
+  PASS transitions/1280/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/1280/B.Duck: every tile has a download arrow
+  PASS transitions/1280/B.Duck: every download arrow is enabled
+  PASS transitions/1280/Overlay: tiles match the data (14)
+  PASS transitions/1280/Overlay: Pro diamond iff data pro:true
+  PASS transitions/1280/Overlay: every tile has a download arrow
+  PASS transitions/1280/Overlay: every download arrow is enabled
+  PASS transitions/1280/Light: tiles match the data (13)
+  PASS transitions/1280/Light: Pro diamond iff data pro:true
+  PASS transitions/1280/Light: every tile has a download arrow
+  PASS transitions/1280/Light: every download arrow is enabled
+
+[phase4] 1024 (1024x768)
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS import: v119-b.webm card appears
+  PASS import: v119-b.webm clip on timeline
+  PASS effects/1024: sub-nav order + diamonds match CapCut
+  PASS effects/1024/video/Trending: tiles match the data (15)
+  PASS effects/1024/video/Trending: Pro diamond iff data pro:true
+  PASS effects/1024/video/Trending: every tile has a download arrow
+  PASS effects/1024/video/Trending: every download arrow is enabled
+  PASS effects/1024/video/New Year: tiles match the data (7)
+  PASS effects/1024/video/New Year: Pro diamond iff data pro:true
+  PASS effects/1024/video/New Year: every tile has a download arrow
+  PASS effects/1024/video/New Year: every download arrow is enabled
+  PASS effects/1024/video/Classic: tiles match the data (15)
+  PASS effects/1024/video/Classic: Pro diamond iff data pro:true
+  PASS effects/1024/video/Classic: every tile has a download arrow
+  PASS effects/1024/video/Classic: every download arrow is enabled
+  PASS effects/1024/video/Magic cutout: tiles match the data (20)
+  PASS effects/1024/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/1024/video/Magic cutout: every tile has a download arrow
+  PASS effects/1024/video/Magic cutout: every download arrow is enabled
+  PASS effects/1024/video/NEW: tiles match the data (33)
+  PASS effects/1024/video/NEW: Pro diamond iff data pro:true
+  PASS effects/1024/video/NEW: every tile has a download arrow
+  PASS effects/1024/video/NEW: every download arrow is enabled
+  PASS effects/1024/video/Hits: tiles match the data (13)
+  PASS effects/1024/video/Hits: Pro diamond iff data pro:true
+  PASS effects/1024/video/Hits: every tile has a download arrow
+  PASS effects/1024/video/Hits: every download arrow is enabled
+  PASS effects/1024/video/Intro & Outro: tiles match the data (15)
+  PASS effects/1024/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/1024/video/Intro & Outro: every tile has a download arrow
+  PASS effects/1024/video/Intro & Outro: every download arrow is enabled
+  PASS effects/1024/video/Wild Pics: tiles match the data (16)
+  PASS effects/1024/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/1024/video/Wild Pics: every tile has a download arrow
+  PASS effects/1024/video/Wild Pics: every download arrow is enabled
+  PASS effects/1024/video/Party: tiles match the data (12)
+  PASS effects/1024/video/Party: Pro diamond iff data pro:true
+  PASS effects/1024/video/Party: every tile has a download arrow
+  PASS effects/1024/video/Party: every download arrow is enabled
+  PASS effects/1024/video/Motion: tiles match the data (21)
+  PASS effects/1024/video/Motion: Pro diamond iff data pro:true
+  PASS effects/1024/video/Motion: every tile has a download arrow
+  PASS effects/1024/video/Motion: every download arrow is enabled
+  PASS effects/1024/video/3D: tiles match the data (4)
+  PASS effects/1024/video/3D: Pro diamond iff data pro:true
+  PASS effects/1024/video/3D: every tile has a download arrow
+  PASS effects/1024/video/3D: every download arrow is enabled
+  PASS effects/1024/video/Light: tiles match the data (21)
+  PASS effects/1024/video/Light: Pro diamond iff data pro:true
+  PASS effects/1024/video/Light: every tile has a download arrow
+  PASS effects/1024/video/Light: every download arrow is enabled
+  PASS effects/1024/video/Edits: tiles match the data (13)
+  PASS effects/1024/video/Edits: Pro diamond iff data pro:true
+  PASS effects/1024/video/Edits: every tile has a download arrow
+  PASS effects/1024/video/Edits: every download arrow is enabled
+  PASS effects/1024/body/Trending: tiles match the data (22)
+  PASS effects/1024/body/Trending: Pro diamond iff data pro:true
+  PASS effects/1024/body/Trending: every tile has a download arrow
+  PASS effects/1024/body/Pro: tiles match the data (12)
+  PASS effects/1024/body/Pro: Pro diamond iff data pro:true
+  PASS effects/1024/body/Pro: every tile has a download arrow
+  PASS effects/1024/body/Clone: tiles match the data (5)
+  PASS effects/1024/body/Clone: Pro diamond iff data pro:true
+  PASS effects/1024/body/Clone: every tile has a download arrow
+  PASS effects/1024/body/Glowing lines: tiles match the data (6)
+  PASS effects/1024/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/1024/body/Glowing lines: every tile has a download arrow
+  PASS effects/1024/body/Stroke: tiles match the data (3)
+  PASS effects/1024/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/1024/body/Stroke: every tile has a download arrow
+  PASS effects/1024/rowless: pixel-mosaic / wave-bend / ripple-pond now on Wild Pics — Pixel Mosaic, Wave Bend, Ripple Pond, Swirl Twist, Fisheye, Kaleidoscope, Mirror Split, Glass Shatter, Warp Stretch, Bulge, Twirl, Melt, Shatter, Infrared, Night Vision, X-Ray
+  PASS effects/1024/rowless: barrel-bend / pinch / stretch-warp / wobble / eight-mm / cross-process / lomo-pop now on NEW — Barrel Bend, Pinch, Stretch Warp, Wobble, Eight MM, Cross Process, Lomo Pop, Polaroid Fade, Bleach Pass, Noir Film, Technicolor Pop, Zoom Blur, Motion Trail, Ghost Echo, Shake, Drift, Smear, Spin Blur, Pulse Zoom, Flash Zoom, Pulse Cross, Web Zoom, Ember Drift, Pixel Sort, Frost Blue, Rose Tint, Pop Art, Neon Sign, ASCII Art, VHS Tracking, Film Burn, Super 8, Aurora
+  PASS transitions/1024: sub-nav order + diamonds match CapCut
+  PASS transitions/1024/Trending: tiles match the data (19)
+  PASS transitions/1024/Trending: Pro diamond iff data pro:true
+  PASS transitions/1024/Trending: every tile has a download arrow
+  PASS transitions/1024/Trending: every download arrow is enabled
+  PASS transitions/1024/Classic: tiles match the data (9)
+  PASS transitions/1024/Classic: Pro diamond iff data pro:true
+  PASS transitions/1024/Classic: every tile has a download arrow
+  PASS transitions/1024/Classic: every download arrow is enabled
+  PASS transitions/1024/NEW: tiles match the data (35)
+  PASS transitions/1024/NEW: Pro diamond iff data pro:true
+  PASS transitions/1024/NEW: every tile has a download arrow
+  PASS transitions/1024/NEW: every download arrow is enabled
+  PASS transitions/1024/Hits: tiles match the data (9)
+  PASS transitions/1024/Hits: Pro diamond iff data pro:true
+  PASS transitions/1024/Hits: every tile has a download arrow
+  PASS transitions/1024/Hits: every download arrow is enabled
+  PASS transitions/1024/B.Duck: tiles match the data (9)
+  PASS transitions/1024/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/1024/B.Duck: every tile has a download arrow
+  PASS transitions/1024/B.Duck: every download arrow is enabled
+  PASS transitions/1024/Overlay: tiles match the data (14)
+  PASS transitions/1024/Overlay: Pro diamond iff data pro:true
+  PASS transitions/1024/Overlay: every tile has a download arrow
+  PASS transitions/1024/Overlay: every download arrow is enabled
+  PASS transitions/1024/Light: tiles match the data (13)
+  PASS transitions/1024/Light: Pro diamond iff data pro:true
+  PASS transitions/1024/Light: every tile has a download arrow
+  PASS transitions/1024/Light: every download arrow is enabled
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1024: Teal Orange baseline seek lands on frame 15 exactly
+  PASS apply/1024: Teal Orange baseline seek lands on frame 30 exactly
+  PASS apply/1024: Teal Orange baseline seek lands on frame 45 exactly
+  PASS apply/1024: Teal Orange baseline seek lands on frame 150 exactly
+  PASS apply/1024: effect "+" creates a Teal Orange segment — segments 0 → 1
+  PASS apply/1024: Teal Orange segment Basic panel shows Intensity — inputs 1
+  PASS apply/1024: Teal Orange segment Basic panel shows Grade — inputs 1
+  PASS apply/1024: Teal Orange changes the preview inside its span (max per-pixel diff 22.1) — maxIn 22.1
+  PASS apply/1024: Teal Orange leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1024: Light Cascade baseline seek lands on frame 15 exactly
+  PASS apply/1024: Light Cascade baseline seek lands on frame 30 exactly
+  PASS apply/1024: Light Cascade baseline seek lands on frame 45 exactly
+  PASS apply/1024: Light Cascade baseline seek lands on frame 150 exactly
+  PASS apply/1024: effect "+" creates a Light Cascade segment — segments 0 → 1
+  PASS apply/1024: Light Cascade segment Basic panel shows Intensity — inputs 1
+  PASS apply/1024: Light Cascade segment Basic panel shows Streaks — inputs 1
+  PASS apply/1024: Light Cascade changes the preview inside its span (max per-pixel diff 21.6) — maxIn 21.6
+  PASS apply/1024: Light Cascade leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1024: Glass Shatter baseline seek lands on frame 15 exactly
+  PASS apply/1024: Glass Shatter baseline seek lands on frame 30 exactly
+  PASS apply/1024: Glass Shatter baseline seek lands on frame 45 exactly
+  PASS apply/1024: Glass Shatter baseline seek lands on frame 150 exactly
+  PASS apply/1024: effect "+" creates a Glass Shatter segment — segments 0 → 1
+  PASS apply/1024: Glass Shatter segment Basic panel shows Intensity — inputs 1
+  PASS apply/1024: Glass Shatter segment Basic panel shows Shards — inputs 1
+  PASS apply/1024: Glass Shatter changes the preview inside its span (max per-pixel diff 33.5) — maxIn 33.5
+  PASS apply/1024: Glass Shatter leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1024: Watercolor baseline seek lands on frame 15 exactly
+  PASS apply/1024: Watercolor baseline seek lands on frame 30 exactly
+  PASS apply/1024: Watercolor baseline seek lands on frame 45 exactly
+  PASS apply/1024: Watercolor baseline seek lands on frame 150 exactly
+  PASS apply/1024: effect "+" creates a Watercolor segment — segments 0 → 1
+  PASS apply/1024: Watercolor segment Basic panel shows Intensity — inputs 1
+  PASS apply/1024: Watercolor segment Basic panel shows Paint — inputs 1
+  PASS apply/1024: Watercolor changes the preview inside its span (max per-pixel diff 15.1) — maxIn 15.1
+  PASS apply/1024: Watercolor leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1024: Super 8 baseline seek lands on frame 15 exactly
+  PASS apply/1024: Super 8 baseline seek lands on frame 30 exactly
+  PASS apply/1024: Super 8 baseline seek lands on frame 45 exactly
+  PASS apply/1024: Super 8 baseline seek lands on frame 150 exactly
+  PASS apply/1024: effect "+" creates a Super 8 segment — segments 0 → 1
+  PASS apply/1024: Super 8 segment Basic panel shows Intensity — inputs 1
+  PASS apply/1024: Super 8 segment Basic panel shows Jitter — inputs 1
+  PASS apply/1024: Super 8 changes the preview inside its span (max per-pixel diff 33.8) — maxIn 33.8
+  PASS apply/1024: Super 8 leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1024: Zoom Punch baseline seek lands on frame 15 exactly
+  PASS apply/1024: Zoom Punch baseline seek lands on frame 30 exactly
+  PASS apply/1024: Zoom Punch baseline seek lands on frame 45 exactly
+  PASS apply/1024: Zoom Punch baseline seek lands on frame 150 exactly
+  PASS apply/1024: effect "+" creates a Zoom Punch segment — segments 0 → 1
+  PASS apply/1024: Zoom Punch segment Basic panel shows Intensity — inputs 1
+  PASS apply/1024: Zoom Punch segment Basic panel shows Punch — inputs 1
+  PASS apply/1024: Zoom Punch changes the preview inside its span (max per-pixel diff 39.7) — maxIn 39.7
+  PASS apply/1024: Zoom Punch leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1024: Neon Silhouette baseline seek lands on frame 15 exactly
+  PASS apply/1024: Neon Silhouette baseline seek lands on frame 30 exactly
+  PASS apply/1024: Neon Silhouette baseline seek lands on frame 45 exactly
+  PASS apply/1024: Neon Silhouette baseline seek lands on frame 150 exactly
+  PASS apply/1024: effect "+" creates a Neon Silhouette segment — segments 0 → 1
+  PASS apply/1024: Neon Silhouette segment Basic panel shows Intensity — inputs 1
+  PASS apply/1024: Neon Silhouette segment Basic panel shows Glow — inputs 1
+  PASS apply/1024: Neon Silhouette changes the preview inside its span (max per-pixel diff 57.9) — maxIn 57.9
+  PASS apply/1024: Neon Silhouette leaves the preview unchanged outside its span (per-pixel diff 0.00) — dOut 0.00
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS import: v119-b.webm card appears
+  PASS import: v119-b.webm clip on timeline
+  PASS apply/1024: 29 new transition patterns exist in the data — got 29
+  PASS apply/1024: transition "Whip Pan" (whip-pan) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Page Turn" (page-turn) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Fold" (fold) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Zoom Out" (zoom-out) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Negative Blend" (blend) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Oil Ripple" (oil-ripple) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Firework Spiral" (firework) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Prism Flash" (prism-flash) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Stroke Wipe" (stroke-wipe) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Glowburst" (glowburst) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Neon Ring Grow" (neon-ring) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Light Leak" (light-leak) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Slice" (slice) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Split Screen" (split-screen) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Warp" (warp) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Stretch" (stretch) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "RGB Split" (rgb-split) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "TV Static" (tv-static) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Shake" (shake) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Radial Blur" (radial-blur) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Motion Blur" (motion-blur) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Pixel Burst" (emoji-burst) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Slide Rotate" (slide-rotate) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Slide Zoom" (slide-zoom) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Push Blur" (push-blur) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "MG Wipe" (mg-wipe) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Triangle" (triangle) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Hexagon" (hexagon) applies between two clips — duration inputs 1
+  PASS apply/1024: transition "Cross" (cross-wipe) applies between two clips — duration inputs 1
+  PASS apply/1024: Whip Pan seek lands on frame 299 exactly
+  PASS apply/1024: Whip Pan seek lands on frame 303 exactly
+  PASS apply/1024: Whip Pan seek lands on frame 307 exactly
+  PASS apply/1024: Whip Pan seek lands on frame 311 exactly
+  PASS apply/1024: Whip Pan seek lands on frame 316 exactly
+  PASS apply/1024: Whip Pan seek lands on frame 325 exactly
+  PASS apply/1024: Whip Pan transition shows both clips (best frame 311, min fraction 0.82, motion baseline 0.09) — a–b mean 150.5, best 0.82 at frame 311, motion 0.09
+  PASS apply/1024: Negative Blend seek lands on frame 299 exactly
+  PASS apply/1024: Negative Blend seek lands on frame 303 exactly
+  PASS apply/1024: Negative Blend seek lands on frame 307 exactly
+  PASS apply/1024: Negative Blend seek lands on frame 311 exactly
+  PASS apply/1024: Negative Blend seek lands on frame 316 exactly
+  PASS apply/1024: Negative Blend seek lands on frame 325 exactly
+  PASS apply/1024: Negative Blend transition shows both clips (best frame 307, min fraction 1.00, motion baseline 0.09) — a–b mean 150.5, best 1.00 at frame 307, motion 0.09
+  PASS apply/1024: Firework Spiral seek lands on frame 299 exactly
+  PASS apply/1024: Firework Spiral seek lands on frame 303 exactly
+  PASS apply/1024: Firework Spiral seek lands on frame 307 exactly
+  PASS apply/1024: Firework Spiral seek lands on frame 311 exactly
+  PASS apply/1024: Firework Spiral seek lands on frame 316 exactly
+  PASS apply/1024: Firework Spiral seek lands on frame 325 exactly
+  PASS apply/1024: Firework Spiral transition shows both clips (best frame 307, min fraction 0.36, motion baseline 0.09) — a–b mean 150.5, best 0.36 at frame 307, motion 0.09
+  PASS apply/1024: Slice seek lands on frame 299 exactly
+  PASS apply/1024: Slice seek lands on frame 303 exactly
+  PASS apply/1024: Slice seek lands on frame 307 exactly
+  PASS apply/1024: Slice seek lands on frame 311 exactly
+  PASS apply/1024: Slice seek lands on frame 316 exactly
+  PASS apply/1024: Slice seek lands on frame 325 exactly
+  PASS apply/1024: Slice transition shows both clips (best frame 303, min fraction 0.28, motion baseline 0.09) — a–b mean 150.5, best 0.28 at frame 303, motion 0.09
+  PASS apply/1024: Warp seek lands on frame 299 exactly
+  PASS apply/1024: Warp seek lands on frame 303 exactly
+  PASS apply/1024: Warp seek lands on frame 307 exactly
+  PASS apply/1024: Warp seek lands on frame 311 exactly
+  PASS apply/1024: Warp seek lands on frame 316 exactly
+  PASS apply/1024: Warp seek lands on frame 325 exactly
+  PASS apply/1024: Warp transition shows both clips (best frame 311, min fraction 0.25, motion baseline 0.09) — a–b mean 150.5, best 0.25 at frame 311, motion 0.09
+  PASS apply/1024: RGB Split seek lands on frame 299 exactly
+  PASS apply/1024: RGB Split seek lands on frame 303 exactly
+  PASS apply/1024: RGB Split seek lands on frame 307 exactly
+  PASS apply/1024: RGB Split seek lands on frame 311 exactly
+  PASS apply/1024: RGB Split seek lands on frame 316 exactly
+  PASS apply/1024: RGB Split seek lands on frame 325 exactly
+  PASS apply/1024: RGB Split transition shows both clips (best frame 307, min fraction 1.00, motion baseline 0.09) — a–b mean 150.5, best 1.00 at frame 307, motion 0.09
+  PASS apply/1024: Radial Blur seek lands on frame 299 exactly
+  PASS apply/1024: Radial Blur seek lands on frame 303 exactly
+  PASS apply/1024: Radial Blur seek lands on frame 307 exactly
+  PASS apply/1024: Radial Blur seek lands on frame 311 exactly
+  PASS apply/1024: Radial Blur seek lands on frame 316 exactly
+  PASS apply/1024: Radial Blur seek lands on frame 325 exactly
+  PASS apply/1024: Radial Blur transition shows both clips (best frame 307, min fraction 1.00, motion baseline 0.09) — a–b mean 150.5, best 1.00 at frame 307, motion 0.09
+  PASS apply/1024: Pixel Burst seek lands on frame 299 exactly
+  PASS apply/1024: Pixel Burst seek lands on frame 303 exactly
+  PASS apply/1024: Pixel Burst seek lands on frame 307 exactly
+  PASS apply/1024: Pixel Burst seek lands on frame 311 exactly
+  PASS apply/1024: Pixel Burst seek lands on frame 316 exactly
+  PASS apply/1024: Pixel Burst seek lands on frame 325 exactly
+  PASS apply/1024: Pixel Burst transition shows both clips (best frame 311, min fraction 0.25, motion baseline 0.09) — a–b mean 150.5, best 0.25 at frame 311, motion 0.09
+  PASS apply/1024: Slide Rotate seek lands on frame 299 exactly
+  PASS apply/1024: Slide Rotate seek lands on frame 303 exactly
+  PASS apply/1024: Slide Rotate seek lands on frame 307 exactly
+  PASS apply/1024: Slide Rotate seek lands on frame 311 exactly
+  PASS apply/1024: Slide Rotate seek lands on frame 316 exactly
+  PASS apply/1024: Slide Rotate seek lands on frame 325 exactly
+  PASS apply/1024: Slide Rotate transition shows both clips (best frame 311, min fraction 0.78, motion baseline 0.09) — a–b mean 150.5, best 0.78 at frame 311, motion 0.09
+  PASS apply/1024: MG Wipe seek lands on frame 299 exactly
+  PASS apply/1024: MG Wipe seek lands on frame 303 exactly
+  PASS apply/1024: MG Wipe seek lands on frame 307 exactly
+  PASS apply/1024: MG Wipe seek lands on frame 311 exactly
+  PASS apply/1024: MG Wipe seek lands on frame 316 exactly
+  PASS apply/1024: MG Wipe seek lands on frame 325 exactly
+  PASS apply/1024: MG Wipe transition shows both clips (best frame 307, min fraction 0.45, motion baseline 0.09) — a–b mean 150.5, best 0.45 at frame 307, motion 0.09
+  PASS apply/1024: Triangle seek lands on frame 299 exactly
+  PASS apply/1024: Triangle seek lands on frame 303 exactly
+  PASS apply/1024: Triangle seek lands on frame 307 exactly
+  PASS apply/1024: Triangle seek lands on frame 311 exactly
+  PASS apply/1024: Triangle seek lands on frame 316 exactly
+  PASS apply/1024: Triangle seek lands on frame 325 exactly
+  PASS apply/1024: Triangle transition shows both clips (best frame 307, min fraction 0.50, motion baseline 0.09) — a–b mean 150.5, best 0.50 at frame 307, motion 0.09
+  PASS import: v119-a.webm card appears
+  PASS import: v119-a.webm clip on timeline
+  PASS apply/1024: single-clip transition shows the inline first-clip note — notes 1
+  PASS apply/1024: single-clip transition applies nothing (no duration input)
+
+[export] 1920 (1920x1080)
+  PASS import: v119-short.webm card appears
+  PASS import: v119-short.webm clip on timeline
+  PASS export/1920: two effect segments created (Teal Orange + Zoom Punch) — segments 2
+  PASS export/1920: effect export completes and downloads an MP4 — export-effects-1920.mp4 3541115 B
+  export frames vs source: t=1s 19.2 t=3s 1.4 t=5s 43.5
+  PASS export/1920: exported frame at 1s (inside Teal Orange) differs from source — diff 19.2 vs clean 1.4
+  PASS export/1920: exported frame at 3s (clean middle) matches source — diff 1.4
+  PASS export/1920: exported frame at 5s (inside Zoom Punch) differs from source — diff 43.5 vs clean 1.4
+  PASS import: v119-short.webm card appears
+  PASS import: v119-short.webm clip on timeline
+  PASS import: v119-short.webm card appears
+  PASS import: v119-short.webm clip on timeline
+  PASS export/1920: Firework Spiral applies between the two clips
+  PASS export/1920: Firework Spiral export completes and downloads an MP4 — export-tr-firework-1920.mp4 7137705 B
+  Firework Spiral export: mid-vs-before 15.3 mid-vs-after 13.4 before-vs-src 1.4
+  PASS export/1920: Firework Spiral mid-cut frame is a blend (differs from both sides) — vs before 15.3, vs after 13.4
+  PASS export/1920: Firework Spiral frame before the cut matches the source — diff 1.4
+  PASS import: v119-short.webm card appears
+  PASS import: v119-short.webm clip on timeline
+  PASS import: v119-short.webm card appears
+  PASS import: v119-short.webm clip on timeline
+  PASS export/1920: RGB Split applies between the two clips
+  PASS export/1920: RGB Split export completes and downloads an MP4 — export-tr-rgbsplit-1920.mp4 7164486 B
+  RGB Split export: mid-vs-before 11.0 mid-vs-after 8.7 before-vs-src 1.4
+  PASS export/1920: RGB Split mid-cut frame is a blend (differs from both sides) — vs before 11.0, vs after 8.7
+  PASS export/1920: RGB Split frame before the cut matches the source — diff 1.4
+  PASS 0 page errors across all pages
+
+923/923 checks passed

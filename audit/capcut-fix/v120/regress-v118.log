@@ -1,0 +1,1554 @@
+  FAIL snapshot/glslVideo/Trending: JSON rows match the pre-move snapshot (15 tiles) — counts 15 vs 12; only-in-DOM: golden-hour, orbit-rings, teal-orange; only-in-data: —
+  FAIL snapshot/glslVideo/New Year: JSON rows match the pre-move snapshot (7 tiles) — counts 7 vs 4; only-in-DOM: confetti-burst, snowfall, sparkle-border; only-in-data: —
+  FAIL snapshot/glslVideo/Party: JSON rows match the pre-move snapshot (12 tiles) — counts 12 vs 3; only-in-DOM: confetti-burst, disco-lights, ember-drift, firework-burst, golden-hour, neon-sign, pop-art, snowfall, strobe; only-in-data: —
+  FAIL snapshot/glslVideo/Intro & Outro: JSON rows match the pre-move snapshot (15 tiles) — counts 15 vs 9; only-in-DOM: eight-mm, film-burn, flash-frame, light-sweep, silent-film, spotlight; only-in-data: —
+  FAIL snapshot/glslVideo/Hits: JSON rows match the pre-move snapshot (13 tiles) — counts 13 vs 10; only-in-DOM: diamond-flash, light-cascade, smoke-glitch; only-in-data: —
+  FAIL snapshot/glslVideo/Light: JSON rows match the pre-move snapshot (21 tiles) — counts 21 vs 10; only-in-DOM: aurora, bokeh-drift, candle-flicker, diamond-flash, dust-motes, light-cascade, light-sweep, prism-rays, rain-veil, spotlight, white-burst; only-in-data: —
+  FAIL snapshot/glslVideo/Wild Pics: JSON rows match the pre-move snapshot (16 tiles) — counts 16 vs 4; only-in-DOM: bulge, glass-shatter, infrared, melt, night-vision, pixel-mosaic, ripple-pond, shatter, twirl, warp-stretch, wave-bend, x-ray; only-in-data: —
+  FAIL snapshot/glslVideo/NEW: JSON rows match the pre-move snapshot (33 tiles) — counts 33 vs 12; only-in-DOM: ascii-art, aurora, barrel-bend, cross-process, eight-mm, ember-drift, film-burn, flash-zoom, frost-blue, lomo-pop, neon-sign, pinch, pixel-sort, pop-art, pulse-cross, rose-tint, stretch-warp, super-8, vhs-tracking, web-zoom, wobble; only-in-data: —
+  FAIL snapshot/glslVideo/Magic cutout: JSON rows match the pre-move snapshot (20 tiles) — counts 20 vs 12; only-in-DOM: charcoal, cutout-glow, cutout-outline, glass-refract, glass-shatter, mosaic-tile, stained-glass, watercolor; only-in-data: —
+  FAIL snapshot/glslVideo/Edits: JSON rows match the pre-move snapshot (13 tiles) — counts 13 vs 4; only-in-DOM: ascii-art, grid-manga, melt, mosaic-tile, pixel-sort, slice-shift, sparkle-border, thorn-border, watercolor; only-in-data: —
+  FAIL snapshot/glslVideo/3D: JSON rows match the pre-move snapshot (4 tiles) — counts 4 vs 1; only-in-DOM: card-flip, depth-tilt, perspective-tilt; only-in-data: —
+  FAIL snapshot/glslVideo/Motion: JSON rows match the pre-move snapshot (21 tiles) — counts 21 vs 8; only-in-DOM: bounce, card-flip, flash-zoom, jitter, orbit-rings, pulse-cross, smoke-glitch, speed-lines, strobe, trail-zoom, web-zoom, whip-pan, zoom-punch; only-in-data: —
+  FAIL snapshot/glslVideo/Classic: JSON rows match the pre-move snapshot (1 tiles) — counts 1 vs 0; only-in-DOM: thorn-border; only-in-data: —
+  FAIL snapshot/glslBody/Trending: JSON rows match the pre-move snapshot (22 tiles) — counts 22 vs 12; only-in-DOM: clone-trail, dream-warp, echo-clone, figure-sketch, glitch-visage, mood-shift, mosaic-portrait, neon-silhouette, power-surge, storm-gaze; only-in-data: —
+  FAIL snapshot/glslBody/Glowing lines: JSON rows match the pre-move snapshot (6 tiles) — counts 6 vs 4; only-in-DOM: neon-silhouette, outline-pop; only-in-data: —
+  FAIL snapshot/glslBody/Clone: JSON rows match the pre-move snapshot (5 tiles) — counts 5 vs 2; only-in-DOM: clone-trail, echo-clone, twin-frame; only-in-data: —
+  PASS snapshot/glslBody/Pro: JSON rows match the pre-move snapshot (12 tiles)
+  FAIL snapshot/glslBody/Stroke: JSON rows match the pre-move snapshot (3 tiles) — counts 3 vs 1; only-in-DOM: figure-sketch, outline-pop; only-in-data: —
+  FAIL snapshot/transitions/Trending: JSON rows match the pre-move snapshot (19 tiles) — counts 19 vs 12; only-in-DOM: cave-scroll, crooked-slide, liquid-mutation, mosaic-swap, rainbow-gift, rotate-blocks, whip-pan; only-in-data: —
+  FAIL snapshot/transitions/Classic: JSON rows match the pre-move snapshot (9 tiles) — counts 9 vs 5; only-in-DOM: crossfade-ii, fade-through-black, fade-through-white, soft-dissolve; only-in-data: —
+  FAIL snapshot/transitions/Hits: JSON rows match the pre-move snapshot (9 tiles) — counts 9 vs 6; only-in-DOM: push-blur, slide-rotate, slide-zoom; only-in-data: —
+  FAIL snapshot/transitions/Overlay: JSON rows match the pre-move snapshot (14 tiles) — counts 14 vs 5; only-in-DOM: center-expand, christmas-wipe, color-ghosting, diagonal-flash, dissolve-ii, negative-blend, oil-ripple, smooth-spin, snow-veil-wipe; only-in-data: —
+  FAIL snapshot/transitions/B.Duck: JSON rows match the pre-move snapshot (9 tiles) — counts 9 vs 6; only-in-DOM: cross, hexagon, triangle; only-in-data: —
+  FAIL snapshot/transitions/Light: JSON rows match the pre-move snapshot (13 tiles) — counts 13 vs 3; only-in-DOM: blue-flare-wipe, firework-spiral, glare, glowburst, light-leak, molten-rift, neon-ring-grow, neon-slash-wipe, prism-flash, stroke-wipe; only-in-data: —
+  FAIL snapshot/transitions/NEW: JSON rows match the pre-move snapshot (35 tiles) — counts 35 vs 7; only-in-DOM: blur-in, camera-roll, digital-glitch, emoji-burst, fold, heart-pop, liquid, mg-pop, mg-slide, mg-wipe, mosaic, motion-blur, page-turn, radial-blur, rgb-split, ripple-cut, shake, slice, split-blur, split-screen, star-pop, sticker-pop, stretch, tv-static, warp, whip-pan, zoom-in, zoom-out; only-in-data: —
+  FAIL snapshot/stickers/Trending: JSON rows match the pre-move snapshot (14 tiles) — counts 14 vs 7; only-in-DOM: butterfly, cat, dog, follow-badge, gift-box, subscribe-btn, xmas-tree; only-in-data: —
+  PASS snapshot/stickers/Vision Board: JSON rows match the pre-move snapshot (8 tiles)
+  PASS snapshot/stickers/Classic: JSON rows match the pre-move snapshot (8 tiles)
+  FAIL snapshot/stickers/Plog: JSON rows match the pre-move snapshot (10 tiles) — counts 10 vs 8; only-in-DOM: coffee, rainbow; only-in-data: —
+  FAIL snapshot/stickers/Cyber: JSON rows match the pre-move snapshot (9 tiles) — counts 9 vs 8; only-in-DOM: mushroom; only-in-data: —
+  PASS snapshot/stickers/Shapes: JSON rows match the pre-move snapshot (4 tiles)
+  PASS snapshot/stickers/Black Friday: JSON rows match the pre-move snapshot (6 tiles)
+  FAIL snapshot/stickers/Stylish: JSON rows match the pre-move snapshot (10 tiles) — counts 10 vs 6; only-in-DOM: follow-badge, like-btn, subscribe-btn, thanks-banner; only-in-data: —
+  PASS snapshot/stickers/Pumpkin Spice: JSON rows match the pre-move snapshot (6 tiles)
+  FAIL snapshot/stickers/Christmas: JSON rows match the pre-move snapshot (11 tiles) — counts 11 vs 7; only-in-DOM: candy-cane, gift-box, snowman, xmas-tree; only-in-data: —
+  FAIL snapshot/stickers/NEW: JSON rows match the pre-move snapshot (10 tiles) — counts 10 vs 7; only-in-DOM: mushroom, rainbow, thanks-banner; only-in-data: —
+  FAIL snapshot/stickers/Food: JSON rows match the pre-move snapshot (11 tiles) — counts 11 vs 7; only-in-DOM: burger, coffee, ice-cream, pizza; only-in-data: —
+  FAIL snapshot/stickers/Animal Meme: JSON rows match the pre-move snapshot (6 tiles) — counts 6 vs 0; only-in-DOM: bee, bird, butterfly, cat, dog, rabbit; only-in-data: —
+  PASS snapshot/templates/Velocity: JSON rows match the pre-move snapshot (6 tiles)
+  PASS snapshot/templates/Pro: JSON rows match the pre-move snapshot (8 tiles)
+  FAIL snapshot/templates/Outro: JSON rows match the pre-move snapshot (6 tiles) — counts 6 vs 0; only-in-DOM: credits-outro, next-video-outro, see-you-outro, subscribe-outro, thanks-outro, wave-outro; only-in-data: —
+  PASS snapshot/templates/Selfie: JSON rows match the pre-move snapshot (6 tiles)
+  PASS snapshot/templates/Lyrics: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/templates/Meme: JSON rows match the pre-move snapshot (1 tiles)
+  FAIL snapshot/templates/Promo: JSON rows match the pre-move snapshot (7 tiles) — counts 7 vs 0; only-in-DOM: app-promo, brand-story, coupon-promo, event-invite, flash-sale, launch-teaser, product-launch; only-in-data: —
+  FAIL snapshot/templates/Daily life: JSON rows match the pre-move snapshot (6 tiles) — counts 6 vs 3; only-in-DOM: friends-forever, memory-slideshow, photo-collage; only-in-data: —
+  PASS snapshot/templates/Travel: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/templates/Sports: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/templates/AI: JSON rows match the pre-move snapshot (3 tiles)
+  FAIL snapshot/templates/School life: JSON rows match the pre-move snapshot (3 tiles) — counts 3 vs 2; only-in-DOM: graduation-day; only-in-data: —
+  PASS snapshot/templates/Anniversary: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/templates/Fashion: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/templates/Motivation: JSON rows match the pre-move snapshot (2 tiles)
+  FAIL snapshot/templates/Intro: JSON rows match the pre-move snapshot (2 tiles) — counts 2 vs 0; only-in-DOM: logo-reveal-glow, logo-reveal-spin; only-in-data: —
+  FAIL snapshot/templates/Gaming: JSON rows match the pre-move snapshot (2 tiles) — counts 2 vs 0; only-in-DOM: gaming-intro, victory-screen; only-in-data: —
+  FAIL snapshot/templates/Fitness: JSON rows match the pre-move snapshot (2 tiles) — counts 2 vs 0; only-in-DOM: fitness-challenge, workout-countdown; only-in-data: —
+  FAIL snapshot/templates/Business: JSON rows match the pre-move snapshot (2 tiles) — counts 2 vs 0; only-in-DOM: business-pitch, team-intro; only-in-data: —
+  FAIL snapshot/templates/Christmas: JSON rows match the pre-move snapshot (1 tiles) — counts 1 vs 0; only-in-DOM: christmas-greeting; only-in-data: —
+  FAIL snapshot/templates/Celebration: JSON rows match the pre-move snapshot (1 tiles) — counts 1 vs 0; only-in-DOM: birthday-bash; only-in-data: —
+  PASS snapshot/luts/Featured: JSON rows match the pre-move snapshot (8 tiles)
+  PASS snapshot/luts/Life: JSON rows match the pre-move snapshot (25 tiles)
+  PASS snapshot/luts/Mobile: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/Digital: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/Finish: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/Mono: JSON rows match the pre-move snapshot (4 tiles)
+  PASS snapshot/luts/Hits: JSON rows match the pre-move snapshot (4 tiles)
+  PASS snapshot/luts/Sundown: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/NEW: JSON rows match the pre-move snapshot (4 tiles)
+  PASS snapshot/luts/Portrait: JSON rows match the pre-move snapshot (4 tiles)
+  PASS snapshot/luts/Action: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/Beach: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/Landscape: JSON rows match the pre-move snapshot (4 tiles)
+  PASS snapshot/luts/Flash: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/Film: JSON rows match the pre-move snapshot (5 tiles)
+  PASS snapshot/luts/Early 2000s: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/Creamy: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/Natural: JSON rows match the pre-move snapshot (2 tiles)
+  PASS snapshot/luts/Christmas: JSON rows match the pre-move snapshot (4 tiles)
+  PASS snapshot/effectsVideo/Classic: JSON rows match the pre-move snapshot (14 tiles)
+  PASS snapshot/counts: shipped counts match the pre-move snapshot — snapshot {"avatars":24,"backgrounds":30,"effectsClassic":14,"filterTools":7,"fonts":40,"glslEffects":62,"luts":39,"stickerBases":29,"stickerExpanded":232,"templates":46,"textPresets":50,"transitions":32}
+fixture /tmp/v118-a.webm 2566042 B
+fixture /tmp/v118-b.webm 2387015 B
+
+[phase3] 1920 (1920x1080)
+  PASS home/1920: 17 category chips incl. For you / AI / Travel / Pro — For you, Pro, Daily life, Selfie, Velocity, AI, Lyrics, Relationship, Friendship, Family, Meme, School life, Travel, Anniversary, Fashion, Sports, Motivation
+  PASS home/1920: 'AI' chip shows only the AI-row templates (3)
+  PASS home/1920: 'Travel' chip shows only the Travel-row templates (2)
+  FAIL home/1920: 'For you' shows all 46 templates — got 60
+  PASS home/1920: "Featured" badge iff data featured:true
+  PASS import: v118-a.webm card appears
+  PASS import: v118-a.webm clip on timeline
+  PASS import: v118-b.webm card appears
+  PASS import: v118-b.webm clip on timeline
+  PASS effects/1920: sub-nav order + diamonds match CapCut
+  PASS effects/1920/video/Trending: tiles match the data (15)
+  PASS effects/1920/video/Trending: Pro diamond iff data pro:true
+  PASS effects/1920/video/Trending: every tile has a download arrow
+  PASS effects/1920/video/Trending: every download arrow is enabled
+  PASS effects/1920/video/New Year: tiles match the data (7)
+  PASS effects/1920/video/New Year: Pro diamond iff data pro:true
+  PASS effects/1920/video/New Year: every tile has a download arrow
+  PASS effects/1920/video/New Year: every download arrow is enabled
+  PASS effects/1920/video/Classic: tiles match the data (15)
+  PASS effects/1920/video/Classic: Pro diamond iff data pro:true
+  PASS effects/1920/video/Classic: every tile has a download arrow
+  PASS effects/1920/video/Classic: every download arrow is enabled
+  PASS effects/1920/video/Magic cutout: tiles match the data (20)
+  PASS effects/1920/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/1920/video/Magic cutout: every tile has a download arrow
+  PASS effects/1920/video/Magic cutout: every download arrow is enabled
+  PASS effects/1920/video/NEW: tiles match the data (33)
+  PASS effects/1920/video/NEW: Pro diamond iff data pro:true
+  PASS effects/1920/video/NEW: every tile has a download arrow
+  PASS effects/1920/video/NEW: every download arrow is enabled
+  PASS effects/1920/video/Hits: tiles match the data (13)
+  PASS effects/1920/video/Hits: Pro diamond iff data pro:true
+  PASS effects/1920/video/Hits: every tile has a download arrow
+  PASS effects/1920/video/Hits: every download arrow is enabled
+  PASS effects/1920/video/Intro & Outro: tiles match the data (15)
+  PASS effects/1920/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/1920/video/Intro & Outro: every tile has a download arrow
+  PASS effects/1920/video/Intro & Outro: every download arrow is enabled
+  PASS effects/1920/video/Wild Pics: tiles match the data (16)
+  PASS effects/1920/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/1920/video/Wild Pics: every tile has a download arrow
+  PASS effects/1920/video/Wild Pics: every download arrow is enabled
+  PASS effects/1920/video/Party: tiles match the data (12)
+  PASS effects/1920/video/Party: Pro diamond iff data pro:true
+  PASS effects/1920/video/Party: every tile has a download arrow
+  PASS effects/1920/video/Party: every download arrow is enabled
+  PASS effects/1920/video/Motion: tiles match the data (21)
+  PASS effects/1920/video/Motion: Pro diamond iff data pro:true
+  PASS effects/1920/video/Motion: every tile has a download arrow
+  PASS effects/1920/video/Motion: every download arrow is enabled
+  PASS effects/1920/video/3D: tiles match the data (4)
+  PASS effects/1920/video/3D: Pro diamond iff data pro:true
+  PASS effects/1920/video/3D: every tile has a download arrow
+  PASS effects/1920/video/3D: every download arrow is enabled
+  PASS effects/1920/video/Light: tiles match the data (21)
+  PASS effects/1920/video/Light: Pro diamond iff data pro:true
+  PASS effects/1920/video/Light: every tile has a download arrow
+  PASS effects/1920/video/Light: every download arrow is enabled
+  PASS effects/1920/video/Edits: tiles match the data (13)
+  PASS effects/1920/video/Edits: Pro diamond iff data pro:true
+  PASS effects/1920/video/Edits: every tile has a download arrow
+  PASS effects/1920/video/Edits: every download arrow is enabled
+  PASS effects/1920/body/Trending: tiles match the data (22)
+  PASS effects/1920/body/Trending: Pro diamond iff data pro:true
+  PASS effects/1920/body/Trending: every tile has a download arrow
+  PASS effects/1920/body/Pro: tiles match the data (12)
+  PASS effects/1920/body/Pro: Pro diamond iff data pro:true
+  PASS effects/1920/body/Pro: every tile has a download arrow
+  PASS effects/1920/body/Clone: tiles match the data (5)
+  PASS effects/1920/body/Clone: Pro diamond iff data pro:true
+  PASS effects/1920/body/Clone: every tile has a download arrow
+  PASS effects/1920/body/Glowing lines: tiles match the data (6)
+  PASS effects/1920/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/1920/body/Glowing lines: every tile has a download arrow
+  PASS effects/1920/body/Stroke: tiles match the data (3)
+  PASS effects/1920/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/1920/body/Stroke: every tile has a download arrow
+  PASS effects/1920/favorites: empty (no favorites yet)
+  PASS transitions/1920: sub-nav order + diamonds match CapCut
+  PASS transitions/1920/Trending: tiles match the data (19)
+  PASS transitions/1920/Trending: Pro diamond iff data pro:true
+  PASS transitions/1920/Trending: every tile has a download arrow
+  PASS transitions/1920/Trending: every download arrow is enabled
+  PASS transitions/1920/Classic: tiles match the data (9)
+  PASS transitions/1920/Classic: Pro diamond iff data pro:true
+  PASS transitions/1920/Classic: every tile has a download arrow
+  PASS transitions/1920/Classic: every download arrow is enabled
+  PASS transitions/1920/NEW: tiles match the data (35)
+  PASS transitions/1920/NEW: Pro diamond iff data pro:true
+  PASS transitions/1920/NEW: every tile has a download arrow
+  PASS transitions/1920/NEW: every download arrow is enabled
+  PASS transitions/1920/Hits: tiles match the data (9)
+  PASS transitions/1920/Hits: Pro diamond iff data pro:true
+  PASS transitions/1920/Hits: every tile has a download arrow
+  PASS transitions/1920/Hits: every download arrow is enabled
+  PASS transitions/1920/B.Duck: tiles match the data (9)
+  PASS transitions/1920/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/1920/B.Duck: every tile has a download arrow
+  PASS transitions/1920/B.Duck: every download arrow is enabled
+  PASS transitions/1920/Overlay: tiles match the data (14)
+  PASS transitions/1920/Overlay: Pro diamond iff data pro:true
+  PASS transitions/1920/Overlay: every tile has a download arrow
+  PASS transitions/1920/Overlay: every download arrow is enabled
+  PASS transitions/1920/Light: tiles match the data (13)
+  PASS transitions/1920/Light: Pro diamond iff data pro:true
+  PASS transitions/1920/Light: every tile has a download arrow
+  PASS transitions/1920/Light: every download arrow is enabled
+  PASS transitions/1920/favorites: empty (no favorites yet)
+  FAIL stickers/1920: sub-nav order + diamonds match CapCut — got [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Animal Meme | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers] want [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers]
+  PASS stickers/1920/Trending: tiles match the data (112)
+  PASS stickers/1920/Trending: Pro diamond iff data pro:true
+  PASS stickers/1920/Trending: every tile has a download arrow
+  PASS stickers/1920/Trending: every download arrow is enabled
+  PASS stickers/1920/Black Friday: tiles match the data (48)
+  PASS stickers/1920/Black Friday: Pro diamond iff data pro:true
+  PASS stickers/1920/Black Friday: every tile has a download arrow
+  PASS stickers/1920/Black Friday: every download arrow is enabled
+  PASS stickers/1920/Christmas: tiles match the data (88)
+  PASS stickers/1920/Christmas: Pro diamond iff data pro:true
+  PASS stickers/1920/Christmas: every tile has a download arrow
+  PASS stickers/1920/Christmas: every download arrow is enabled
+  PASS stickers/1920/Vision Board: tiles match the data (64)
+  PASS stickers/1920/Vision Board: Pro diamond iff data pro:true
+  PASS stickers/1920/Vision Board: every tile has a download arrow
+  PASS stickers/1920/Vision Board: every download arrow is enabled
+  PASS stickers/1920/Classic: tiles match the data (64)
+  PASS stickers/1920/Classic: Pro diamond iff data pro:true
+  PASS stickers/1920/Classic: every tile has a download arrow
+  PASS stickers/1920/Classic: every download arrow is enabled
+  PASS stickers/1920/NEW: tiles match the data (80)
+  PASS stickers/1920/NEW: Pro diamond iff data pro:true
+  PASS stickers/1920/NEW: every tile has a download arrow
+  PASS stickers/1920/NEW: every download arrow is enabled
+  PASS stickers/1920/Plog: tiles match the data (80)
+  PASS stickers/1920/Plog: Pro diamond iff data pro:true
+  PASS stickers/1920/Plog: every tile has a download arrow
+  PASS stickers/1920/Plog: every download arrow is enabled
+  PASS stickers/1920/Cyber: tiles match the data (72)
+  PASS stickers/1920/Cyber: Pro diamond iff data pro:true
+  PASS stickers/1920/Cyber: every tile has a download arrow
+  PASS stickers/1920/Cyber: every download arrow is enabled
+  PASS stickers/1920/Stylish: tiles match the data (80)
+  PASS stickers/1920/Stylish: Pro diamond iff data pro:true
+  PASS stickers/1920/Stylish: every tile has a download arrow
+  PASS stickers/1920/Stylish: every download arrow is enabled
+  PASS stickers/1920/Food: tiles match the data (88)
+  PASS stickers/1920/Food: Pro diamond iff data pro:true
+  PASS stickers/1920/Food: every tile has a download arrow
+  PASS stickers/1920/Food: every download arrow is enabled
+  PASS stickers/1920/Pumpkin Spice: tiles match the data (48)
+  PASS stickers/1920/Pumpkin Spice: Pro diamond iff data pro:true
+  PASS stickers/1920/Pumpkin Spice: every tile has a download arrow
+  PASS stickers/1920/Pumpkin Spice: every download arrow is enabled
+  PASS stickers/1920/Shapes: tiles match the data (32)
+  PASS stickers/1920/Shapes: Pro diamond iff data pro:true
+  PASS stickers/1920/Shapes: every tile has a download arrow
+  PASS stickers/1920/Shapes: every download arrow is enabled
+  FAIL stickers/1920/giphy-gifs: 12 local GIF loops — got 24
+  FAIL stickers/1920/giphy-gifs: every GIF has an add button — got 0 buttons for 12 tiles
+  PASS stickers/1920/favorites: empty (no favorites yet)
+  PASS filters/1920: sub-nav order + diamonds match CapCut
+  PASS filters/1920/Featured: tiles match the data (8)
+  PASS filters/1920/Featured: Pro diamond iff data pro:true
+  PASS filters/1920/Featured: every tile has a download arrow
+  PASS filters/1920/Featured: every download arrow is enabled
+  PASS filters/1920/featured: order is the curated FEATURED order — got [Golden Hour, Neon Pop, Tropical, Retro 70s, Soft Pastel, Deep Ocean, Vidora Warm, Sunset Blush]
+  PASS filters/1920/Christmas: tiles match the data (4)
+  PASS filters/1920/Christmas: Pro diamond iff data pro:true
+  PASS filters/1920/Christmas: every tile has a download arrow
+  PASS filters/1920/Christmas: every download arrow is enabled
+  PASS filters/1920/NEW: tiles match the data (4)
+  PASS filters/1920/NEW: Pro diamond iff data pro:true
+  PASS filters/1920/NEW: every tile has a download arrow
+  PASS filters/1920/NEW: every download arrow is enabled
+  PASS filters/1920/Hits: tiles match the data (4)
+  PASS filters/1920/Hits: Pro diamond iff data pro:true
+  PASS filters/1920/Hits: every tile has a download arrow
+  PASS filters/1920/Hits: every download arrow is enabled
+  PASS filters/1920/Natural: tiles match the data (2)
+  PASS filters/1920/Natural: Pro diamond iff data pro:true
+  PASS filters/1920/Natural: every tile has a download arrow
+  PASS filters/1920/Natural: every download arrow is enabled
+  PASS filters/1920/Creamy: tiles match the data (2)
+  PASS filters/1920/Creamy: Pro diamond iff data pro:true
+  PASS filters/1920/Creamy: every tile has a download arrow
+  PASS filters/1920/Creamy: every download arrow is enabled
+  PASS filters/1920/Digital: tiles match the data (2)
+  PASS filters/1920/Digital: Pro diamond iff data pro:true
+  PASS filters/1920/Digital: every tile has a download arrow
+  PASS filters/1920/Digital: every download arrow is enabled
+  PASS filters/1920/Mobile: tiles match the data (2)
+  PASS filters/1920/Mobile: Pro diamond iff data pro:true
+  PASS filters/1920/Mobile: every tile has a download arrow
+  PASS filters/1920/Mobile: every download arrow is enabled
+  PASS filters/1920/Film: tiles match the data (5)
+  PASS filters/1920/Film: Pro diamond iff data pro:true
+  PASS filters/1920/Film: every tile has a download arrow
+  PASS filters/1920/Film: every download arrow is enabled
+  PASS filters/1920/Sundown: tiles match the data (2)
+  PASS filters/1920/Sundown: Pro diamond iff data pro:true
+  PASS filters/1920/Sundown: every tile has a download arrow
+  PASS filters/1920/Sundown: every download arrow is enabled
+  PASS filters/1920/Beach: tiles match the data (2)
+  PASS filters/1920/Beach: Pro diamond iff data pro:true
+  PASS filters/1920/Beach: every tile has a download arrow
+  PASS filters/1920/Beach: every download arrow is enabled
+  PASS filters/1920/Action: tiles match the data (2)
+  PASS filters/1920/Action: Pro diamond iff data pro:true
+  PASS filters/1920/Action: every tile has a download arrow
+  PASS filters/1920/Action: every download arrow is enabled
+  PASS filters/1920/Early 2000s: tiles match the data (2)
+  PASS filters/1920/Early 2000s: Pro diamond iff data pro:true
+  PASS filters/1920/Early 2000s: every tile has a download arrow
+  PASS filters/1920/Early 2000s: every download arrow is enabled
+  PASS filters/1920/Finish: tiles match the data (2)
+  PASS filters/1920/Finish: Pro diamond iff data pro:true
+  PASS filters/1920/Finish: every tile has a download arrow
+  PASS filters/1920/Finish: every download arrow is enabled
+  PASS filters/1920/Flash: tiles match the data (2)
+  PASS filters/1920/Flash: Pro diamond iff data pro:true
+  PASS filters/1920/Flash: every tile has a download arrow
+  PASS filters/1920/Flash: every download arrow is enabled
+  PASS filters/1920/Life: tiles match the data (25)
+  PASS filters/1920/Life: Pro diamond iff data pro:true
+  PASS filters/1920/Life: every tile has a download arrow
+  PASS filters/1920/Life: every download arrow is enabled
+  PASS filters/1920/Landscape: tiles match the data (4)
+  PASS filters/1920/Landscape: Pro diamond iff data pro:true
+  PASS filters/1920/Landscape: every tile has a download arrow
+  PASS filters/1920/Landscape: every download arrow is enabled
+  PASS filters/1920/Mono: tiles match the data (4)
+  PASS filters/1920/Mono: Pro diamond iff data pro:true
+  PASS filters/1920/Mono: every tile has a download arrow
+  PASS filters/1920/Mono: every download arrow is enabled
+  PASS filters/1920/Portrait: tiles match the data (4)
+  PASS filters/1920/Portrait: Pro diamond iff data pro:true
+  PASS filters/1920/Portrait: every tile has a download arrow
+  PASS filters/1920/Portrait: every download arrow is enabled
+  PASS filters/1920/tools: 7 tools shown — Enhance, 4K, HD Upscale, Quality Restoration, Night-view Color, HD Cam 2, HD Pet
+  PASS filters/1920/tools: names match the data
+  PASS filters/1920/tools: Pro diamond only on 4K
+  PASS filters/1920/tools: no download arrow on any tool (ASSUMED)
+  PASS filters/1920/favorites: empty (no favorites yet)
+  FAIL templates/1920: sub-nav order + diamonds match CapCut — got [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation | Intro | Outro | Promo | Gaming | Fitness | Business | Christmas | Celebration] want [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation]
+  PASS templates/For you: cards match the data (60)
+  PASS templates/For you: "Featured" badge iff data featured:true
+  PASS templates/For you: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Pro: cards match the data (8)
+  PASS templates/Pro: "Featured" badge iff data featured:true
+  PASS templates/Pro: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Daily life: cards match the data (6)
+  PASS templates/Daily life: "Featured" badge iff data featured:true
+  PASS templates/Daily life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Selfie: cards match the data (6)
+  PASS templates/Selfie: "Featured" badge iff data featured:true
+  PASS templates/Selfie: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Velocity: cards match the data (6)
+  PASS templates/Velocity: "Featured" badge iff data featured:true
+  PASS templates/Velocity: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/AI: cards match the data (3)
+  PASS templates/AI: "Featured" badge iff data featured:true
+  PASS templates/AI: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Lyrics: cards match the data (2)
+  PASS templates/Lyrics: "Featured" badge iff data featured:true
+  PASS templates/Lyrics: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Meme: cards match the data (1)
+  PASS templates/Meme: "Featured" badge iff data featured:true
+  PASS templates/Meme: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/School life: cards match the data (3)
+  PASS templates/School life: "Featured" badge iff data featured:true
+  PASS templates/School life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Travel: cards match the data (2)
+  PASS templates/Travel: "Featured" badge iff data featured:true
+  PASS templates/Travel: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Anniversary: cards match the data (2)
+  PASS templates/Anniversary: "Featured" badge iff data featured:true
+  PASS templates/Anniversary: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Fashion: cards match the data (2)
+  PASS templates/Fashion: "Featured" badge iff data featured:true
+  PASS templates/Fashion: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Sports: cards match the data (2)
+  PASS templates/Sports: "Featured" badge iff data featured:true
+  PASS templates/Sports: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Motivation: cards match the data (2)
+  PASS templates/Motivation: "Featured" badge iff data featured:true
+  PASS templates/Motivation: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/1920/favorites: empty (no favorites yet)
+  PASS apply/1920: LUT click applies Golden Hour to the clip — Applied filter — Golden Hour
+Clear filter
+Filter intensity
+100%
+  PASS apply/1920: intensity slider appears for the applied LUT
+  PASS apply/1920: 4K tool click creates an effect segment — segments 0 → 1
+  PASS apply/1920: sticker "+" adds "Smile · Violet" to the timeline — 0 → 1
+  PASS apply/1920: transition "+" applies Fade between the two clips
+  PASS import: v118-a.webm card appears
+  PASS import: v118-a.webm clip on timeline
+  PASS apply/1920: effect "+" creates a Blur segment above the clip — segments 1
+  PASS apply/1920: "Use template" builds a project from the data template — old clip 0, timeline titles 59
+
+[phase3] 150pct (1280x720, dsf 1.5)
+  PASS home/150pct: 17 category chips incl. For you / AI / Travel / Pro — For you, Pro, Daily life, Selfie, Velocity, AI, Lyrics, Relationship, Friendship, Family, Meme, School life, Travel, Anniversary, Fashion, Sports, Motivation
+  PASS home/150pct: 'AI' chip shows only the AI-row templates (3)
+  PASS home/150pct: 'Travel' chip shows only the Travel-row templates (2)
+  FAIL home/150pct: 'For you' shows all 46 templates — got 60
+  PASS home/150pct: "Featured" badge iff data featured:true
+  PASS import: v118-a.webm card appears
+  PASS import: v118-a.webm clip on timeline
+  PASS import: v118-b.webm card appears
+  PASS import: v118-b.webm clip on timeline
+  PASS effects/150pct: sub-nav order + diamonds match CapCut
+  PASS effects/150pct/video/Trending: tiles match the data (15)
+  PASS effects/150pct/video/Trending: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Trending: every tile has a download arrow
+  PASS effects/150pct/video/Trending: every download arrow is enabled
+  PASS effects/150pct/video/New Year: tiles match the data (7)
+  PASS effects/150pct/video/New Year: Pro diamond iff data pro:true
+  PASS effects/150pct/video/New Year: every tile has a download arrow
+  PASS effects/150pct/video/New Year: every download arrow is enabled
+  PASS effects/150pct/video/Classic: tiles match the data (15)
+  PASS effects/150pct/video/Classic: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Classic: every tile has a download arrow
+  PASS effects/150pct/video/Classic: every download arrow is enabled
+  PASS effects/150pct/video/Magic cutout: tiles match the data (20)
+  PASS effects/150pct/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Magic cutout: every tile has a download arrow
+  PASS effects/150pct/video/Magic cutout: every download arrow is enabled
+  PASS effects/150pct/video/NEW: tiles match the data (33)
+  PASS effects/150pct/video/NEW: Pro diamond iff data pro:true
+  PASS effects/150pct/video/NEW: every tile has a download arrow
+  PASS effects/150pct/video/NEW: every download arrow is enabled
+  PASS effects/150pct/video/Hits: tiles match the data (13)
+  PASS effects/150pct/video/Hits: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Hits: every tile has a download arrow
+  PASS effects/150pct/video/Hits: every download arrow is enabled
+  PASS effects/150pct/video/Intro & Outro: tiles match the data (15)
+  PASS effects/150pct/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Intro & Outro: every tile has a download arrow
+  PASS effects/150pct/video/Intro & Outro: every download arrow is enabled
+  PASS effects/150pct/video/Wild Pics: tiles match the data (16)
+  PASS effects/150pct/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Wild Pics: every tile has a download arrow
+  PASS effects/150pct/video/Wild Pics: every download arrow is enabled
+  PASS effects/150pct/video/Party: tiles match the data (12)
+  PASS effects/150pct/video/Party: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Party: every tile has a download arrow
+  PASS effects/150pct/video/Party: every download arrow is enabled
+  PASS effects/150pct/video/Motion: tiles match the data (21)
+  PASS effects/150pct/video/Motion: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Motion: every tile has a download arrow
+  PASS effects/150pct/video/Motion: every download arrow is enabled
+  PASS effects/150pct/video/3D: tiles match the data (4)
+  PASS effects/150pct/video/3D: Pro diamond iff data pro:true
+  PASS effects/150pct/video/3D: every tile has a download arrow
+  PASS effects/150pct/video/3D: every download arrow is enabled
+  PASS effects/150pct/video/Light: tiles match the data (21)
+  PASS effects/150pct/video/Light: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Light: every tile has a download arrow
+  PASS effects/150pct/video/Light: every download arrow is enabled
+  PASS effects/150pct/video/Edits: tiles match the data (13)
+  PASS effects/150pct/video/Edits: Pro diamond iff data pro:true
+  PASS effects/150pct/video/Edits: every tile has a download arrow
+  PASS effects/150pct/video/Edits: every download arrow is enabled
+  PASS effects/150pct/body/Trending: tiles match the data (22)
+  PASS effects/150pct/body/Trending: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Trending: every tile has a download arrow
+  PASS effects/150pct/body/Pro: tiles match the data (12)
+  PASS effects/150pct/body/Pro: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Pro: every tile has a download arrow
+  PASS effects/150pct/body/Clone: tiles match the data (5)
+  PASS effects/150pct/body/Clone: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Clone: every tile has a download arrow
+  PASS effects/150pct/body/Glowing lines: tiles match the data (6)
+  PASS effects/150pct/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Glowing lines: every tile has a download arrow
+  PASS effects/150pct/body/Stroke: tiles match the data (3)
+  PASS effects/150pct/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/150pct/body/Stroke: every tile has a download arrow
+  PASS effects/150pct/favorites: empty (no favorites yet)
+  PASS transitions/150pct: sub-nav order + diamonds match CapCut
+  PASS transitions/150pct/Trending: tiles match the data (19)
+  PASS transitions/150pct/Trending: Pro diamond iff data pro:true
+  PASS transitions/150pct/Trending: every tile has a download arrow
+  PASS transitions/150pct/Trending: every download arrow is enabled
+  PASS transitions/150pct/Classic: tiles match the data (9)
+  PASS transitions/150pct/Classic: Pro diamond iff data pro:true
+  PASS transitions/150pct/Classic: every tile has a download arrow
+  PASS transitions/150pct/Classic: every download arrow is enabled
+  PASS transitions/150pct/NEW: tiles match the data (35)
+  PASS transitions/150pct/NEW: Pro diamond iff data pro:true
+  PASS transitions/150pct/NEW: every tile has a download arrow
+  PASS transitions/150pct/NEW: every download arrow is enabled
+  PASS transitions/150pct/Hits: tiles match the data (9)
+  PASS transitions/150pct/Hits: Pro diamond iff data pro:true
+  PASS transitions/150pct/Hits: every tile has a download arrow
+  PASS transitions/150pct/Hits: every download arrow is enabled
+  PASS transitions/150pct/B.Duck: tiles match the data (9)
+  PASS transitions/150pct/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/150pct/B.Duck: every tile has a download arrow
+  PASS transitions/150pct/B.Duck: every download arrow is enabled
+  PASS transitions/150pct/Overlay: tiles match the data (14)
+  PASS transitions/150pct/Overlay: Pro diamond iff data pro:true
+  PASS transitions/150pct/Overlay: every tile has a download arrow
+  PASS transitions/150pct/Overlay: every download arrow is enabled
+  PASS transitions/150pct/Light: tiles match the data (13)
+  PASS transitions/150pct/Light: Pro diamond iff data pro:true
+  PASS transitions/150pct/Light: every tile has a download arrow
+  PASS transitions/150pct/Light: every download arrow is enabled
+  PASS transitions/150pct/favorites: empty (no favorites yet)
+  FAIL stickers/150pct: sub-nav order + diamonds match CapCut — got [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Animal Meme | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers] want [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers]
+  PASS stickers/150pct/Trending: tiles match the data (112)
+  PASS stickers/150pct/Trending: Pro diamond iff data pro:true
+  PASS stickers/150pct/Trending: every tile has a download arrow
+  PASS stickers/150pct/Trending: every download arrow is enabled
+  PASS stickers/150pct/Black Friday: tiles match the data (48)
+  PASS stickers/150pct/Black Friday: Pro diamond iff data pro:true
+  PASS stickers/150pct/Black Friday: every tile has a download arrow
+  PASS stickers/150pct/Black Friday: every download arrow is enabled
+  PASS stickers/150pct/Christmas: tiles match the data (88)
+  PASS stickers/150pct/Christmas: Pro diamond iff data pro:true
+  PASS stickers/150pct/Christmas: every tile has a download arrow
+  PASS stickers/150pct/Christmas: every download arrow is enabled
+  PASS stickers/150pct/Vision Board: tiles match the data (64)
+  PASS stickers/150pct/Vision Board: Pro diamond iff data pro:true
+  PASS stickers/150pct/Vision Board: every tile has a download arrow
+  PASS stickers/150pct/Vision Board: every download arrow is enabled
+  PASS stickers/150pct/Classic: tiles match the data (64)
+  PASS stickers/150pct/Classic: Pro diamond iff data pro:true
+  PASS stickers/150pct/Classic: every tile has a download arrow
+  PASS stickers/150pct/Classic: every download arrow is enabled
+  PASS stickers/150pct/NEW: tiles match the data (80)
+  PASS stickers/150pct/NEW: Pro diamond iff data pro:true
+  PASS stickers/150pct/NEW: every tile has a download arrow
+  PASS stickers/150pct/NEW: every download arrow is enabled
+  PASS stickers/150pct/Plog: tiles match the data (80)
+  PASS stickers/150pct/Plog: Pro diamond iff data pro:true
+  PASS stickers/150pct/Plog: every tile has a download arrow
+  PASS stickers/150pct/Plog: every download arrow is enabled
+  PASS stickers/150pct/Cyber: tiles match the data (72)
+  PASS stickers/150pct/Cyber: Pro diamond iff data pro:true
+  PASS stickers/150pct/Cyber: every tile has a download arrow
+  PASS stickers/150pct/Cyber: every download arrow is enabled
+  PASS stickers/150pct/Stylish: tiles match the data (80)
+  PASS stickers/150pct/Stylish: Pro diamond iff data pro:true
+  PASS stickers/150pct/Stylish: every tile has a download arrow
+  PASS stickers/150pct/Stylish: every download arrow is enabled
+  PASS stickers/150pct/Food: tiles match the data (88)
+  PASS stickers/150pct/Food: Pro diamond iff data pro:true
+  PASS stickers/150pct/Food: every tile has a download arrow
+  PASS stickers/150pct/Food: every download arrow is enabled
+  PASS stickers/150pct/Pumpkin Spice: tiles match the data (48)
+  PASS stickers/150pct/Pumpkin Spice: Pro diamond iff data pro:true
+  PASS stickers/150pct/Pumpkin Spice: every tile has a download arrow
+  PASS stickers/150pct/Pumpkin Spice: every download arrow is enabled
+  PASS stickers/150pct/Shapes: tiles match the data (32)
+  PASS stickers/150pct/Shapes: Pro diamond iff data pro:true
+  PASS stickers/150pct/Shapes: every tile has a download arrow
+  PASS stickers/150pct/Shapes: every download arrow is enabled
+  FAIL stickers/150pct/giphy-gifs: 12 local GIF loops — got 24
+  FAIL stickers/150pct/giphy-gifs: every GIF has an add button — got 0 buttons for 12 tiles
+  PASS stickers/150pct/favorites: empty (no favorites yet)
+  PASS filters/150pct: sub-nav order + diamonds match CapCut
+  PASS filters/150pct/Featured: tiles match the data (8)
+  PASS filters/150pct/Featured: Pro diamond iff data pro:true
+  PASS filters/150pct/Featured: every tile has a download arrow
+  PASS filters/150pct/Featured: every download arrow is enabled
+  PASS filters/150pct/featured: order is the curated FEATURED order — got [Golden Hour, Neon Pop, Tropical, Retro 70s, Soft Pastel, Deep Ocean, Vidora Warm, Sunset Blush]
+  PASS filters/150pct/Christmas: tiles match the data (4)
+  PASS filters/150pct/Christmas: Pro diamond iff data pro:true
+  PASS filters/150pct/Christmas: every tile has a download arrow
+  PASS filters/150pct/Christmas: every download arrow is enabled
+  PASS filters/150pct/NEW: tiles match the data (4)
+  PASS filters/150pct/NEW: Pro diamond iff data pro:true
+  PASS filters/150pct/NEW: every tile has a download arrow
+  PASS filters/150pct/NEW: every download arrow is enabled
+  PASS filters/150pct/Hits: tiles match the data (4)
+  PASS filters/150pct/Hits: Pro diamond iff data pro:true
+  PASS filters/150pct/Hits: every tile has a download arrow
+  PASS filters/150pct/Hits: every download arrow is enabled
+  PASS filters/150pct/Natural: tiles match the data (2)
+  PASS filters/150pct/Natural: Pro diamond iff data pro:true
+  PASS filters/150pct/Natural: every tile has a download arrow
+  PASS filters/150pct/Natural: every download arrow is enabled
+  PASS filters/150pct/Creamy: tiles match the data (2)
+  PASS filters/150pct/Creamy: Pro diamond iff data pro:true
+  PASS filters/150pct/Creamy: every tile has a download arrow
+  PASS filters/150pct/Creamy: every download arrow is enabled
+  PASS filters/150pct/Digital: tiles match the data (2)
+  PASS filters/150pct/Digital: Pro diamond iff data pro:true
+  PASS filters/150pct/Digital: every tile has a download arrow
+  PASS filters/150pct/Digital: every download arrow is enabled
+  PASS filters/150pct/Mobile: tiles match the data (2)
+  PASS filters/150pct/Mobile: Pro diamond iff data pro:true
+  PASS filters/150pct/Mobile: every tile has a download arrow
+  PASS filters/150pct/Mobile: every download arrow is enabled
+  PASS filters/150pct/Film: tiles match the data (5)
+  PASS filters/150pct/Film: Pro diamond iff data pro:true
+  PASS filters/150pct/Film: every tile has a download arrow
+  PASS filters/150pct/Film: every download arrow is enabled
+  PASS filters/150pct/Sundown: tiles match the data (2)
+  PASS filters/150pct/Sundown: Pro diamond iff data pro:true
+  PASS filters/150pct/Sundown: every tile has a download arrow
+  PASS filters/150pct/Sundown: every download arrow is enabled
+  PASS filters/150pct/Beach: tiles match the data (2)
+  PASS filters/150pct/Beach: Pro diamond iff data pro:true
+  PASS filters/150pct/Beach: every tile has a download arrow
+  PASS filters/150pct/Beach: every download arrow is enabled
+  PASS filters/150pct/Action: tiles match the data (2)
+  PASS filters/150pct/Action: Pro diamond iff data pro:true
+  PASS filters/150pct/Action: every tile has a download arrow
+  PASS filters/150pct/Action: every download arrow is enabled
+  PASS filters/150pct/Early 2000s: tiles match the data (2)
+  PASS filters/150pct/Early 2000s: Pro diamond iff data pro:true
+  PASS filters/150pct/Early 2000s: every tile has a download arrow
+  PASS filters/150pct/Early 2000s: every download arrow is enabled
+  PASS filters/150pct/Finish: tiles match the data (2)
+  PASS filters/150pct/Finish: Pro diamond iff data pro:true
+  PASS filters/150pct/Finish: every tile has a download arrow
+  PASS filters/150pct/Finish: every download arrow is enabled
+  PASS filters/150pct/Flash: tiles match the data (2)
+  PASS filters/150pct/Flash: Pro diamond iff data pro:true
+  PASS filters/150pct/Flash: every tile has a download arrow
+  PASS filters/150pct/Flash: every download arrow is enabled
+  PASS filters/150pct/Life: tiles match the data (25)
+  PASS filters/150pct/Life: Pro diamond iff data pro:true
+  PASS filters/150pct/Life: every tile has a download arrow
+  PASS filters/150pct/Life: every download arrow is enabled
+  PASS filters/150pct/Landscape: tiles match the data (4)
+  PASS filters/150pct/Landscape: Pro diamond iff data pro:true
+  PASS filters/150pct/Landscape: every tile has a download arrow
+  PASS filters/150pct/Landscape: every download arrow is enabled
+  PASS filters/150pct/Mono: tiles match the data (4)
+  PASS filters/150pct/Mono: Pro diamond iff data pro:true
+  PASS filters/150pct/Mono: every tile has a download arrow
+  PASS filters/150pct/Mono: every download arrow is enabled
+  PASS filters/150pct/Portrait: tiles match the data (4)
+  PASS filters/150pct/Portrait: Pro diamond iff data pro:true
+  PASS filters/150pct/Portrait: every tile has a download arrow
+  PASS filters/150pct/Portrait: every download arrow is enabled
+  PASS filters/150pct/tools: 7 tools shown — Enhance, 4K, HD Upscale, Quality Restoration, Night-view Color, HD Cam 2, HD Pet
+  PASS filters/150pct/tools: names match the data
+  PASS filters/150pct/tools: Pro diamond only on 4K
+  PASS filters/150pct/tools: no download arrow on any tool (ASSUMED)
+  PASS filters/150pct/favorites: empty (no favorites yet)
+  FAIL templates/150pct: sub-nav order + diamonds match CapCut — got [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation | Intro | Outro | Promo | Gaming | Fitness | Business | Christmas | Celebration] want [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation]
+  PASS templates/For you: cards match the data (60)
+  PASS templates/For you: "Featured" badge iff data featured:true
+  PASS templates/For you: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Pro: cards match the data (8)
+  PASS templates/Pro: "Featured" badge iff data featured:true
+  PASS templates/Pro: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Daily life: cards match the data (6)
+  PASS templates/Daily life: "Featured" badge iff data featured:true
+  PASS templates/Daily life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Selfie: cards match the data (6)
+  PASS templates/Selfie: "Featured" badge iff data featured:true
+  PASS templates/Selfie: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Velocity: cards match the data (6)
+  PASS templates/Velocity: "Featured" badge iff data featured:true
+  PASS templates/Velocity: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/AI: cards match the data (3)
+  PASS templates/AI: "Featured" badge iff data featured:true
+  PASS templates/AI: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Lyrics: cards match the data (2)
+  PASS templates/Lyrics: "Featured" badge iff data featured:true
+  PASS templates/Lyrics: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Meme: cards match the data (1)
+  PASS templates/Meme: "Featured" badge iff data featured:true
+  PASS templates/Meme: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/School life: cards match the data (3)
+  PASS templates/School life: "Featured" badge iff data featured:true
+  PASS templates/School life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Travel: cards match the data (2)
+  PASS templates/Travel: "Featured" badge iff data featured:true
+  PASS templates/Travel: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Anniversary: cards match the data (2)
+  PASS templates/Anniversary: "Featured" badge iff data featured:true
+  PASS templates/Anniversary: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Fashion: cards match the data (2)
+  PASS templates/Fashion: "Featured" badge iff data featured:true
+  PASS templates/Fashion: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Sports: cards match the data (2)
+  PASS templates/Sports: "Featured" badge iff data featured:true
+  PASS templates/Sports: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Motivation: cards match the data (2)
+  PASS templates/Motivation: "Featured" badge iff data featured:true
+  PASS templates/Motivation: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/150pct/favorites: empty (no favorites yet)
+
+[phase3] 1366 (1366x768)
+  PASS home/1366: 17 category chips incl. For you / AI / Travel / Pro — For you, Pro, Daily life, Selfie, Velocity, AI, Lyrics, Relationship, Friendship, Family, Meme, School life, Travel, Anniversary, Fashion, Sports, Motivation
+  PASS home/1366: 'AI' chip shows only the AI-row templates (3)
+  PASS home/1366: 'Travel' chip shows only the Travel-row templates (2)
+  FAIL home/1366: 'For you' shows all 46 templates — got 60
+  PASS home/1366: "Featured" badge iff data featured:true
+  PASS import: v118-a.webm card appears
+  PASS import: v118-a.webm clip on timeline
+  PASS import: v118-b.webm card appears
+  PASS import: v118-b.webm clip on timeline
+  PASS effects/1366: sub-nav order + diamonds match CapCut
+  PASS effects/1366/video/Trending: tiles match the data (15)
+  PASS effects/1366/video/Trending: Pro diamond iff data pro:true
+  PASS effects/1366/video/Trending: every tile has a download arrow
+  PASS effects/1366/video/Trending: every download arrow is enabled
+  PASS effects/1366/video/New Year: tiles match the data (7)
+  PASS effects/1366/video/New Year: Pro diamond iff data pro:true
+  PASS effects/1366/video/New Year: every tile has a download arrow
+  PASS effects/1366/video/New Year: every download arrow is enabled
+  PASS effects/1366/video/Classic: tiles match the data (15)
+  PASS effects/1366/video/Classic: Pro diamond iff data pro:true
+  PASS effects/1366/video/Classic: every tile has a download arrow
+  PASS effects/1366/video/Classic: every download arrow is enabled
+  PASS effects/1366/video/Magic cutout: tiles match the data (20)
+  PASS effects/1366/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/1366/video/Magic cutout: every tile has a download arrow
+  PASS effects/1366/video/Magic cutout: every download arrow is enabled
+  PASS effects/1366/video/NEW: tiles match the data (33)
+  PASS effects/1366/video/NEW: Pro diamond iff data pro:true
+  PASS effects/1366/video/NEW: every tile has a download arrow
+  PASS effects/1366/video/NEW: every download arrow is enabled
+  PASS effects/1366/video/Hits: tiles match the data (13)
+  PASS effects/1366/video/Hits: Pro diamond iff data pro:true
+  PASS effects/1366/video/Hits: every tile has a download arrow
+  PASS effects/1366/video/Hits: every download arrow is enabled
+  PASS effects/1366/video/Intro & Outro: tiles match the data (15)
+  PASS effects/1366/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/1366/video/Intro & Outro: every tile has a download arrow
+  PASS effects/1366/video/Intro & Outro: every download arrow is enabled
+  PASS effects/1366/video/Wild Pics: tiles match the data (16)
+  PASS effects/1366/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/1366/video/Wild Pics: every tile has a download arrow
+  PASS effects/1366/video/Wild Pics: every download arrow is enabled
+  PASS effects/1366/video/Party: tiles match the data (12)
+  PASS effects/1366/video/Party: Pro diamond iff data pro:true
+  PASS effects/1366/video/Party: every tile has a download arrow
+  PASS effects/1366/video/Party: every download arrow is enabled
+  PASS effects/1366/video/Motion: tiles match the data (21)
+  PASS effects/1366/video/Motion: Pro diamond iff data pro:true
+  PASS effects/1366/video/Motion: every tile has a download arrow
+  PASS effects/1366/video/Motion: every download arrow is enabled
+  PASS effects/1366/video/3D: tiles match the data (4)
+  PASS effects/1366/video/3D: Pro diamond iff data pro:true
+  PASS effects/1366/video/3D: every tile has a download arrow
+  PASS effects/1366/video/3D: every download arrow is enabled
+  PASS effects/1366/video/Light: tiles match the data (21)
+  PASS effects/1366/video/Light: Pro diamond iff data pro:true
+  PASS effects/1366/video/Light: every tile has a download arrow
+  PASS effects/1366/video/Light: every download arrow is enabled
+  PASS effects/1366/video/Edits: tiles match the data (13)
+  PASS effects/1366/video/Edits: Pro diamond iff data pro:true
+  PASS effects/1366/video/Edits: every tile has a download arrow
+  PASS effects/1366/video/Edits: every download arrow is enabled
+  PASS effects/1366/body/Trending: tiles match the data (22)
+  PASS effects/1366/body/Trending: Pro diamond iff data pro:true
+  PASS effects/1366/body/Trending: every tile has a download arrow
+  PASS effects/1366/body/Pro: tiles match the data (12)
+  PASS effects/1366/body/Pro: Pro diamond iff data pro:true
+  PASS effects/1366/body/Pro: every tile has a download arrow
+  PASS effects/1366/body/Clone: tiles match the data (5)
+  PASS effects/1366/body/Clone: Pro diamond iff data pro:true
+  PASS effects/1366/body/Clone: every tile has a download arrow
+  PASS effects/1366/body/Glowing lines: tiles match the data (6)
+  PASS effects/1366/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/1366/body/Glowing lines: every tile has a download arrow
+  PASS effects/1366/body/Stroke: tiles match the data (3)
+  PASS effects/1366/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/1366/body/Stroke: every tile has a download arrow
+  PASS effects/1366/favorites: empty (no favorites yet)
+  PASS transitions/1366: sub-nav order + diamonds match CapCut
+  PASS transitions/1366/Trending: tiles match the data (19)
+  PASS transitions/1366/Trending: Pro diamond iff data pro:true
+  PASS transitions/1366/Trending: every tile has a download arrow
+  PASS transitions/1366/Trending: every download arrow is enabled
+  PASS transitions/1366/Classic: tiles match the data (9)
+  PASS transitions/1366/Classic: Pro diamond iff data pro:true
+  PASS transitions/1366/Classic: every tile has a download arrow
+  PASS transitions/1366/Classic: every download arrow is enabled
+  PASS transitions/1366/NEW: tiles match the data (35)
+  PASS transitions/1366/NEW: Pro diamond iff data pro:true
+  PASS transitions/1366/NEW: every tile has a download arrow
+  PASS transitions/1366/NEW: every download arrow is enabled
+  PASS transitions/1366/Hits: tiles match the data (9)
+  PASS transitions/1366/Hits: Pro diamond iff data pro:true
+  PASS transitions/1366/Hits: every tile has a download arrow
+  PASS transitions/1366/Hits: every download arrow is enabled
+  PASS transitions/1366/B.Duck: tiles match the data (9)
+  PASS transitions/1366/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/1366/B.Duck: every tile has a download arrow
+  PASS transitions/1366/B.Duck: every download arrow is enabled
+  PASS transitions/1366/Overlay: tiles match the data (14)
+  PASS transitions/1366/Overlay: Pro diamond iff data pro:true
+  PASS transitions/1366/Overlay: every tile has a download arrow
+  PASS transitions/1366/Overlay: every download arrow is enabled
+  PASS transitions/1366/Light: tiles match the data (13)
+  PASS transitions/1366/Light: Pro diamond iff data pro:true
+  PASS transitions/1366/Light: every tile has a download arrow
+  PASS transitions/1366/Light: every download arrow is enabled
+  PASS transitions/1366/favorites: empty (no favorites yet)
+  FAIL stickers/1366: sub-nav order + diamonds match CapCut — got [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Animal Meme | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers] want [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers]
+  PASS stickers/1366/Trending: tiles match the data (112)
+  PASS stickers/1366/Trending: Pro diamond iff data pro:true
+  PASS stickers/1366/Trending: every tile has a download arrow
+  PASS stickers/1366/Trending: every download arrow is enabled
+  PASS stickers/1366/Black Friday: tiles match the data (48)
+  PASS stickers/1366/Black Friday: Pro diamond iff data pro:true
+  PASS stickers/1366/Black Friday: every tile has a download arrow
+  PASS stickers/1366/Black Friday: every download arrow is enabled
+  PASS stickers/1366/Christmas: tiles match the data (88)
+  PASS stickers/1366/Christmas: Pro diamond iff data pro:true
+  PASS stickers/1366/Christmas: every tile has a download arrow
+  PASS stickers/1366/Christmas: every download arrow is enabled
+  PASS stickers/1366/Vision Board: tiles match the data (64)
+  PASS stickers/1366/Vision Board: Pro diamond iff data pro:true
+  PASS stickers/1366/Vision Board: every tile has a download arrow
+  PASS stickers/1366/Vision Board: every download arrow is enabled
+  PASS stickers/1366/Classic: tiles match the data (64)
+  PASS stickers/1366/Classic: Pro diamond iff data pro:true
+  PASS stickers/1366/Classic: every tile has a download arrow
+  PASS stickers/1366/Classic: every download arrow is enabled
+  PASS stickers/1366/NEW: tiles match the data (80)
+  PASS stickers/1366/NEW: Pro diamond iff data pro:true
+  PASS stickers/1366/NEW: every tile has a download arrow
+  PASS stickers/1366/NEW: every download arrow is enabled
+  PASS stickers/1366/Plog: tiles match the data (80)
+  PASS stickers/1366/Plog: Pro diamond iff data pro:true
+  PASS stickers/1366/Plog: every tile has a download arrow
+  PASS stickers/1366/Plog: every download arrow is enabled
+  PASS stickers/1366/Cyber: tiles match the data (72)
+  PASS stickers/1366/Cyber: Pro diamond iff data pro:true
+  PASS stickers/1366/Cyber: every tile has a download arrow
+  PASS stickers/1366/Cyber: every download arrow is enabled
+  PASS stickers/1366/Stylish: tiles match the data (80)
+  PASS stickers/1366/Stylish: Pro diamond iff data pro:true
+  PASS stickers/1366/Stylish: every tile has a download arrow
+  PASS stickers/1366/Stylish: every download arrow is enabled
+  PASS stickers/1366/Food: tiles match the data (88)
+  PASS stickers/1366/Food: Pro diamond iff data pro:true
+  PASS stickers/1366/Food: every tile has a download arrow
+  PASS stickers/1366/Food: every download arrow is enabled
+  PASS stickers/1366/Pumpkin Spice: tiles match the data (48)
+  PASS stickers/1366/Pumpkin Spice: Pro diamond iff data pro:true
+  PASS stickers/1366/Pumpkin Spice: every tile has a download arrow
+  PASS stickers/1366/Pumpkin Spice: every download arrow is enabled
+  PASS stickers/1366/Shapes: tiles match the data (32)
+  PASS stickers/1366/Shapes: Pro diamond iff data pro:true
+  PASS stickers/1366/Shapes: every tile has a download arrow
+  PASS stickers/1366/Shapes: every download arrow is enabled
+  FAIL stickers/1366/giphy-gifs: 12 local GIF loops — got 24
+  FAIL stickers/1366/giphy-gifs: every GIF has an add button — got 0 buttons for 12 tiles
+  PASS stickers/1366/favorites: empty (no favorites yet)
+  PASS filters/1366: sub-nav order + diamonds match CapCut
+  PASS filters/1366/Featured: tiles match the data (8)
+  PASS filters/1366/Featured: Pro diamond iff data pro:true
+  PASS filters/1366/Featured: every tile has a download arrow
+  PASS filters/1366/Featured: every download arrow is enabled
+  PASS filters/1366/featured: order is the curated FEATURED order — got [Golden Hour, Neon Pop, Tropical, Retro 70s, Soft Pastel, Deep Ocean, Vidora Warm, Sunset Blush]
+  PASS filters/1366/Christmas: tiles match the data (4)
+  PASS filters/1366/Christmas: Pro diamond iff data pro:true
+  PASS filters/1366/Christmas: every tile has a download arrow
+  PASS filters/1366/Christmas: every download arrow is enabled
+  PASS filters/1366/NEW: tiles match the data (4)
+  PASS filters/1366/NEW: Pro diamond iff data pro:true
+  PASS filters/1366/NEW: every tile has a download arrow
+  PASS filters/1366/NEW: every download arrow is enabled
+  PASS filters/1366/Hits: tiles match the data (4)
+  PASS filters/1366/Hits: Pro diamond iff data pro:true
+  PASS filters/1366/Hits: every tile has a download arrow
+  PASS filters/1366/Hits: every download arrow is enabled
+  PASS filters/1366/Natural: tiles match the data (2)
+  PASS filters/1366/Natural: Pro diamond iff data pro:true
+  PASS filters/1366/Natural: every tile has a download arrow
+  PASS filters/1366/Natural: every download arrow is enabled
+  PASS filters/1366/Creamy: tiles match the data (2)
+  PASS filters/1366/Creamy: Pro diamond iff data pro:true
+  PASS filters/1366/Creamy: every tile has a download arrow
+  PASS filters/1366/Creamy: every download arrow is enabled
+  PASS filters/1366/Digital: tiles match the data (2)
+  PASS filters/1366/Digital: Pro diamond iff data pro:true
+  PASS filters/1366/Digital: every tile has a download arrow
+  PASS filters/1366/Digital: every download arrow is enabled
+  PASS filters/1366/Mobile: tiles match the data (2)
+  PASS filters/1366/Mobile: Pro diamond iff data pro:true
+  PASS filters/1366/Mobile: every tile has a download arrow
+  PASS filters/1366/Mobile: every download arrow is enabled
+  PASS filters/1366/Film: tiles match the data (5)
+  PASS filters/1366/Film: Pro diamond iff data pro:true
+  PASS filters/1366/Film: every tile has a download arrow
+  PASS filters/1366/Film: every download arrow is enabled
+  PASS filters/1366/Sundown: tiles match the data (2)
+  PASS filters/1366/Sundown: Pro diamond iff data pro:true
+  PASS filters/1366/Sundown: every tile has a download arrow
+  PASS filters/1366/Sundown: every download arrow is enabled
+  PASS filters/1366/Beach: tiles match the data (2)
+  PASS filters/1366/Beach: Pro diamond iff data pro:true
+  PASS filters/1366/Beach: every tile has a download arrow
+  PASS filters/1366/Beach: every download arrow is enabled
+  PASS filters/1366/Action: tiles match the data (2)
+  PASS filters/1366/Action: Pro diamond iff data pro:true
+  PASS filters/1366/Action: every tile has a download arrow
+  PASS filters/1366/Action: every download arrow is enabled
+  PASS filters/1366/Early 2000s: tiles match the data (2)
+  PASS filters/1366/Early 2000s: Pro diamond iff data pro:true
+  PASS filters/1366/Early 2000s: every tile has a download arrow
+  PASS filters/1366/Early 2000s: every download arrow is enabled
+  PASS filters/1366/Finish: tiles match the data (2)
+  PASS filters/1366/Finish: Pro diamond iff data pro:true
+  PASS filters/1366/Finish: every tile has a download arrow
+  PASS filters/1366/Finish: every download arrow is enabled
+  PASS filters/1366/Flash: tiles match the data (2)
+  PASS filters/1366/Flash: Pro diamond iff data pro:true
+  PASS filters/1366/Flash: every tile has a download arrow
+  PASS filters/1366/Flash: every download arrow is enabled
+  PASS filters/1366/Life: tiles match the data (25)
+  PASS filters/1366/Life: Pro diamond iff data pro:true
+  PASS filters/1366/Life: every tile has a download arrow
+  PASS filters/1366/Life: every download arrow is enabled
+  PASS filters/1366/Landscape: tiles match the data (4)
+  PASS filters/1366/Landscape: Pro diamond iff data pro:true
+  PASS filters/1366/Landscape: every tile has a download arrow
+  PASS filters/1366/Landscape: every download arrow is enabled
+  PASS filters/1366/Mono: tiles match the data (4)
+  PASS filters/1366/Mono: Pro diamond iff data pro:true
+  PASS filters/1366/Mono: every tile has a download arrow
+  PASS filters/1366/Mono: every download arrow is enabled
+  PASS filters/1366/Portrait: tiles match the data (4)
+  PASS filters/1366/Portrait: Pro diamond iff data pro:true
+  PASS filters/1366/Portrait: every tile has a download arrow
+  PASS filters/1366/Portrait: every download arrow is enabled
+  PASS filters/1366/tools: 7 tools shown — Enhance, 4K, HD Upscale, Quality Restoration, Night-view Color, HD Cam 2, HD Pet
+  PASS filters/1366/tools: names match the data
+  PASS filters/1366/tools: Pro diamond only on 4K
+  PASS filters/1366/tools: no download arrow on any tool (ASSUMED)
+  PASS filters/1366/favorites: empty (no favorites yet)
+  FAIL templates/1366: sub-nav order + diamonds match CapCut — got [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation | Intro | Outro | Promo | Gaming | Fitness | Business | Christmas | Celebration] want [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation]
+  PASS templates/For you: cards match the data (60)
+  PASS templates/For you: "Featured" badge iff data featured:true
+  PASS templates/For you: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Pro: cards match the data (8)
+  PASS templates/Pro: "Featured" badge iff data featured:true
+  PASS templates/Pro: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Daily life: cards match the data (6)
+  PASS templates/Daily life: "Featured" badge iff data featured:true
+  PASS templates/Daily life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Selfie: cards match the data (6)
+  PASS templates/Selfie: "Featured" badge iff data featured:true
+  PASS templates/Selfie: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Velocity: cards match the data (6)
+  PASS templates/Velocity: "Featured" badge iff data featured:true
+  PASS templates/Velocity: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/AI: cards match the data (3)
+  PASS templates/AI: "Featured" badge iff data featured:true
+  PASS templates/AI: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Lyrics: cards match the data (2)
+  PASS templates/Lyrics: "Featured" badge iff data featured:true
+  PASS templates/Lyrics: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Meme: cards match the data (1)
+  PASS templates/Meme: "Featured" badge iff data featured:true
+  PASS templates/Meme: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/School life: cards match the data (3)
+  PASS templates/School life: "Featured" badge iff data featured:true
+  PASS templates/School life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Travel: cards match the data (2)
+  PASS templates/Travel: "Featured" badge iff data featured:true
+  PASS templates/Travel: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Anniversary: cards match the data (2)
+  PASS templates/Anniversary: "Featured" badge iff data featured:true
+  PASS templates/Anniversary: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Fashion: cards match the data (2)
+  PASS templates/Fashion: "Featured" badge iff data featured:true
+  PASS templates/Fashion: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Sports: cards match the data (2)
+  PASS templates/Sports: "Featured" badge iff data featured:true
+  PASS templates/Sports: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Motivation: cards match the data (2)
+  PASS templates/Motivation: "Featured" badge iff data featured:true
+  PASS templates/Motivation: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/1366/favorites: empty (no favorites yet)
+
+[phase3] 1280 (1280x720)
+  PASS home/1280: 17 category chips incl. For you / AI / Travel / Pro — For you, Pro, Daily life, Selfie, Velocity, AI, Lyrics, Relationship, Friendship, Family, Meme, School life, Travel, Anniversary, Fashion, Sports, Motivation
+  PASS home/1280: 'AI' chip shows only the AI-row templates (3)
+  PASS home/1280: 'Travel' chip shows only the Travel-row templates (2)
+  FAIL home/1280: 'For you' shows all 46 templates — got 60
+  PASS home/1280: "Featured" badge iff data featured:true
+  PASS import: v118-a.webm card appears
+  PASS import: v118-a.webm clip on timeline
+  PASS import: v118-b.webm card appears
+  PASS import: v118-b.webm clip on timeline
+  PASS effects/1280: sub-nav order + diamonds match CapCut
+  PASS effects/1280/video/Trending: tiles match the data (15)
+  PASS effects/1280/video/Trending: Pro diamond iff data pro:true
+  PASS effects/1280/video/Trending: every tile has a download arrow
+  PASS effects/1280/video/Trending: every download arrow is enabled
+  PASS effects/1280/video/New Year: tiles match the data (7)
+  PASS effects/1280/video/New Year: Pro diamond iff data pro:true
+  PASS effects/1280/video/New Year: every tile has a download arrow
+  PASS effects/1280/video/New Year: every download arrow is enabled
+  PASS effects/1280/video/Classic: tiles match the data (15)
+  PASS effects/1280/video/Classic: Pro diamond iff data pro:true
+  PASS effects/1280/video/Classic: every tile has a download arrow
+  PASS effects/1280/video/Classic: every download arrow is enabled
+  PASS effects/1280/video/Magic cutout: tiles match the data (20)
+  PASS effects/1280/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/1280/video/Magic cutout: every tile has a download arrow
+  PASS effects/1280/video/Magic cutout: every download arrow is enabled
+  PASS effects/1280/video/NEW: tiles match the data (33)
+  PASS effects/1280/video/NEW: Pro diamond iff data pro:true
+  PASS effects/1280/video/NEW: every tile has a download arrow
+  PASS effects/1280/video/NEW: every download arrow is enabled
+  PASS effects/1280/video/Hits: tiles match the data (13)
+  PASS effects/1280/video/Hits: Pro diamond iff data pro:true
+  PASS effects/1280/video/Hits: every tile has a download arrow
+  PASS effects/1280/video/Hits: every download arrow is enabled
+  PASS effects/1280/video/Intro & Outro: tiles match the data (15)
+  PASS effects/1280/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/1280/video/Intro & Outro: every tile has a download arrow
+  PASS effects/1280/video/Intro & Outro: every download arrow is enabled
+  PASS effects/1280/video/Wild Pics: tiles match the data (16)
+  PASS effects/1280/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/1280/video/Wild Pics: every tile has a download arrow
+  PASS effects/1280/video/Wild Pics: every download arrow is enabled
+  PASS effects/1280/video/Party: tiles match the data (12)
+  PASS effects/1280/video/Party: Pro diamond iff data pro:true
+  PASS effects/1280/video/Party: every tile has a download arrow
+  PASS effects/1280/video/Party: every download arrow is enabled
+  PASS effects/1280/video/Motion: tiles match the data (21)
+  PASS effects/1280/video/Motion: Pro diamond iff data pro:true
+  PASS effects/1280/video/Motion: every tile has a download arrow
+  PASS effects/1280/video/Motion: every download arrow is enabled
+  PASS effects/1280/video/3D: tiles match the data (4)
+  PASS effects/1280/video/3D: Pro diamond iff data pro:true
+  PASS effects/1280/video/3D: every tile has a download arrow
+  PASS effects/1280/video/3D: every download arrow is enabled
+  PASS effects/1280/video/Light: tiles match the data (21)
+  PASS effects/1280/video/Light: Pro diamond iff data pro:true
+  PASS effects/1280/video/Light: every tile has a download arrow
+  PASS effects/1280/video/Light: every download arrow is enabled
+  PASS effects/1280/video/Edits: tiles match the data (13)
+  PASS effects/1280/video/Edits: Pro diamond iff data pro:true
+  PASS effects/1280/video/Edits: every tile has a download arrow
+  PASS effects/1280/video/Edits: every download arrow is enabled
+  PASS effects/1280/body/Trending: tiles match the data (22)
+  PASS effects/1280/body/Trending: Pro diamond iff data pro:true
+  PASS effects/1280/body/Trending: every tile has a download arrow
+  PASS effects/1280/body/Pro: tiles match the data (12)
+  PASS effects/1280/body/Pro: Pro diamond iff data pro:true
+  PASS effects/1280/body/Pro: every tile has a download arrow
+  PASS effects/1280/body/Clone: tiles match the data (5)
+  PASS effects/1280/body/Clone: Pro diamond iff data pro:true
+  PASS effects/1280/body/Clone: every tile has a download arrow
+  PASS effects/1280/body/Glowing lines: tiles match the data (6)
+  PASS effects/1280/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/1280/body/Glowing lines: every tile has a download arrow
+  PASS effects/1280/body/Stroke: tiles match the data (3)
+  PASS effects/1280/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/1280/body/Stroke: every tile has a download arrow
+  PASS effects/1280/favorites: empty (no favorites yet)
+  PASS transitions/1280: sub-nav order + diamonds match CapCut
+  PASS transitions/1280/Trending: tiles match the data (19)
+  PASS transitions/1280/Trending: Pro diamond iff data pro:true
+  PASS transitions/1280/Trending: every tile has a download arrow
+  PASS transitions/1280/Trending: every download arrow is enabled
+  PASS transitions/1280/Classic: tiles match the data (9)
+  PASS transitions/1280/Classic: Pro diamond iff data pro:true
+  PASS transitions/1280/Classic: every tile has a download arrow
+  PASS transitions/1280/Classic: every download arrow is enabled
+  PASS transitions/1280/NEW: tiles match the data (35)
+  PASS transitions/1280/NEW: Pro diamond iff data pro:true
+  PASS transitions/1280/NEW: every tile has a download arrow
+  PASS transitions/1280/NEW: every download arrow is enabled
+  PASS transitions/1280/Hits: tiles match the data (9)
+  PASS transitions/1280/Hits: Pro diamond iff data pro:true
+  PASS transitions/1280/Hits: every tile has a download arrow
+  PASS transitions/1280/Hits: every download arrow is enabled
+  PASS transitions/1280/B.Duck: tiles match the data (9)
+  PASS transitions/1280/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/1280/B.Duck: every tile has a download arrow
+  PASS transitions/1280/B.Duck: every download arrow is enabled
+  PASS transitions/1280/Overlay: tiles match the data (14)
+  PASS transitions/1280/Overlay: Pro diamond iff data pro:true
+  PASS transitions/1280/Overlay: every tile has a download arrow
+  PASS transitions/1280/Overlay: every download arrow is enabled
+  PASS transitions/1280/Light: tiles match the data (13)
+  PASS transitions/1280/Light: Pro diamond iff data pro:true
+  PASS transitions/1280/Light: every tile has a download arrow
+  PASS transitions/1280/Light: every download arrow is enabled
+  PASS transitions/1280/favorites: empty (no favorites yet)
+  FAIL stickers/1280: sub-nav order + diamonds match CapCut — got [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Animal Meme | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers] want [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers]
+  PASS stickers/1280/Trending: tiles match the data (112)
+  PASS stickers/1280/Trending: Pro diamond iff data pro:true
+  PASS stickers/1280/Trending: every tile has a download arrow
+  PASS stickers/1280/Trending: every download arrow is enabled
+  PASS stickers/1280/Black Friday: tiles match the data (48)
+  PASS stickers/1280/Black Friday: Pro diamond iff data pro:true
+  PASS stickers/1280/Black Friday: every tile has a download arrow
+  PASS stickers/1280/Black Friday: every download arrow is enabled
+  PASS stickers/1280/Christmas: tiles match the data (88)
+  PASS stickers/1280/Christmas: Pro diamond iff data pro:true
+  PASS stickers/1280/Christmas: every tile has a download arrow
+  PASS stickers/1280/Christmas: every download arrow is enabled
+  PASS stickers/1280/Vision Board: tiles match the data (64)
+  PASS stickers/1280/Vision Board: Pro diamond iff data pro:true
+  PASS stickers/1280/Vision Board: every tile has a download arrow
+  PASS stickers/1280/Vision Board: every download arrow is enabled
+  PASS stickers/1280/Classic: tiles match the data (64)
+  PASS stickers/1280/Classic: Pro diamond iff data pro:true
+  PASS stickers/1280/Classic: every tile has a download arrow
+  PASS stickers/1280/Classic: every download arrow is enabled
+  PASS stickers/1280/NEW: tiles match the data (80)
+  PASS stickers/1280/NEW: Pro diamond iff data pro:true
+  PASS stickers/1280/NEW: every tile has a download arrow
+  PASS stickers/1280/NEW: every download arrow is enabled
+  PASS stickers/1280/Plog: tiles match the data (80)
+  PASS stickers/1280/Plog: Pro diamond iff data pro:true
+  PASS stickers/1280/Plog: every tile has a download arrow
+  PASS stickers/1280/Plog: every download arrow is enabled
+  PASS stickers/1280/Cyber: tiles match the data (72)
+  PASS stickers/1280/Cyber: Pro diamond iff data pro:true
+  PASS stickers/1280/Cyber: every tile has a download arrow
+  PASS stickers/1280/Cyber: every download arrow is enabled
+  PASS stickers/1280/Stylish: tiles match the data (80)
+  PASS stickers/1280/Stylish: Pro diamond iff data pro:true
+  PASS stickers/1280/Stylish: every tile has a download arrow
+  PASS stickers/1280/Stylish: every download arrow is enabled
+  PASS stickers/1280/Food: tiles match the data (88)
+  PASS stickers/1280/Food: Pro diamond iff data pro:true
+  PASS stickers/1280/Food: every tile has a download arrow
+  PASS stickers/1280/Food: every download arrow is enabled
+  PASS stickers/1280/Pumpkin Spice: tiles match the data (48)
+  PASS stickers/1280/Pumpkin Spice: Pro diamond iff data pro:true
+  PASS stickers/1280/Pumpkin Spice: every tile has a download arrow
+  PASS stickers/1280/Pumpkin Spice: every download arrow is enabled
+  PASS stickers/1280/Shapes: tiles match the data (32)
+  PASS stickers/1280/Shapes: Pro diamond iff data pro:true
+  PASS stickers/1280/Shapes: every tile has a download arrow
+  PASS stickers/1280/Shapes: every download arrow is enabled
+  FAIL stickers/1280/giphy-gifs: 12 local GIF loops — got 24
+  FAIL stickers/1280/giphy-gifs: every GIF has an add button — got 0 buttons for 12 tiles
+  PASS stickers/1280/favorites: empty (no favorites yet)
+  PASS filters/1280: sub-nav order + diamonds match CapCut
+  PASS filters/1280/Featured: tiles match the data (8)
+  PASS filters/1280/Featured: Pro diamond iff data pro:true
+  PASS filters/1280/Featured: every tile has a download arrow
+  PASS filters/1280/Featured: every download arrow is enabled
+  PASS filters/1280/featured: order is the curated FEATURED order — got [Golden Hour, Neon Pop, Tropical, Retro 70s, Soft Pastel, Deep Ocean, Vidora Warm, Sunset Blush]
+  PASS filters/1280/Christmas: tiles match the data (4)
+  PASS filters/1280/Christmas: Pro diamond iff data pro:true
+  PASS filters/1280/Christmas: every tile has a download arrow
+  PASS filters/1280/Christmas: every download arrow is enabled
+  PASS filters/1280/NEW: tiles match the data (4)
+  PASS filters/1280/NEW: Pro diamond iff data pro:true
+  PASS filters/1280/NEW: every tile has a download arrow
+  PASS filters/1280/NEW: every download arrow is enabled
+  PASS filters/1280/Hits: tiles match the data (4)
+  PASS filters/1280/Hits: Pro diamond iff data pro:true
+  PASS filters/1280/Hits: every tile has a download arrow
+  PASS filters/1280/Hits: every download arrow is enabled
+  PASS filters/1280/Natural: tiles match the data (2)
+  PASS filters/1280/Natural: Pro diamond iff data pro:true
+  PASS filters/1280/Natural: every tile has a download arrow
+  PASS filters/1280/Natural: every download arrow is enabled
+  PASS filters/1280/Creamy: tiles match the data (2)
+  PASS filters/1280/Creamy: Pro diamond iff data pro:true
+  PASS filters/1280/Creamy: every tile has a download arrow
+  PASS filters/1280/Creamy: every download arrow is enabled
+  PASS filters/1280/Digital: tiles match the data (2)
+  PASS filters/1280/Digital: Pro diamond iff data pro:true
+  PASS filters/1280/Digital: every tile has a download arrow
+  PASS filters/1280/Digital: every download arrow is enabled
+  PASS filters/1280/Mobile: tiles match the data (2)
+  PASS filters/1280/Mobile: Pro diamond iff data pro:true
+  PASS filters/1280/Mobile: every tile has a download arrow
+  PASS filters/1280/Mobile: every download arrow is enabled
+  PASS filters/1280/Film: tiles match the data (5)
+  PASS filters/1280/Film: Pro diamond iff data pro:true
+  PASS filters/1280/Film: every tile has a download arrow
+  PASS filters/1280/Film: every download arrow is enabled
+  PASS filters/1280/Sundown: tiles match the data (2)
+  PASS filters/1280/Sundown: Pro diamond iff data pro:true
+  PASS filters/1280/Sundown: every tile has a download arrow
+  PASS filters/1280/Sundown: every download arrow is enabled
+  PASS filters/1280/Beach: tiles match the data (2)
+  PASS filters/1280/Beach: Pro diamond iff data pro:true
+  PASS filters/1280/Beach: every tile has a download arrow
+  PASS filters/1280/Beach: every download arrow is enabled
+  PASS filters/1280/Action: tiles match the data (2)
+  PASS filters/1280/Action: Pro diamond iff data pro:true
+  PASS filters/1280/Action: every tile has a download arrow
+  PASS filters/1280/Action: every download arrow is enabled
+  PASS filters/1280/Early 2000s: tiles match the data (2)
+  PASS filters/1280/Early 2000s: Pro diamond iff data pro:true
+  PASS filters/1280/Early 2000s: every tile has a download arrow
+  PASS filters/1280/Early 2000s: every download arrow is enabled
+  PASS filters/1280/Finish: tiles match the data (2)
+  PASS filters/1280/Finish: Pro diamond iff data pro:true
+  PASS filters/1280/Finish: every tile has a download arrow
+  PASS filters/1280/Finish: every download arrow is enabled
+  PASS filters/1280/Flash: tiles match the data (2)
+  PASS filters/1280/Flash: Pro diamond iff data pro:true
+  PASS filters/1280/Flash: every tile has a download arrow
+  PASS filters/1280/Flash: every download arrow is enabled
+  PASS filters/1280/Life: tiles match the data (25)
+  PASS filters/1280/Life: Pro diamond iff data pro:true
+  PASS filters/1280/Life: every tile has a download arrow
+  PASS filters/1280/Life: every download arrow is enabled
+  PASS filters/1280/Landscape: tiles match the data (4)
+  PASS filters/1280/Landscape: Pro diamond iff data pro:true
+  PASS filters/1280/Landscape: every tile has a download arrow
+  PASS filters/1280/Landscape: every download arrow is enabled
+  PASS filters/1280/Mono: tiles match the data (4)
+  PASS filters/1280/Mono: Pro diamond iff data pro:true
+  PASS filters/1280/Mono: every tile has a download arrow
+  PASS filters/1280/Mono: every download arrow is enabled
+  PASS filters/1280/Portrait: tiles match the data (4)
+  PASS filters/1280/Portrait: Pro diamond iff data pro:true
+  PASS filters/1280/Portrait: every tile has a download arrow
+  PASS filters/1280/Portrait: every download arrow is enabled
+  PASS filters/1280/tools: 7 tools shown — Enhance, 4K, HD Upscale, Quality Restoration, Night-view Color, HD Cam 2, HD Pet
+  PASS filters/1280/tools: names match the data
+  PASS filters/1280/tools: Pro diamond only on 4K
+  PASS filters/1280/tools: no download arrow on any tool (ASSUMED)
+  PASS filters/1280/favorites: empty (no favorites yet)
+  FAIL templates/1280: sub-nav order + diamonds match CapCut — got [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation | Intro | Outro | Promo | Gaming | Fitness | Business | Christmas | Celebration] want [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation]
+  PASS templates/For you: cards match the data (60)
+  PASS templates/For you: "Featured" badge iff data featured:true
+  PASS templates/For you: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Pro: cards match the data (8)
+  PASS templates/Pro: "Featured" badge iff data featured:true
+  PASS templates/Pro: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Daily life: cards match the data (6)
+  PASS templates/Daily life: "Featured" badge iff data featured:true
+  PASS templates/Daily life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Selfie: cards match the data (6)
+  PASS templates/Selfie: "Featured" badge iff data featured:true
+  PASS templates/Selfie: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Velocity: cards match the data (6)
+  PASS templates/Velocity: "Featured" badge iff data featured:true
+  PASS templates/Velocity: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/AI: cards match the data (3)
+  PASS templates/AI: "Featured" badge iff data featured:true
+  PASS templates/AI: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Lyrics: cards match the data (2)
+  PASS templates/Lyrics: "Featured" badge iff data featured:true
+  PASS templates/Lyrics: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Meme: cards match the data (1)
+  PASS templates/Meme: "Featured" badge iff data featured:true
+  PASS templates/Meme: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/School life: cards match the data (3)
+  PASS templates/School life: "Featured" badge iff data featured:true
+  PASS templates/School life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Travel: cards match the data (2)
+  PASS templates/Travel: "Featured" badge iff data featured:true
+  PASS templates/Travel: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Anniversary: cards match the data (2)
+  PASS templates/Anniversary: "Featured" badge iff data featured:true
+  PASS templates/Anniversary: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Fashion: cards match the data (2)
+  PASS templates/Fashion: "Featured" badge iff data featured:true
+  PASS templates/Fashion: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Sports: cards match the data (2)
+  PASS templates/Sports: "Featured" badge iff data featured:true
+  PASS templates/Sports: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Motivation: cards match the data (2)
+  PASS templates/Motivation: "Featured" badge iff data featured:true
+  PASS templates/Motivation: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/1280/favorites: empty (no favorites yet)
+
+[phase3] 1024 (1024x768)
+  PASS home/1024: 17 category chips incl. For you / AI / Travel / Pro — For you, Pro, Daily life, Selfie, Velocity, AI, Lyrics, Relationship, Friendship, Family, Meme, School life, Travel, Anniversary, Fashion, Sports, Motivation
+  PASS home/1024: 'AI' chip shows only the AI-row templates (3)
+  PASS home/1024: 'Travel' chip shows only the Travel-row templates (2)
+  FAIL home/1024: 'For you' shows all 46 templates — got 60
+  PASS home/1024: "Featured" badge iff data featured:true
+  PASS import: v118-a.webm card appears
+  PASS import: v118-a.webm clip on timeline
+  PASS import: v118-b.webm card appears
+  PASS import: v118-b.webm clip on timeline
+  PASS effects/1024: sub-nav order + diamonds match CapCut
+  PASS effects/1024/video/Trending: tiles match the data (15)
+  PASS effects/1024/video/Trending: Pro diamond iff data pro:true
+  PASS effects/1024/video/Trending: every tile has a download arrow
+  PASS effects/1024/video/Trending: every download arrow is enabled
+  PASS effects/1024/video/New Year: tiles match the data (7)
+  PASS effects/1024/video/New Year: Pro diamond iff data pro:true
+  PASS effects/1024/video/New Year: every tile has a download arrow
+  PASS effects/1024/video/New Year: every download arrow is enabled
+  PASS effects/1024/video/Classic: tiles match the data (15)
+  PASS effects/1024/video/Classic: Pro diamond iff data pro:true
+  PASS effects/1024/video/Classic: every tile has a download arrow
+  PASS effects/1024/video/Classic: every download arrow is enabled
+  PASS effects/1024/video/Magic cutout: tiles match the data (20)
+  PASS effects/1024/video/Magic cutout: Pro diamond iff data pro:true
+  PASS effects/1024/video/Magic cutout: every tile has a download arrow
+  PASS effects/1024/video/Magic cutout: every download arrow is enabled
+  PASS effects/1024/video/NEW: tiles match the data (33)
+  PASS effects/1024/video/NEW: Pro diamond iff data pro:true
+  PASS effects/1024/video/NEW: every tile has a download arrow
+  PASS effects/1024/video/NEW: every download arrow is enabled
+  PASS effects/1024/video/Hits: tiles match the data (13)
+  PASS effects/1024/video/Hits: Pro diamond iff data pro:true
+  PASS effects/1024/video/Hits: every tile has a download arrow
+  PASS effects/1024/video/Hits: every download arrow is enabled
+  PASS effects/1024/video/Intro & Outro: tiles match the data (15)
+  PASS effects/1024/video/Intro & Outro: Pro diamond iff data pro:true
+  PASS effects/1024/video/Intro & Outro: every tile has a download arrow
+  PASS effects/1024/video/Intro & Outro: every download arrow is enabled
+  PASS effects/1024/video/Wild Pics: tiles match the data (16)
+  PASS effects/1024/video/Wild Pics: Pro diamond iff data pro:true
+  PASS effects/1024/video/Wild Pics: every tile has a download arrow
+  PASS effects/1024/video/Wild Pics: every download arrow is enabled
+  PASS effects/1024/video/Party: tiles match the data (12)
+  PASS effects/1024/video/Party: Pro diamond iff data pro:true
+  PASS effects/1024/video/Party: every tile has a download arrow
+  PASS effects/1024/video/Party: every download arrow is enabled
+  PASS effects/1024/video/Motion: tiles match the data (21)
+  PASS effects/1024/video/Motion: Pro diamond iff data pro:true
+  PASS effects/1024/video/Motion: every tile has a download arrow
+  PASS effects/1024/video/Motion: every download arrow is enabled
+  PASS effects/1024/video/3D: tiles match the data (4)
+  PASS effects/1024/video/3D: Pro diamond iff data pro:true
+  PASS effects/1024/video/3D: every tile has a download arrow
+  PASS effects/1024/video/3D: every download arrow is enabled
+  PASS effects/1024/video/Light: tiles match the data (21)
+  PASS effects/1024/video/Light: Pro diamond iff data pro:true
+  PASS effects/1024/video/Light: every tile has a download arrow
+  PASS effects/1024/video/Light: every download arrow is enabled
+  PASS effects/1024/video/Edits: tiles match the data (13)
+  PASS effects/1024/video/Edits: Pro diamond iff data pro:true
+  PASS effects/1024/video/Edits: every tile has a download arrow
+  PASS effects/1024/video/Edits: every download arrow is enabled
+  PASS effects/1024/body/Trending: tiles match the data (22)
+  PASS effects/1024/body/Trending: Pro diamond iff data pro:true
+  PASS effects/1024/body/Trending: every tile has a download arrow
+  PASS effects/1024/body/Pro: tiles match the data (12)
+  PASS effects/1024/body/Pro: Pro diamond iff data pro:true
+  PASS effects/1024/body/Pro: every tile has a download arrow
+  PASS effects/1024/body/Clone: tiles match the data (5)
+  PASS effects/1024/body/Clone: Pro diamond iff data pro:true
+  PASS effects/1024/body/Clone: every tile has a download arrow
+  PASS effects/1024/body/Glowing lines: tiles match the data (6)
+  PASS effects/1024/body/Glowing lines: Pro diamond iff data pro:true
+  PASS effects/1024/body/Glowing lines: every tile has a download arrow
+  PASS effects/1024/body/Stroke: tiles match the data (3)
+  PASS effects/1024/body/Stroke: Pro diamond iff data pro:true
+  PASS effects/1024/body/Stroke: every tile has a download arrow
+  PASS effects/1024/favorites: empty (no favorites yet)
+  PASS transitions/1024: sub-nav order + diamonds match CapCut
+  PASS transitions/1024/Trending: tiles match the data (19)
+  PASS transitions/1024/Trending: Pro diamond iff data pro:true
+  PASS transitions/1024/Trending: every tile has a download arrow
+  PASS transitions/1024/Trending: every download arrow is enabled
+  PASS transitions/1024/Classic: tiles match the data (9)
+  PASS transitions/1024/Classic: Pro diamond iff data pro:true
+  PASS transitions/1024/Classic: every tile has a download arrow
+  PASS transitions/1024/Classic: every download arrow is enabled
+  PASS transitions/1024/NEW: tiles match the data (35)
+  PASS transitions/1024/NEW: Pro diamond iff data pro:true
+  PASS transitions/1024/NEW: every tile has a download arrow
+  PASS transitions/1024/NEW: every download arrow is enabled
+  PASS transitions/1024/Hits: tiles match the data (9)
+  PASS transitions/1024/Hits: Pro diamond iff data pro:true
+  PASS transitions/1024/Hits: every tile has a download arrow
+  PASS transitions/1024/Hits: every download arrow is enabled
+  PASS transitions/1024/B.Duck: tiles match the data (9)
+  PASS transitions/1024/B.Duck: Pro diamond iff data pro:true
+  PASS transitions/1024/B.Duck: every tile has a download arrow
+  PASS transitions/1024/B.Duck: every download arrow is enabled
+  PASS transitions/1024/Overlay: tiles match the data (14)
+  PASS transitions/1024/Overlay: Pro diamond iff data pro:true
+  PASS transitions/1024/Overlay: every tile has a download arrow
+  PASS transitions/1024/Overlay: every download arrow is enabled
+  PASS transitions/1024/Light: tiles match the data (13)
+  PASS transitions/1024/Light: Pro diamond iff data pro:true
+  PASS transitions/1024/Light: every tile has a download arrow
+  PASS transitions/1024/Light: every download arrow is enabled
+  PASS transitions/1024/favorites: empty (no favorites yet)
+  FAIL stickers/1024: sub-nav order + diamonds match CapCut — got [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Animal Meme | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers] want [H:Yours | Favorites | H:Stickers | Trending | Black Friday | Christmas | Vision Board◆ | Classic | NEW | Plog | Cyber | Stylish | Food | Pumpkin Spice◆ | Shapes | H:GIPHY | GIFs | Stickers]
+  PASS stickers/1024/Trending: tiles match the data (112)
+  PASS stickers/1024/Trending: Pro diamond iff data pro:true
+  PASS stickers/1024/Trending: every tile has a download arrow
+  PASS stickers/1024/Trending: every download arrow is enabled
+  PASS stickers/1024/Black Friday: tiles match the data (48)
+  PASS stickers/1024/Black Friday: Pro diamond iff data pro:true
+  PASS stickers/1024/Black Friday: every tile has a download arrow
+  PASS stickers/1024/Black Friday: every download arrow is enabled
+  PASS stickers/1024/Christmas: tiles match the data (88)
+  PASS stickers/1024/Christmas: Pro diamond iff data pro:true
+  PASS stickers/1024/Christmas: every tile has a download arrow
+  PASS stickers/1024/Christmas: every download arrow is enabled
+  PASS stickers/1024/Vision Board: tiles match the data (64)
+  PASS stickers/1024/Vision Board: Pro diamond iff data pro:true
+  PASS stickers/1024/Vision Board: every tile has a download arrow
+  PASS stickers/1024/Vision Board: every download arrow is enabled
+  PASS stickers/1024/Classic: tiles match the data (64)
+  PASS stickers/1024/Classic: Pro diamond iff data pro:true
+  PASS stickers/1024/Classic: every tile has a download arrow
+  PASS stickers/1024/Classic: every download arrow is enabled
+  PASS stickers/1024/NEW: tiles match the data (80)
+  PASS stickers/1024/NEW: Pro diamond iff data pro:true
+  PASS stickers/1024/NEW: every tile has a download arrow
+  PASS stickers/1024/NEW: every download arrow is enabled
+  PASS stickers/1024/Plog: tiles match the data (80)
+  PASS stickers/1024/Plog: Pro diamond iff data pro:true
+  PASS stickers/1024/Plog: every tile has a download arrow
+  PASS stickers/1024/Plog: every download arrow is enabled
+  PASS stickers/1024/Cyber: tiles match the data (72)
+  PASS stickers/1024/Cyber: Pro diamond iff data pro:true
+  PASS stickers/1024/Cyber: every tile has a download arrow
+  PASS stickers/1024/Cyber: every download arrow is enabled
+  PASS stickers/1024/Stylish: tiles match the data (80)
+  PASS stickers/1024/Stylish: Pro diamond iff data pro:true
+  PASS stickers/1024/Stylish: every tile has a download arrow
+  PASS stickers/1024/Stylish: every download arrow is enabled
+  PASS stickers/1024/Food: tiles match the data (88)
+  PASS stickers/1024/Food: Pro diamond iff data pro:true
+  PASS stickers/1024/Food: every tile has a download arrow
+  PASS stickers/1024/Food: every download arrow is enabled
+  PASS stickers/1024/Pumpkin Spice: tiles match the data (48)
+  PASS stickers/1024/Pumpkin Spice: Pro diamond iff data pro:true
+  PASS stickers/1024/Pumpkin Spice: every tile has a download arrow
+  PASS stickers/1024/Pumpkin Spice: every download arrow is enabled
+  PASS stickers/1024/Shapes: tiles match the data (32)
+  PASS stickers/1024/Shapes: Pro diamond iff data pro:true
+  PASS stickers/1024/Shapes: every tile has a download arrow
+  PASS stickers/1024/Shapes: every download arrow is enabled
+  FAIL stickers/1024/giphy-gifs: 12 local GIF loops — got 24
+  FAIL stickers/1024/giphy-gifs: every GIF has an add button — got 0 buttons for 12 tiles
+  PASS stickers/1024/favorites: empty (no favorites yet)
+  PASS filters/1024: sub-nav order + diamonds match CapCut
+  PASS filters/1024/Featured: tiles match the data (8)
+  PASS filters/1024/Featured: Pro diamond iff data pro:true
+  PASS filters/1024/Featured: every tile has a download arrow
+  PASS filters/1024/Featured: every download arrow is enabled
+  PASS filters/1024/featured: order is the curated FEATURED order — got [Golden Hour, Neon Pop, Tropical, Retro 70s, Soft Pastel, Deep Ocean, Vidora Warm, Sunset Blush]
+  PASS filters/1024/Christmas: tiles match the data (4)
+  PASS filters/1024/Christmas: Pro diamond iff data pro:true
+  PASS filters/1024/Christmas: every tile has a download arrow
+  PASS filters/1024/Christmas: every download arrow is enabled
+  PASS filters/1024/NEW: tiles match the data (4)
+  PASS filters/1024/NEW: Pro diamond iff data pro:true
+  PASS filters/1024/NEW: every tile has a download arrow
+  PASS filters/1024/NEW: every download arrow is enabled
+  PASS filters/1024/Hits: tiles match the data (4)
+  PASS filters/1024/Hits: Pro diamond iff data pro:true
+  PASS filters/1024/Hits: every tile has a download arrow
+  PASS filters/1024/Hits: every download arrow is enabled
+  PASS filters/1024/Natural: tiles match the data (2)
+  PASS filters/1024/Natural: Pro diamond iff data pro:true
+  PASS filters/1024/Natural: every tile has a download arrow
+  PASS filters/1024/Natural: every download arrow is enabled
+  PASS filters/1024/Creamy: tiles match the data (2)
+  PASS filters/1024/Creamy: Pro diamond iff data pro:true
+  PASS filters/1024/Creamy: every tile has a download arrow
+  PASS filters/1024/Creamy: every download arrow is enabled
+  PASS filters/1024/Digital: tiles match the data (2)
+  PASS filters/1024/Digital: Pro diamond iff data pro:true
+  PASS filters/1024/Digital: every tile has a download arrow
+  PASS filters/1024/Digital: every download arrow is enabled
+  PASS filters/1024/Mobile: tiles match the data (2)
+  PASS filters/1024/Mobile: Pro diamond iff data pro:true
+  PASS filters/1024/Mobile: every tile has a download arrow
+  PASS filters/1024/Mobile: every download arrow is enabled
+  PASS filters/1024/Film: tiles match the data (5)
+  PASS filters/1024/Film: Pro diamond iff data pro:true
+  PASS filters/1024/Film: every tile has a download arrow
+  PASS filters/1024/Film: every download arrow is enabled
+  PASS filters/1024/Sundown: tiles match the data (2)
+  PASS filters/1024/Sundown: Pro diamond iff data pro:true
+  PASS filters/1024/Sundown: every tile has a download arrow
+  PASS filters/1024/Sundown: every download arrow is enabled
+  PASS filters/1024/Beach: tiles match the data (2)
+  PASS filters/1024/Beach: Pro diamond iff data pro:true
+  PASS filters/1024/Beach: every tile has a download arrow
+  PASS filters/1024/Beach: every download arrow is enabled
+  PASS filters/1024/Action: tiles match the data (2)
+  PASS filters/1024/Action: Pro diamond iff data pro:true
+  PASS filters/1024/Action: every tile has a download arrow
+  PASS filters/1024/Action: every download arrow is enabled
+  PASS filters/1024/Early 2000s: tiles match the data (2)
+  PASS filters/1024/Early 2000s: Pro diamond iff data pro:true
+  PASS filters/1024/Early 2000s: every tile has a download arrow
+  PASS filters/1024/Early 2000s: every download arrow is enabled
+  PASS filters/1024/Finish: tiles match the data (2)
+  PASS filters/1024/Finish: Pro diamond iff data pro:true
+  PASS filters/1024/Finish: every tile has a download arrow
+  PASS filters/1024/Finish: every download arrow is enabled
+  PASS filters/1024/Flash: tiles match the data (2)
+  PASS filters/1024/Flash: Pro diamond iff data pro:true
+  PASS filters/1024/Flash: every tile has a download arrow
+  PASS filters/1024/Flash: every download arrow is enabled
+  PASS filters/1024/Life: tiles match the data (25)
+  PASS filters/1024/Life: Pro diamond iff data pro:true
+  PASS filters/1024/Life: every tile has a download arrow
+  PASS filters/1024/Life: every download arrow is enabled
+  PASS filters/1024/Landscape: tiles match the data (4)
+  PASS filters/1024/Landscape: Pro diamond iff data pro:true
+  PASS filters/1024/Landscape: every tile has a download arrow
+  PASS filters/1024/Landscape: every download arrow is enabled
+  PASS filters/1024/Mono: tiles match the data (4)
+  PASS filters/1024/Mono: Pro diamond iff data pro:true
+  PASS filters/1024/Mono: every tile has a download arrow
+  PASS filters/1024/Mono: every download arrow is enabled
+  PASS filters/1024/Portrait: tiles match the data (4)
+  PASS filters/1024/Portrait: Pro diamond iff data pro:true
+  PASS filters/1024/Portrait: every tile has a download arrow
+  PASS filters/1024/Portrait: every download arrow is enabled
+  PASS filters/1024/tools: 7 tools shown — Enhance, 4K, HD Upscale, Quality Restoration, Night-view Color, HD Cam 2, HD Pet
+  PASS filters/1024/tools: names match the data
+  PASS filters/1024/tools: Pro diamond only on 4K
+  PASS filters/1024/tools: no download arrow on any tool (ASSUMED)
+  PASS filters/1024/favorites: empty (no favorites yet)
+  FAIL templates/1024: sub-nav order + diamonds match CapCut — got [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation | Intro | Outro | Promo | Gaming | Fitness | Business | Christmas | Celebration] want [Favorites | H:Templates | For you | Pro | Daily life | Selfie | Velocity | AI | Lyrics | Meme | School life | Travel | Anniversary | Fashion | Sports | Motivation]
+  PASS templates/For you: cards match the data (60)
+  PASS templates/For you: "Featured" badge iff data featured:true
+  PASS templates/For you: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Pro: cards match the data (8)
+  PASS templates/Pro: "Featured" badge iff data featured:true
+  PASS templates/Pro: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Daily life: cards match the data (6)
+  PASS templates/Daily life: "Featured" badge iff data featured:true
+  PASS templates/Daily life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Selfie: cards match the data (6)
+  PASS templates/Selfie: "Featured" badge iff data featured:true
+  PASS templates/Selfie: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Velocity: cards match the data (6)
+  PASS templates/Velocity: "Featured" badge iff data featured:true
+  PASS templates/Velocity: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/AI: cards match the data (3)
+  PASS templates/AI: "Featured" badge iff data featured:true
+  PASS templates/AI: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Lyrics: cards match the data (2)
+  PASS templates/Lyrics: "Featured" badge iff data featured:true
+  PASS templates/Lyrics: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Meme: cards match the data (1)
+  PASS templates/Meme: "Featured" badge iff data featured:true
+  PASS templates/Meme: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/School life: cards match the data (3)
+  PASS templates/School life: "Featured" badge iff data featured:true
+  PASS templates/School life: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Travel: cards match the data (2)
+  PASS templates/Travel: "Featured" badge iff data featured:true
+  PASS templates/Travel: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Anniversary: cards match the data (2)
+  PASS templates/Anniversary: "Featured" badge iff data featured:true
+  PASS templates/Anniversary: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Fashion: cards match the data (2)
+  PASS templates/Fashion: "Featured" badge iff data featured:true
+  PASS templates/Fashion: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Sports: cards match the data (2)
+  PASS templates/Sports: "Featured" badge iff data featured:true
+  PASS templates/Sports: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/Motivation: cards match the data (2)
+  PASS templates/Motivation: "Featured" badge iff data featured:true
+  PASS templates/Motivation: no download arrow on template cards (ASSUMED — none observed in CapCut)
+  PASS templates/1024/favorites: empty (no favorites yet)
+  PASS apply/1024: LUT click applies Golden Hour to the clip — Applied filter — Golden Hour
+Clear filter
+Filter intensity
+100%
+  PASS apply/1024: intensity slider appears for the applied LUT
+  PASS apply/1024: 4K tool click creates an effect segment — segments 0 → 1
+  PASS apply/1024: sticker "+" adds "Smile · Violet" to the timeline — 0 → 1
+  PASS apply/1024: transition "+" applies Fade between the two clips
+  PASS import: v118-a.webm card appears
+  PASS import: v118-a.webm clip on timeline
+  PASS apply/1024: effect "+" creates a Blur segment above the clip — segments 1
+  PASS apply/1024: "Use template" builds a project from the data template — old clip 0, timeline titles 59
+  PASS 0 page errors across all pages
+
+1467/1534 checks passed — FAILURES: snapshot/glslVideo/Trending: JSON rows match the pre-move snapshot (15 tiles) | snapshot/glslVideo/New Year: JSON rows match the pre-move snapshot (7 tiles) | snapshot/glslVideo/Party: JSON rows match the pre-move snapshot (12 tiles) | snapshot/glslVideo/Intro & Outro: JSON rows match the pre-move snapshot (15 tiles) | snapshot/glslVideo/Hits: JSON rows match the pre-move snapshot (13 tiles) | snapshot/glslVideo/Light: JSON rows match the pre-move snapshot (21 tiles) | snapshot/glslVideo/Wild Pics: JSON rows match the pre-move snapshot (16 tiles) | snapshot/glslVideo/NEW: JSON rows match the pre-move snapshot (33 tiles) | snapshot/glslVideo/Magic cutout: JSON rows match the pre-move snapshot (20 tiles) | snapshot/glslVideo/Edits: JSON rows match the pre-move snapshot (13 tiles) | snapshot/glslVideo/3D: JSON rows match the pre-move snapshot (4 tiles) | snapshot/glslVideo/Motion: JSON rows match the pre-move snapshot (21 tiles) | snapshot/glslVideo/Classic: JSON rows match the pre-move snapshot (1 tiles) | snapshot/glslBody/Trending: JSON rows match the pre-move snapshot (22 tiles) | snapshot/glslBody/Glowing lines: JSON rows match the pre-move snapshot (6 tiles) | snapshot/glslBody/Clone: JSON rows match the pre-move snapshot (5 tiles) | snapshot/glslBody/Stroke: JSON rows match the pre-move snapshot (3 tiles) | snapshot/transitions/Trending: JSON rows match the pre-move snapshot (19 tiles) | snapshot/transitions/Classic: JSON rows match the pre-move snapshot (9 tiles) | snapshot/transitions/Hits: JSON rows match the pre-move snapshot (9 tiles) | snapshot/transitions/Overlay: JSON rows match the pre-move snapshot (14 tiles) | snapshot/transitions/B.Duck: JSON rows match the pre-move snapshot (9 tiles) | snapshot/transitions/Light: JSON rows match the pre-move snapshot (13 tiles) | snapshot/transitions/NEW: JSON rows match the pre-move snapshot (35 tiles) | snapshot/stickers/Trending: JSON rows match the pre-move snapshot (14 tiles) | snapshot/stickers/Plog: JSON rows match the pre-move snapshot (10 tiles) | snapshot/stickers/Cyber: JSON rows match the pre-move snapshot (9 tiles) | snapshot/stickers/Stylish: JSON rows match the pre-move snapshot (10 tiles) | snapshot/stickers/Christmas: JSON rows match the pre-move snapshot (11 tiles) | snapshot/stickers/NEW: JSON rows match the pre-move snapshot (10 tiles) | snapshot/stickers/Food: JSON rows match the pre-move snapshot (11 tiles) | snapshot/stickers/Animal Meme: JSON rows match the pre-move snapshot (6 tiles) | snapshot/templates/Outro: JSON rows match the pre-move snapshot (6 tiles) | snapshot/templates/Promo: JSON rows match the pre-move snapshot (7 tiles) | snapshot/templates/Daily life: JSON rows match the pre-move snapshot (6 tiles) | snapshot/templates/School life: JSON rows match the pre-move snapshot (3 tiles) | snapshot/templates/Intro: JSON rows match the pre-move snapshot (2 tiles) | snapshot/templates/Gaming: JSON rows match the pre-move snapshot (2 tiles) | snapshot/templates/Fitness: JSON rows match the pre-move snapshot (2 tiles) | snapshot/templates/Business: JSON rows match the pre-move snapshot (2 tiles) | snapshot/templates/Christmas: JSON rows match the pre-move snapshot (1 tiles) | snapshot/templates/Celebration: JSON rows match the pre-move snapshot (1 tiles) | home/1920: 'For you' shows all 46 templates | stickers/1920: sub-nav order + diamonds match CapCut | stickers/1920/giphy-gifs: 12 local GIF loops | stickers/1920/giphy-gifs: every GIF has an add button | templates/1920: sub-nav order + diamonds match CapCut | home/150pct: 'For you' shows all 46 templates | stickers/150pct: sub-nav order + diamonds match CapCut | stickers/150pct/giphy-gifs: 12 local GIF loops | stickers/150pct/giphy-gifs: every GIF has an add button | templates/150pct: sub-nav order + diamonds match CapCut | home/1366: 'For you' shows all 46 templates | stickers/1366: sub-nav order + diamonds match CapCut | stickers/1366/giphy-gifs: 12 local GIF loops | stickers/1366/giphy-gifs: every GIF has an add button | templates/1366: sub-nav order + diamonds match CapCut | home/1280: 'For you' shows all 46 templates | stickers/1280: sub-nav order + diamonds match CapCut | stickers/1280/giphy-gifs: 12 local GIF loops | stickers/1280/giphy-gifs: every GIF has an add button | templates/1280: sub-nav order + diamonds match CapCut | home/1024: 'For you' shows all 46 templates | stickers/1024: sub-nav order + diamonds match CapCut | stickers/1024/giphy-gifs: 12 local GIF loops | stickers/1024/giphy-gifs: every GIF has an add button | templates/1024: sub-nav order + diamonds match CapCut

@@ -726,6 +726,13 @@ export const clipSchema = z.object({
    * clip; flicker removal is not rendered in this build. */
   removeFlicker: z.boolean().default(false),
   src: z.string().optional(),
+  /** Phase 5 (v1.0.20, GIF engine): source URL of the animated GIF
+   * this clip plays, decoded frame-by-frame by src/lib/gifDecoder.ts.
+   * Set on GIF sticker clips (bundled /gifs/*.gif) and on image clips
+   * whose media is an imported user GIF. Absent for every other clip;
+   * when set, the renderer draws the decoded frame for the clip-local
+   * time instead of the browser's uncontrolled GIF frame. */
+  gifSrc: z.string().optional(),
   start: z.number().min(0),
   trackId: z.string().min(1),
   /** Phase 3: loop animation (text/sticker clips), text content + style,

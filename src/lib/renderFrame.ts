@@ -23,6 +23,7 @@ import { layoutRects } from './masks';
 import { canvasBlendMode } from './color';
 import { canvasFontFor, evaluateLoopAnimation, wrapLines } from './text';
 import { captionStyleById, cueAt, wordAt } from './captions';
+import { decodeGif, gifFrameAt, gifFrameCanvas, type DecodedGif } from './gifDecoder';
 import type { CaptionCue, Clip, TrackPoint, VidoraProject } from '../schema/project';
 
 /** Caption overlay with word-level highlight (Phase 3, I-CAPTION-AUTO).
@@ -220,14 +221,16 @@ export function renderTextFrame(clip: Clip, localTime: number, absTime: number, 
   return frame;
 }
 
-/** Render a sticker/shape clip (procedural SVG image) to a frame. */
+/** Render a sticker/shape clip (procedural SVG image) to a frame.
+ * `img` is a CanvasImageSource so decoded GIF frames (canvases) can
+ * ride the same transform path as SVG sticker images. */
 export function renderStickerFrame(
   clip: Clip,
   localTime: number,
   absTime: number,
   w: number,
   h: number,
-  img: HTMLImageElement | null,
+  img: CanvasImageSource | null,
 ): HTMLCanvasElement {
   const frame = makeFrameCanvas(w, h);
   const ctx = frame.getContext('2d');
@@ -243,6 +246,36 @@ export function renderStickerFrame(
   ctx.drawImage(img, -size / 2, -size / 2, size, size);
   ctx.restore();
   return frame;
+}
+
+/** Render one decoded frame of a GIF sticker clip (Phase 5, v1.0.20).
+ * The frame is picked by clip-local time, so the preview and the
+ * export show the same frame at the same time. Returns null when the
+ * GIF has not decoded yet (caller falls back to the static image). */
+export function renderGifStickerFrame(
+  clip: Clip,
+  localTime: number,
+  absTime: number,
+  w: number,
+  h: number,
+  gif: DecodedGif,
+): HTMLCanvasElement | null {
+  const { index } = gifFrameAt(gif, localTime * 1000);
+  const canvas = gifFrameCanvas(gif, index);
+  if (!canvas) return null;
+  return renderStickerFrame(clip, localTime, absTime, w, h, canvas);
+}
+
+/** GIF source for an image clip: the clip's own `gifSrc` when set, or
+ * (for projects saved before Phase 5) the media item's src when that
+ * media is a GIF. Undefined for still images. */
+export function gifSrcForClip(project: VidoraProject, clip: Clip): string | undefined {
+  if (clip.gifSrc) return clip.gifSrc;
+  if (clip.mediaId) {
+    const media = project.media.find((m) => m.id === clip.mediaId);
+    if (media?.kind === 'gif') return media.src;
+  }
+  return undefined;
 }
 
 /** Render a procedural background clip (Phase 5, N-BACKGROUNDS): the SVG
@@ -538,12 +571,37 @@ export async function renderTimelineFrame(
       return renderClipFrame(el, el.videoWidth, el.videoHeight, gated, local, frameIndex, W, H, maxWidth);
     }
     if (clip.type === 'image') {
+      // Phase 5 (v1.0.20, GIF engine): imported GIFs play through the
+      // decoder — the frame is picked by clip-local time, so preview
+      // and export agree. A decode failure falls through to the
+      // browser's static image (the old behaviour).
+      const gifSrc = gifSrcForClip(project, clip);
+      if (gifSrc) {
+        const gif = await decodeGif(gifSrc);
+        if (gif) {
+          const { index } = gifFrameAt(gif, local * 1000);
+          const frameCanvas = gifFrameCanvas(gif, index);
+          if (frameCanvas) {
+            return renderClipFrame(frameCanvas, gif.width, gif.height, gated, local, frameIndex, W, H, maxWidth);
+          }
+        }
+      }
       const img = await imageElementFor(pool, clip);
       if (!img) return null;
       return renderClipFrame(img, img.naturalWidth, img.naturalHeight, gated, local, frameIndex, W, H, maxWidth);
     }
     if (clip.type === 'sticker') {
       if (clip.drawing) return renderDrawingFrame(clip, local, W, H);
+      // Phase 5 (v1.0.20, GIF engine): bundled GIF sticker clips —
+      // decoded frame by clip-local time; decode failure falls back
+      // to the browser image (clip.src = the same .gif file).
+      if (clip.gifSrc) {
+        const gif = await decodeGif(clip.gifSrc);
+        if (gif) {
+          const gifFrame = renderGifStickerFrame(clip, local, time, W, H, gif);
+          if (gifFrame) return gifFrame;
+        }
+      }
       if (clip.sticker?.category === 'Backgrounds') return renderBackgroundFrame(clip, local, W, H, stickerElementFor(pool, clip.sticker.svg));
       if (clip.sticker) return renderStickerFrame(clip, local, time, W, H, stickerElementFor(pool, clip.sticker.svg));
       const img = await imageElementFor(pool, clip);

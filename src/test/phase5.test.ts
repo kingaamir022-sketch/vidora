@@ -20,19 +20,19 @@ const unique = (xs: string[]): boolean => new Set(xs).size === xs.length;
 const finiteState = (s: object): boolean => Object.values(s).every((v) => typeof v === 'number' && Number.isFinite(v));
 
 describe('Phase 5 catalog floors (SPEC N)', () => {
-  it('ships 138 GLSL effects, 95 transitions, 39 LUTs, 232 stickers, 40 fonts', () => {
+  it('ships 138 GLSL effects, 95 transitions, 39 LUTs, 392 stickers, 40 fonts', () => {
     expect(GLSL_EFFECT_CATALOG.length).toBe(138);
     expect(TRANSITION_TYPES.length).toBe(95);
     expect(BUILTIN_LUTS.length).toBe(39);
-    expect(STICKER_CATALOG.length).toBe(232);
+    expect(STICKER_CATALOG.length).toBe(392);
     expect(FONT_CATALOG.length).toBe(40);
   });
 
-  it('ships 50 text presets, 23 caption presets, 46 templates, 30 loops, 100 SFX, 30 backgrounds', () => {
-    expect(TEXT_STYLE_PRESETS.length).toBe(50);
+  it('ships 78 text presets, 23 caption presets, 60 templates, 30 loops, 100 SFX, 30 backgrounds', () => {
+    expect(TEXT_STYLE_PRESETS.length).toBe(78);
     // CapCut-fix (2026-11-25, K5): 20 + 3 word-by-word highlight styles.
     expect(CAPTION_STYLE_PRESETS.length).toBe(23);
-    expect(TEMPLATE_CATALOG.length).toBe(46);
+    expect(TEMPLATE_CATALOG.length).toBe(60);
     expect(ORIGINAL_LOOPS.length).toBe(30);
     expect(ORIGINAL_SFX.length).toBe(100);
     expect(BACKGROUND_CATALOG.length).toBe(30);

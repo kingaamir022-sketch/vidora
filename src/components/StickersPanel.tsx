@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { GIPHY_GIFS, STICKER_PRO_ROWS, searchStickers } from '../lib/stickers';
+import { GIPHY_GIFS, STICKER_PRO_ROWS, searchGifs, searchStickers } from '../lib/stickers';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
@@ -19,9 +19,17 @@ import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGr
  *
  * GIPHY (CF-105): when GIFs / Stickers under GIPHY is active, a
  * second search box ("Search GIPHY") sits at the top of the content
- * area. GIF tiles are Vidora's own AI-library posters (original
- * stills); clicking one adds it to the media library. GIPHY Sticker
- * tiles are cut-outs from the procedural catalog.
+ * area. Phase 5 (v1.0.20, GIF engine): the GIF tiles are Vidora's
+ * OWN real animated GIFs (public/gifs/, generated locally — no
+ * GIPHY account, no GIPHY integration, no downloaded GIFs; CapCut
+ * Web's own GIPHY banner forbids commercial use of GIPHY content,
+ * which is why Vidora ships its own). Clicking a GIF adds it as an
+ * ANIMATED sticker clip; the tile download saves the real .gif file.
+ * GIPHY Sticker tiles are cut-outs from the procedural catalog.
+ *
+ * Phase 5 (v1.0.20): the "Animal Meme" row is back (CF-106 removed
+ * it with no frame counterpart in v15; desktop shot 22 + Web check
+ * 2026-12-05 both show it).
  *
  * Phase 3 (v1.0.18): the rows come from the DATA — each base design
  * carries `rows` in src/data/stickers.json (the old
@@ -34,10 +42,9 @@ import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGr
  * The old Shapes picker, Draw section and Motion section below the
  * grid are removed (CF-107) — Shapes stays as a nav item only, and
  * shape/motion editing lives where the selected clip is inspected.
- * "Sale" is renamed "Black Friday" and "Animal Meme" / "Squad" are
- * removed (CF-106, no frame counterpart in v15).
+ * "Sale" is renamed "Black Friday" (CF-106).
  */
-export const STICKER_NAV = ['Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes'] as const;
+export const STICKER_NAV = ['Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Animal Meme', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes'] as const;
 
 function downloadSvg(svg: string, name: string) {
   const blob = new Blob([svg], { type: 'image/svg+xml' });
@@ -53,7 +60,7 @@ const GIPHY_NAV = ['giphy-gifs', 'giphy-stickers'] as const;
 
 export default function StickersPanel() {
   const addStickerClip = useProjectStore((s) => s.addStickerClip);
-  const addMediaFiles = useProjectStore((s) => s.addMediaFiles);
+  const addGifClip = useProjectStore((s) => s.addGifClip);
 
   const [query, setQuery] = useState('');
   const [giphyQuery, setGiphyQuery] = useState('');
@@ -96,10 +103,8 @@ export default function StickersPanel() {
     return found.filter((s) => s.rows.includes(category));
   }, [query, category, favorites]);
 
-  const giphyGifs = useMemo(() => {
-    const q = giphyQuery.trim().toLowerCase();
-    return GIPHY_GIFS.filter((g) => !q || g.name.toLowerCase().includes(q));
-  }, [giphyQuery]);
+  // Phase 5 (v1.0.20): GIPHY search matches GIF name AND tags.
+  const giphyGifs = useMemo(() => searchGifs(giphyQuery, GIPHY_GIFS), [giphyQuery]);
 
   // GIPHY Stickers: cut-out style stickers from the procedural catalog.
   const giphyStickers = useMemo(() => {
@@ -111,20 +116,29 @@ export default function StickersPanel() {
 
   const giphyResults = category === 'giphy-gifs' ? giphyGifs : giphyStickers;
 
-  /** A GIF tile adds its (original Vidora) poster to the media library
-   *  — drag it onto the timeline from Media afterwards. */
-  const addGifToMedia = async (src: string, name: string) => {
+  /** A GIF tile adds an ANIMATED sticker clip (Phase 5, v1.0.20) —
+   * the clip plays its decoded frames on the timeline. The old
+   * addGifToMedia flow (fetch the tile, re-import it as a JPG still)
+   * is gone: it flattened every GIF to a still image. */
+  const addGifAsSticker = (gifId: string, name: string) => {
+    addGifClip(gifId);
+    setGiphyNote(`“${name}” added as an animated sticker — it plays on the timeline.`);
+  };
+
+  /** Download the real .gif file (not a JPG). */
+  const downloadGif = async (src: string, name: string) => {
     try {
       const res = await fetch(src);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const blob = await res.blob();
-      const file = new File([blob], `${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.jpg`, { type: blob.type || 'image/jpeg' });
-      const dt = new DataTransfer();
-      dt.items.add(file);
-      await addMediaFiles(dt.files);
-      setGiphyNote(`“${name}” is now in your media — drag it onto the timeline from Media.`);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.gif`;
+      a.click();
+      URL.revokeObjectURL(url);
     } catch {
-      setGiphyNote(`Couldn't fetch “${name}” — try again.`);
+      setGiphyNote(`Couldn't download “${name}” — try again.`);
     }
   };
 
@@ -167,11 +181,22 @@ export default function StickersPanel() {
           <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
             {category === 'giphy-gifs'
               ? giphyGifs.map((gif) => (
-                  <div key={gif.id} className="group relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 hover:border-[#00D9D9]">
-                    <button type="button" onClick={() => void addGifToMedia(gif.src, gif.name)} title={`${gif.name} — add to media`} aria-label={`Add ${gif.name} to media`} className="block w-full text-left">
+                  <div
+                    key={gif.id}
+                    draggable
+                    onDragStart={(e) => {
+                      const payload = encodePanelDrag({ id: gif.id, kind: 'gif' });
+                      e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
+                      e.dataTransfer.setData('text/plain', payload);
+                      e.dataTransfer.effectAllowed = 'copy';
+                    }}
+                    className="group relative overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 hover:border-[#00D9D9]"
+                  >
+                    <button type="button" onClick={() => addGifAsSticker(gif.id, gif.name)} title={`${gif.name} — add as animated sticker`} aria-label={`Add animated sticker ${gif.name}`} className="block w-full text-left">
                       <img src={gif.src} alt={gif.name} className="aspect-square w-full object-cover" draggable={false} />
                     </button>
-                    <button type="button" onClick={() => void addGifToMedia(gif.src, gif.name)} aria-label={`Add ${gif.name} to media`} title={`Add ${gif.name} to media`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
+                    <button type="button" onClick={() => addGifAsSticker(gif.id, gif.name)} aria-label={`Add animated sticker ${gif.name}`} title={`Add ${gif.name} as animated sticker`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
+                    <button type="button" onClick={() => void downloadGif(gif.src, gif.name)} aria-label={`Download ${gif.name} as GIF`} title="Download GIF" className="absolute bottom-1 right-1 rounded p-0.5 text-zinc-400 hover:text-zinc-100">⭳</button>
                   </div>
                 ))
               : giphyStickers.map((sticker) => (

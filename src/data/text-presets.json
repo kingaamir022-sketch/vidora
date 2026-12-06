@@ -281,7 +281,7 @@
       "backgroundColor": "transparent",
       "backgroundPadding": 8,
       "bold": false,
-      "content": "“Make it shine.”",
+      "content": "\u201cMake it shine.\u201d",
       "fill": "#FAFAFA",
       "fillGradient": null,
       "fontFamily": "Georgia, \"Times New Roman\", serif",
@@ -511,7 +511,7 @@
   },
   {
     "category": "Titles",
-    "description": "Red breaking-news banner.",
+    "description": "White extra-bold text on a red background box, breaking news banner.",
     "id": "breaking-news",
     "name": "Breaking News",
     "style": {
@@ -522,8 +522,8 @@
       "content": "BREAKING NEWS",
       "fill": "#FFFFFF",
       "fillGradient": null,
-      "fontFamily": "Inter, system-ui, sans-serif",
-      "fontSize": 44,
+      "fontFamily": "'Anton', Arial Narrow, sans-serif",
+      "fontSize": 56,
       "glow": {
         "blur": 16,
         "color": "#06B6D4",
@@ -1361,19 +1361,19 @@
   },
   {
     "category": "Social",
-    "description": "Red live badge text.",
+    "description": "White bold LIVE label on a red background box.",
     "id": "live-badge",
     "name": "Live Badge",
     "style": {
       "align": "center",
       "backgroundColor": "#DC2626",
-      "backgroundPadding": 8,
+      "backgroundPadding": 10,
       "bold": true,
-      "content": "● LIVE",
+      "content": "\u25cf LIVE",
       "fill": "#FFFFFF",
       "fillGradient": null,
       "fontFamily": "Inter, system-ui, sans-serif",
-      "fontSize": 22,
+      "fontSize": 40,
       "glow": {
         "blur": 16,
         "color": "#06B6D4",
@@ -1607,7 +1607,7 @@
       "backgroundColor": "transparent",
       "backgroundPadding": 8,
       "bold": false,
-      "content": "• • •",
+      "content": "\u2022 \u2022 \u2022",
       "fill": "#A1A1AA",
       "fillGradient": null,
       "fontFamily": "Inter, system-ui, sans-serif",
@@ -1680,6 +1680,958 @@
       "fillGradient": null,
       "fontFamily": "Inter, system-ui, sans-serif",
       "fontSize": 20,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "3D",
+    "description": "Heavy display face with a layered offset shadow for extruded depth.",
+    "id": "extruded-block",
+    "name": "Extruded Block",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "EXTRUDED",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Anton', Arial Narrow, sans-serif",
+      "fontSize": 72,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#7C3AED",
+        "enabled": true,
+        "offsetX": 6,
+        "offsetY": 6
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "3D",
+    "description": "Metal gradient fill with a hard offset shadow, chrome bevel feel.",
+    "id": "chrome-bevel",
+    "name": "Chrome Bevel",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "CHROME",
+      "fill": "#E5E7EB",
+      "fillGradient": "linear-gradient(180deg,#FFFFFF,#9CA3AF 50%,#4B5563)",
+      "fontFamily": "'Archivo Black', Arial, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#111827",
+        "enabled": true,
+        "offsetX": 4,
+        "offsetY": 4
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "3D",
+    "description": "Glowing neon face with an offset shadow on a dark background box.",
+    "id": "neon-3d",
+    "name": "Neon 3D",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(0,0,0,0.8)",
+      "backgroundPadding": 12,
+      "bold": true,
+      "content": "NEON 3D",
+      "fill": "#A5F3FC",
+      "fillGradient": null,
+      "fontFamily": "'Bebas Neue', Arial Narrow, sans-serif",
+      "fontSize": 68,
+      "glow": {
+        "blur": 24,
+        "color": "#22D3EE",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#0E7490",
+        "enabled": true,
+        "offsetX": 5,
+        "offsetY": 5
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "3D",
+    "description": "Bold face with a large flat offset shadow that pops off the frame.",
+    "id": "pop-shadow-3d",
+    "name": "Pop Shadow 3D",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "POP!",
+      "fill": "#FDE047",
+      "fillGradient": null,
+      "fontFamily": "'Anton', Arial Narrow, sans-serif",
+      "fontSize": 72,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#DC2626",
+        "enabled": true,
+        "offsetX": 8,
+        "offsetY": 8
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "3D",
+    "description": "Serif display face with stacked two-tone shadows for layered depth.",
+    "id": "layered-depth",
+    "name": "Layered Depth",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Depth",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#7C3AED",
+        "enabled": true,
+        "offsetX": 6,
+        "offsetY": 6
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "3D",
+    "description": "Slanted serif title with a double shadow, isometric poster feel.",
+    "id": "isometric-title",
+    "name": "Isometric Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "ISOMETRIC",
+      "fill": "#E0E7FF",
+      "fillGradient": null,
+      "fontFamily": "'Oswald', Arial Narrow, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 0.9,
+      "shadow": {
+        "blur": 0,
+        "color": "#312E81",
+        "enabled": true,
+        "offsetX": 5,
+        "offsetY": 5
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Seasonal",
+    "description": "Red-to-green gradient fill with a warm glow, Christmas lights feel.",
+    "id": "christmas-lights",
+    "name": "Christmas Lights",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Merry Christmas",
+      "fill": "#DC2626",
+      "fillGradient": "linear-gradient(90deg,#DC2626,#16A34A)",
+      "fontFamily": "'Montserrat', Arial, sans-serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 18,
+        "color": "#F59E0B",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Seasonal",
+    "description": "Gold extra-bold deal text on a black background box.",
+    "id": "black-friday-deal",
+    "name": "Black Friday Deal",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#000000",
+      "backgroundPadding": 14,
+      "bold": true,
+      "content": "BLACK FRIDAY",
+      "fill": "#FBBF24",
+      "fillGradient": null,
+      "fontFamily": "'Anton', Arial Narrow, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Seasonal",
+    "description": "Orange spooky face on a dark background box for Halloween.",
+    "id": "halloween-spook",
+    "name": "Halloween Spook",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(20,10,0,0.85)",
+      "backgroundPadding": 12,
+      "bold": true,
+      "content": "SPOOKY",
+      "fill": "#F97316",
+      "fillGradient": null,
+      "fontFamily": "'Righteous', Arial, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.4,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Seasonal",
+    "description": "Gold gradient serif with a warm glow for New Year titles.",
+    "id": "new-year-gold",
+    "name": "New Year Gold",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Happy New Year",
+      "fill": "#F59E0B",
+      "fillGradient": "linear-gradient(180deg,#FEF3C7,#F59E0B)",
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 20,
+        "color": "#F59E0B",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Seasonal",
+    "description": "Rose script face with a soft shadow for Valentine's titles.",
+    "id": "valentine-rose",
+    "name": "Valentine Rose",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Be Mine",
+      "fill": "#FB7185",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 10,
+        "color": "#9F1239",
+        "enabled": true,
+        "offsetX": 2,
+        "offsetY": 3
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Seasonal",
+    "description": "Ocean gradient fill on a bold rounded face, summer splash feel.",
+    "id": "summer-splash",
+    "name": "Summer Splash",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "SUMMER",
+      "fill": "#0EA5E9",
+      "fillGradient": "linear-gradient(180deg,#67E8F9,#0EA5E9)",
+      "fontFamily": "'Nunito', Arial, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Textures",
+    "description": "Steel gradient fill with a dark stroke, metal plate feel.",
+    "id": "metal-plate",
+    "name": "Metal Plate",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "STEEL",
+      "fill": "#E5E7EB",
+      "fillGradient": "linear-gradient(180deg,#F8FAFC,#94A3B8 55%,#64748B)",
+      "fontFamily": "'Archivo Black', Arial, sans-serif",
+      "fontSize": 58,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#1F2937",
+      "strokeWidth": 2,
+      "underline": false
+    }
+  },
+  {
+    "category": "Textures",
+    "description": "Gold foil gradient with a warm glow on an elegant serif face.",
+    "id": "gold-foil",
+    "name": "Gold Foil",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Gold Foil",
+      "fill": "#FACC15",
+      "fillGradient": "linear-gradient(180deg,#FEF9C3,#FACC15 45%,#B45309)",
+      "fontFamily": "'DM Serif Display', Georgia, serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#FDE047",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Textures",
+    "description": "Light marble-white serif with a subtle shadow, elegant and clean.",
+    "id": "marble-serif",
+    "name": "Marble Serif",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Marble",
+      "fill": "#F8FAFC",
+      "fillGradient": null,
+      "fontFamily": "'Lora', Georgia, serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 6,
+        "color": "#94A3B8",
+        "enabled": true,
+        "offsetX": 1,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Textures",
+    "description": "Warm brown slab type on a wooden background box.",
+    "id": "wood-type",
+    "name": "Wood Type",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#78350F",
+      "backgroundPadding": 12,
+      "bold": true,
+      "content": "WOOD",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Slab', Georgia, serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Textures",
+    "description": "Strong blue fill with a white stroke, stamped denim feel.",
+    "id": "denim-stamp",
+    "name": "Denim Stamp",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "DENIM",
+      "fill": "#1D4ED8",
+      "fillGradient": null,
+      "fontFamily": "'Oswald', Arial Narrow, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#FFFFFF",
+      "strokeWidth": 2,
+      "underline": false
+    }
+  },
+  {
+    "category": "Textures",
+    "description": "Glowing pink mono face on a dark background box, neon sign feel.",
+    "id": "neon-sign",
+    "name": "Neon Sign",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#0F172A",
+      "backgroundPadding": 14,
+      "bold": true,
+      "content": "OPEN",
+      "fill": "#F0ABFC",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Mono', ui-monospace, Consolas, monospace",
+      "fontSize": 48,
+      "glow": {
+        "blur": 24,
+        "color": "#E879F9",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Handwritten",
+    "description": "Casual marker note in a handwritten face, dark ink.",
+    "id": "marker-note",
+    "name": "Marker Note",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "remember this",
+      "fill": "#1F2937",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 48,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Handwritten",
+    "description": "Light chalk handwriting on a dark chalkboard box.",
+    "id": "chalk-board",
+    "name": "Chalk Board",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(30,41,59,0.9)",
+      "backgroundPadding": 12,
+      "bold": false,
+      "content": "Chalk it up",
+      "fill": "#F8FAFC",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 52,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Handwritten",
+    "description": "Bold brush script in dark ink, handwritten title feel.",
+    "id": "brush-script",
+    "name": "Brush Script",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Brush Script",
+      "fill": "#111827",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Handwritten",
+    "description": "Soft grey pencil sketch handwriting with a light stroke.",
+    "id": "pencil-sketch",
+    "name": "Pencil Sketch",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "sketched note",
+      "fill": "#6B7280",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 48,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#9CA3AF",
+      "strokeWidth": 1,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Wide-feel caps with a thin stroke, cinematic title card.",
+    "id": "cinematic-wide",
+    "name": "Cinematic Wide",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "CINEMATIC",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Montserrat', Arial, sans-serif",
+      "fontSize": 48,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.4,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 1,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Serif display face with tight line spacing, magazine cover title.",
+    "id": "magazine-cover",
+    "name": "Magazine Cover",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "The Cover Story",
+      "fill": "#111827",
+      "fillGradient": null,
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 72,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 0.9,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Titles",
+    "description": "Rounded bold face with a violet-to-pink gradient fill, podcast title.",
+    "id": "podcast-title",
+    "name": "Podcast Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "The Podcast",
+      "fill": "#A78BFA",
+      "fillGradient": "linear-gradient(90deg,#A78BFA,#EC4899)",
+      "fontFamily": "'Nunito', Arial, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social",
+    "description": "Bold accent hashtag on a soft violet background box.",
+    "id": "hashtag-pop",
+    "name": "Hashtag Pop",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#EDE9FE",
+      "backgroundPadding": 10,
+      "bold": true,
+      "content": "#trending",
+      "fill": "#7C3AED",
+      "fillGradient": null,
+      "fontFamily": "'Poppins', Arial, sans-serif",
+      "fontSize": 44,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social",
+    "description": "Muted mono handle tag on a dark background box.",
+    "id": "handle-tag",
+    "name": "Handle Tag",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(0,0,0,0.6)",
+      "backgroundPadding": 10,
+      "bold": false,
+      "content": "@vidora",
+      "fill": "#A5F3FC",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Mono', ui-monospace, Consolas, monospace",
+      "fontSize": 36,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social",
+    "description": "Rounded white comment text on a dark background box.",
+    "id": "comment-bubble",
+    "name": "Comment Bubble",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(15,23,42,0.9)",
+      "backgroundPadding": 12,
+      "bold": false,
+      "content": "Great video!",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Nunito', Arial, sans-serif",
+      "fontSize": 40,
       "glow": {
         "blur": 16,
         "color": "#06B6D4",

@@ -161,9 +161,9 @@ export const EFFECT_VIDEO_ROWS = [
 export const EFFECT_BODY_ROWS = ['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke'] as const;
 /** Transitions (CapCut desktop rail, 7 rows; desktop wins over Web's 14). */
 export const TRANSITION_ROWS = ['Trending', 'Classic', 'NEW', 'Hits', 'B.Duck', 'Overlay', 'Light'] as const;
-/** Stickers (v15 rows). */
+/** Stickers (v15 rows + Phase 5 Animal Meme). */
 export const STICKER_ROWS = [
-  'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes',
+  'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes', 'Animal Meme',
 ] as const;
 /** Filters top-level nav (CapCut rail + Mono, added v1.0.18). */
 export const FILTER_ROWS = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait', 'Mono'] as const;
@@ -171,6 +171,7 @@ export const FILTER_ROWS = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Lan
  *  show-all view, not a data row — it is never in `rows`). */
 export const TEMPLATE_ROWS = [
   'Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation',
+  'Outro', 'Promo', 'Gaming', 'Fitness', 'Business', 'Christmas', 'Celebration', 'Intro',
 ] as const;
 
 // ---- JSON entry types (the shapes the data files carry) ----
@@ -235,7 +236,6 @@ export interface TransitionJsonEntry {
 
 export interface StickerBaseJsonEntry {
   category: string;
-  giphySticker: boolean;
   id: string;
   name: string;
   pro: boolean;
@@ -435,11 +435,14 @@ export function loadTransitionsCatalog(raw: unknown): TransitionJsonEntry[] {
 /** Stickers. The file is an object: `{ bases, palettes, gifs, shapes,
  *  proRows }`. `svgTemplate` must contain the `{c1}` placeholder
  *  (every base uses at least its main colour); `{c2}` / `{c3}` are
- *  optional. `giphySticker` marks the bases the GIPHY Stickers row
- *  shows (Faces + Shapes). */
+ *  optional. `gifs` are the real local animated GIFs (`id, name, tags,
+ *  src` → `/gifs/<id>.gif`); the GIPHY Stickers row is a hard-coded
+ *  Faces/Shapes filter in the panel, not a data field (the old
+ *  `giphySticker` field was validated-but-unused and was removed in
+ *  Phase 5). */
 export function loadStickersCatalog(raw: unknown): {
   bases: StickerBaseJsonEntry[];
-  gifs: { id: string; name: string; src: string }[];
+  gifs: { id: string; name: string; src: string; tags: string[] }[];
   palettes: { colors: [string, string, string]; id: string; name: string }[];
   proRows: string[];
   shapes: { description: string; id: string; name: string }[];
@@ -455,7 +458,6 @@ export function loadStickersCatalog(raw: unknown): {
     checkRows('stickers', id, rows, STICKER_ROWS);
     return {
       category: reqString('stickers', id, entry, 'category'),
-      giphySticker: optBool('stickers', id, entry, 'giphySticker'),
       id: reqString('stickers', id, entry, 'id'),
       name: reqString('stickers', id, entry, 'name'),
       pro: optBool('stickers', id, entry, 'pro'),
@@ -483,7 +485,7 @@ export function loadStickersCatalog(raw: unknown): {
   const gifs = gifsRaw.map((g, i) => {
     const id = entryId(g, i);
     if (!isRecord(g)) fail('stickers', id, 'gif is not an object');
-    return { id: reqString('stickers', id, g, 'id'), name: reqString('stickers', id, g, 'name'), src: reqString('stickers', id, g, 'src') };
+    return { id: reqString('stickers', id, g, 'id'), name: reqString('stickers', id, g, 'name'), src: reqString('stickers', id, g, 'src'), tags: reqStringArray('stickers', id, g, 'tags') };
   });
   const shapesRaw = file.shapes;
   if (!Array.isArray(shapesRaw)) fail('stickers', '(file)', 'missing "shapes" array');

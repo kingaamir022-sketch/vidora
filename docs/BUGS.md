@@ -2020,6 +2020,16 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   `rows.video.includes('Classic')`, like every other row.
   Verified by `audit/capcut-fix/v119/verify.mjs` (Classic row =
   14 classic + Thorn Border at all 5 sizes).
+- BUG-CF-211 | CapCut-fix v1.0.20 | Version pins | FIXED 2026-12-05 —
+  The v1.0.20 version bump changed `package.json`, `APP_VERSION`
+  and the HelpCenter "What's new" to 1.0.20 but missed the five
+  version-pin tests in `src/test/v111-electron.test.ts` (version is
+  1.0.19; HelpCenter says what is new in v1.0.19) and
+  `src/test/v113-updater.test.ts` (version is 1.0.19; HelpCenter
+  Updates section; audit version expectation is 1.0.19), so the
+  suite fell to 768/773 after the bump. Fix: all five pins updated
+  to 1.0.20 (same class as CF-115 — a stale expectation, not an
+  app bug). Verified by the full suite: 773/773 green.
 
 ## Deferred (not bugs — scheduled engine work, honestly labelled in the UI)
 

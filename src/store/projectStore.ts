@@ -69,7 +69,7 @@ import {
 } from '../lib/timeline';
 import { defaultTextStyle, type TextStyle } from '../schema/project';
 import { TEXT_STYLE_PRESETS } from '../lib/text';
-import { shapeSvg, stickerById } from '../lib/stickers';
+import { GIPHY_GIFS, shapeSvg, stickerById } from '../lib/stickers';
 import { backgroundDef } from '../lib/backgrounds';
 import { applyTemplate, applyTemplateWithSlots } from '../lib/templates';
 import { addComment, mergeComments, setCommentResolved } from '../lib/collab';
@@ -454,6 +454,9 @@ interface ProjectState {
   updateTextStyle: (patch: Partial<TextStyle>) => void;
   applyTextStyleToAll: () => void;
   addStickerClip: (stickerId: string, startTime?: number) => void;
+  /** Phase 5 (v1.0.20, GIF engine): add a bundled animated GIF as a
+   * 3 s sticker-track clip (`gifSrc`, decoded frame-by-frame). */
+  addGifClip: (gifId: string, startTime?: number) => void;
   addShapeClip: (shapeId: string, fill: string, startTime?: number) => void;
   // Phase 5 — procedural backgrounds + templates (Section N)
   addBackgroundClip: (backgroundId: string, startTime?: number) => void;
@@ -832,6 +835,11 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         speedCurve: 'none',
         removeFlicker: false,
         src: media.src,
+        // Phase 5 (v1.0.20, GIF engine): an imported GIF keeps its
+        // animated source on the clip so the renderer decodes frames
+        // by clip-local time instead of the browser's uncontrolled
+        // frame. Still images are untouched (no gifSrc).
+        ...(media.kind === 'gif' ? { gifSrc: media.src } : {}),
         start,
         trackId: track.id,
         type: media.kind === 'audio' ? 'audio' : media.kind === 'image' || media.kind === 'gif' ? 'image' : 'video',
@@ -1767,6 +1775,21 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       commit((p) => addClipToStickerTrack(p, clip));
       set({ selectedClipIds: [clip.id] });
     },
+    // Phase 5 (v1.0.20, GIF engine): a bundled GIF lands as an ANIMATED
+    // sticker clip — `gifSrc` + `src` (the src is the fallback the
+    // browser draws if the decoder ever fails), 3 s on a Stickers
+    // track, exactly like a sticker. No `sticker` ref: the renderer
+    // dispatches on `gifSrc` first.
+    addGifClip: (gifId, startTime) => {
+      const s = get();
+      if (!s.project) return;
+      const def = GIPHY_GIFS.find((g) => g.id === gifId);
+      if (!def) return;
+      const base = baseClip('sticker', def.name, 3, startTime ?? s.playhead);
+      const clip: Clip = { ...base, gifSrc: def.src, src: def.src };
+      commit((p) => addClipToStickerTrack(p, clip));
+      set({ selectedClipIds: [clip.id] });
+    },
     addShapeClip: (shapeId, fill, startTime) => {
       const s = get();
       if (!s.project) return;
@@ -2091,6 +2114,9 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         ...base,
         mediaId: media.id,
         src: media.src,
+        // Phase 5 (v1.0.20, GIF engine): imported GIFs animate via the
+        // decoder path (same as addMediaToTimeline above).
+        ...(media.kind === 'gif' ? { gifSrc: media.src } : {}),
         ...(type === 'video' && media.duration !== undefined && media.duration > 0 ? { sourceDuration: media.duration } : {}),
       };
       commit((p) => addClipToVideoTrack(p, clip));

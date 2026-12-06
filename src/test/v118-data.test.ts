@@ -154,14 +154,14 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     expect(TOOL_EFFECT_DEFS.length).toBe(7);
     expect(GLSL_EFFECT_CATALOG.length).toBe(138);
     expect(TRANSITION_TYPES.length).toBe(95);
-    expect(STICKER_CATALOG.length).toBe(232);
-    expect(BASE_DESIGNS.length).toBe(29);
+    expect(STICKER_CATALOG.length).toBe(392);
+    expect(BASE_DESIGNS.length).toBe(49);
     // Every expanded SVG is a single <svg>…</svg> (no double wrap).
     for (const s of STICKER_CATALOG) {
       expect((s.svg.match(/<svg/g) || []).length, s.id).toBe(1);
       expect(s.svg.endsWith('</svg>')).toBe(true);
     }
-    expect(TEMPLATE_CATALOG.length).toBe(46);
+    expect(TEMPLATE_CATALOG.length).toBe(60);
     expect(BUILTIN_LUTS.length).toBe(39);
     // Ids never changed.
     expect(EFFECT_CATALOG.map((e) => e.id)).toContain('blur');
@@ -205,15 +205,14 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     ]);
   });
 
-  it('CF-207: every nav row is non-empty except the known empty cases (Outro/Promo templates have no row; the 12 Body-only GLSL effects have no video row)', () => {
+  it('CF-207: every nav row is non-empty; zero row-less templates (Phase 5 fixed the 12 Outro/Promo ones; the 12 Body-only GLSL effects have no video row)', () => {
     // Templates: every row in TEMPLATE_NAV except 'For you' has members.
-    for (const row of ['Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation']) {
+    for (const row of ['Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation', 'Outro', 'Promo', 'Gaming', 'Fitness', 'Business', 'Christmas', 'Celebration', 'Intro']) {
       expect(TEMPLATE_CATALOG.some((t) => t.rows.includes(row)), `template row "${row}" is empty`).toBe(true);
     }
-    // The 12 row-less templates are exactly the Outro/Promo ones.
+    // Phase 5: the 12 row-less Outro/Promo templates got rows; none remain.
     const rowless = TEMPLATE_CATALOG.filter((t) => t.rows.length === 0);
-    expect(rowless.length).toBe(12);
-    expect(rowless.every((t) => t.category === 'Outro' || t.category === 'Promo')).toBe(true);
+    expect(rowless.length).toBe(0);
     // GLSL: every video nav row has members; the 12 entries with no
     // video row are the Phase 4 Body-only approximations (Body tab only,
     // by design) — the old 10 row-less entries got rows in v1.0.19.

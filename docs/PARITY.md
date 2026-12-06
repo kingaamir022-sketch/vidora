@@ -114,14 +114,14 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | GLSL effects engine (N-GLSL) | ~ | ~ | ~ | — | ~ | `lib/glsl.ts` + `lib/glslEffects.ts` (62 effects, WebGL2, auto thumbnails) — no GLSL panel observed in the reference; engine shape and categories are Vidora's own | ASSUMED |
 | LUT looks library (N-LUTS) | ✓ | ✓ | ✓ | — | ✓ | `lib/lut.ts` (32 procedural looks in 6 categories) · FULL-WALKTHROUGH-2026-11-23.md (Filters tab with preset rows) — tab shape matched, looks are Vidora Originals | MATCH |
 | Open-license fonts (N-FONTS) | ~ | ~ | ~ | — | ~ | `lib/fonts.ts` (40 families, SIL OFL/Apache, local woff2) — no font list observed in the reference; shipping fonts locally is the standard open-license approach | ASSUMED |
-| Text style presets (N-TEXTPRESETS) | ✓ | ✓ | ✓ | — | ✓ | `lib/text.ts` (50 presets in 6 categories) · FULL-WALKTHROUGH-2026-11-23.md (Text tab: template rows by category) — rows-by-category shape matched, styles are Vidora Originals | MATCH |
+| Text style presets (N-TEXTPRESETS) | ✓ | ✓ | ✓ | — | ✓ | `lib/text.ts` (78 presets in 10 categories) · FULL-WALKTHROUGH-2026-11-23.md (Text tab: template rows by category) — rows-by-category shape matched, styles are Vidora Originals · v1.0.20: +28 net (30 spec ids; breaking-news + live-badge already shipped in v1.0.19, upgraded in place) in new 3D / Seasonal / Textures / Handwritten categories; animation tabs confirmed "In"/"Out"/"Loop" by the live Web check 2026-12-05 | MATCH |
 | Text animations (N-TEXTANIM) | ✓ | ✓ | ✓ | — | ✓ | `lib/keyframes.ts` + `lib/text.ts` (30 in/out kinds + 7 loop kinds + 28 motion presets) — animation kinds are Vidora Originals; In categories verified in video v09 (Trending, Basic, Light, Glitch, Mask, 3D, Vibration; first tile None) | MATCH |
 | Caption style presets (N-CAPTIONPRESETS) | ~ | ~ | ~ | — | ~ | `lib/captions.ts` (23 presets with word-level highlight) — no caption style list observed in the reference; styles are Vidora Originals | ASSUMED |
-| Templates (N-TEMPLATES) | ✓ | ✓ | ✓ | — | ✓ | `lib/templates.ts` (25 original layouts with media slots) · FULL-WALKTHROUGH-2026-11-23.md (Templates tab + "Use template" observed) — flow matched, layouts are Vidora Originals; Phase 8 adds replaceable slots + sharing · v1.0.2: hover-anchored preview (no click modal), separate Video/Text/Stickers tracks on apply, real first-frame thumbnails (`TemplateThumb.tsx`) · v1.0.14: 46 templates (11 new, 7 recategorized, 3 real AI templates), nav in CapCut order + Favorites, dropdowns as single pills ("OrientationAll"), "Featured" = curated 8-id set | MATCH |
+| Templates (N-TEMPLATES) | ✓ | ✓ | ✓ | — | ✓ | `lib/templates.ts` (60 original layouts with media slots) · FULL-WALKTHROUGH-2026-11-23.md (Templates tab + "Use template" observed) — flow matched, layouts are Vidora Originals; Phase 8 adds replaceable slots + sharing · v1.0.2: hover-anchored preview (no click modal), separate Video/Text/Stickers tracks on apply, real first-frame thumbnails (`TemplateThumb.tsx`) · v1.0.14: 46 templates (11 new, 7 recategorized, 3 real AI templates), nav in CapCut order + Favorites, dropdowns as single pills ("OrientationAll"), "Featured" = curated 8-id set · v1.0.20: 60 templates, 22-item nav (For you + 21 rows), zero row-less templates | MATCH |
 | Procedural music / SFX (N-MUSIC) | ~ | ~ | ~ | — | ~ | `lib/audio.ts` (30 loops + 100 SFX, Web Audio synthesis) — no procedural library observed in the reference; all recipes are Vidora Originals | ASSUMED |
 | Backgrounds (N-BACKGROUNDS) | ~ | ~ | ~ | — | ~ | `lib/backgrounds.ts` (30 gradients/patterns/grain/frames as full-frame clips) — no background library observed in the reference; artwork is Vidora Original | ASSUMED |
 | Asset library build (N-ASSETS) | ~ | ~ | ~ | — | ~ | `scripts/build-assets.mjs` (`npm run build:assets`, manifest 663 entries, 714 total) — build-time generation, no reference behaviour to match | ASSUMED |
-| Sticker motion presets (H-STICKER) | ✓ | ✓ | ✓ | — | ✓ | `lib/stickerAnim.ts` (28 motion presets, Lottie-style JSON) + Stickers panel Motion select — motion is applied to the selected sticker clip; presets are Vidora Originals | MATCH |
+| Sticker motion presets (H-STICKER) | ✓ | ✓ | ✓ | — | ✓ | `lib/stickerAnim.ts` (28 motion presets, Lottie-style JSON) + Stickers panel Motion select — motion is applied to the selected sticker clip; presets are Vidora Originals · v1.0.20: sticker catalog 29 → 49 bases (232 → 392 tiles), Animal Meme row + Food category, GIPHY = 24 real local GIFs with name+tag search and animated-clip add (see GAP-04, now MATCH) | MATCH |
 | In-editor AI generation (O-AI-GENERATE) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiGenerate.ts` (prompt → seeded local generation: Web Audio music, canvas image, canvas-capture video, dialogue scene) · O-MEDIA-GENERATE (prompt box, type options, count 1–10, model select observed; result flow never observed) — local result grid is Vidora's own · v1.0.14: all 16 dark-rail items reach their own views (Drama/Influencer/Motion/Recreator/All tools/Assets/Sessions/Canvases added, gated empty states where CapCut gates on sign-in), Create promo banner with live countdown, Marketing Studio ticker + rotating tagline + prompt-box idea cards | MATCH |
 | AI music tracks (O-AI-MUSIC) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiLibrary.ts` + `assets/ai-manifest.json` (100 MP3 tracks, 15/30/60 s, loopable, BPM/key verified) · FULL-WALKTHROUGH-2026-11-23.md (Audio tab row shape) — rows matched, tracks are Vidora Originals; in-editor add restored in the v1.0.1 correction (Audio tab "AI music" section, play + "+" adds an audio clip; renders in-browser when the MP3 is absent) | MATCH |
 | AI stock clips (O-AI-CLIPS) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiLibrary.ts` (100 MP4 clips, 1080p, 6 s, posters) · O-VIDEO-STUDIO (card grid with durations observed) — grid shape matched, clips are Vidora Original procedural renders; in-editor add restored in the v1.0.1 correction (Media tab "AI clips" section, click a card to add) · v1.0.14: Hot templates grid is 3 large cards/row with creator names, "Use template" on hover and a "More >" tile; Hot templates also live on the Create page | MATCH |
@@ -157,6 +157,51 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | .ass import (M-ASS) | ✓ | ✓ | ✓ | — | ✓ | `lib/captions.ts` `parseAss` (reads the Format line for column order, Dialogue lines only, strips `{...}` tags, `\N` → newline, `\h` → space) + `.ass` in the CaptionsPanel file picker — matches the reference: CapCut Web accepts .ass upload (WEB-CHECK-2026-11-23.md §4); .ass styles are not imported (cues use the current style, honestly labelled); .lrc still not supported. Closes BUG-D11 | MATCH |
 | CI (M-CI) | ~ | ~ | ~ | — | ~ | `.github/workflows/ci.yml` (Node 20, `npm ci`, build, test, lint) — no reference; Playwright audits are NOT in CI (documented in the workflow: they need the headless shell + ffmpeg) | ASSUMED |
 | Docker (M-DOCKER) | ~ | ~ | ~ | — | ~ | `Dockerfile` (node:20-alpine build → nginx:alpine serve) + `docker-compose.yml` (4173:80) + `.dockerignore` — no reference; the image was NOT built on this VM (docker not installed), honestly noted in the Dockerfile and the audit | ASSUMED |
+
+## Parity score (Phase 5, v1.0.20, 2026-12-05)
+
+- **MATCH: 66 / 98 — UNCHANGED.** Phase 5 adds no new parity rows;
+  all of its work is inside the already-MATCH Stickers, Text and
+  Templates rows. What changed inside those rows: 20 new sticker
+  bases (29 → 49; 232 → 392 tiles in 8 palettes) with a new Animal
+  Meme row (exactly 6 animal bases) and a Food category; GIPHY is
+  now 24 REAL locally-generated GIFs (240×240, 20 frames × 100 ms,
+  2 s loop) with name+tag search, animated-clip add (the old
+  add-as-JPG flow is deleted), real `.gif` download and draggable
+  tiles; 28 net new text presets (50 → 78; 30 spec ids, Titles 17,
+  Social 9) in new 3D / Seasonal / Textures / Handwritten categories,
+  with animation tabs confirmed "In"/"Out"/"Loop" by the live CapCut
+  Web check 2026-12-05; 14 new templates (46 → 60) with 8 new nav
+  rows (Intro, Outro, Promo, Gaming, Fitness, Business, Christmas,
+  Celebration — 22-item nav: For you + 21 rows) and zero row-less
+  templates (the 12 from Phase 3 now sit under Outro/Promo). All new
+  items stay `pro: false` (per-tile Pro names unreadable at Web
+  resolution — ASSUMED for Phase 9). Free Fire row/content
+  intentionally NOT added (licensed brand); view counts NOT added
+  (never invent counts). Verification found and fixed 1 real bug:
+  CF-115 (the Templates nav test asserted the pre-Phase-5 14-item
+  nav). **GAP-04, GAP-12 and GAP-13 move to MATCH:** every P1 item
+  is now verified in preview AND export — every new sticker tile
+  applies (click AND drag) as a 3 s clip with inspector
+  Scale/Position/Rotate and drag-to-move; every GIF plays in
+  preview (frame-exact) and 2 GIFs animate in real exported MP4s
+  (Rolling Ball 54,252 B, Falling Snow 122,589 B) with
+  export-vs-preview parity; every spec preset applies keeping
+  content and renders; every new template builds via "Use template"
+  with working slot fill; a Cat sticker + Extruded Block text clip
+  and a Logo Reveal Spin template build both render in real
+  exported MP4s. Remaining inside the MATCH: the sticker apply
+  model in CapCut was never observed (ASSUMED); GIPHY has GIFs
+  only, no Stickers sub-section as CapCut shows; 4 Promo templates
+  sit below CapCut's observed 10 s Promo floor (flash-sale,
+  event-invite, launch-teaser 8 s; coupon-promo 6 s) — durations
+  intentionally NOT changed; template Pro flags ASSUMED. GAP-01
+  and GAP-05 stay DIFF (Phase 4 scope, unchanged). The v116
+  verify script is still stale vs Phase 2 behaviour (its 12
+  failing checks × 5 sizes, documented in the CAPCUT-FIX v1.0.18
+  section); the v118 script's snapshot diffs are now the Phase 4
+  delta (24) PLUS the Phase 5 delta (43) — its frozen pre-move
+  snapshot predates both phases.
 
 ## Parity score (Phase 4, v1.0.19, 2026-12-05)
 

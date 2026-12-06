@@ -1,0 +1,356 @@
+
+[segments] 1920 (1920x1080)
+  PASS import: v116-square card appears
+  PASS import: v116-square clip on timeline
+  PASS trim/1920: clip starts at 10.00s duration — v116-square.webm · 10.00s · 1×
+  PASS trim/1920: end-edge drag trims the clip to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS trim/1920: end-edge drag grows it BACK to 10.00s (true source length) — v116-square.webm · 10.00s · 1×
+  PASS trim/1920: dragging past the source end caps at 10.00s — v116-square.webm · 10.00s · 1×
+  PASS seg/1920: plain tile-body click creates NO segment (§C.2)
+  PASS seg/1920: tile-body click highlights the tile (aria-pressed)
+  PASS seg/1920: "+" creates a segment — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1920: segment span is 0.00s–2.00s (2 s default at playhead 0) — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1920: segment sits on the track ABOVE the clip — seg y 875 vs clip y 931
+  PASS seg/1920: selecting the segment opens the right-rail Basic panel
+  PASS seg/1920: Basic panel has the Grayscale Intensity slider
+  PASS seg/1920: outside span: t=5s is COLOUR (effect off) — spread 133.1
+  PASS seg/1920: inside span: t=1s is GREY (effect on) — spread 0.0
+  PASS seg/1920: drag moves the segment to 3.00s–5.00s — Grayscale · 3.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1920: after move, t=1s: t=1s is COLOUR (effect off) — spread 133.1
+  PASS seg/1920: after move, t=4s: t=4s is GREY (effect on) — spread 0.0
+  PASS seg/1920: start-edge drag grows it to 2.00s–5.00s (end stays) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1920: end-edge drag grows it to 2.00s–6.00s (start stays) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL c6/1920: clip drag moves the clip to start 2.00s — start 0
+  PASS c6/1920: segment does NOT follow the clip move (stays 2.00s–6.00s) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1920: clip drag back to start 0.00s — start 0
+  PASS c6/1920: segment still 2.00s–6.00s after the clip returns — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1920: clip trimmed to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS c6/1920: segment stays 2.00s–6.00s while the clip is trimmed — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1920: clip grows back to 10.00s — v116-square.webm · 10.00s · 1×
+  PASS split/1920: split at 5s makes 2 clips — count 2
+  PASS split/1920: left clip is 0–5s, right clip is 5–10s — left 0/5 right 5/5
+  FAIL split/1920: segment stays 2.00s–6.00s on the left half (original clip id) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1920: Backspace deletes the segment
+  PASS seg/1920: BOTH clips survive Backspace
+  PASS seg/1920: Basic panel closes after delete (Details returns)
+  FAIL seg/1920: Tools click creates a segment — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1920: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1920: tool segment opens Basic with ONLY an Intensity slider
+  PASS seg/1920: drag creates a second segment (now 2) — count 2
+  PASS seg/1920: segments persist in localStorage — ["grayscale","tool-enhance"]
+  PASS seg/1920: clip.effects stays empty (no whole-clip write) — []
+  FAIL seg/1920: Ctrl+Z undoes the drag-created segment (2 → 1) — count 2
+  PASS seg/1920: Ctrl+Shift+Z redoes it (1 → 2) — count 2
+  FAIL magnet/1920: right clip moved to start 7.00s (gap 5–7s) — start 5
+  PASS magnet/1920: dragging to ~5.2s snaps the gap closed to 5.00s — start 5
+  PASS sel/1920: click selects 1 clip
+  PASS sel/1920: Ctrl+click adds the second clip (2 selected)
+  PASS sel/1920: clicking empty preview space deselects all
+  FAIL track/1920: Hide track button found for Video 1
+  FAIL track/1920: hiding Video 1 makes the preview black — mean 133.9
+  FAIL track/1920: Show track button found for Video 1
+  PASS track/1920: showing Video 1 brings the video back — mean 133.9
+  FAIL track/1920: Lock track button found for Video 1
+  PASS track/1920: a locked track refuses the clip drag (start stays 0.00s) — start 0
+  PASS preview/1920: clicking the video in the preview selects a clip — selected 1
+  PASS preview/1920: canvas drag moves the clip (positionX set) — [13.23]
+  PASS preview/1920: ONE Ctrl+Z undoes the whole canvas drag (positionX back to 0) — []
+  PASS timecode/1920: timecode reads HH:MM:SS:FF — 00:00:06:00  00:00:10:00
+  PASS zoom/1920: Zoom in button raises the zoom (24 → 32) — 24 → 32
+  PASS zoom/1920: Ctrl+= raises the zoom further (32 → 42) — 32 → 42
+  PASS zoom/1920: Ctrl+- lowers the zoom (42 → 32) — 42 → 32
+
+[segments] 150pct (1280x720, dsf 1.5)
+  PASS import: v116-square card appears
+  PASS import: v116-square clip on timeline
+  PASS trim/150pct: clip starts at 10.00s duration — v116-square.webm · 10.00s · 1×
+  PASS trim/150pct: end-edge drag trims the clip to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS trim/150pct: end-edge drag grows it BACK to 10.00s (true source length) — v116-square.webm · 10.00s · 1×
+  PASS trim/150pct: dragging past the source end caps at 10.00s — v116-square.webm · 10.00s · 1×
+  PASS seg/150pct: plain tile-body click creates NO segment (§C.2)
+  PASS seg/150pct: tile-body click highlights the tile (aria-pressed)
+  PASS seg/150pct: "+" creates a segment — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/150pct: segment span is 0.00s–2.00s (2 s default at playhead 0) — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/150pct: segment sits on the track ABOVE the clip — seg y 603 vs clip y 659
+  PASS seg/150pct: selecting the segment opens the right-rail Basic panel
+  PASS seg/150pct: Basic panel has the Grayscale Intensity slider
+  PASS seg/150pct: outside span: t=5s is COLOUR (effect off) — spread 133.1
+  PASS seg/150pct: inside span: t=1s is GREY (effect on) — spread 0.0
+  PASS seg/150pct: drag moves the segment to 3.00s–5.00s — Grayscale · 3.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/150pct: after move, t=1s: t=1s is COLOUR (effect off) — spread 133.1
+  PASS seg/150pct: after move, t=4s: t=4s is GREY (effect on) — spread 0.0
+  PASS seg/150pct: start-edge drag grows it to 2.00s–5.00s (end stays) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/150pct: end-edge drag grows it to 2.00s–6.00s (start stays) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL c6/150pct: clip drag moves the clip to start 2.00s — start 0
+  PASS c6/150pct: segment does NOT follow the clip move (stays 2.00s–6.00s) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/150pct: clip drag back to start 0.00s — start 0
+  PASS c6/150pct: segment still 2.00s–6.00s after the clip returns — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/150pct: clip trimmed to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS c6/150pct: segment stays 2.00s–6.00s while the clip is trimmed — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/150pct: clip grows back to 10.00s — v116-square.webm · 10.00s · 1×
+  PASS split/150pct: split at 5s makes 2 clips — count 2
+  PASS split/150pct: left clip is 0–5s, right clip is 5–10s — left 0/5 right 5/5
+  FAIL split/150pct: segment stays 2.00s–6.00s on the left half (original clip id) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/150pct: Backspace deletes the segment
+  PASS seg/150pct: BOTH clips survive Backspace
+  PASS seg/150pct: Basic panel closes after delete (Details returns)
+  FAIL seg/150pct: Tools click creates a segment — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/150pct: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/150pct: tool segment opens Basic with ONLY an Intensity slider
+  PASS seg/150pct: drag creates a second segment (now 2) — count 2
+  PASS seg/150pct: segments persist in localStorage — ["grayscale","tool-enhance"]
+  PASS seg/150pct: clip.effects stays empty (no whole-clip write) — []
+  FAIL seg/150pct: Ctrl+Z undoes the drag-created segment (2 → 1) — count 2
+  PASS seg/150pct: Ctrl+Shift+Z redoes it (1 → 2) — count 2
+  FAIL magnet/150pct: right clip moved to start 7.00s (gap 5–7s) — start 5
+  PASS magnet/150pct: dragging to ~5.2s snaps the gap closed to 5.00s — start 5
+  PASS sel/150pct: click selects 1 clip
+  PASS sel/150pct: Ctrl+click adds the second clip (2 selected)
+  PASS sel/150pct: clicking empty preview space deselects all
+  FAIL track/150pct: Hide track button found for Video 1
+  FAIL track/150pct: hiding Video 1 makes the preview black — mean 133.9
+  FAIL track/150pct: Show track button found for Video 1
+  PASS track/150pct: showing Video 1 brings the video back — mean 133.9
+  FAIL track/150pct: Lock track button found for Video 1
+  PASS track/150pct: a locked track refuses the clip drag (start stays 0.00s) — start 0
+  PASS preview/150pct: clicking the video in the preview selects a clip — selected 1
+  PASS preview/150pct: canvas drag moves the clip (positionX set) — [20.92]
+  PASS preview/150pct: ONE Ctrl+Z undoes the whole canvas drag (positionX back to 0) — []
+  PASS timecode/150pct: timecode reads HH:MM:SS:FF — 00:00:06:00  00:00:10:00
+  PASS zoom/150pct: Zoom in button raises the zoom (24 → 32) — 24 → 32
+  PASS zoom/150pct: Ctrl+= raises the zoom further (32 → 42) — 32 → 42
+  PASS zoom/150pct: Ctrl+- lowers the zoom (42 → 32) — 42 → 32
+
+[segments] 1366 (1366x768)
+  PASS import: v116-square card appears
+  PASS import: v116-square clip on timeline
+  PASS trim/1366: clip starts at 10.00s duration — v116-square.webm · 10.00s · 1×
+  PASS trim/1366: end-edge drag trims the clip to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS trim/1366: end-edge drag grows it BACK to 10.00s (true source length) — v116-square.webm · 10.00s · 1×
+  PASS trim/1366: dragging past the source end caps at 10.00s — v116-square.webm · 10.00s · 1×
+  PASS seg/1366: plain tile-body click creates NO segment (§C.2)
+  PASS seg/1366: tile-body click highlights the tile (aria-pressed)
+  PASS seg/1366: "+" creates a segment — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1366: segment span is 0.00s–2.00s (2 s default at playhead 0) — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1366: segment sits on the track ABOVE the clip — seg y 646 vs clip y 702
+  PASS seg/1366: selecting the segment opens the right-rail Basic panel
+  PASS seg/1366: Basic panel has the Grayscale Intensity slider
+  PASS seg/1366: outside span: t=5s is COLOUR (effect off) — spread 133.1
+  PASS seg/1366: inside span: t=1s is GREY (effect on) — spread 0.0
+  PASS seg/1366: drag moves the segment to 3.00s–5.00s — Grayscale · 3.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1366: after move, t=1s: t=1s is COLOUR (effect off) — spread 133.1
+  PASS seg/1366: after move, t=4s: t=4s is GREY (effect on) — spread 0.0
+  PASS seg/1366: start-edge drag grows it to 2.00s–5.00s (end stays) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1366: end-edge drag grows it to 2.00s–6.00s (start stays) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL c6/1366: clip drag moves the clip to start 2.00s — start 0
+  PASS c6/1366: segment does NOT follow the clip move (stays 2.00s–6.00s) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1366: clip drag back to start 0.00s — start 0
+  PASS c6/1366: segment still 2.00s–6.00s after the clip returns — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1366: clip trimmed to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS c6/1366: segment stays 2.00s–6.00s while the clip is trimmed — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1366: clip grows back to 10.00s — v116-square.webm · 10.00s · 1×
+  PASS split/1366: split at 5s makes 2 clips — count 2
+  PASS split/1366: left clip is 0–5s, right clip is 5–10s — left 0/5 right 5/5
+  FAIL split/1366: segment stays 2.00s–6.00s on the left half (original clip id) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1366: Backspace deletes the segment
+  PASS seg/1366: BOTH clips survive Backspace
+  PASS seg/1366: Basic panel closes after delete (Details returns)
+  FAIL seg/1366: Tools click creates a segment — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1366: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1366: tool segment opens Basic with ONLY an Intensity slider
+  PASS seg/1366: drag creates a second segment (now 2) — count 2
+  PASS seg/1366: segments persist in localStorage — ["grayscale","tool-enhance"]
+  PASS seg/1366: clip.effects stays empty (no whole-clip write) — []
+  FAIL seg/1366: Ctrl+Z undoes the drag-created segment (2 → 1) — count 2
+  PASS seg/1366: Ctrl+Shift+Z redoes it (1 → 2) — count 2
+  FAIL magnet/1366: right clip moved to start 7.00s (gap 5–7s) — start 5
+  PASS magnet/1366: dragging to ~5.2s snaps the gap closed to 5.00s — start 5
+  PASS sel/1366: click selects 1 clip
+  PASS sel/1366: Ctrl+click adds the second clip (2 selected)
+  PASS sel/1366: clicking empty preview space deselects all
+  FAIL track/1366: Hide track button found for Video 1
+  FAIL track/1366: hiding Video 1 makes the preview black — mean 133.9
+  FAIL track/1366: Show track button found for Video 1
+  PASS track/1366: showing Video 1 brings the video back — mean 133.9
+  FAIL track/1366: Lock track button found for Video 1
+  PASS track/1366: a locked track refuses the clip drag (start stays 0.00s) — start 0
+  PASS preview/1366: clicking the video in the preview selects a clip — selected 1
+  PASS preview/1366: canvas drag moves the clip (positionX set) — [19.53]
+  PASS preview/1366: ONE Ctrl+Z undoes the whole canvas drag (positionX back to 0) — []
+  PASS timecode/1366: timecode reads HH:MM:SS:FF — 00:00:06:00  00:00:10:00
+  PASS zoom/1366: Zoom in button raises the zoom (24 → 32) — 24 → 32
+  PASS zoom/1366: Ctrl+= raises the zoom further (32 → 42) — 32 → 42
+  PASS zoom/1366: Ctrl+- lowers the zoom (42 → 32) — 42 → 32
+
+[segments] 1280 (1280x720)
+  PASS import: v116-square card appears
+  PASS import: v116-square clip on timeline
+  PASS trim/1280: clip starts at 10.00s duration — v116-square.webm · 10.00s · 1×
+  PASS trim/1280: end-edge drag trims the clip to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS trim/1280: end-edge drag grows it BACK to 10.00s (true source length) — v116-square.webm · 10.00s · 1×
+  PASS trim/1280: dragging past the source end caps at 10.00s — v116-square.webm · 10.00s · 1×
+  PASS seg/1280: plain tile-body click creates NO segment (§C.2)
+  PASS seg/1280: tile-body click highlights the tile (aria-pressed)
+  PASS seg/1280: "+" creates a segment — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1280: segment span is 0.00s–2.00s (2 s default at playhead 0) — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1280: segment sits on the track ABOVE the clip — seg y 603 vs clip y 659
+  PASS seg/1280: selecting the segment opens the right-rail Basic panel
+  PASS seg/1280: Basic panel has the Grayscale Intensity slider
+  PASS seg/1280: outside span: t=5s is COLOUR (effect off) — spread 133.1
+  PASS seg/1280: inside span: t=1s is GREY (effect on) — spread 0.0
+  PASS seg/1280: drag moves the segment to 3.00s–5.00s — Grayscale · 3.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1280: after move, t=1s: t=1s is COLOUR (effect off) — spread 133.1
+  PASS seg/1280: after move, t=4s: t=4s is GREY (effect on) — spread 0.0
+  PASS seg/1280: start-edge drag grows it to 2.00s–5.00s (end stays) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1280: end-edge drag grows it to 2.00s–6.00s (start stays) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL c6/1280: clip drag moves the clip to start 2.00s — start 0
+  PASS c6/1280: segment does NOT follow the clip move (stays 2.00s–6.00s) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1280: clip drag back to start 0.00s — start 0
+  PASS c6/1280: segment still 2.00s–6.00s after the clip returns — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1280: clip trimmed to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS c6/1280: segment stays 2.00s–6.00s while the clip is trimmed — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1280: clip grows back to 10.00s — v116-square.webm · 10.00s · 1×
+  PASS split/1280: split at 5s makes 2 clips — count 2
+  PASS split/1280: left clip is 0–5s, right clip is 5–10s — left 0/5 right 5/5
+  FAIL split/1280: segment stays 2.00s–6.00s on the left half (original clip id) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1280: Backspace deletes the segment
+  PASS seg/1280: BOTH clips survive Backspace
+  PASS seg/1280: Basic panel closes after delete (Details returns)
+  FAIL seg/1280: Tools click creates a segment — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1280: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1280: tool segment opens Basic with ONLY an Intensity slider
+  PASS seg/1280: drag creates a second segment (now 2) — count 2
+  PASS seg/1280: segments persist in localStorage — ["grayscale","tool-enhance"]
+  PASS seg/1280: clip.effects stays empty (no whole-clip write) — []
+  FAIL seg/1280: Ctrl+Z undoes the drag-created segment (2 → 1) — count 2
+  PASS seg/1280: Ctrl+Shift+Z redoes it (1 → 2) — count 2
+  FAIL magnet/1280: right clip moved to start 7.00s (gap 5–7s) — start 5
+  PASS magnet/1280: dragging to ~5.2s snaps the gap closed to 5.00s — start 5
+  PASS sel/1280: click selects 1 clip
+  PASS sel/1280: Ctrl+click adds the second clip (2 selected)
+  PASS sel/1280: clicking empty preview space deselects all
+  FAIL track/1280: Hide track button found for Video 1
+  FAIL track/1280: hiding Video 1 makes the preview black — mean 133.9
+  FAIL track/1280: Show track button found for Video 1
+  PASS track/1280: showing Video 1 brings the video back — mean 133.9
+  FAIL track/1280: Lock track button found for Video 1
+  PASS track/1280: a locked track refuses the clip drag (start stays 0.00s) — start 0
+  PASS preview/1280: clicking the video in the preview selects a clip — selected 1
+  PASS preview/1280: canvas drag moves the clip (positionX set) — [20.92]
+  PASS preview/1280: ONE Ctrl+Z undoes the whole canvas drag (positionX back to 0) — []
+  PASS timecode/1280: timecode reads HH:MM:SS:FF — 00:00:06:00  00:00:10:00
+  PASS zoom/1280: Zoom in button raises the zoom (24 → 32) — 24 → 32
+  PASS zoom/1280: Ctrl+= raises the zoom further (32 → 42) — 32 → 42
+  PASS zoom/1280: Ctrl+- lowers the zoom (42 → 32) — 42 → 32
+
+[segments] 1024 (1024x768)
+  PASS import: v116-square card appears
+  PASS import: v116-square clip on timeline
+  PASS trim/1024: clip starts at 10.00s duration — v116-square.webm · 10.00s · 1×
+  PASS trim/1024: end-edge drag trims the clip to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS trim/1024: end-edge drag grows it BACK to 10.00s (true source length) — v116-square.webm · 10.00s · 1×
+  PASS trim/1024: dragging past the source end caps at 10.00s — v116-square.webm · 10.00s · 1×
+  PASS seg/1024: plain tile-body click creates NO segment (§C.2)
+  PASS seg/1024: tile-body click highlights the tile (aria-pressed)
+  PASS seg/1024: "+" creates a segment — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1024: segment span is 0.00s–2.00s (2 s default at playhead 0) — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1024: segment sits on the track ABOVE the clip — seg y 646 vs clip y 702
+  PASS seg/1024: selecting the segment opens the right-rail Basic panel
+  PASS seg/1024: Basic panel has the Grayscale Intensity slider
+  PASS seg/1024: outside span: t=5s is COLOUR (effect off) — spread 133.1
+  PASS seg/1024: inside span: t=1s is GREY (effect on) — spread 0.0
+  PASS seg/1024: drag moves the segment to 3.00s–5.00s — Grayscale · 3.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1024: after move, t=1s: t=1s is COLOUR (effect off) — spread 133.1
+  PASS seg/1024: after move, t=4s: t=4s is GREY (effect on) — spread 0.0
+  PASS seg/1024: start-edge drag grows it to 2.00s–5.00s (end stays) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS seg/1024: end-edge drag grows it to 2.00s–6.00s (start stays) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL c6/1024: clip drag moves the clip to start 2.00s — start 0
+  PASS c6/1024: segment does NOT follow the clip move (stays 2.00s–6.00s) — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1024: clip drag back to start 0.00s — start 0
+  PASS c6/1024: segment still 2.00s–6.00s after the clip returns — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1024: clip trimmed to 8.00s — v116-square.webm · 8.00s · 1×
+  PASS c6/1024: segment stays 2.00s–6.00s while the clip is trimmed — Grayscale · 2.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS c6/1024: clip grows back to 10.00s — v116-square.webm · 10.00s · 1×
+  PASS split/1024: split at 5s makes 2 clips — count 2
+  PASS split/1024: left clip is 0–5s, right clip is 5–10s — left 0/5 right 5/5
+  FAIL split/1024: segment stays 2.00s–6.00s on the left half (original clip id) — Grayscale · 2.00s–5.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1024: Backspace deletes the segment
+  PASS seg/1024: BOTH clips survive Backspace
+  PASS seg/1024: Basic panel closes after delete (Details returns)
+  FAIL seg/1024: Tools click creates a segment — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1024: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s — Grayscale · 5.00s–6.00s · drag to move, drag edges to resize, Backspace to delete
+  FAIL seg/1024: tool segment opens Basic with ONLY an Intensity slider
+  PASS seg/1024: drag creates a second segment (now 2) — count 2
+  PASS seg/1024: segments persist in localStorage — ["grayscale","tool-enhance"]
+  PASS seg/1024: clip.effects stays empty (no whole-clip write) — []
+  FAIL seg/1024: Ctrl+Z undoes the drag-created segment (2 → 1) — count 2
+  PASS seg/1024: Ctrl+Shift+Z redoes it (1 → 2) — count 2
+  FAIL magnet/1024: right clip moved to start 7.00s (gap 5–7s) — start 5
+  PASS magnet/1024: dragging to ~5.2s snaps the gap closed to 5.00s — start 5
+  PASS sel/1024: click selects 1 clip
+  PASS sel/1024: Ctrl+click adds the second clip (2 selected)
+  PASS sel/1024: clicking empty preview space deselects all
+  FAIL track/1024: Hide track button found for Video 1
+  FAIL track/1024: hiding Video 1 makes the preview black — mean 133.9
+  FAIL track/1024: Show track button found for Video 1
+  PASS track/1024: showing Video 1 brings the video back — mean 133.9
+  FAIL track/1024: Lock track button found for Video 1
+  PASS track/1024: a locked track refuses the clip drag (start stays 0.00s) — start 0
+  PASS preview/1024: clicking the video in the preview selects a clip — selected 1
+  PASS preview/1024: canvas drag moves the clip (positionX set) — [26.62]
+  PASS preview/1024: ONE Ctrl+Z undoes the whole canvas drag (positionX back to 0) — []
+  PASS timecode/1024: timecode reads HH:MM:SS:FF — 00:00:06:00  00:00:10:00
+  PASS zoom/1024: Zoom in button raises the zoom (24 → 32) — 24 → 32
+  PASS zoom/1024: Ctrl+= raises the zoom further (32 → 42) — 32 → 42
+  PASS zoom/1024: Ctrl+- lowers the zoom (42 → 32) — 42 → 32
+
+[export] 1920 (1920x1080)
+  PASS import: v116-short card appears
+  PASS import: v116-short clip on timeline
+  PASS export/1920: segment created 0.00s–2.00s on the 6 s clip — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS export/1920: end-edge drag resizes the segment to 0.00s–3.00s (half the clip) — Grayscale · 0.00s–3.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS export/1920: preview inside half: t=1.5s is GREY (effect on) — spread 0.0
+  PASS export/1920: preview outside half: t=4.5s is COLOUR (effect off) — spread 134.9
+  PASS export/1920: Export dialog opens
+  PASS export/1920: export completes and downloads an MP4 — export-1920.mp4 1783101 B
+  PASS export/1920: exported frame at 1.5s (inside half) is GREY — spread 0.0
+  PASS export/1920: exported frame at 4.5s (outside half) is COLOUR — spread 129.0
+
+[export] 150pct (1280x720, dsf 1.5)
+  PASS import: v116-short card appears
+  PASS import: v116-short clip on timeline
+  PASS export/150pct: segment created 0.00s–2.00s on the 6 s clip — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS export/150pct: end-edge drag resizes the segment to 0.00s–3.00s (half the clip) — Grayscale · 0.00s–3.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS export/150pct: preview inside half: t=1.5s is GREY (effect on) — spread 0.0
+  PASS export/150pct: preview outside half: t=4.5s is COLOUR (effect off) — spread 134.9
+  PASS export/150pct: Export dialog opens
+  PASS export/150pct: export completes and downloads an MP4 — export-150pct.mp4 1778312 B
+  PASS export/150pct: exported frame at 1.5s (inside half) is GREY — spread 0.0
+  PASS export/150pct: exported frame at 4.5s (outside half) is COLOUR — spread 129.0
+
+[export] 1366 (1366x768)
+  PASS import: v116-short card appears
+  PASS import: v116-short clip on timeline
+  PASS export/1366: segment created 0.00s–2.00s on the 6 s clip — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS export/1366: end-edge drag resizes the segment to 0.00s–3.00s (half the clip) — Grayscale · 0.00s–3.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS export/1366: preview inside half: t=1.5s is GREY (effect on) — spread 0.0
+  PASS export/1366: preview outside half: t=4.5s is COLOUR (effect off) — spread 134.9
+  PASS export/1366: Export dialog opens
+  PASS export/1366: export completes and downloads an MP4 — export-1366.mp4 1779174 B
+  PASS export/1366: exported frame at 1.5s (inside half) is GREY — spread 0.0
+  PASS export/1366: exported frame at 4.5s (outside half) is COLOUR — spread 129.0
+
+[export] 1024 (1024x768)
+  PASS import: v116-short card appears
+  PASS import: v116-short clip on timeline
+  PASS export/1024: segment created 0.00s–2.00s on the 6 s clip — Grayscale · 0.00s–2.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS export/1024: end-edge drag resizes the segment to 0.00s–3.00s (half the clip) — Grayscale · 0.00s–3.00s · drag to move, drag edges to resize, Backspace to delete
+  PASS export/1024: preview inside half: t=1.5s is GREY (effect on) — spread 0.0
+  PASS export/1024: preview outside half: t=4.5s is COLOUR (effect off) — spread 134.9
+  PASS export/1024: Export dialog opens
+  PASS export/1024: export completes and downloads an MP4 — export-1024.mp4 1785643 B
+  PASS export/1024: exported frame at 1.5s (inside half) is GREY — spread 0.0
+  PASS export/1024: exported frame at 4.5s (outside half) is COLOUR — spread 129.0
+  PASS 0 page errors across all pages
+
+276/336 checks passed — FAILURES: c6/1920: clip drag moves the clip to start 2.00s | split/1920: segment stays 2.00s–6.00s on the left half (original clip id) | seg/1920: Backspace deletes the segment | seg/1920: Tools click creates a segment | seg/1920: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s | seg/1920: tool segment opens Basic with ONLY an Intensity slider | seg/1920: Ctrl+Z undoes the drag-created segment (2 → 1) | magnet/1920: right clip moved to start 7.00s (gap 5–7s) | track/1920: Hide track button found for Video 1 | track/1920: hiding Video 1 makes the preview black | track/1920: Show track button found for Video 1 | track/1920: Lock track button found for Video 1 | c6/150pct: clip drag moves the clip to start 2.00s | split/150pct: segment stays 2.00s–6.00s on the left half (original clip id) | seg/150pct: Backspace deletes the segment | seg/150pct: Tools click creates a segment | seg/150pct: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s | seg/150pct: tool segment opens Basic with ONLY an Intensity slider | seg/150pct: Ctrl+Z undoes the drag-created segment (2 → 1) | magnet/150pct: right clip moved to start 7.00s (gap 5–7s) | track/150pct: Hide track button found for Video 1 | track/150pct: hiding Video 1 makes the preview black | track/150pct: Show track button found for Video 1 | track/150pct: Lock track button found for Video 1 | c6/1366: clip drag moves the clip to start 2.00s | split/1366: segment stays 2.00s–6.00s on the left half (original clip id) | seg/1366: Backspace deletes the segment | seg/1366: Tools click creates a segment | seg/1366: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s | seg/1366: tool segment opens Basic with ONLY an Intensity slider | seg/1366: Ctrl+Z undoes the drag-created segment (2 → 1) | magnet/1366: right clip moved to start 7.00s (gap 5–7s) | track/1366: Hide track button found for Video 1 | track/1366: hiding Video 1 makes the preview black | track/1366: Show track button found for Video 1 | track/1366: Lock track button found for Video 1 | c6/1280: clip drag moves the clip to start 2.00s | split/1280: segment stays 2.00s–6.00s on the left half (original clip id) | seg/1280: Backspace deletes the segment | seg/1280: Tools click creates a segment | seg/1280: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s | seg/1280: tool segment opens Basic with ONLY an Intensity slider | seg/1280: Ctrl+Z undoes the drag-created segment (2 → 1) | magnet/1280: right clip moved to start 7.00s (gap 5–7s) | track/1280: Hide track button found for Video 1 | track/1280: hiding Video 1 makes the preview black | track/1280: Show track button found for Video 1 | track/1280: Lock track button found for Video 1 | c6/1024: clip drag moves the clip to start 2.00s | split/1024: segment stays 2.00s–6.00s on the left half (original clip id) | seg/1024: Backspace deletes the segment | seg/1024: Tools click creates a segment | seg/1024: tool segment is labelled (tool) and sits at the playhead 5.00s–7.00s | seg/1024: tool segment opens Basic with ONLY an Intensity slider | seg/1024: Ctrl+Z undoes the drag-created segment (2 → 1) | magnet/1024: right clip moved to start 7.00s (gap 5–7s) | track/1024: Hide track button found for Video 1 | track/1024: hiding Video 1 makes the preview black | track/1024: Show track button found for Video 1 | track/1024: Lock track button found for Video 1
