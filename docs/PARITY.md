@@ -127,12 +127,12 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 | AI stock clips (O-AI-CLIPS) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiLibrary.ts` (100 MP4 clips, 1080p, 6 s, posters) · O-VIDEO-STUDIO (card grid with durations observed) — grid shape matched, clips are Vidora Original procedural renders; in-editor add restored in the v1.0.1 correction (Media tab "AI clips" section, click a card to add) · v1.0.14: Hot templates grid is 3 large cards/row with creator names, "Use template" on hover and a "More >" tile; Hot templates also live on the Create page | MATCH |
 | AI images / textures / frames / stickers (O-AI-IMAGES) | ✓ | ✓ | ✓ | — | ✓ | `lib/aiLibrary.ts` (40 textures, 20 frames, 50 transparent PNG stickers) · O-DESIGN-STUDIO (Inspiration grid + filter chips observed) — grid shape matched, artwork is Vidora Original; in-editor add restored in the v1.0.1 correction (Media tab "AI images" section, click a card to add) | MATCH |
 | AI narration voices (O-AI-VOICES) | ✓ | ✓ | ✓ | — | ✓ | `lib/voices.ts` (16 presets: 4 languages x 4 roles, browser speechSynthesis) · FULL-WALKTHROUGH-2026-11-23.md (Text inspector TTS section) — TTS structure observed, voice catalogue is Vidora's own | MATCH |
-| AI captions — speech to text (K-STT) | ~ | ~ | ~ | — | ~ | `components/AIToolsPanel.tsx` + `tools/transcribe.py` (Vosk offline pipeline → word-timed SRT/JSON) + mic dictation via browser speech recognition — the reference auto-caption flow (language pick → generate → timed cues) is matched; the engines are Vidora's own, honestly labelled (Whisper NOT used; dictation hears the mic, not the clip) | ASSUMED |
-| Narration render — TTS audio (K-TTS) | ~ | ~ | ~ | — | ~ | `tools/narrate.py` (Piper, MIT, en_US-lessac-medium, 22050 Hz WAV) renders narration to a real audio clip; in-app preview still uses browser speechSynthesis — the reference TTS flow (pick voice → narration clip) is matched; the render engine is Vidora's own | ASSUMED |
+| AI captions — speech to text (K-STT) | ~ | ~ | ~ | — | ~ | `components/CaptionsPanel.tsx` (Vosk Generate from selected clip audio — real recogniser words with real timings, desktop app) + `components/AIToolsPanel.tsx` + `tools/transcribe.py` (Vosk offline pipeline → word-timed SRT/JSON) + mic dictation via browser speech recognition — the reference auto-caption flow (language pick → generate → timed cues) is matched; the engines are Vidora's own, honestly labelled (Whisper NOT used; dictation hears the mic, not the clip; web build reports Vosk missing) · v1.0.22: in-app Vosk (electron/aiEngines.cjs + main.cjs, vosk npm + small-en model) — the panel note is corrected from Whisper to Vosk | ASSUMED |
+| Narration render — TTS audio (K-TTS) | ~ | ~ | ~ | — | ~ | `tools/narrate.py` (Piper, MIT, en_US-lessac-medium, 22050 Hz WAV) renders narration to a real audio clip; in-app preview still uses browser speechSynthesis — the reference TTS flow (pick voice → narration clip) is matched; the render engine is Vidora's own · v1.0.22: in-app Piper render (AI Tools → Narration → Render narration, desktop app; WAV imports as a normal audio clip) | ASSUMED |
 | Smart Cut — silence & filler removal (K-SMARTCUT) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (RMS per 50 ms + filler-word ranges) + `AIToolsPanel.tsx` (analyse → review → cut, nothing deleted without confirmation) — the reference flow (analyse → review → cut) is the standard shape; thresholds and the filler list are Vidora's own | ASSUMED |
 | Auto Reframe (K-REFRAME) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (motion + saliency heuristic, per-second crop windows) + `compositor.ts` (crop applied in preview) — the reference flow (pick ratio → subject stays framed) is matched; the subject finder is Vidora's own heuristic, honestly labelled | ASSUMED |
-| Background Removal (K-BGREMOVE) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (edge flood-fill segmentation, feathered alpha mask) + `compositor.ts` — the reference flow (toggle → subject isolated) is matched; the engine is a heuristic, not an ML person model, and the panel says so | ASSUMED |
-| Camera Tracking — automatic (K-TRACK) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (NCC template matching, writes the same `tracking.points` as manual tracking) — the reference flow (pick subject → camera follows) is matched; the tracker is Vidora's own, honestly labelled (fast motion/occlusion can lose the lock) | ASSUMED |
+| Background Removal (K-BGREMOVE) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (edge flood-fill segmentation, feathered alpha mask) + `compositor.ts` — the reference flow (toggle → subject isolated) is matched; the engine is a heuristic, not an ML person model, and the panel says so · v1.0.22: Person (ML) cutout method added — real MediaPipe person mask as the alpha mask (`src/lib/personMask.ts`, desktop app; web falls back to heuristic and says so); Edge stays the default so old projects render exactly as before | ASSUMED |
+| Camera Tracking — automatic (K-TRACK) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (NCC template matching, writes the same `tracking.points` as manual tracking) — the reference flow (pick subject → camera follows) is matched; the tracker is Vidora's own, honestly labelled (fast motion/occlusion can lose the lock) · v1.0.22: Seed from person (ML) — the target clip's first frame is segmented and the first track point is set to the person centre | ASSUMED |
 | Stabilize — real motion correction (K-STABILIZE) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (radix-2 FFT phase correlation, smoothed trajectory) + `compositor.ts` (inverse translate + zoom) — the reference flow (toggle → steadier footage) is matched; the engine is Vidora's own phase-correlation stabiliser, translation-only (rotation/scale NOT corrected, panel says so) | ASSUMED |
 | Enhance — Low-light, Retouch, Relight (K-ENHANCE) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (gamma lift + histogram stretch; skin-tone mask + blur; local-contrast lift) live in the preview per clip — the reference flow (open tool → adjust → preview updates) is matched; the pixel engines are Vidora's own | ASSUMED |
 | AI Movement — camera moves (K-MOVEMENT) | ~ | ~ | ~ | — | ~ | `lib/aiTools.ts` (7 deterministic moves → ordinary scale/position keyframes) — the reference flow (pick a move → clip moves) is matched; the move paths are Vidora's own keyframe presets, no ML camera claimed | ASSUMED |
@@ -223,6 +223,36 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
   5 sizes. Remaining ASSUMED: the desktop Export dialog was never
   observed; no CapCut queue/audio-only UI was observed; ffmpeg-static
   landing on the EXE runner is assumed until EXE run #14.
+
+## Parity score (Phase 7, v1.0.22, 2026-12-06)
+
+- **MATCH: 66 / 98 — UNCHANGED.** Phase 7 adds no new parity rows;
+  all of its work is inside the ASSUMED K-STT / K-TTS / K-BGREMOVE /
+  K-TRACK rows, which stay ASSUMED (CapCut's exact auto-caption,
+  TTS-voice and body-effect flows were never observed end to end).
+  What changed inside those rows: the engines are now REAL offline
+  engines in the desktop app instead of script-only paths — Vosk
+  speech-to-text (Captions → Auto captions → Generate from selected
+  clip audio; real recogniser words with real timings), Piper
+  text-to-speech (AI Tools → Narration → Render narration; Lessac
+  voice; the WAV imports as a normal audio clip), and true person
+  segmentation (MediaPipe Selfie Segmentation, vendored to
+  `public/mediapipe/`; the 12 Body-tab GLSL effects are now
+  mask-gated in `src/lib/glsl.ts` via `u_mask`/`u_maskOn` — the
+  effect shows only where the person is — and Background Removal
+  has a Person (ML) cutout method; Camera Tracking can seed its
+  first point from the person centre). The web build has no engines
+  and every panel says so honestly. Remaining ASSUMED: Vosk's
+  ffi-napi rebuild and the model/piper downloads landing on the EXE
+  runner (assumed until EXE run #15); the piper release asset name
+  still needs a browser check before the run; body-effect motion was
+  never observed in CapCut, so the mask-gated whole-frame shaders
+  are the honest approximation; dual-row effects (Body + Video
+  rows) stay whole-frame because the clip does not record which tab
+  they came from. **GAP-01 narrows further:** the body-tracking
+  sub-item is closed; the content-kinds part stays DIFF.
+  **GAP-19 closes for desktop** (models bundled in the app) and
+  stays a known, honestly labelled limit on the live site.
 
 ## Parity score (Phase 4, v1.0.19, 2026-12-05)
 

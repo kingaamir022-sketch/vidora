@@ -13,6 +13,12 @@ export interface GlslEffectInstance {
   intensity: number;
   p1: number;
   p2: number;
+  /**
+   * Phase 7: true when this is a BODY effect — the effect applies only
+   * where the person mask is (u_maskOn = 1 with a mask supplied).
+   * Non-body effects ignore the mask. Defaults to false.
+   */
+  isBody?: boolean;
 }
 
 const VERT = `attribute vec2 a_pos;
@@ -25,6 +31,8 @@ void main() {
 const PRELUDE = `precision highp float;
 varying vec2 v_uv;
 uniform sampler2D u_tex;
+uniform sampler2D u_mask;
+uniform float u_maskOn;
 uniform vec2 u_res;
 uniform float u_time;
 uniform float u_intensity;
@@ -50,13 +58,16 @@ vec3 vblur4(vec2 uv) {
 
 export const GLSL_PRELUDE = PRELUDE;
 
-/** Assemble a complete fragment shader from an effect body. */
+/** Assemble a complete fragment shader from an effect body.
+ * Phase 7: the final mix is gated by the person mask when u_maskOn is
+ * set (body effects) — the effect only shows where a person is. */
 export function assembleGlslShader(body: string): string {
   return `${PRELUDE}void main() {
   vec3 c = texture2D(u_tex, v_uv).rgb;
   vec2 uv = v_uv;
   ${body}
-  gl_FragColor = vec4(mix(c, o, u_intensity), 1.0);
+  float maskAmt = u_maskOn > 0.5 ? texture2D(u_mask, v_uv).r : 1.0;
+  gl_FragColor = vec4(mix(c, o, u_intensity * maskAmt), 1.0);
 }
 `;
 }
@@ -75,6 +86,7 @@ export class GlslRenderer {
   private programs = new Map<string, CompiledProgram>();
   private quad: WebGLBuffer | null = null;
   private srcTexture: WebGLTexture | null = null;
+  private maskTexture: WebGLTexture | null = null;
   private warned = new Set<string>();
 
   constructor() {
@@ -121,7 +133,7 @@ export class GlslRenderer {
       return null;
     }
     const uniforms: Record<string, WebGLUniformLocation | null> = {};
-    for (const name of ['u_tex', 'u_res', 'u_time', 'u_intensity', 'u_p1', 'u_p2']) {
+    for (const name of ['u_tex', 'u_mask', 'u_maskOn', 'u_res', 'u_time', 'u_intensity', 'u_p1', 'u_p2']) {
       uniforms[name] = gl.getUniformLocation(program, name);
     }
     const compiled = { program, uniforms };
@@ -181,8 +193,11 @@ export class GlslRenderer {
    * Run `source` through the effect chain. Returns the renderer's canvas
    * (sized to the source) with the result, or null when WebGL2 is
    * unavailable or every shader failed (caller keeps the original frame).
+   * Phase 7: `mask` is the person-mask canvas (greyscale, R channel);
+   * body effects (isBody) apply only where the mask is. A missing mask
+   * means body effects render whole-frame (honest fallback).
    */
-  render(source: HTMLCanvasElement, effects: GlslEffectInstance[], time: number): HTMLCanvasElement | null {
+  render(source: HTMLCanvasElement, effects: GlslEffectInstance[], time: number, mask?: HTMLCanvasElement | null): HTMLCanvasElement | null {
     const gl = this.gl;
     if (!gl || effects.length === 0) return null;
     const w = Math.max(1, source.width);
@@ -202,6 +217,22 @@ export class GlslRenderer {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
       gl.viewport(0, 0, w, h);
 
+      // Phase 7: upload the person mask (if any) to texture unit 1.
+      if (mask) {
+        if (!this.maskTexture) {
+          const tex = gl.createTexture();
+          if (tex) this.maskTexture = tex;
+        }
+        if (this.maskTexture) {
+          gl.bindTexture(gl.TEXTURE_2D, this.maskTexture);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mask);
+        }
+      }
+
       let current: WebGLTexture = this.srcTexture;
       let applied = 0;
       for (const effect of effects) {
@@ -213,6 +244,12 @@ export class GlslRenderer {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, current);
         gl.uniform1i(compiled.uniforms.u_tex, 0);
+        if (this.maskTexture) {
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, this.maskTexture);
+          gl.uniform1i(compiled.uniforms.u_mask, 1);
+        }
+        gl.uniform1f(compiled.uniforms.u_maskOn, effect.isBody && mask ? 1 : 0);
         gl.uniform2f(compiled.uniforms.u_res, w, h);
         gl.uniform1f(compiled.uniforms.u_time, time);
         gl.uniform1f(compiled.uniforms.u_intensity, effect.intensity);
@@ -232,6 +269,7 @@ export class GlslRenderer {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, current);
       gl.uniform1i(copy.uniforms.u_tex, 0);
+      gl.uniform1f(copy.uniforms.u_maskOn, 0);
       gl.uniform2f(copy.uniforms.u_res, w, h);
       gl.uniform1f(copy.uniforms.u_time, 0);
       gl.uniform1f(copy.uniforms.u_intensity, 1);
@@ -266,9 +304,10 @@ export function renderGlslFrame(
   source: HTMLCanvasElement,
   effects: GlslEffectInstance[],
   time: number,
+  mask?: HTMLCanvasElement | null,
 ): HTMLCanvasElement | null {
   try {
-    return getGlslRenderer().render(source, effects, time);
+    return getGlslRenderer().render(source, effects, time, mask);
   } catch {
     return null;
   }

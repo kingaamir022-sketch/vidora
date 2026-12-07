@@ -6,6 +6,15 @@ cloud service, no API key and no account. Models are downloaded once
 NOT part of the GitHub snapshot (text-only pushes) or the Drive zip;
 download them again on a fresh machine.
 
+**In the desktop app (v1.0.22+)** the same engines run in-app — no
+scripts needed: speech-to-text is Captions → Auto captions → Generate
+from selected clip audio (Vosk), and narration is AI Tools →
+Narration → Render narration (Piper). The app bundles the Vosk model
+and the Piper binary + voice at build time (`ai-models/`, shipped via
+extraResources to `resources/ai-models/`); the scripts below are the
+command-line path to the same engines, and the only path on the web
+build (which has no engines and says so).
+
 ## 1. Speech-to-text — `tools/transcribe.py` (Vosk)
 
 ```bash

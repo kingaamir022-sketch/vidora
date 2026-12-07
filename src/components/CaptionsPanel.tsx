@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { CAPTION_LANGUAGES, CAPTION_STYLE_PRESETS } from '../lib/captions';
 import { clampTtsRatePitch, pickVoice, voiceInfos, type TtsVoiceInfo } from '../lib/tts';
+import { findClip } from '../lib/timeline';
+import { probeAi, transcribeAudio, type AiProbe } from '../lib/aiEngines';
 import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /**
@@ -34,6 +36,8 @@ export default function CaptionsPanel() {
   const importCaptionsFile = useProjectStore((s) => s.importCaptionsFile);
   const exportCaptions = useProjectStore((s) => s.exportCaptions);
   const generateCaptionsFromTranscript = useProjectStore((s) => s.generateCaptionsFromTranscript);
+  const generateCaptionsFromWords = useProjectStore((s) => s.generateCaptionsFromWords);
+  const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const translateCaptionCue = useProjectStore((s) => s.translateCaptionCue);
   const addTtsNarration = useProjectStore((s) => s.addTtsNarration);
 
@@ -53,6 +57,51 @@ export default function CaptionsPanel() {
   const [ttsPitch, setTtsPitch] = useState(1);
   const [voices, setVoices] = useState<TtsVoiceInfo[]>([]);
   const [ttsNote, setTtsNote] = useState<string | null>(null);
+  // Phase 7 (v1.0.22): Vosk speech-to-text — desktop app only.
+  const [sttProbe, setSttProbe] = useState<AiProbe | null>(null);
+  const [sttBusy, setSttBusy] = useState(false);
+  const [sttNote, setSttNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    probeAi().then((p) => {
+      if (live) setSttProbe(p);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const generateFromAudio = async () => {
+    if (!project || sttBusy) return;
+    const found = selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0]) : null;
+    const clip = found?.clip;
+    if (!clip || (clip.type !== 'video' && clip.type !== 'audio')) {
+      setSttNote('Select a video or audio clip on the timeline first.');
+      return;
+    }
+    const media = clip.mediaId ? project.media.find((m) => m.id === clip.mediaId) : undefined;
+    if (!media?.src) {
+      setSttNote('That clip has no audio file in this session — re-import the media first.');
+      return;
+    }
+    setSttBusy(true);
+    setSttNote('Listening to the clip…');
+    try {
+      const blob = await (await fetch(media.src)).blob();
+      const words = await transcribeAudio(blob, clip.sourceStart ?? 0, clip.duration);
+      if (words.length === 0) {
+        setSttNote('No speech was recognised in this clip — check the audio, or paste a transcript below.');
+      } else {
+        generateCaptionsFromWords(words, clip.start);
+        setSttNote(`Added ${words.length} recognised words as captions. Check the words — the small offline model can mis-hear some.`);
+      }
+    } catch (err) {
+      setSttNote(err instanceof Error ? err.message : 'Transcription failed.');
+    } finally {
+      setSttBusy(false);
+    }
+  };
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem('vidora.caption-favorites.v1') ?? '[]') as string[];
@@ -191,6 +240,25 @@ export default function CaptionsPanel() {
                 ))}
               </select>
             </label>
+            {/* Phase 7 (v1.0.22): Vosk speech-to-text, desktop app only.
+                The probe runs once on panel mount; the button is honest
+                about why it is unavailable (web build / model missing). */}
+            <button
+              type="button"
+              onClick={generateFromAudio}
+              disabled={sttBusy || !sttProbe || !sttProbe.vosk.available}
+              className="w-full rounded-md bg-[#00D9D9] px-2 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40"
+            >
+              {sttBusy ? 'Listening…' : 'Generate from selected clip audio'}
+            </button>
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              {sttProbe === null
+                ? 'Speech-to-text runs on your computer with Vosk (English, small model) — no internet, no monthly limit. It needs the desktop app.'
+                : sttProbe.vosk.available
+                  ? 'Speech-to-text runs on your computer with Vosk (English, small model) — no internet, no monthly limit. Words keep their real timings.'
+                  : `Speech-to-text is not available here: ${sttProbe.vosk.reason ?? 'Vosk is missing.'} Paste a transcript below instead.`}
+            </p>
+            {sttNote && <p className="text-[11px] leading-relaxed text-cyan-300">{sttNote}</p>}
             <label className="block text-xs">
               <span className="text-zinc-400">Transcript (paste or type what is said)</span>
               <textarea
@@ -211,7 +279,7 @@ export default function CaptionsPanel() {
               Generate captions
             </button>
             <p className="text-[11px] leading-relaxed text-zinc-500">
-              Speech-to-text (Whisper) is Phase 7. This build times a transcript you paste: it spreads the words evenly across the selected clip (or the whole project) with word-level timing. No monthly limit — generation is local.
+              This build times a transcript you paste: it spreads the words evenly across the selected clip (or the whole project) with word-level timing. No monthly limit — generation is local.
             </p>
           </section>
 

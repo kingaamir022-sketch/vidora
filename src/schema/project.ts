@@ -688,6 +688,10 @@ export const clipSchema = z.object({
   /** Phase 7 (K-BGREMOVE): heuristic background removal + edge tolerance. */
   aiBgRemove: z.boolean().default(false),
   aiBgThreshold: z.number().min(5).max(80).default(25),
+  /** Phase 7 (v1.0.22): 'ml' = real person segmentation (MediaPipe);
+   * 'heuristic' = edge flood-fill. Default stays heuristic so old
+   * projects render exactly as before. */
+  aiBgMode: z.enum(['heuristic', 'ml']).default('heuristic'),
   /** Phase 7 (K-STABILIZE): translation stabilisation; samples at 4 Hz. */
   aiStabilize: z.boolean().default(false),
   aiStabilization: z.array(z.object({ dx: z.number(), dy: z.number() })).default([]),
@@ -970,6 +974,7 @@ export const SAMPLE_PROJECT: VidoraProject = {
           aiRetouch: 0,
           aiRelight: 0,
           aiBgRemove: false,
+          aiBgMode: 'heuristic',
           aiBgThreshold: 25,
           aiStabilize: false,
           aiStabilization: [],

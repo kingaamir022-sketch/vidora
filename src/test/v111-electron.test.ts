@@ -20,8 +20,8 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
-  it('version is 1.0.21', () => {
-    expect(pkg.version).toBe('1.0.21');
+  it('version is 1.0.22', () => {
+    expect(pkg.version).toBe('1.0.22');
   });
 
   it('electron + electron-builder are devDependencies (house pattern)', () => {
@@ -103,10 +103,10 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(pkg.scripts?.['dist:win']).toContain('node scripts/make-icon.mjs');
   });
 
-  it('HelpCenter says what is new in v1.0.21', () => {
+  it('HelpCenter says what is new in v1.0.22', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.21');
-    expect(src).toContain('Vidora-Setup-1.0.21.exe');
+    expect(src).toContain('What’s new in v1.0.22');
+    expect(src).toContain('Vidora-Setup-1.0.22.exe');
   });
 
   it('ffmpeg-static is an optionalDependency (its install download must never fail npm ci)', () => {

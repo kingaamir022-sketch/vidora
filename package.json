@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@mediapipe/selfie_segmentation": "^0.1.1675465747",
     "electron-updater": "^6.8.11",
     "gifenc": "^1.0.3",
     "gifuct-js": "^2.1.2",
@@ -10,9 +11,10 @@
     "zustand": "^5.0.3"
   },
   "optionalDependencies": {
-    "ffmpeg-static": "^5.3.0"
+    "ffmpeg-static": "^5.3.0",
+    "vosk": "^0.3.39"
   },
-  "description": "Vidora — Create. Cut. Shine. A professional video editor. Phase 3 (text, stickers, captions).",
+  "description": "Vidora \u2014 Create. Cut. Shine. A professional video editor. Phase 3 (text, stickers, captions).",
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.11",
     "@types/node": "^26.6.6",
@@ -40,7 +42,7 @@
   },
   "scripts": {
     "build": "tsc -b && vite build",
-    "prebuild": "node scripts/unzip-media.mjs && node scripts/build-gifs.mjs",
+    "prebuild": "node scripts/unzip-media.mjs && node scripts/build-gifs.mjs && node scripts/copy-mediapipe.mjs",
     "build:assets": "node --import ./scripts/register-ts.mjs scripts/build-assets.mjs",
     "build:gifs": "node scripts/build-gifs.mjs",
     "desktop": "electron .",
@@ -60,7 +62,7 @@
     "audit:phase9": "npm run build && node audit/run-audit-phase9.mjs"
   },
   "type": "module",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "build": {
     "appId": "com.vidora.app",
     "productName": "Vidora",
@@ -87,6 +89,10 @@
           "ffmpeg",
           "ffmpeg.exe"
         ]
+      },
+      {
+        "from": "ai-models/",
+        "to": "ai-models/"
       }
     ],
     "win": {

@@ -2,6 +2,24 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.22] — 2026-12-06 — Offline AI models in Electron (Phase 7 of the master build)
+
+Trigger: Phase 7 of the 9-phase master build — offline AI models per `audit/capcut-fix/v122/RESEARCH.md` and the behavior cards `docs/behavior/P7-*.md`. The gaps it closes: GAP-01 (body effects now follow the real person via on-device MediaPipe segmentation — the 12 Body-tab effects are mask-gated in the GLSL chain; dual-row effects stay whole-frame) and GAP-19 (Vosk speech-to-text + Piper text-to-speech run fully offline in the desktop app, with honest labels on the web build).
+
+### Added
+- Vosk speech-to-text (vosk-model-small-en-us-0.15, Apache-2.0) in the desktop app: Captions → Auto captions → Generate from selected clip audio. The renderer decodes the clip to 16 kHz mono PCM and main feeds it to the recogniser; words keep their real timings and become cues (8 words per cue) via the new store action `generateCaptionsFromWords`. No internet, no monthly limit. The small English model can mis-hear words — the panel says to check them.
+- Piper text-to-speech (en_US-lessac-medium, CC-BY 4.0) in the desktop app: AI Tools → Narration → Render narration (Piper, offline). Main spawns piper per sentence chunk and concatenates the WAVs in pure JS; the WAV imports through the normal media path as an audio clip.
+- True person segmentation (MediaPipe Selfie Segmentation, Apache-2.0, vendored to `public/mediapipe/` by the new `scripts/copy-mediapipe.mjs` prebuild step): `src/lib/personMask.ts` segments at 256 px, upscales the mask to frame size, throttles to 150 ms and caches per (clip, time). Body effects and ML background removal read the mask; a missing model or no person falls back to whole-frame rendering, never a crash.
+- Background Removal gets a Cutout method: Edge (heuristic, as before) or Person (ML) — the ML mode applies the person mask as the alpha mask (new clip field `aiBgMode`, default `heuristic`, so old projects render exactly as before).
+- Camera Tracking gets Seed from person (ML): the first frame of the target clip is segmented and the first track point is set to the person centre.
+
+### Changed
+- The Captions panel's "Whisper" note is corrected: speech-to-text is Vosk, not Whisper, and it runs on the computer, not in the cloud.
+- The AI Tools panel's STT and Narration sections now point at the in-app engines first (the `tools/transcribe.py` / `tools/narrate.py` scripts stay as the command-line path).
+
+### Packaging
+- `vosk@^0.3.39` is an optionalDependency (its ffi-napi rebuild happens on the EXE runner; a failed install warns, never breaks `npm ci` — same pattern as ffmpeg-static). The Vosk model and the Piper binary + voice are downloaded at build time by the EXE workflow into `ai-models/` and shipped via extraResources (`resources/ai-models/`). The web build has no engines and says so honestly.
+
 ## [1.0.21] — 2026-12-06 — Native FFmpeg export in Electron (Phase 6 of the master build)
 
 Trigger: Phase 6 of the 9-phase master build — native FFmpeg export per `audit/capcut-fix/v121/RESEARCH.md` and the behavior cards `docs/behavior/P6-*.md`. The gap it closes: GAP-11 (export engine) — the web engine (MediaRecorder/WebM) is replaced on desktop by a real FFmpeg pipeline; the export panel's option set (360p–4K, High/Recommended/Fast, 24/25/30/50/60 fps, MP4/MOV) was already CapCut-matched and is unchanged.

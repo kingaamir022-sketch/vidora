@@ -40,4 +40,12 @@ contextBridge.exposeInMainWorld('vidoraDesktop', {
       return () => ipcRenderer.removeListener('vidora:native-export-progress', handler);
     },
   },
+  // Phase 7 (v1.0.22): offline AI engines — Vosk STT + Piper TTS.
+  // The renderer decodes audio to 16 kHz mono PCM and sends the bytes;
+  // narration comes back as WAV bytes the renderer imports as a File.
+  ai: {
+    probe: () => ipcRenderer.invoke('vidora:ai-probe'),
+    transcribe: (spec) => ipcRenderer.invoke('vidora:ai-transcribe', spec),
+    narrate: (spec) => ipcRenderer.invoke('vidora:ai-narrate', spec),
+  },
 });

@@ -18,6 +18,8 @@
 
 import { evaluateClipAt, fitRect, renderClipFrame, rectsForLayout } from './compositor';
 import { activeSegmentEffects } from './timeline';
+import { glslEffectInstances } from './effects';
+import { ensurePersonMask, maskToCanvas } from './personMask';
 import { drawTransition, transitionProgress } from './transitions';
 import { layoutRects } from './masks';
 import { canvasBlendMode } from './color';
@@ -565,10 +567,31 @@ export async function renderTimelineFrame(
     // export engine renders through renderTimelineFrame.
     const active = activeSegmentEffects(project, clip, time);
     const gated: Clip = active.length > 0 ? { ...clip, effects: [...clip.effects, ...active] } : clip;
+    // Phase 7: the ML person mask (MediaPipe) — only when the gated clip
+    // has a body-only effect or ML background removal. The mask is
+    // computed from the SOURCE frame (before effects) at the compositor's
+    // working size, throttled + cached in personMask.ts; null = the
+    // whole-frame fallback (segmentation unavailable or no person).
+    const maskFor = async (
+      source: CanvasImageSource,
+      sourceW: number,
+      sourceH: number,
+    ): Promise<HTMLCanvasElement | null> => {
+      const hasBody = glslEffectInstances(gated.effects).some((e) => e.isBody);
+      const needsMlBg = gated.aiBgRemove && gated.aiBgMode === 'ml';
+      if (!hasBody && !needsMlBg) return null;
+      const scale = Math.min(1, (maxWidth ?? 960) / Math.max(1, W));
+      const w = Math.max(1, Math.round(W * scale));
+      const h = Math.max(1, Math.round(H * scale));
+      const mask = await ensurePersonMask(source, sourceW, sourceH, clip.id, time, w, h);
+      return mask ? maskToCanvas(mask) : null;
+    };
     if (clip.type === 'video') {
       const el = videoElementFor(pool, clip);
       if (!el || el.videoWidth === 0) return null;
-      return renderClipFrame(el, el.videoWidth, el.videoHeight, gated, local, frameIndex, W, H, maxWidth);
+      return renderClipFrame(el, el.videoWidth, el.videoHeight, gated, local, frameIndex, W, H, maxWidth, {
+        personMask: await maskFor(el, el.videoWidth, el.videoHeight),
+      });
     }
     if (clip.type === 'image') {
       // Phase 5 (v1.0.20, GIF engine): imported GIFs play through the
@@ -582,13 +605,17 @@ export async function renderTimelineFrame(
           const { index } = gifFrameAt(gif, local * 1000);
           const frameCanvas = gifFrameCanvas(gif, index);
           if (frameCanvas) {
-            return renderClipFrame(frameCanvas, gif.width, gif.height, gated, local, frameIndex, W, H, maxWidth);
+            return renderClipFrame(frameCanvas, gif.width, gif.height, gated, local, frameIndex, W, H, maxWidth, {
+              personMask: await maskFor(frameCanvas, gif.width, gif.height),
+            });
           }
         }
       }
       const img = await imageElementFor(pool, clip);
       if (!img) return null;
-      return renderClipFrame(img, img.naturalWidth, img.naturalHeight, gated, local, frameIndex, W, H, maxWidth);
+      return renderClipFrame(img, img.naturalWidth, img.naturalHeight, gated, local, frameIndex, W, H, maxWidth, {
+        personMask: await maskFor(img, img.naturalWidth, img.naturalHeight),
+      });
     }
     if (clip.type === 'sticker') {
       if (clip.drawing) return renderDrawingFrame(clip, local, W, H);
@@ -606,7 +633,9 @@ export async function renderTimelineFrame(
       if (clip.sticker) return renderStickerFrame(clip, local, time, W, H, stickerElementFor(pool, clip.sticker.svg));
       const img = await imageElementFor(pool, clip);
       if (!img) return null;
-      return renderClipFrame(img, img.naturalWidth, img.naturalHeight, gated, local, frameIndex, W, H, maxWidth);
+      return renderClipFrame(img, img.naturalWidth, img.naturalHeight, gated, local, frameIndex, W, H, maxWidth, {
+        personMask: await maskFor(img, img.naturalWidth, img.naturalHeight),
+      });
     }
     if (clip.type === 'text') {
       return renderTextFrame(clip, local, time, W, H);

@@ -106,6 +106,10 @@ export function renderClipFrame(
   outWidth: number,
   outHeight: number,
   maxWidth: number = WORKING_MAX_WIDTH,
+  /** Phase 7: the ML person-mask canvas at working size (w×h), or null.
+   * Body effects and ML background removal read it; null = whole-frame
+   * fallback (the honest behaviour when segmentation is unavailable). */
+  options?: { personMask?: HTMLCanvasElement | null },
 ): HTMLCanvasElement {
   const scale = Math.min(1, maxWidth / Math.max(1, outWidth));
   const w = Math.max(1, Math.round(outWidth * scale));
@@ -193,9 +197,10 @@ export function renderClipFrame(
 
   // 2b. GLSL effects (WebGL2 chain, after the pixel pass). When WebGL2
   // is unavailable or every shader fails, the frame is kept as-is.
+  // Phase 7: the person mask gates body effects (isBody) only.
   const glsl = glslEffectInstances(clip.effects);
   if (glsl.length > 0) {
-    const out = renderGlslFrame(frame, glsl, localTime);
+    const out = renderGlslFrame(frame, glsl, localTime, options?.personMask ?? null);
     if (out) {
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(out, 0, 0, w, h);
@@ -341,8 +346,25 @@ export function renderClipFrame(
     if (clip.aiRetouch > 0) applyRetouch(frameData, clip.aiRetouch);
     if (clip.aiRelight > 0) applyRelight(frameData, clip.aiRelight);
     if (clip.aiBgRemove) {
-      const mask = segmentBackground(frameData, clip.aiBgThreshold, 3);
-      applyAlphaMask(frameData, mask);
+      // Phase 7: 'ml' uses the MediaPipe person mask (real subject
+      // segmentation) when one was supplied; anything else — or a
+      // missing mask — falls back to the edge flood-fill heuristic.
+      const mlMask = clip.aiBgMode === 'ml' ? options?.personMask ?? null : null;
+      if (mlMask && mlMask.width === w && mlMask.height === h) {
+        const mctx = mlMask.getContext('2d');
+        const mimg = mctx?.getImageData(0, 0, w, h);
+        if (mimg) {
+          const alpha = new Uint8ClampedArray(w * h);
+          for (let i = 0; i < w * h; i++) alpha[i] = mimg.data[i * 4];
+          applyAlphaMask(frameData, alpha);
+        } else {
+          const mask = segmentBackground(frameData, clip.aiBgThreshold, 3);
+          applyAlphaMask(frameData, mask);
+        }
+      } else {
+        const mask = segmentBackground(frameData, clip.aiBgThreshold, 3);
+        applyAlphaMask(frameData, mask);
+      }
     }
     ctx.putImageData(img, 0, 0);
   }

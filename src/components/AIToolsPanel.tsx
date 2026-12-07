@@ -25,6 +25,8 @@ import {
   type TimeRange,
 } from '../lib/aiTools';
 import { listProviders } from '../lib/aiProviders';
+import { probeAi, renderNarration, type AiProbe } from '../lib/aiEngines';
+import { maskCentroid, maskHasPerson, segmentPerson } from '../lib/personMask';
 
 /**
  * AI Tools panel (Phase 7, SPEC K). One section per K behaviour card.
@@ -162,6 +164,17 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
   const [status, setStatus] = useState<Record<string, string>>({});
   const setSectionStatus = (key: string, msg: string) => setStatus((s) => ({ ...s, [key]: msg }));
   const recogRef = useRef<{ stop: () => void } | null>(null);
+  // Phase 7 (v1.0.22): desktop AI engine probe (Vosk + Piper), loaded once.
+  const [aiProbe, setAiProbe] = useState<AiProbe | null>(null);
+  useEffect(() => {
+    let live = true;
+    probeAi().then((p) => {
+      if (live) setAiProbe(p);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // STT state
   const [sttLang, setSttLang] = useState('en');
@@ -255,7 +268,7 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
       <Section
         id="ai-captions"
         title="AI Captions — speech to text"
-        note="Two honest paths: dictate into the microphone (browser speech recognition), or transcribe a file offline with the Vosk script (tools/transcribe.py) and import the SRT in the Captions tab. The browser cannot listen to a clip file directly."
+        note="Two honest paths: dictate into the microphone (browser speech recognition), or transcribe a clip's real audio offline with Vosk — in the desktop app, use Captions → Auto captions → Generate from selected clip audio. The command-line script (tools/transcribe.py) still works too. The browser cannot listen to a clip file directly."
       >
         <label className={labelCls} htmlFor="ai-stt-lang">
           Language
@@ -297,7 +310,7 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
       <Section
         id="narration"
         title="Narration — render to audio"
-        note="Preview narration uses browser voices. A real audio file comes from the offline Piper script (tools/narrate.py) — the WAV imports as a normal audio clip. Rendered export audio is Phase 8."
+        note="Preview narration uses browser voices. A real audio file comes from the offline Piper voice (Lessac, US English) — rendered in the desktop app, or with the script (tools/narrate.py) — and the WAV imports as a normal audio clip. Rendered export audio is Phase 8."
       >
         <label className={labelCls} htmlFor="ai-narr-text">
           Narration text
@@ -310,6 +323,25 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
           rows={3}
           className={inputCls}
         />
+        <button
+          type="button"
+          className={btnCls}
+          disabled={!narrText.trim() || busy !== '' || !aiProbe?.piper.available}
+          onClick={() =>
+            analyse('narrate', async () => {
+              if (!narrText.trim()) return 'Type the narration text first.';
+              const { file, durationSeconds } = await renderNarration(narrText.trim());
+              await addRenderedMedia(file, file.name, durationSeconds);
+              return `Narration rendered offline (${durationSeconds.toFixed(1)}s, Lessac voice) and added to Media as an audio clip.`;
+            })
+          }
+        >
+          {busy === 'narrate' ? 'Rendering…' : 'Render narration (Piper, offline)'}
+        </button>
+        {aiProbe && !aiProbe.piper.available && (
+          <p className={noteCls}>Piper is not available here: {aiProbe.piper.reason ?? 'Piper is missing.'} Use the script below instead.</p>
+        )}
+        {status.narrate && <p className="mt-1 text-[11px] text-zinc-300">{status.narrate}</p>}
         <p className="mt-2 rounded-md border border-zinc-700 bg-zinc-900 p-2 font-mono text-[10px] leading-relaxed text-zinc-400">
           .venv/bin/python tools/narrate.py &quot;Your text here&quot; --out narration.wav
         </p>
@@ -475,7 +507,7 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
       <Section
         id="background-removal"
         title="Background Removal"
-        note="Heuristic edge segmentation — works on plain backgrounds; a busy background will not cut cleanly. True ML person cutout needs a model. Green screen? Use Chroma key instead."
+        note="Heuristic edge segmentation works on plain backgrounds; a busy background will not cut cleanly. Person (ML) cuts out the real person with the on-device model (desktop app) — on the web it falls back to the edge method and says so. Green screen? Use Chroma key instead."
       >
         <label className="mt-2 flex items-center gap-2 text-[11px] text-zinc-300">
           <input
@@ -487,6 +519,19 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
           />
           Remove background
         </label>
+        <label className={labelCls} htmlFor="ai-bg-mode">
+          Cutout method
+        </label>
+        <select
+          id="ai-bg-mode"
+          value={clip?.aiBgMode ?? 'heuristic'}
+          disabled={!isVideo || !clip?.aiBgRemove}
+          onChange={(e) => updateSelectedClip({ aiBgMode: e.target.value as 'heuristic' | 'ml' })}
+          className={inputCls}
+        >
+          <option value="heuristic">Edge (heuristic) — plain backgrounds</option>
+          <option value="ml">Person (ML) — real person cutout, desktop app</option>
+        </select>
         <label className={labelCls} htmlFor="ai-bg-tol">
           Edge tolerance: {clip?.aiBgThreshold ?? 25}
         </label>
@@ -569,6 +614,35 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
           }}
         >
           Pick subject in preview
+        </button>
+        <button
+          type="button"
+          className={btnCls}
+          disabled={!clip || !clip.tracking || busy !== ''}
+          onClick={() =>
+            analyse('track', async () => {
+              if (!clip || !clip.tracking) return 'Choose a video clip to follow first.';
+              const target = videoClips.find((c) => c.id === clip.tracking!.targetClipId);
+              if (!target) return 'The target clip is gone — choose another.';
+              const targetSrc = target.src ?? project?.media.find((m) => m.id === target.mediaId)?.src ?? '';
+              if (!targetSrc) return 'The target clip has no media.';
+              const frames = await sampleVideoFrames(targetSrc, target.duration, 1);
+              if (frames.length === 0) return 'Could not sample a frame from the target clip.';
+              const canvas = frameToCanvas(frames[0]);
+              const mask = await segmentPerson(canvas, canvas.width, canvas.height, canvas.width, canvas.height);
+              if (!mask || !maskHasPerson(mask)) {
+                return 'No person found in the first frame — pick the subject by hand instead.';
+              }
+              const c = maskCentroid(mask);
+              if (!c) return 'No person found in the first frame — pick the subject by hand instead.';
+              updateSelectedClip({
+                tracking: { points: [{ time: 0, x: c.x / mask.width, y: c.y / mask.height }], targetClipId: target.id },
+              });
+              return 'Person found — first track point set to the person centre. Press Track automatically to follow.';
+            })
+          }
+        >
+          {busy === 'track' ? 'Finding person…' : 'Seed from person (ML)'}
         </button>
         {clip?.tracking && clip.tracking.points.length > 0 && (
           <button

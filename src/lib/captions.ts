@@ -191,6 +191,38 @@ export function parseLrc(text: string): CaptionCue[] {
   return timed.map((t, i) => makeCue(t.start, i + 1 < timed.length ? timed[i + 1].start : t.start + 3, t.text));
 }
 
+/** A word with recogniser timing (Vosk, Phase 7) — times are relative
+ * to the transcribed audio range; `offset` shifts them to timeline time. */
+export interface RecognisedWord {
+  end: number;
+  start: number;
+  word: string;
+}
+
+/**
+ * Group recogniser words into cues (8 words per cue, same shape as
+ * `tools/transcribe.py` `words_to_srt`). Word timings are KEPT from the
+ * recogniser — unlike `transcriptToCues`, nothing is even-spread.
+ */
+export function wordsToCues(words: RecognisedWord[], offset = 0, wordsPerCue = 8): CaptionCue[] {
+  const clean = words.filter((w) => w.word.trim().length > 0 && w.end > w.start);
+  const cues: CaptionCue[] = [];
+  for (let i = 0; i < clean.length; i += wordsPerCue) {
+    const chunk = clean.slice(i, i + wordsPerCue);
+    const start = chunk[0].start + offset;
+    const end = chunk[chunk.length - 1].end + offset;
+    cues.push({
+      end,
+      id: newId('cue'),
+      start,
+      text: chunk.map((w) => w.word).join(' '),
+      translations: {},
+      words: chunk.map((w) => ({ end: w.end + offset, start: w.start + offset, text: w.word })),
+    });
+  }
+  return cues;
+}
+
 /** Parse a caption file by extension. Returns cues or throws. */
 export function parseCaptionFile(name: string, text: string): CaptionCue[] {
   const lower = name.toLowerCase();

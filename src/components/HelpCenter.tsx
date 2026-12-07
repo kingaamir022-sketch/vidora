@@ -34,10 +34,10 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Native FFmpeg export in the desktop app: MP4 and MOV videos are now encoded by FFmpeg (H.264 + AAC, always available) and saved with the real Save dialog — the file lands on your computer and stays after you close the app.',
-  'Audio-only MP3 is new on desktop (192 kbps, same mix as the WAV). Audio-only WAV now saves to disk too, instead of downloading.',
-  'The export queue remembers desktop exports: finished files show their location with a "Show in folder" button. Web exports work exactly as before.',
-  'The Windows installer is now Vidora-Setup-1.0.21.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'Offline AI in the desktop app: speech-to-text runs on your computer with Vosk — select a clip and use Captions → Auto captions → Generate from selected clip audio. No internet, no monthly limit. The small English model can mis-hear words, so check the cues after generating.',
+  'Narration now renders offline with the Piper voice (Lessac, US English) — AI Tools → Narration → Render narration. The WAV lands in Media as a normal audio clip.',
+  'Body effects now follow the real person: the 12 Body-tab effects apply only where the person is (on-device segmentation), instead of across the whole frame. Background Removal has a new Person (ML) cutout method too.',
+  'The Windows installer is now Vidora-Setup-1.0.22.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -51,7 +51,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.21</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.22</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

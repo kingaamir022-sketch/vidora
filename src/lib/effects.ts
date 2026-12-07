@@ -135,7 +135,11 @@ export function pixelEffects(effects: Effect[]): { def: EffectDef; effect: Effec
   return out;
 }
 
-/** GLSL effects on a clip, as WebGL instances (compositor order). */
+/** GLSL effects on a clip, as WebGL instances (compositor order).
+ * Phase 7: `isBody` is true only for BODY-ONLY effects (Body tab rows,
+ * no Video tab rows — the 12 true body effects). Dual-row effects stay
+ * whole-frame: the clip does not record which tab they came from, so
+ * whole-frame is the safe default for them. */
 export function glslEffectInstances(effects: Effect[]): GlslEffectInstance[] {
   const out: GlslEffectInstance[] = [];
   for (const effect of effects) {
@@ -145,6 +149,7 @@ export function glslEffectInstances(effects: Effect[]): GlslEffectInstance[] {
     out.push({
       body: def.body,
       intensity: effect.intensity,
+      isBody: def.rows.body.length > 0 && def.rows.video.length === 0,
       p1: typeof params.p1 === 'number' ? params.p1 : (def.p1?.default ?? 0),
       p2: typeof params.p2 === 'number' ? params.p2 : (def.p2?.default ?? 0),
     });

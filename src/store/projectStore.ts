@@ -83,6 +83,8 @@ import {
   serializeVtt,
   splitCue,
   transcriptToCues,
+  wordsToCues,
+  type RecognisedWord,
 } from '../lib/captions';
 
 /**
@@ -205,6 +207,7 @@ function baseClip(type: Clip['type'], name: string, duration: number, start: num
     aiRetouch: 0,
     aiRelight: 0,
     aiBgRemove: false,
+    aiBgMode: 'heuristic',
     aiBgThreshold: 25,
     aiStabilize: false,
     aiStabilization: [],
@@ -486,6 +489,9 @@ interface ProjectState {
   importCaptionsFile: (file: File) => Promise<string | null>;
   exportCaptions: (format: 'srt' | 'vtt') => string;
   generateCaptionsFromTranscript: (transcript: string, language: string) => void;
+  /** Phase 7 (Vosk): add cues from recogniser words (times relative to
+   * the transcribed range; `offset` = the clip's timeline start). */
+  generateCaptionsFromWords: (words: RecognisedWord[], offset: number) => void;
   translateCaptionCue: (id: string, language: string, text: string) => void;
   addTtsNarration: (text: string, voice: string, rate: number, pitch: number) => void;
   // Phase 4 — audio (Section J)
@@ -816,6 +822,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         aiRetouch: 0,
         aiRelight: 0,
         aiBgRemove: false,
+        aiBgMode: 'heuristic',
         aiBgThreshold: 25,
         aiStabilize: false,
         aiStabilization: [],
@@ -1997,11 +2004,18 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     generateCaptionsFromTranscript: (transcript, _language) => {
       const s = get();
       if (!s.project) return;
-      void _language; // language is a UI choice for now; cues store text only (Whisper STT is Phase 7)
+      void _language; // language is a UI choice for now; cues store text only (Vosk STT is Phase 7)
       const selected = s.selectedClipIds.length > 0 ? findClip(s.project, s.selectedClipIds[0])?.clip : undefined;
       const start = selected ? selected.start : 0;
       const end = selected ? selected.start + selected.duration : Math.max(5, projectDuration(s.project));
       const cues = transcriptToCues(transcript, start, end);
+      if (cues.length === 0) return;
+      applyProject({ ...s.project, captions: [...s.project.captions, ...cues].sort((a, b) => a.start - b.start) });
+    },
+    generateCaptionsFromWords: (words, offset) => {
+      const s = get();
+      if (!s.project) return;
+      const cues = wordsToCues(words, offset);
       if (cues.length === 0) return;
       applyProject({ ...s.project, captions: [...s.project.captions, ...cues].sort((a, b) => a.start - b.start) });
     },

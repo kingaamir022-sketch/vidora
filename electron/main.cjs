@@ -31,6 +31,18 @@ const {
   resolveFfmpegCandidates,
   saveFiltersFor,
 } = require('./ffmpegArgs.cjs');
+const {
+  PIPER_VOICE_ID,
+  PIPER_VOICE_LABEL,
+  VOSK_SAMPLE_RATE,
+  buildPiperArgs,
+  concatWavs,
+  parseVoskWords,
+  resolvePiperCandidates,
+  resolvePiperVoiceCandidates,
+  resolveVoskModelCandidates,
+  splitSentences,
+} = require('./aiEngines.cjs');
 
 const DIST_DIR = path.join(__dirname, '..', 'dist');
 const INDEX_FILE = path.join(DIST_DIR, 'index.html');
@@ -448,11 +460,265 @@ function setupNativeExport() {
   });
 }
 
+// ---- Phase 7 (v1.0.22): offline AI engines — Vosk STT + Piper TTS ----
+// The renderer decodes audio and sends 16 kHz mono PCM (no file paths
+// anywhere); main feeds it to the recogniser. Narration renders via the
+// piper binary and comes back as WAV bytes the renderer imports as a
+// File. Every engine is optional: a missing module/binary/model only
+// makes the probe report unavailable — nothing here throws into the app.
+let aiProbeCache = null;
+let voskModule = undefined; // undefined = not tried yet; null = unavailable
+let voskModelCache = null; // { dir, model } — one loaded model at a time
+const piperChildren = new Set();
+
+function loadVoskModule() {
+  if (voskModule !== undefined) return voskModule;
+  try {
+    // eslint-disable-next-line global-require
+    voskModule = require('vosk');
+  } catch {
+    voskModule = null;
+  }
+  return voskModule;
+}
+
+function firstExistingDir(candidates) {
+  for (const c of candidates) {
+    try {
+      if (c && fs.existsSync(c) && fs.statSync(c).isDirectory()) return c;
+    } catch {
+      // Not a usable dir — try the next candidate.
+    }
+  }
+  return null;
+}
+
+function firstExistingFile(candidates) {
+  for (const c of candidates) {
+    try {
+      if (c && fs.existsSync(c) && fs.statSync(c).isFile()) return c;
+    } catch {
+      // Not a usable file — try the next candidate.
+    }
+  }
+  return null;
+}
+
+function runBinary(args, { input, timeoutMs = 10000 } = {}) {
+  return new Promise((resolve) => {
+    let child;
+    try {
+      child = spawn(args[0], args.slice(1), { windowsHide: true });
+    } catch {
+      return resolve({ code: -1, stderr: '', stdout: '' });
+    }
+    let stdout = Buffer.alloc(0);
+    let stderr = '';
+    const timer = setTimeout(() => {
+      try {
+        child.kill('SIGKILL');
+      } catch {
+        // Already gone.
+      }
+    }, timeoutMs);
+    child.stdout.on('data', (d) => {
+      stdout = Buffer.concat([stdout, d]);
+    });
+    child.stderr.on('data', (d) => {
+      stderr += d.toString('utf-8');
+    });
+    child.on('error', () => {
+      clearTimeout(timer);
+      resolve({ code: -1, stderr, stdout });
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ code: code ?? -1, stderr, stdout });
+    });
+    if (input) {
+      child.stdin.end(input);
+    } else {
+      child.stdin.end();
+    }
+  });
+}
+
+async function probeAi() {
+  if (aiProbeCache) return aiProbeCache;
+  const appRoot = path.join(__dirname, '..');
+  const resourcesPath = process.resourcesPath || '';
+  const vosk = loadVoskModule();
+  const modelDir = firstExistingDir(
+    resolveVoskModelCandidates({
+      appRoot,
+      envPath: process.env.VIDORA_VOSK_MODEL || '',
+      platform: process.platform,
+      resourcesPath,
+    }),
+  );
+  const piperPath = firstExistingFile(
+    resolvePiperCandidates({
+      appRoot,
+      envPath: process.env.VIDORA_PIPER_PATH || '',
+      platform: process.platform,
+      resourcesPath,
+    }),
+  );
+  let piperOk = false;
+  if (piperPath) {
+    const r = await runBinary([piperPath, '--help'], { timeoutMs: 8000 });
+    piperOk = r.code === 0;
+  }
+  const voicePath = firstExistingFile(
+    resolvePiperVoiceCandidates({
+      appRoot,
+      envPath: process.env.VIDORA_PIPER_VOICE || '',
+      platform: process.platform,
+      resourcesPath,
+    }),
+  );
+  aiProbeCache = {
+    piper: {
+      available: piperOk && voicePath !== null,
+      binary: piperOk ? piperPath : null,
+      reason: !piperPath
+        ? 'Piper is not installed in this build.'
+        : !piperOk
+          ? 'Piper is present but did not start.'
+          : !voicePath
+            ? 'Piper voice is not downloaded.'
+            : null,
+      voice: voicePath ? PIPER_VOICE_ID : null,
+      voiceLabel: voicePath ? PIPER_VOICE_LABEL : null,
+      voicePath: voicePath || null,
+    },
+    vosk: {
+      available: vosk !== null && modelDir !== null,
+      model: modelDir,
+      reason: !vosk
+        ? 'Vosk is not installed in this build.'
+        : !modelDir
+          ? 'Vosk model is not downloaded.'
+          : null,
+    },
+  };
+  return aiProbeCache;
+}
+
+function getVoskModel(modelDir) {
+  const vosk = loadVoskModule();
+  if (!vosk) throw new Error('Vosk is not installed in this build.');
+  if (voskModelCache && voskModelCache.dir === modelDir) return voskModelCache.model;
+  const model = new vosk.Model(modelDir);
+  voskModelCache = { dir: modelDir, model };
+  return model;
+}
+
+function setupAiEngines() {
+  ipcMain.handle('vidora:ai-probe', () => probeAi());
+
+  ipcMain.handle('vidora:ai-transcribe', async (_event, spec) => {
+    try {
+      const probe = await probeAi();
+      if (!probe.vosk.available) return { error: probe.vosk.reason || 'Vosk is unavailable.', ok: false };
+      const pcm = spec && spec.pcmBytes ? Buffer.from(spec.pcmBytes) : null;
+      if (!pcm || pcm.length < 2 || pcm.length % 2 !== 0) {
+        return { error: 'No audio was sent for transcription.', ok: false };
+      }
+      const model = getVoskModel(probe.vosk.model);
+      const vosk = loadVoskModule();
+      const rec = new vosk.Recognizer({ model, sampleRate: VOSK_SAMPLE_RATE });
+      rec.setWords(true);
+      const words = [];
+      const CHUNK = 8000; // 4000 samples of 16-bit mono, same as tools/transcribe.py
+      for (let at = 0; at < pcm.length; at += CHUNK) {
+        const slice = pcm.subarray(at, Math.min(pcm.length, at + CHUNK));
+        let accepted = false;
+        try {
+          accepted = rec.acceptWaveform(slice);
+        } catch {
+          accepted = false;
+        }
+        if (accepted) {
+          try {
+            words.push(...parseVoskWords(JSON.parse(rec.result())));
+          } catch {
+            // A malformed partial result never fails the transcription.
+          }
+        }
+        // Yield to the event loop every ~16 chunks so the UI stays live.
+        if ((at / CHUNK) % 16 === 15) await new Promise((r) => setImmediate(r));
+      }
+      try {
+        words.push(...parseVoskWords(JSON.parse(rec.finalResult())));
+      } catch {
+        // Final result parse failure — keep the words collected so far.
+      }
+      try {
+        rec.free();
+      } catch {
+        // Already freed.
+      }
+      return { ok: true, words };
+    } catch (err) {
+      return { error: String((err && err.message) || err).slice(-500), ok: false };
+    }
+  });
+
+  ipcMain.handle('vidora:ai-narrate', async (_event, spec) => {
+    try {
+      const probe = await probeAi();
+      if (!probe.piper.available) return { error: probe.piper.reason || 'Piper is unavailable.', ok: false };
+      const text = typeof spec?.text === 'string' ? spec.text.trim() : '';
+      if (!text) return { error: 'No narration text.', ok: false };
+      const chunks = splitSentences(text);
+      if (chunks.length === 0) return { error: 'No narration text.', ok: false };
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vidora-piper-'));
+      const wavs = [];
+      try {
+        for (let i = 0; i < chunks.length; i++) {
+          const outPath = path.join(tmpDir, `chunk-${i}.wav`);
+          const child = spawn(probe.piper.binary, ['--model', probe.piper.voicePath || '', '--output_file', outPath], {
+            windowsHide: true,
+          });
+          piperChildren.add(child);
+          const done = new Promise((resolve) => {
+            let stderr = '';
+            child.stderr.on('data', (d) => {
+              stderr += d.toString('utf-8');
+            });
+            child.on('error', () => resolve({ code: -1, stderr }));
+            child.on('close', (code) => resolve({ code: code ?? -1, stderr }));
+          });
+          child.stdin.end(chunks[i], 'utf-8');
+          const { code, stderr } = await done;
+          piperChildren.delete(child);
+          if (code !== 0) {
+            return { error: `Piper failed: ${stderr.trim().slice(-300) || 'unknown error'}`, ok: false };
+          }
+          wavs.push(fs.readFileSync(outPath));
+        }
+        const { buffer, durationSeconds } = concatWavs(wavs);
+        return { durationSeconds, ok: true, wavBytes: buffer };
+      } finally {
+        try {
+          fs.rmSync(tmpDir, { force: true, recursive: true });
+        } catch {
+          // Temp cleanup is best-effort.
+        }
+      }
+    } catch (err) {
+      return { error: String((err && err.message) || err).slice(-500), ok: false };
+    }
+  });
+}
+
 app.whenReady().then(async () => {
   // CapCut-desktop feel: no browser menu bar — Vidora has its own top bar.
   Menu.setApplicationMenu(null);
   setupUpdater();
   setupNativeExport();
+  setupAiEngines();
   if (!fs.existsSync(INDEX_FILE)) {
     dialog.showErrorBox(
       'Vidora is not built yet',
@@ -490,7 +756,16 @@ app.on('window-all-closed', () => {
 });
 
 // Phase 6: never leave an ffmpeg child running after the app quits.
+// Phase 7: same for piper children.
 app.on('before-quit', () => {
   for (const job of ffmpegJobs.values()) cleanupJobFiles(job);
   ffmpegJobs.clear();
+  for (const child of piperChildren) {
+    try {
+      child.kill('SIGKILL');
+    } catch {
+      // Already gone.
+    }
+  }
+  piperChildren.clear();
 });
