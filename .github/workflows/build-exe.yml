@@ -72,6 +72,7 @@ jobs:
           # asset name at https://github.com/rhasspy/piper/releases first.
           Invoke-WebRequest -Uri https://github.com/rhasspy/piper/releases/latest/download/piper_windows_amd64.zip -OutFile piper.zip
           Expand-Archive -Path piper.zip -DestinationPath ai-models/piper -Force
+          if (Test-Path ai-models/piper/piper) { Get-ChildItem ai-models/piper/piper | Move-Item -Destination ai-models/piper -Force; Remove-Item ai-models/piper/piper -Recurse -Force }
           Remove-Item piper.zip -Force
 
       - name: Download Piper voice (Lessac, US English)
