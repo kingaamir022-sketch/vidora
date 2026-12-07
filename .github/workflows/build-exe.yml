@@ -1,6 +1,6 @@
-# Vidora — Windows desktop EXE build (v1.0.21).
+# Vidora — Windows desktop EXE build (v1.0.22).
 # Builds the Electron wrapper on a Windows runner and uploads the NSIS
-# installer (Vidora-Setup-1.0.21.exe) as an Actions artifact. The installer
+# installer (Vidora-Setup-1.0.22.exe) as an Actions artifact. The installer
 # is then saved to Google Drive (All softwares / Vidora) and installed on
 # the user's PC.
 #
@@ -15,6 +15,22 @@
 # NOTE: this file cannot be pushed through the GitHub push-files API
 # (workflow files are rejected with 403) — add it via the GitHub website:
 # repo > .github/workflows > Add file > Upload files.
+#
+# Phase 7 (v1.0.22): the desktop app bundles offline AI models. The
+# steps below download them into ai-models/ BEFORE the build; the
+# package.json extraResources entry ships ai-models/ to
+# resources/ai-models/ in the installed app. If any download fails,
+# the run FAILS LOUDLY on purpose — a v1.0.22 EXE without its models
+# would show the Vosk/Piper panels as "not installed", so a silent
+# degraded build is worse than a failed one.
+#
+# ⚠️ PRE-FLIGHT (check before EXE run #15): the Piper asset name
+# piper_windows_amd64.zip below is taken from the rhasspy/piper
+# releases page listing and has NOT been verified from this VM
+# (exec cannot reach github.com — HTTP 403). Confirm the exact asset
+# name at https://github.com/rhasspy/piper/releases before running;
+# if the name differs, edit the URI in the "Download Piper" step.
+# The /releases/latest/download/ form avoids guessing a version tag.
 name: Build Windows EXE
 
 on:
@@ -38,6 +54,44 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Download Vosk model (speech-to-text)
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path ai-models | Out-Null
+          Invoke-WebRequest -Uri https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip -OutFile vosk.zip
+          Expand-Archive -Path vosk.zip -DestinationPath ai-models -Force
+          if (Test-Path ai-models/vosk-en-small) { Remove-Item ai-models/vosk-en-small -Recurse -Force }
+          Rename-Item ai-models/vosk-model-small-en-us-0.15 ai-models/vosk-en-small
+          Remove-Item vosk.zip -Force
+
+      - name: Download Piper binary (text-to-speech)
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path ai-models/piper | Out-Null
+          # See the PRE-FLIGHT note at the top of this file: verify the
+          # asset name at https://github.com/rhasspy/piper/releases first.
+          Invoke-WebRequest -Uri https://github.com/rhasspy/piper/releases/latest/download/piper_windows_amd64.zip -OutFile piper.zip
+          Expand-Archive -Path piper.zip -DestinationPath ai-models/piper -Force
+          Remove-Item piper.zip -Force
+
+      - name: Download Piper voice (Lessac, US English)
+        shell: powershell
+        run: |
+          # Hugging Face rate-limits occasionally (HTTP 429) — retry.
+          curl.exe --retry 3 -L -o ai-models/piper/en_US-lessac-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
+          curl.exe --retry 3 -L -o ai-models/piper/en_US-lessac-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+
+      - name: Verify staged AI models
+        shell: powershell
+        run: |
+          $missing = @()
+          if (-not (Test-Path ai-models/vosk-en-small/am/final.mdl)) { $missing += 'vosk model (ai-models/vosk-en-small/am/final.mdl)' }
+          if (-not (Test-Path ai-models/piper/piper.exe)) { $missing += 'piper binary (ai-models/piper/piper.exe)' }
+          if (-not (Test-Path ai-models/piper/en_US-lessac-medium.onnx)) { $missing += 'piper voice (ai-models/piper/en_US-lessac-medium.onnx)' }
+          if (-not (Test-Path ai-models/piper/en_US-lessac-medium.onnx.json)) { $missing += 'piper voice config (ai-models/piper/en_US-lessac-medium.onnx.json)' }
+          Get-ChildItem ai-models -Recurse | Select-Object FullName, Length | Format-Table -AutoSize
+          if ($missing.Count -gt 0) { throw "Missing AI model files: $($missing -join '; ')" }
+
       - name: Build desktop EXE (NSIS)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,6 +100,6 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: Vidora-Setup-1.0.21
+          name: Vidora-Setup-1.0.22
           path: release/Vidora-Setup-*.exe
           if-no-files-found: error
