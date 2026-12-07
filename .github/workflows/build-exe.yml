@@ -61,7 +61,7 @@ jobs:
           Invoke-WebRequest -Uri https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip -OutFile vosk.zip
           Expand-Archive -Path vosk.zip -DestinationPath ai-models -Force
           if (Test-Path ai-models/vosk-en-small) { Remove-Item ai-models/vosk-en-small -Recurse -Force }
-          Rename-Item ai-models/vosk-model-small-en-us-0.15 ai-models/vosk-en-small
+          Move-Item ai-models/vosk-model-small-en-us-0.15 ai-models/vosk-en-small
           Remove-Item vosk.zip -Force
 
       - name: Download Piper binary (text-to-speech)
