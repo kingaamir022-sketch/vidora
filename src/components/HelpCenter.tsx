@@ -34,10 +34,8 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Offline AI in the desktop app: speech-to-text runs on your computer with Vosk — select a clip and use Captions → Auto captions → Generate from selected clip audio. No internet, no monthly limit. The small English model can mis-hear words, so check the cues after generating.',
-  'Narration now renders offline with the Piper voice (Lessac, US English) — AI Tools → Narration → Render narration. The WAV lands in Media as a normal audio clip.',
-  'Body effects now follow the real person: the 12 Body-tab effects apply only where the person is (on-device segmentation), instead of across the whole frame. Background Removal has a new Person (ML) cutout method too.',
-  'The Windows installer is now Vidora-Setup-1.0.22.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'Scale X and Scale Y now really stretch a clip: turn off Uniform scale in the Transform panel and the preview and the export both follow the two sliders. Before this version the preview ignored them.',
+  'The Windows installer is now Vidora-Setup-1.0.23.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -51,7 +49,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.22</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.23</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

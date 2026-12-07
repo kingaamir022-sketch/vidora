@@ -2,6 +2,20 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.23] — 2026-12-06 — Non-uniform scale renders (Phase 8 of the master build)
+
+Trigger: Phase 8 of the 9-phase master build — cleanup/docs per `docs/behavior/P8-SCALE.md`. The gap it closes: GAP-08 (Scale X / Scale Y sliders existed in the Properties panel but the renderer ignored them — a clip stretched to 200% × 50% looked unchanged in the preview and in export).
+
+### Fixed
+- `evaluateClipAt` (src/lib/compositor.ts) now returns per-axis `scaleX` / `scaleY`: the keyframed `scale` times the clip's stored X/Y ratio (`clip.scaleX / clip.scale`, same for Y). When Uniform scale is ON the ratios are 1, so every existing project renders byte-identically to v1.0.22; when OFF, a `scale` keyframe still animates the overall size while the X/Y ratio stays. `flipH`/`flipV` keep flipping their own axis only.
+- All five render paths honour the per-axis values: video/image clips (`renderClipFrame`), text overlays, stickers and GIF stickers (`renderStickerFrame`), background clips, and freehand drawings — in the preview AND in export, which share `renderTimelineFrame`.
+- Preview hit-testing and the selection box (`clipFrameRect` in src/lib/previewHitTest.ts) stretch with the clip, so clicking a stretched clip selects it and the outline matches what is drawn.
+- Removed the stale note under the Scale X/Y rows in the Properties panel ("the preview renders the X scale (full per-axis render is not in this build)") — it is no longer true.
+
+### Tests
+- New `src/test/v123-scale.test.ts` (10 tests): evaluateClipAt ratios (uniform identical, non-uniform exact, keyframed scale multiplies the ratio, divide-by-zero guard at minimum scale, missing fields default to 1) and clipFrameRect per-axis geometry (media + sticker).
+- New `audit/capcut-fix/v123/verify.mjs` (Playwright, 5 sizes): real clicks turn Uniform scale OFF and set Scale X 200% / Scale Y 50%; the preview content box stretches, hit-testing follows, uniform mode is unchanged, and a real exported MP4 frame matches the preview stretch.
+
 ## [1.0.22] — 2026-12-06 — Offline AI models in Electron (Phase 7 of the master build)
 
 Trigger: Phase 7 of the 9-phase master build — offline AI models per `audit/capcut-fix/v122/RESEARCH.md` and the behavior cards `docs/behavior/P7-*.md`. The gaps it closes: GAP-01 (body effects now follow the real person via on-device MediaPipe segmentation — the 12 Body-tab effects are mask-gated in the GLSL chain; dual-row effects stay whole-frame) and GAP-19 (Vosk speech-to-text + Piper text-to-speech run fully offline in the desktop app, with honest labels on the web build).

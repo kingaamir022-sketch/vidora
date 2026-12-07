@@ -254,6 +254,22 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
   **GAP-19 closes for desktop** (models bundled in the app) and
   stays a known, honestly labelled limit on the live site.
 
+## Parity score (Phase 8, v1.0.23, 2026-12-06)
+
+- **MATCH: 66 / 98 — UNCHANGED.** Phase 8 adds no new parity rows
+  and closes no ASSUMED row: GAP-08 (non-uniform scale ignored by
+  the renderer) was a code defect inside the already-MATCH
+  B-TRANSFORM row, not a missing row. What changed: `evaluateClipAt`
+  now returns per-axis `scaleX`/`scaleY` (keyframed `scale` × the
+  stored X/Y ratio), and all five render paths (video/image clip,
+  text, sticker/GIF, background, drawing) plus preview hit-testing
+  honour them in preview AND export. Uniform mode renders
+  byte-identically to v1.0.22. Remaining ASSUMED in this area:
+  CapCut's Uniform-scale-OFF layout was never observed in any video
+  or screenshot (the toggle was always ON) — only the toggle and the
+  single Scale slider are MATCH on video evidence
+  (`docs/behavior/P8-SCALE.md`).
+
 ## Parity score (Phase 4, v1.0.19, 2026-12-05)
 
 - **MATCH: 66 / 98 — UNCHANGED.** Phase 4 adds no new parity rows;

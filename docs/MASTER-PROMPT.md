@@ -618,8 +618,20 @@ This is the section the master prompt exists for. Each item states: **what to ch
 
 - **Check:** set a clip's horizontal and vertical scale independently (if the UI offers it) and see whether the preview changes.
 - **CapCut:** verify whether CapCut offers separate width/height scaling for a clip, and what it does.
-- **Vidora now:** the clip stores `scaleX: 1`, `scaleY: 1`, `uniformScale: true` — but `renderClipFrame` (`src/lib/compositor.ts`) **never reads `scaleX`/`scaleY`**. It scales uniformly by `ev.scale × ev.animScale`, sign-flipped only by `flipH`/`flipV`. So any non-uniform scale set in the UI (if any control sets it) has no visible effect.
+- **Vidora now (v1.0.23, FIXED):** `evaluateClipAt`
+  (`src/lib/compositor.ts`) returns per-axis `scaleX`/`scaleY` — the
+  keyframed `scale` times the clip's stored X/Y ratio — and all five
+  render paths (video/image clip, text, sticker/GIF, background,
+  drawing) plus preview hit-testing honour them in preview AND
+  export. Uniform mode is byte-identical to v1.0.22. The stale panel
+  note is removed.
 - **Verify:** find every control that sets scaleX/scaleY (search the Details panel and Properties panel); set them to different values; check the preview. If no control sets them, the fields are dead state — say so.
+- **Verdict (v1.0.23): MATCH.** `src/test/v123-scale.test.ts`
+  (10 tests) + `audit/capcut-fix/v123/verify.mjs` (Playwright, 5
+  sizes, real clicks: Uniform OFF, Scale X 200% / Scale Y 50% —
+  preview stretches, hit-test follows, uniform unchanged, exported
+  MP4 frame matches the preview). CapCut's OFF-state layout stays
+  ASSUMED (toggle never observed OFF).
 - **Files:** `src/lib/compositor.ts` (`renderClipFrame`, `evaluateClipAt`), `src/components/PropertiesPanel.tsx`, `src/store/projectStore.ts` (`baseClip`).
 
 ### GAP-09 — The 32 ASSUMED parity rows (each needs CapCut evidence or stays ASSUMED)

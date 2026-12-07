@@ -62,7 +62,7 @@
     "audit:phase9": "npm run build && node audit/run-audit-phase9.mjs"
   },
   "type": "module",
-  "version": "1.0.22",
+  "version": "1.0.23",
   "build": {
     "appId": "com.vidora.app",
     "productName": "Vidora",

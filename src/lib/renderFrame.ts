@@ -146,8 +146,9 @@ export function renderTextFrame(clip: Clip, localTime: number, absTime: number, 
   ctx.globalAlpha = Math.min(1, Math.max(0, ev.opacity * ev.animOpacity * loop.opacity));
   ctx.translate(center.x, center.y + loop.offsetY);
   ctx.rotate(((ev.rotation + ev.animRotation + loop.rotation) * Math.PI) / 180);
-  const s = ev.scale * ev.animScale * loop.scale;
-  ctx.scale(s, s);
+  const sx = ev.scaleX * ev.animScale * loop.scale;
+  const sy = ev.scaleY * ev.animScale * loop.scale;
+  ctx.scale(sx, sy);
 
   ctx.font = canvasFontFor(style);
   const maxWidth = w * 0.85;
@@ -240,12 +241,13 @@ export function renderStickerFrame(
   const ev = evaluateClipAt(clip, localTime);
   const loop = evaluateLoopAnimation(clip.animationLoop?.kind ?? 'none', localTime, clip.animationLoop?.duration ?? 2);
   const center = overlayCenter(clip, ev, absTime, w, h);
-  const size = Math.min(w, h) * 0.35 * ev.scale * ev.animScale * loop.scale;
+  const sizeX = Math.min(w, h) * 0.35 * ev.scaleX * ev.animScale * loop.scale;
+  const sizeY = Math.min(w, h) * 0.35 * ev.scaleY * ev.animScale * loop.scale;
   ctx.save();
   ctx.globalAlpha = Math.min(1, Math.max(0, ev.opacity * ev.animOpacity * loop.opacity));
   ctx.translate(center.x, center.y + loop.offsetY);
   ctx.rotate(((ev.rotation + ev.animRotation + loop.rotation) * Math.PI) / 180);
-  ctx.drawImage(img, -size / 2, -size / 2, size, size);
+  ctx.drawImage(img, -sizeX / 2, -sizeY / 2, sizeX, sizeY);
   ctx.restore();
   return frame;
 }
@@ -295,9 +297,9 @@ export function renderBackgroundFrame(
   const ev = evaluateClipAt(clip, localTime);
   ctx.save();
   ctx.globalAlpha = Math.min(1, Math.max(0, ev.opacity * ev.animOpacity));
-  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * ev.scale * ev.animScale;
-  const dw = img.naturalWidth * s;
-  const dh = img.naturalHeight * s;
+  const cover = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * cover * ev.scaleX * ev.animScale;
+  const dh = img.naturalHeight * cover * ev.scaleY * ev.animScale;
   ctx.translate(w / 2 + (ev.positionX / 100) * w, h / 2 + (ev.positionY / 100) * h);
   ctx.rotate(((ev.rotation + ev.animRotation) * Math.PI) / 180);
   ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
@@ -315,7 +317,7 @@ export function renderDrawingFrame(clip: Clip, localTime: number, w: number, h: 
   ctx.globalAlpha = Math.min(1, Math.max(0, ev.opacity * ev.animOpacity));
   ctx.translate(w / 2 + (ev.positionX / 100) * w, h / 2 + (ev.positionY / 100) * h);
   ctx.rotate((ev.rotation * Math.PI) / 180);
-  ctx.scale(ev.scale, ev.scale);
+  ctx.scale(ev.scaleX, ev.scaleY);
   ctx.translate(-w / 2, -h / 2);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';

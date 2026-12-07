@@ -712,9 +712,9 @@ export const clipSchema = z.object({
   scale: z.number().min(0.05).max(10).default(1),
   /** CapCut "Position & Size" (v1.0.14, BUG-CF-133): per-axis scale.
    * `uniformScale` ON (default) keeps scaleX/scaleY locked to `scale`;
-   * OFF lets them diverge. The preview/compositor renders `scale`
-   * only, so when uniform is OFF `scale` tracks scaleX (see
-   * PropertiesPanel) and the panel says so honestly. */
+   * OFF lets them diverge. Phase 8 (v1.0.23, GAP-08): the compositor
+   * renders both axes — evaluated scaleX = keyframed scale ×
+   * (scaleX / scale), same for Y (see evaluateClipAt). */
   scaleX: z.number().min(0.05).max(10).default(1),
   scaleY: z.number().min(0.05).max(10).default(1),
   uniformScale: z.boolean().default(true),

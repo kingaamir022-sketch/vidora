@@ -672,8 +672,8 @@ export default function PropertiesPanel() {
   );
 
   /** Uniform scale ON (default) moves scale/scaleX/scaleY together;
-   * OFF, the Scale slider drives scale + scaleX (the preview renders
-   * `scale` only — see the note under the Scale X/Y rows). */
+   * OFF, the Scale slider drives scale + scaleX and the Scale Y row
+   * drives scaleY alone; the preview renders both axes (Phase 8). */
   const setScale = (v: number) => {
     const clamped = Math.min(10, Math.max(0.05, v));
     if (!clip) return;
@@ -1049,7 +1049,6 @@ export default function PropertiesPanel() {
                             {stepperBox(Math.round(clip.scaleY * 100), (n) => updateSelectedClip({ scaleY: Math.min(10, Math.max(0.05, n / 100)) }), 'Scale Y percent')}
                             <span className="text-[#A8A8A8]">%</span>
                           </label>
-                          <p className="text-[11px] leading-relaxed text-[#8A8A8A]">Per-axis scale is stored with the clip; the preview renders the X scale (full per-axis render is not in this build).</p>
                         </>
                       )}
                       <div className="flex items-center gap-2 text-xs">

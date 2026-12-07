@@ -32,6 +32,13 @@ export interface EvaluatedClip {
   positionY: number;
   rotation: number;
   scale: number;
+  /** Phase 8 (v1.0.23, GAP-08): per-axis evaluated scale — the
+   * keyframed `scale` times the clip's stored X/Y ratio
+   * (clip.scaleX / clip.scale, clip.scaleY / clip.scale). When
+   * uniformScale is ON the ratios are 1, so scaleX == scaleY ==
+   * scale and every render path behaves exactly as before. */
+  scaleX: number;
+  scaleY: number;
   brightness: number;
   maskFeather: number;
   animOffsetX: number;
@@ -44,12 +51,22 @@ export interface EvaluatedClip {
 /** Keyframe-evaluated transform values for a clip at a clip-local time. */
 export function evaluateClipAt(clip: Clip, localTime: number): EvaluatedClip {
   const anim = combinedAnimationState(clip.animationIn, clip.animationOut, localTime, clip.duration);
+  const scale = valueAtKeyframes(clip.keyframes, 'scale', localTime, clip.scale);
+  // Per-axis ratio against the stored uniform scale (schema minimum
+  // 0.05, so the divisor can never be 0; a missing field means the
+  // clip predates per-axis scale, so it falls back to `scale` itself
+  // and the ratio is 1 — old projects render exactly as before).
+  const base = Math.max(0.05, clip.scale);
+  const ratioX = (clip.scaleX ?? clip.scale) / base;
+  const ratioY = (clip.scaleY ?? clip.scale) / base;
   return {
     opacity: valueAtKeyframes(clip.keyframes, 'opacity', localTime, clip.opacity),
     positionX: valueAtKeyframes(clip.keyframes, 'positionX', localTime, clip.positionX),
     positionY: valueAtKeyframes(clip.keyframes, 'positionY', localTime, clip.positionY),
     rotation: valueAtKeyframes(clip.keyframes, 'rotation', localTime, clip.rotation),
-    scale: valueAtKeyframes(clip.keyframes, 'scale', localTime, clip.scale),
+    scale,
+    scaleX: scale * ratioX,
+    scaleY: scale * ratioY,
     brightness: valueAtKeyframes(clip.keyframes, 'brightness', localTime, clip.adjustment.brightness),
     maskFeather: valueAtKeyframes(clip.keyframes, 'maskFeather', localTime, clip.mask?.feather ?? 0),
     animOffsetX: anim.offsetX,
@@ -131,7 +148,7 @@ export function renderClipFrame(
   const cy = h / 2 + ((ev.positionY + ev.animOffsetY) / 100) * h;
   ctx.translate(cx, cy);
   ctx.rotate(((ev.rotation + ev.animRotation) * Math.PI) / 180);
-  ctx.scale((clip.flipH ? -1 : 1) * ev.scale * ev.animScale, (clip.flipV ? -1 : 1) * ev.scale * ev.animScale);
+  ctx.scale((clip.flipH ? -1 : 1) * ev.scaleX * ev.animScale, (clip.flipV ? -1 : 1) * ev.scaleY * ev.animScale);
   const crop = clip.crop ?? { height: 1, width: 1, x: 0, y: 0 };
   const sx = sourceW * crop.x;
   const sy = sourceH * crop.y;
