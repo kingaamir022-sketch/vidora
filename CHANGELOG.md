@@ -2,6 +2,21 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.24] — 2026-12-07 — Final audit of the ASSUMED parity rows (Phase 9 of the master build)
+
+Trigger: Phase 9 of the 9-phase master build — the final audit per `docs/behavior/P9-AUDIT.md`, `docs/behavior/P9-ANIM.md`, and `docs/behavior/P9-VOICEOVER.md`. Of the 32 ASSUMED parity rows, 25 are resolved (15 MATCH on flow, 9 INTENTIONAL-DIFF, 1 DIFF) and 7 stay ASSUMED with a specific reason each. Parity score: MATCH 81/98, ASSUMED 7/98, INTENTIONAL-DIFF 9/98, DIFF 1/98 (was MATCH 66/98, ASSUMED 32/98).
+
+### Fixed
+- Voiceover recording now follows CapCut's flow: a 3-second countdown, a microphone picker (choice remembered), and the preview plays while you record; the take lands as an audio clip at the playhead. Echo cancellation + noise suppression are on by default (CapCut's Echo reduction in effect). Volume slider and Mute-project toggle are not built — recorded as the remaining sub-gap in the behavior card.
+- Effect Pro badges corrected against CapCut's named tiles (v119 WEB-CHECK): 7 GLSL effects gained Pro (star-burst, disco-lights, ripple-pond, smear, clone-trail, twin-frame, neon-silhouette) and 7 lost it (sketch-pencil, film-grain, crt-screen, vhs-tape, halftone-dots, comic-ink, oil-canvas, with their Body "Pro" row membership removed). Net GLSL pro count stays 19; the Body "Pro" row now holds 5 tiles.
+- The four Promo templates below CapCut's 10-second floor (flash-sale, event-invite, launch-teaser, coupon-promo) are scaled proportionally to 10 s — items, slots, and template duration — so no Promo template is shorter than CapCut's shortest.
+- GitHub Actions Node 20 deprecation: actions/checkout, setup-node, and upload-artifact bumped v4 → v5 (v5 runs on Node 24) in the EXE workflow, CI, and Pages workflows; the workflow's Node.js application runtime stays Node 20.
+
+### Tests
+- New `src/test/v124-pro.test.ts`: the 14 Pro flag/row changes, the 4 Promo durations (≥ 10 s, item ends within the template duration), and the workflow action versions.
+- New `src/test/v124-voiceover.test.ts` (mocked mediaDevices / MediaRecorder): deviceId + echo/noise constraints pass through, `listMicrophones` returns audioinput devices with fallback labels, denied → `VoiceoverError` 'denied'.
+- New `audit/capcut-fix/v124/verify.mjs` (Playwright, 5 sizes): Pro badges in the Effects panel, Promo durations on the Templates panel, and the voiceover countdown → recording flow with a fake microphone.
+
 ## [1.0.23] — 2026-12-06 — Non-uniform scale renders (Phase 8 of the master build)
 
 Trigger: Phase 8 of the 9-phase master build — cleanup/docs per `docs/behavior/P8-SCALE.md`. The gap it closes: GAP-08 (Scale X / Scale Y sliders existed in the Properties panel but the renderer ignored them — a clip stretched to 200% × 50% looked unchanged in the preview and in export).

@@ -206,9 +206,14 @@ describe('v1.0.19 Phase 4 — 76 new GLSL effects (P4-FX-NEW)', () => {
     // match a named CapCut Pro tile by look/kind — Whiplash, Throb,
     // Super-large Spot, Horizontal Flash, Paper Stroke, Infinite Echoes,
     // Electro Border 2. Every other new entry stays pro:false.
+    // Phase 9 (v1.0.24, P9-AUDIT): 4 more of the 76 new entries match a
+    // named CapCut Pro tile on the SAME v119 evidence — Disco Ball Hang
+    // (Party, Pro), Fragment Clone (Pro row, Pro), Glowing Doubles
+    // (Favorites, Pro), Flame Outline 2 (Pro row, Pro).
     const WEB_CHECK_PRO = new Set([
       'whip-pan', 'zoom-punch', 'spotlight', 'light-sweep',
       'figure-sketch', 'echo-clone', 'outline-pop',
+      'disco-lights', 'clone-trail', 'twin-frame', 'neon-silhouette',
     ]);
     for (const id of NEW_IDS) {
       const def = GLSL_EFFECT_CATALOG.find((e) => e.id === id)!;

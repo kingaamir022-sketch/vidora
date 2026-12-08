@@ -1183,7 +1183,38 @@ export interface VoiceoverRecorder {
 }
 
 /** Request the microphone and return a recorder. Throws VoiceoverError. */
-export async function startVoiceoverRecording(): Promise<VoiceoverRecorder> {
+export interface VoiceoverMicrophone {
+  deviceId: string;
+  label: string;
+}
+
+/**
+ * List the microphones the browser can see (Phase 9, J-VOICEOVER —
+ * CapCut's voiceover panel has an Input device dropdown). Labels are
+ * only filled in once the page has microphone permission; before that
+ * the browser returns empty labels and we fall back to "Microphone N".
+ * Returns [] when enumeration is unavailable.
+ */
+export async function listMicrophones(): Promise<VoiceoverMicrophone[]> {
+  if (typeof navigator === 'undefined' || !navigator.mediaDevices?.enumerateDevices) {
+    return [];
+  }
+  let devices: MediaDeviceInfo[];
+  try {
+    devices = await navigator.mediaDevices.enumerateDevices();
+  } catch {
+    return [];
+  }
+  let n = 0;
+  return devices
+    .filter((d) => d.kind === 'audioinput')
+    .map((d) => {
+      n += 1;
+      return { deviceId: d.deviceId, label: d.label || `Microphone ${n}` };
+    });
+}
+
+export async function startVoiceoverRecording(deviceId?: string): Promise<VoiceoverRecorder> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     throw new VoiceoverError('unavailable', 'Microphone recording is not available in this browser.');
   }
@@ -1192,7 +1223,13 @@ export async function startVoiceoverRecording(): Promise<VoiceoverRecorder> {
   }
   let stream: MediaStream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    // Phase 9 (J-VOICEOVER): echo cancellation + noise suppression are
+    // CapCut's "Echo reduction" in effect — on by default, no toggle.
+    // A chosen microphone is passed as an exact deviceId.
+    const audio: MediaTrackConstraints = deviceId
+      ? { deviceId: { exact: deviceId }, echoCancellation: true, noiseSuppression: true }
+      : { echoCancellation: true, noiseSuppression: true };
+    stream = await navigator.mediaDevices.getUserMedia({ audio });
   } catch (e) {
     const name = (e as Error)?.name ?? '';
     if (name === 'NotAllowedError' || name === 'SecurityError') {

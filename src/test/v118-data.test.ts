@@ -179,16 +179,23 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     expect(LUT_PRO_ROWS).toEqual(['Christmas']);
     // Only the 4K tool is Pro.
     expect(TOOL_EFFECT_DEFS.filter((t) => t.pro).map((t) => t.id)).toEqual(['tool-4k']);
-    // The Body "Pro" row is exactly the 12 original Stylize effects, plus
-    // Phase 4's 7 Web-check matches (2026-12-05: Whiplash, Throb,
-    // Super-large Spot, Horizontal Flash, Paper Stroke, Infinite Echoes,
-    // Electro Border 2) — the other 69 new entries stay pro: false.
+    // The Body "Pro" row is exactly 5 tiles (edge-ink, emboss,
+    // tilt-shift, scanlines, chroma-shift). Phase 9 (v1.0.24, P9-AUDIT)
+    // removed the 7 whose CapCut analogues are FREE (sketch-pencil →
+    // 'Stroke', film-grain / crt-screen / vhs-tape / halftone-dots /
+    // comic-ink / oil-canvas → no Body row) and added 7 Pro flags whose
+    // CapCut analogues are Pro (star-burst, disco-lights, ripple-pond,
+    // smear, clone-trail, twin-frame, neon-silhouette) — those 7 are
+    // NOT added to the Body "Pro" row (their analogues are Video tiles,
+    // and the three body-only ones stay in their own rows), so the net
+    // GLSL pro count stays 19.
     expect(GLSL_PRO_ROWS).toEqual(['Pro']);
     expect(GLSL_EFFECT_CATALOG.filter((d) => d.pro).map((d) => d.id).sort()).toEqual([
-      'chroma-shift', 'comic-ink', 'crt-screen', 'echo-clone', 'edge-ink', 'emboss',
-      'figure-sketch', 'film-grain', 'halftone-dots', 'light-sweep', 'oil-canvas',
-      'outline-pop', 'scanlines', 'sketch-pencil', 'spotlight', 'tilt-shift',
-      'vhs-tape', 'whip-pan', 'zoom-punch',
+      'chroma-shift', 'clone-trail', 'disco-lights', 'echo-clone',
+      'edge-ink', 'emboss', 'figure-sketch', 'light-sweep',
+      'neon-silhouette', 'outline-pop', 'ripple-pond', 'scanlines',
+      'smear', 'spotlight', 'star-burst', 'tilt-shift', 'twin-frame',
+      'whip-pan', 'zoom-punch',
     ]);
     // Vision Board / Pumpkin Spice bases are Pro; nothing else.
     expect(STICKER_PRO_ROWS).toEqual(['Vision Board', 'Pumpkin Spice']);

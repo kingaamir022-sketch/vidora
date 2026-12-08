@@ -34,8 +34,10 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Scale X and Scale Y now really stretch a clip: turn off Uniform scale in the Transform panel and the preview and the export both follow the two sliders. Before this version the preview ignored them.',
-  'The Windows installer is now Vidora-Setup-1.0.23.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'Voiceover now works like CapCut: a 3-second countdown, a microphone picker, and the video plays while you record — the take lands as an audio clip at the playhead.',
+  'Effect Pro badges corrected against CapCut: 7 effects gained Pro (Gold Star Bloom, Disco Ball Hang, Ripples Clear, Horizontal Smudge, Fragment Clone, Glowing Doubles, Flame Outline 2), 7 lost it (B&W Sketch, Noise, Old DV, Dot Silkscreen, B&W Comic 2, Painting and the VHS look are free in CapCut).',
+  'The four Promo templates that were shorter than CapCut’s 10-second floor (Flash Sale, Event Invite, Launch Teaser, Coupon Promo) are now 10 seconds, with their clips stretched to match.',
+  'The Windows installer is now Vidora-Setup-1.0.24.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -49,7 +51,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.23</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.24</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

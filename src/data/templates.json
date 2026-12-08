@@ -410,7 +410,7 @@
       },
       {
         "animationIn": "fade",
-        "content": "\u201cMake it shine.\u201d",
+        "content": "“Make it shine.”",
         "duration": 5,
         "kind": "text",
         "presetId": "quote-card",
@@ -631,40 +631,40 @@
   {
     "category": "Promo",
     "description": "Urgent flash-sale banner.",
-    "duration": 8,
+    "duration": 10,
     "featured": false,
     "id": "flash-sale",
     "items": [
       {
         "backgroundId": "ember-glow",
-        "duration": 8,
+        "duration": 10.0,
         "kind": "background",
-        "start": 0
+        "start": 0.0
       },
       {
         "animationIn": "pop",
         "content": "FLASH SALE",
-        "duration": 7.2,
+        "duration": 9.0,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.4
+        "start": 0.5
       },
       {
-        "duration": 6.5,
+        "duration": 8.13,
         "kind": "sticker",
         "motion": "motion-lightning",
         "positionX": 30,
         "positionY": -18,
-        "start": 0.8,
+        "start": 1.0,
         "stickerId": "bolt"
       },
       {
         "content": "Ends tonight",
-        "duration": 4,
+        "duration": 5.0,
         "kind": "text",
         "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 3.5
+        "start": 4.38
       }
     ],
     "name": "Flash Sale",
@@ -717,31 +717,31 @@
   {
     "category": "Promo",
     "description": "Soft invitation card.",
-    "duration": 8,
+    "duration": 10,
     "featured": false,
     "id": "event-invite",
     "items": [
       {
         "backgroundId": "lavender-soft",
-        "duration": 8,
+        "duration": 10.0,
         "kind": "background",
-        "start": 0
+        "start": 0.0
       },
       {
         "animationIn": "fade",
         "content": "You are invited",
-        "duration": 7,
+        "duration": 8.75,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.5
+        "start": 0.63
       },
       {
         "content": "Save the date",
-        "duration": 4.5,
+        "duration": 5.63,
         "kind": "text",
         "positionY": 16,
         "presetId": "clean-subtitle",
-        "start": 3
+        "start": 3.75
       }
     ],
     "name": "Event Invite",
@@ -855,7 +855,7 @@
         "start": 0.4
       },
       {
-        "content": "Episode 1 \u2014 the coast",
+        "content": "Episode 1 — the coast",
         "duration": 6,
         "kind": "text",
         "positionY": 16,
@@ -1076,7 +1076,7 @@
       },
       {
         "animationIn": "fade",
-        "content": "\u201cBegin anywhere.\u201d",
+        "content": "“Begin anywhere.”",
         "duration": 4,
         "kind": "text",
         "presetId": "quote-card",
@@ -1252,25 +1252,25 @@
   {
     "category": "Promo",
     "description": "Short teaser for a launch.",
-    "duration": 8,
+    "duration": 10,
     "featured": false,
     "id": "launch-teaser",
     "items": [
       {
         "animationIn": "fade",
         "content": "Coming soon",
-        "duration": 3,
+        "duration": 3.75,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.3
+        "start": 0.38
       },
       {
         "content": "Stay tuned",
-        "duration": 3.5,
+        "duration": 4.38,
         "kind": "text",
         "positionY": 18,
         "presetId": "clean-subtitle",
-        "start": 4
+        "start": 5.0
       }
     ],
     "name": "Launch Teaser",
@@ -1281,33 +1281,33 @@
     ],
     "slots": [
       {
-        "duration": 8,
+        "duration": 10.0,
         "id": "product",
         "label": "Product clip",
-        "start": 0
+        "start": 0.0
       }
     ]
   },
   {
     "category": "Promo",
     "description": "Coupon code card.",
-    "duration": 6,
+    "duration": 10,
     "featured": false,
     "id": "coupon-promo",
     "items": [
       {
         "backgroundId": "ember-glow",
-        "duration": 6,
+        "duration": 10.0,
         "kind": "background",
-        "start": 0
+        "start": 0.0
       },
       {
         "animationIn": "pop",
         "content": "Use code VIDORA",
-        "duration": 5,
+        "duration": 8.33,
         "kind": "text",
         "presetId": "bold-title",
-        "start": 0.5
+        "start": 0.83
       }
     ],
     "name": "Coupon Promo",
@@ -1334,7 +1334,7 @@
         "start": 0.4
       },
       {
-        "content": "Day 1 \u2014 the journey begins",
+        "content": "Day 1 — the journey begins",
         "duration": 6,
         "kind": "text",
         "positionY": 16,
@@ -1684,7 +1684,7 @@
         "start": 0.4
       },
       {
-        "content": "Today\u2019s fit",
+        "content": "Today’s fit",
         "duration": 3,
         "kind": "text",
         "positionY": 18,
@@ -1769,7 +1769,7 @@
   },
   {
     "category": "Motivation",
-    "description": "Keep going \u2014 short and punchy.",
+    "description": "Keep going — short and punchy.",
     "duration": 7,
     "featured": false,
     "id": "keep-going-reel",
@@ -1984,7 +1984,7 @@
       },
       {
         "animationIn": "zoom-in",
-        "content": "3 \u2022 2 \u2022 1",
+        "content": "3 • 2 • 1",
         "duration": 6,
         "kind": "text",
         "presetId": "bold-title",

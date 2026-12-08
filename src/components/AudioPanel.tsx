@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
 import {
   ORIGINAL_LOOPS,
   ORIGINAL_SFX,
   detectBeats,
+  listMicrophones,
   playPreview,
   renderOriginal,
   startVoiceoverRecording,
   type OriginalRecipe,
+  type VoiceoverMicrophone,
   type VoiceoverRecorder,
 } from '../lib/audio';
 import { formatDuration } from '../lib/media';
@@ -58,6 +60,8 @@ export default function AudioPanel() {
   const splitSelectedAtTimes = useProjectStore((s) => s.splitSelectedAtTimes);
   const addVoiceoverClip = useProjectStore((s) => s.addVoiceoverClip);
   const selectClip = useProjectStore((s) => s.selectClip);
+  const playing = useProjectStore((s) => s.playing);
+  const setPlaying = useProjectStore((s) => s.setPlaying);
 
   const [subTab, setSubTab] = useState<'music' | 'sfx'>('music');
   const [query, setQuery] = useState('');
@@ -90,9 +94,44 @@ export default function AudioPanel() {
   const [renderingId, setRenderingId] = useState<string | null>(null);
   const [beatInfo, setBeatInfo] = useState<{ bpm: number | null; times: number[] } | null>(null);
   const [beatError, setBeatError] = useState<string | null>(null);
-  const [voState, setVoState] = useState<'idle' | 'requesting' | 'recording' | 'error'>('idle');
+  const [voState, setVoState] = useState<'idle' | 'requesting' | 'countdown' | 'recording' | 'error'>('idle');
   const [voError, setVoError] = useState<string | null>(null);
   const [voSeconds, setVoSeconds] = useState(0);
+  // Phase 9 (J-VOICEOVER): CapCut's voiceover panel has a 3-second
+  // countdown, an input-device dropdown, and records while the video
+  // plays. `voCount` is the countdown number; `voWasPlaying` restores
+  // the timeline's playing state when the take ends.
+  const [voCount, setVoCount] = useState(3);
+  const [mics, setMics] = useState<VoiceoverMicrophone[]>([]);
+  const [micId, setMicId] = useState<string>(() => {
+    try {
+      return localStorage.getItem('vidora.voiceover.mic.v1') ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const voCountdownTimer = useRef<number | null>(null);
+  const voWasPlaying = useRef(false);
+
+  const refreshMics = async () => {
+    const list = await listMicrophones();
+    setMics(list);
+    // Drop a saved choice the browser no longer offers.
+    if (list.length > 0) {
+      setMicId((cur) => (cur && !list.some((m) => m.deviceId === cur) ? '' : cur));
+    }
+  };
+
+  // Microphone labels only appear after permission is granted, so the
+  // list is refreshed on mount (often just "Default microphone") and
+  // again after every successful recording grant (see beginRecording).
+  useEffect(() => {
+    void refreshMics();
+    return () => {
+      if (voCountdownTimer.current !== null) window.clearInterval(voCountdownTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [voRecorder, setVoRecorder] = useState<VoiceoverRecorder | null>(null);
   const [voTimer, setVoTimer] = useState<number | null>(null);
 
@@ -240,21 +279,59 @@ export default function AudioPanel() {
     setBeatInfo(result);
   };
 
-  const startRecording = async () => {
+  const beginRecording = async () => {
     setVoError(null);
     setVoState('requesting');
     try {
-      const recorder = await startVoiceoverRecording();
+      const recorder = await startVoiceoverRecording(micId || undefined);
+      void refreshMics();
       setVoRecorder(recorder);
       setVoSeconds(0);
+      // CapCut records while the video plays so the take can follow the
+      // picture; restore the previous playing state when the take ends.
+      voWasPlaying.current = playing;
+      setPlaying(true);
       setVoState('recording');
       const startedAt = Date.now();
       const timer = window.setInterval(() => setVoSeconds(Math.floor((Date.now() - startedAt) / 1000)), 500);
       setVoTimer(timer);
     } catch (e) {
+      setPlaying(voWasPlaying.current);
       setVoError((e as Error).message);
       setVoState('error');
     }
+  };
+
+  const startRecording = () => {
+    // CapCut's 3-second countdown before the take starts. The remaining
+    // count lives in a closure (not in a state updater) so the interval
+    // can start the recording exactly once when it reaches zero.
+    setVoError(null);
+    setVoState('countdown');
+    setVoCount(3);
+    let remaining = 3;
+    if (voCountdownTimer.current !== null) window.clearInterval(voCountdownTimer.current);
+    voCountdownTimer.current = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        if (voCountdownTimer.current !== null) {
+          window.clearInterval(voCountdownTimer.current);
+          voCountdownTimer.current = null;
+        }
+        setVoCount(0);
+        void beginRecording();
+      } else {
+        setVoCount(remaining);
+      }
+    }, 1000);
+  };
+
+  const cancelCountdown = () => {
+    if (voCountdownTimer.current !== null) {
+      window.clearInterval(voCountdownTimer.current);
+      voCountdownTimer.current = null;
+    }
+    setVoState('idle');
   };
 
   const stopRecording = async () => {
@@ -267,6 +344,7 @@ export default function AudioPanel() {
     }
     setVoRecorder(null);
     setVoState('idle');
+    setPlaying(voWasPlaying.current);
     const blob = await recorder.stop();
     if (seconds < 1 && blob.size < 1000) {
       setVoError('Recording too short — nothing saved.');
@@ -426,13 +504,42 @@ export default function AudioPanel() {
               Stop and add to timeline
             </button>
           </div>
+        ) : voState === 'countdown' ? (
+          <div className="mt-2 space-y-2 text-center">
+            <p className="text-3xl font-bold text-[#00D9D9]" aria-live="polite">{voCount}</p>
+            <p className="text-[11px] text-zinc-500">Get ready — recording starts when the countdown ends.</p>
+            <button type="button" onClick={cancelCountdown} className="w-full rounded-md border border-zinc-700 px-2 py-1.5 text-xs">
+              Cancel
+            </button>
+          </div>
         ) : (
           <>
+            <label className="mt-2 block text-[11px] text-zinc-500">
+              Microphone
+              <select
+                value={micId}
+                onChange={(e) => {
+                  setMicId(e.target.value);
+                  try {
+                    localStorage.setItem('vidora.voiceover.mic.v1', e.target.value);
+                  } catch {
+                    // Private mode: the choice just does not persist.
+                  }
+                }}
+                aria-label="Microphone"
+                className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs text-zinc-200"
+              >
+                <option value="">Default microphone</option>
+                {mics.map((m) => (
+                  <option key={m.deviceId} value={m.deviceId}>{m.label}</option>
+                ))}
+              </select>
+            </label>
             <button type="button" onClick={startRecording} disabled={voState === 'requesting'} className="mt-2 w-full rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-50">
               {voState === 'requesting' ? 'Asking for microphone…' : '● Record voiceover'}
             </button>
             {voState === 'error' && voError && <p className="mt-1 text-[11px] text-red-400">{voError}</p>}
-            <p className="mt-1 text-[11px] text-zinc-500">Records from your microphone and adds the clip at the playhead.</p>
+            <p className="mt-1 text-[11px] text-zinc-500">Records from your microphone and adds the clip at the playhead. The video plays while you record, like CapCut.</p>
           </>
         )}
       </section>

@@ -484,7 +484,7 @@
         "min": 0,
         "step": 0.05
       },
-      "pro": false,
+      "pro": true,
       "rows": {
         "body": [],
         "video": [
@@ -549,7 +549,7 @@
         "min": 0,
         "step": 0.05
       },
-      "pro": false,
+      "pro": true,
       "rows": {
         "body": [],
         "video": [
@@ -792,10 +792,10 @@
       "description": "Pencil sketch shading.",
       "id": "sketch-pencil",
       "name": "Sketch Pencil",
-      "pro": true,
+      "pro": false,
       "rows": {
         "body": [
-          "Pro"
+          "Stroke"
         ],
         "video": [
           "Magic cutout",
@@ -816,11 +816,9 @@
         "min": 3,
         "step": 1
       },
-      "pro": true,
+      "pro": false,
       "rows": {
-        "body": [
-          "Pro"
-        ],
+        "body": [],
         "video": [
           "Magic cutout"
         ]
@@ -856,11 +854,9 @@
       "description": "Curved CRT screen.",
       "id": "crt-screen",
       "name": "CRT Screen",
-      "pro": true,
+      "pro": false,
       "rows": {
-        "body": [
-          "Pro"
-        ],
+        "body": [],
         "video": [
           "Magic cutout"
         ]
@@ -872,11 +868,9 @@
       "description": "Wobbly VHS tape.",
       "id": "vhs-tape",
       "name": "VHS Tape",
-      "pro": true,
+      "pro": false,
       "rows": {
-        "body": [
-          "Pro"
-        ],
+        "body": [],
         "video": [
           "Magic cutout"
         ]
@@ -895,11 +889,9 @@
         "min": 0,
         "step": 0.05
       },
-      "pro": true,
+      "pro": false,
       "rows": {
-        "body": [
-          "Pro"
-        ],
+        "body": [],
         "video": [
           "Magic cutout"
         ]
@@ -965,11 +957,9 @@
         "min": 0,
         "step": 0.05
       },
-      "pro": true,
+      "pro": false,
       "rows": {
-        "body": [
-          "Pro"
-        ],
+        "body": [],
         "video": [
           "Magic cutout"
         ]
@@ -981,11 +971,9 @@
       "description": "Bold comic ink.",
       "id": "comic-ink",
       "name": "Comic Ink",
-      "pro": true,
+      "pro": false,
       "rows": {
-        "body": [
-          "Pro"
-        ],
+        "body": [],
         "video": [
           "Magic cutout",
           "Edits"
@@ -1224,7 +1212,7 @@
       "description": "Soft horizontal smear.",
       "id": "smear",
       "name": "Smear",
-      "pro": false,
+      "pro": true,
       "rows": {
         "body": [],
         "video": [
@@ -2365,7 +2353,7 @@
         "min": 0,
         "step": 0.05
       },
-      "pro": false,
+      "pro": true,
       "rows": {
         "body": [],
         "video": [
@@ -2663,7 +2651,7 @@
         "min": 0,
         "step": 0.05
       },
-      "pro": false,
+      "pro": true,
       "rows": {
         "body": [
           "Glowing lines",
@@ -2743,7 +2731,7 @@
       "description": "Approximation: side-by-side mirrored duplicate of the whole frame — does not track the person.",
       "id": "twin-frame",
       "name": "Twin Frame",
-      "pro": false,
+      "pro": true,
       "rows": {
         "body": [
           "Clone"
@@ -2869,7 +2857,7 @@
         "min": 0,
         "step": 0.05
       },
-      "pro": false,
+      "pro": true,
       "rows": {
         "body": [
           "Clone",
