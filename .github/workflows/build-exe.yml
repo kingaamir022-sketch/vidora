@@ -1,6 +1,6 @@
 # Vidora — Windows desktop EXE build (v1.0.23).
 # Builds the Electron wrapper on a Windows runner and uploads the NSIS
-# installer (Vidora-Setup-1.0.23.exe) as an Actions artifact. The installer
+# installer (Vidora-Setup-1.0.24.exe) as an Actions artifact. The installer
 # is then saved to Google Drive (All softwares / Vidora) and installed on
 # the user's PC.
 #
@@ -43,10 +43,10 @@ jobs:
       contents: write
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 20
           cache: npm
@@ -99,8 +99,8 @@ jobs:
         run: npm run dist:win -- --publish always
 
       - name: Upload installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
-          name: Vidora-Setup-1.0.23
+          name: Vidora-Setup-1.0.24
           path: release/Vidora-Setup-*.exe
           if-no-files-found: error
