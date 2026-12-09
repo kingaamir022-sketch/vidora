@@ -1083,54 +1083,114 @@ export function upscaleFrame(f: ImageFrame, factor: number, sharpen = 0.4): Imag
 // AI movement (K-MOVEMENT) + script-to-video (K-SCRIPT)
 // ---------------------------------------------------------------------------
 
+/**
+ * v1.0.25 (K-MOVEMENT, P10-MATCH): CapCut's documented AI movement
+ * options are dynamic / soft / zoom / shake, adjusted with scale,
+ * rotation and distance sliders (official CapCut AI-movement page;
+ * Smart tools entry proven in local Web evidence). Vidora writes the
+ * move as ordinary keyframes — honestly labelled, no ML camera.
+ * Legacy move ids (zoom-in/out, pan-*, tilt-*, dolly-arc) still work
+ * in cameraMoveKeyframes so old projects keep their moves.
+ */
 export const CAMERA_MOVES = [
-  { desc: 'Slow push-in on the subject', id: 'zoom-in', label: 'Zoom in' },
-  { desc: 'Slow pull-back revealing the scene', id: 'zoom-out', label: 'Zoom out' },
-  { desc: 'Camera drifts left across the frame', id: 'pan-left', label: 'Pan left' },
-  { desc: 'Camera drifts right across the frame', id: 'pan-right', label: 'Pan right' },
-  { desc: 'Camera tilts upward', id: 'tilt-up', label: 'Tilt up' },
-  { desc: 'Camera tilts downward', id: 'tilt-down', label: 'Tilt down' },
-  { desc: 'Push-in with a slight arc', id: 'dolly-arc', label: 'Dolly arc' },
+  { desc: 'Lively push-in with an arc', id: 'dynamic', label: 'Dynamic' },
+  { desc: 'Gentle slow drift and push', id: 'soft', label: 'Soft' },
+  { desc: 'Steady zoom into the subject', id: 'zoom', label: 'Zoom' },
+  { desc: 'Handheld-style shake', id: 'shake', label: 'Shake' },
 ] as const;
 
 export type CameraMoveId = (typeof CAMERA_MOVES)[number]['id'];
 
 export interface MoveKeyframe {
-  property: 'positionX' | 'positionY' | 'scale';
+  property: 'positionX' | 'positionY' | 'rotation' | 'scale';
   time: number;
   value: number;
 }
 
+export interface CameraMoveOptions {
+  /** Scale amount 0–1 (how far the zoom pushes). */
+  scale?: number;
+  /** Rotation amount 0–1 (degrees of roll at full = 12°). */
+  rotation?: number;
+  /** Distance amount 0–1 (travel across the frame). */
+  distance?: number;
+}
+
 /**
- * Keyframes for a camera move across `duration` seconds at `strength`
- * 0–1. Scale moves 1 → 1+0.5·strength; pans move ±8·strength percent;
- * tilts move ±6·strength percent vertically. Values are clip-local.
+ * Keyframes for a camera move across `duration` seconds. The second
+ * argument is either the legacy strength 0–1 or CapCut's
+ * scale/rotation/distance amounts. Values are clip-local.
  */
-export function cameraMoveKeyframes(kind: string, strength: number, duration: number): MoveKeyframe[] {
-  const s = Math.min(1, Math.max(0, strength));
+export function cameraMoveKeyframes(
+  kind: string,
+  strength: number | CameraMoveOptions,
+  duration: number,
+): MoveKeyframe[] {
+  const opts: CameraMoveOptions = typeof strength === 'number' ? { distance: strength, rotation: strength, scale: strength } : strength;
+  const clamp01 = (v: number | undefined) => Math.min(1, Math.max(0, v ?? 0.5));
+  const sc = clamp01(opts.scale);
+  const rot = clamp01(opts.rotation);
+  const dist = clamp01(opts.distance);
+  const s = sc;
   const d = Math.max(0.1, duration);
   const at = (property: MoveKeyframe['property'], time: number, value: number): MoveKeyframe => ({ property, time, value });
   switch (kind) {
+    case 'dynamic':
+      return [
+        at('scale', 0, 1),
+        at('scale', d * 0.6, 1 + 0.45 * sc),
+        at('scale', d, 1 + 0.3 * sc),
+        at('positionX', 0, -6 * dist),
+        at('positionX', d, 6 * dist),
+        at('positionY', 0, 3 * dist),
+        at('positionY', d, -3 * dist),
+        at('rotation', 0, -4 * rot),
+        at('rotation', d, 4 * rot),
+      ];
+    case 'soft':
+      return [
+        at('scale', 0, 1),
+        at('scale', d, 1 + 0.18 * sc),
+        at('positionX', 0, -2.5 * dist),
+        at('positionX', d, 2.5 * dist),
+        at('rotation', 0, -1.5 * rot),
+        at('rotation', d, 1.5 * rot),
+      ];
+    case 'zoom':
+      return [at('scale', 0, 1), at('scale', d, 1 + 0.6 * sc), at('rotation', 0, 0), at('rotation', d, 6 * rot)];
+    case 'shake': {
+      const kfs: MoveKeyframe[] = [at('scale', 0, 1 + 0.12 * sc), at('scale', d, 1 + 0.12 * sc)];
+      const steps = Math.max(4, Math.round(d * 4));
+      for (let i = 0; i <= steps; i += 1) {
+        const t = (d * i) / steps;
+        const phase = i % 2 === 0 ? 1 : -1;
+        kfs.push(at('positionX', t, phase * 2.2 * dist));
+        kfs.push(at('positionY', t, -phase * 1.6 * dist));
+        kfs.push(at('rotation', t, phase * 2.5 * rot));
+      }
+      return kfs;
+    }
+    // Legacy ids (pre-v1.0.25 projects).
     case 'zoom-in':
       return [at('scale', 0, 1), at('scale', d, 1 + 0.5 * s)];
     case 'zoom-out':
       return [at('scale', 0, 1 + 0.5 * s), at('scale', d, 1)];
     case 'pan-left':
-      return [at('positionX', 0, 8 * s), at('positionX', d, -8 * s)];
+      return [at('positionX', 0, 8 * dist), at('positionX', d, -8 * dist)];
     case 'pan-right':
-      return [at('positionX', 0, -8 * s), at('positionX', d, 8 * s)];
+      return [at('positionX', 0, -8 * dist), at('positionX', d, 8 * dist)];
     case 'tilt-up':
-      return [at('positionY', 0, 6 * s), at('positionY', d, -6 * s)];
+      return [at('positionY', 0, 6 * dist), at('positionY', d, -6 * dist)];
     case 'tilt-down':
-      return [at('positionY', 0, -6 * s), at('positionY', d, 6 * s)];
+      return [at('positionY', 0, -6 * dist), at('positionY', d, 6 * dist)];
     case 'dolly-arc':
       return [
         at('scale', 0, 1),
         at('scale', d, 1 + 0.4 * s),
         at('positionX', 0, 0),
-        at('positionX', d, 5 * s),
+        at('positionX', d, 5 * dist),
         at('positionY', 0, 0),
-        at('positionY', d, -3 * s),
+        at('positionY', d, -3 * dist),
       ];
     default:
       return [];

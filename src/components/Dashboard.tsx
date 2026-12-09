@@ -16,6 +16,8 @@ import AIStudios, {
 } from './home/AIStudios';
 import MoreToolsPage, { type MoreToolsTarget } from './home/MoreToolsPage';
 import { InviteDialog, NoteDialog, ScriptDialog, TermsDialog, UpdatesDialog } from './home/HomeDialogs';
+import AuthDialog from './AuthDialog';
+import { currentUser, type CurrentUser } from '../lib/auth';
 
 /**
  * Dashboard / home (CapCut v13/v14, Dec 3 2026 — v1.0.14 BUG-CF-077…093).
@@ -103,6 +105,8 @@ export default function Dashboard({
   });
   const [showUpdates, setShowUpdates] = useState(false);
   const [note, setNote] = useState<{ body: string; title: string } | null>(null);
+  const [authTab, setAuthTab] = useState<'login' | 'signup' | 'plans' | null>(null);
+  const [accountUser, setAccountUser] = useState<CurrentUser | null>(() => currentUser());
   const [showInvite, setShowInvite] = useState(false);
   const [showScript, setShowScript] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -389,31 +393,21 @@ export default function Dashboard({
         <div className="rounded-xl bg-[#1E1E1E] p-3">
           <button
             type="button"
-            onClick={() =>
-              setNote({
-                body: 'Sign-in isn’t available in this build. Your projects stay on this computer.',
-                title: 'Sign in',
-              })
-            }
+            onClick={() => setAuthTab(accountUser ? 'plans' : 'login')}
             className={`flex w-full items-center gap-3 text-left ${FOCUS_RING} rounded-lg`}
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2E2E2E] text-lg text-[#A8A8A8]">
               ○
             </span>
-            <span className="text-[15px]">Sign in</span>
+            <span className="text-[15px]">{accountUser ? accountUser.email : 'Sign in'}</span>
           </button>
           <button
             type="button"
-            onClick={() =>
-              setNote({
-                body: 'Pro features are included in this build. Nothing is charged.',
-                title: 'Vidora Pro',
-              })
-            }
+            onClick={() => setAuthTab('plans')}
             className={`mt-3 w-full rounded-lg py-2 text-sm font-semibold text-[#062A2A] ${FOCUS_RING}`}
             style={{ background: 'linear-gradient(90deg,#F9A8D4 0%,#67E8F9 100%)' }}
           >
-            Join Pro
+            {accountUser ? `${accountUser.plan.toUpperCase()} plan` : 'Join Pro'}
           </button>
         </div>
 
@@ -862,6 +856,9 @@ export default function Dashboard({
         )}
       </main>
 
+      {authTab && (
+        <AuthDialog initialTab={authTab} onClose={() => setAuthTab(null)} onUserChange={setAccountUser} />
+      )}
       {/* ---- First-run dialogs ---- */}
       {termsState === 'pending' && <TermsDialog onAgree={agreeTerms} onDisagree={() => setTermsState('declined')} />}
       {termsState === 'done' && showUpdates && (

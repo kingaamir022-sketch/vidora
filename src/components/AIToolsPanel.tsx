@@ -200,6 +200,10 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
   const [scriptNarr, setScriptNarr] = useState(true);
   // Upscale state
   const [upscaleTarget, setUpscaleTarget] = useState('3840');
+  // v1.0.25 (K-MOVEMENT): CapCut scale / rotation / distance amounts.
+  const [moveScale, setMoveScale] = useState(0.5);
+  const [moveRotation, setMoveRotation] = useState(0.5);
+  const [moveDistance, setMoveDistance] = useState(0.5);
   const [upscaleSharpen, setUpscaleSharpen] = useState(0.4);
   // Optical flow state
   const [flowBlock, setFlowBlock] = useState(16);
@@ -783,15 +787,15 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
 
       <Section
         id="ai-movement"
-        title="AI Movement — camera moves"
-        note="Keyframed camera path, not an ML camera. The move becomes ordinary scale/position keyframes — edit them afterwards."
+        title="AI movement"
+        note="Dynamic, soft, zoom or shake — adjusted with scale, rotation and distance, like CapCut. Vidora writes the move as ordinary keyframes (not an ML camera) — edit them afterwards."
       >
         <label className={labelCls} htmlFor="ai-move-kind">
-          Camera move
+          Movement
         </label>
         <select
           id="ai-move-kind"
-          value={clip?.aiMovement ?? 'zoom-in'}
+          value={CAMERA_MOVES.some((m) => m.id === clip?.aiMovement) ? clip?.aiMovement : 'dynamic'}
           onChange={(e) => updateSelectedClip({ aiMovement: e.target.value })}
           className={inputCls}
         >
@@ -801,14 +805,36 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
             </option>
           ))}
         </select>
+        {([
+          ['Scale', moveScale, setMoveScale, 'ai-move-scale'],
+          ['Rotation', moveRotation, setMoveRotation, 'ai-move-rotation'],
+          ['Distance', moveDistance, setMoveDistance, 'ai-move-distance'],
+        ] as const).map(([label, value, setter, id]) => (
+          <span key={id}>
+            <label className={labelCls} htmlFor={id}>
+              {label}: {Math.round(value * 100)}
+            </label>
+            <input
+              id={id}
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={value}
+              onChange={(e) => setter(Number(e.target.value))}
+              aria-label={`AI movement ${label.toLowerCase()}`}
+              className="mt-1 w-full"
+            />
+          </span>
+        ))}
         <button
           type="button"
           className={btnCls}
           disabled={!clip || !isVideo}
           onClick={() => {
             if (!clip) return;
-            const kind = clip.aiMovement && clip.aiMovement !== 'none' ? clip.aiMovement : 'zoom-in';
-            const kfs = cameraMoveKeyframes(kind, 0.5, clip.duration);
+            const kind = CAMERA_MOVES.some((m) => m.id === clip.aiMovement) ? clip.aiMovement : 'dynamic';
+            const kfs = cameraMoveKeyframes(kind, { distance: moveDistance, rotation: moveRotation, scale: moveScale }, clip.duration);
             const existing = clip.keyframes.filter(
               (k) => !kfs.some((n) => n.property === k.property),
             );
@@ -906,8 +932,8 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
 
       <Section
         id="vocal-isolation"
-        title="Vocal Isolation — stems"
-        note="Centre-channel separation, not ML: the voice stem is the centred content, the music stem is the wide content. Works best on centre-panned vocals."
+        title="Vocal isolation"
+        note="Keep vocal or remove vocal, like CapCut's Audio → Basic flow. Vidora's engine is centre-channel separation, not ML: the vocal is the centred content, the rest is the wide content. Works best on centre-panned vocals. Multi-stem separation (drums, bass…) is not in this build."
       >
         <label className={labelCls} htmlFor="ai-vocal-mode">
           Mode
@@ -917,8 +943,8 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
           defaultValue="voice"
           className={inputCls}
         >
-          <option value="voice">Isolate voice</option>
-          <option value="music">Remove voice (keep music)</option>
+          <option value="voice">Keep vocal</option>
+          <option value="music">Remove vocal</option>
         </select>
         <button
           type="button"
@@ -938,13 +964,13 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
               const { music, voice } = centerChannelStems(left, right);
               const samples = mode === 'voice' ? voice : music;
               const blob = encodeWav(samples, decoded.sampleRate);
-              await addRenderedMedia(blob, `${clip.name} (${mode === 'voice' ? 'voice stem' : 'music stem'})`, decoded.duration);
+              await addRenderedMedia(blob, `${clip.name} (${mode === 'voice' ? 'vocal' : 'no vocal'})`, decoded.duration);
               updateSelectedClip({ aiVocalMode: mode as 'voice' | 'music' });
-              return `Stem rendered — “${clip.name} (${mode === 'voice' ? 'voice stem' : 'music stem'})” added as an audio clip.`;
+              return `Separated — “${clip.name} (${mode === 'voice' ? 'vocal' : 'no vocal'})” added as an audio clip.`;
             })
           }
         >
-          {busy === 'vocal' ? 'Rendering…' : 'Render stem'}
+          {busy === 'vocal' ? 'Separating…' : 'Separate'}
         </button>
         {status.vocal && <p className="mt-1 text-[11px] text-zinc-300">{status.vocal}</p>}
       </Section>

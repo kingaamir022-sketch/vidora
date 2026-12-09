@@ -48,6 +48,8 @@ export default function PreviewArea() {
   const customRatio = useProjectStore((s) => s.customRatio);
   const playhead = useProjectStore((s) => s.playhead);
   const playing = useProjectStore((s) => s.playing);
+  // v1.0.25 (J-VOICEOVER): CapCut Mute project during a voiceover take.
+  const voiceoverMuteProject = useProjectStore((s) => s.voiceoverMuteProject);
   const setPlaying = useProjectStore((s) => s.setPlaying);
   const setPlayhead = useProjectStore((s) => s.setPlayhead);
   const previewAxis = useProjectStore((s) => s.previewAxis);
@@ -202,7 +204,7 @@ export default function PreviewArea() {
       chainKey: `${clip.voice}|${clip.noiseReduction}|${clip.eq.low},${clip.eq.mid},${clip.eq.high}`,
       clipId: clip.id,
       eq: clip.eq,
-      gain: project ? effectiveClipGainForProject(clip, track, project, playhead) : 0,
+      gain: voiceoverMuteProject ? 0 : project ? effectiveClipGainForProject(clip, track, project, playhead) : 0,
       localTime: local,
       noiseReduction: clip.noiseReduction,
       pitchPreserved: clip.pitchPreserved,
@@ -255,7 +257,7 @@ export default function PreviewArea() {
     const prev = prevPlayheadRef.current;
     prevPlayheadRef.current = playhead;
     if (!project || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    if (!playing) {
+    if (!playing || voiceoverMuteProject) {
       window.speechSynthesis.cancel();
       return;
     }
@@ -271,7 +273,7 @@ export default function PreviewArea() {
         window.speechSynthesis.speak(utter);
       }
     }
-  }, [playhead, playing, project]);
+  }, [playhead, playing, project, voiceoverMuteProject]);
 
   const syncVideo = (clip: Clip) => {
     const el = getVideoEl(clip);
@@ -291,7 +293,7 @@ export default function PreviewArea() {
       const routed = getEngine().syncMediaElement(el, audioStateFor(clip, track));
       if (!routed) el.volume = audioStateFor(clip, track).gain;
     } else {
-      el.volume = clip.volume;
+      el.volume = voiceoverMuteProject ? 0 : clip.volume;
     }
     if (playing && !clip.frozen) void el.play().catch(() => undefined);
     else el.pause();

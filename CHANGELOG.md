@@ -2,6 +2,28 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.25] — 2026-12-08 — Match CapCut by checking, not guessing
+
+Trigger: user order 2026-12-08 — everything must match CapCut by checking CapCut itself; same slot/flow/behaviour, Vidora-original content. Evidence: `docs/behavior/P10-MATCH.md`. Parity score: MATCH 84/100, ASSUMED 0/100, INTENTIONAL-DIFF 16/100, DIFF 0/100 (was MATCH 81/98, ASSUMED 7/98, INTENTIONAL-DIFF 9/98, DIFF 1/98; M-AUTH + M-SUBS rows added).
+
+### Added
+- Beat markers (J-BEAT): Beats 1 / Beats 2 density in Audio → Tools, "Add beat markers" stores markers on the clip and draws dots on the waveform; Add beat at playhead, Remove nearest beat, Clear beats, Cut at beats from the stored markers; markers snap clip edges and survive split/trim/speed. Evidence correction: no CapCut desktop sensitivity slider is proven — Beats 1/2 is the documented desktop choice.
+- Voiceover Volume slider (0–200, gain baked into the take) and Mute project toggle (silences project audio + narration during the take only).
+- Text animations: true wipes (wipe-left/right/up reveal behind a moving edge), per-axis scale/hinge flips, real blur, corrected slide directions, and 13 per-letter kinds (rise, drop, fade, pop, wave, type, gather, flip, spin, zoom, slide, glitter, karaoke) rendered glyph-by-glyph in preview and export.
+- AI movement matches CapCut: Dynamic / Soft / Zoom / Shake with Scale, Rotation and Distance sliders (ordinary keyframes, honestly labelled).
+- Vocal isolation in Audio → Basic with Keep vocal / Remove vocal wording (centre-channel engine, honestly labelled; multi-stem not in this build).
+- All 30 backgrounds reachable grouped by category in Media, plus the catalog picker in inspector Background → Image; font picker grouped by category.
+- Templates carry animations like CapCut's: every template applies with varied text In/Out/Loop (incl. per-letter), sticker/shape In/Out/Loop, background slow zoom, media-slot transitions + slow zoom, and one baked-in GLSL effect segment — all original, rendering in preview and export.
+- Accounts + subscription + owner: signup/login/logout (Dashboard sidebar Sign in), Free/Pro/Ultra plans, Pro-content export gate with upgrade prompt, owner (kingaamir022@gmail.com) lifetime Ultra + owner panel granting Pro/Ultra by signed email-bound access key and/or Google Drive grants registry (Drive in place of a server for now; hashed emails only, no passwords in Drive). Accounts are local to this PC; see docs/behavior/P10-AUTH-TEMPLATES.md for honest limits.
+- 10 GLSL shader results improved toward their documented counterparts with original code (Smear, Chroma Shift, Sketch Pencil, Comic Ink, CRT Screen, VHS Tape, Halftone Dots, Star Burst, Disco Lights, Neon Silhouette).
+
+### Resolved by evidence
+- K-MOVEMENT and K-VOCAL counterparts proven on official CapCut pages (Phase 9 had left them ASSUMED). N-ASSETS, K-PROVIDERS, M-ACCESS, M-CI, M-DOCKER have no CapCut counterpart — recorded INTENTIONAL-DIFF with sources checked, nothing invented.
+
+### Tests
+- New `src/test/v125-match.test.ts` + `src/test/v125-voiceover.test.ts` (25 tests) + `src/test/v125-auth-templates.test.ts` (9 tests: auth, owner lifetime Ultra, key generate/activate/wrong-email/tamper, Drive registry, template animations): beat density/partition/snap, wipes/per-axis/per-letter, movement options, backgrounds, shader bodies, voiceover gain.
+- New `audit/capcut-fix/v125/verify.mjs` (Playwright, 5 sizes): beat markers, voiceover controls, per-letter + wipe animation, AI movement, vocal entry, backgrounds.
+
 ## [1.0.24] — 2026-12-07 — Final audit of the ASSUMED parity rows (Phase 9 of the master build)
 
 Trigger: Phase 9 of the 9-phase master build — the final audit per `docs/behavior/P9-AUDIT.md`, `docs/behavior/P9-ANIM.md`, and `docs/behavior/P9-VOICEOVER.md`. Of the 32 ASSUMED parity rows, 25 are resolved (15 MATCH on flow, 9 INTENTIONAL-DIFF, 1 DIFF) and 7 stay ASSUMED with a specific reason each. Parity score: MATCH 81/98, ASSUMED 7/98, INTENTIONAL-DIFF 9/98, DIFF 1/98 (was MATCH 66/98, ASSUMED 32/98).

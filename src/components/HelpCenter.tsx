@@ -34,10 +34,14 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Voiceover now works like CapCut: a 3-second countdown, a microphone picker, and the video plays while you record — the take lands as an audio clip at the playhead.',
-  'Effect Pro badges corrected against CapCut: 7 effects gained Pro (Gold Star Bloom, Disco Ball Hang, Ripples Clear, Horizontal Smudge, Fragment Clone, Glowing Doubles, Flame Outline 2), 7 lost it (B&W Sketch, Noise, Old DV, Dot Silkscreen, B&W Comic 2, Painting and the VHS look are free in CapCut).',
-  'The four Promo templates that were shorter than CapCut’s 10-second floor (Flash Sale, Event Invite, Launch Teaser, Coupon Promo) are now 10 seconds, with their clips stretched to match.',
-  'The Windows installer is now Vidora-Setup-1.0.24.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'Beat markers like CapCut: Audio → Tools → Beats 1 or Beats 2 → Add beat markers puts dots on the waveform. Add a beat at the playhead, remove the nearest, or Cut at beats.',
+  'Voiceover gains CapCut’s Volume slider (0–200) and Mute project toggle, next to the microphone picker.',
+  'Text animations: true wipes plus 13 per-letter animations (rise, drop, pop, wave, typewriter, gather, flip, glitter, karaoke and more) — pick them under Animation → In/Out.',
+  'AI movement now matches CapCut: Dynamic, Soft, Zoom or Shake with Scale, Rotation and Distance sliders. Vocal isolation sits in Audio → Basic with Keep vocal / Remove vocal.',
+  'All 30 backgrounds are reachable now (Media → Backgrounds, grouped), and the inspector Background → Image picker shows the same catalog. Fonts are grouped by category.',
+  'Templates now arrive animated like CapCut: text, sticker and slot animations, transitions and an effect are baked in when you use a template.',
+  'Sign in from the home sidebar: create a local account, see Free/Pro/Ultra plans, and activate an access key if the owner gave you one. The owner account has lifetime Ultra and the owner panel.',
+  'The Windows installer is now Vidora-Setup-1.0.25.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -51,7 +55,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.24</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.25</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

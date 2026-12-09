@@ -9,6 +9,7 @@ import {
   playPreview,
   renderOriginal,
   startVoiceoverRecording,
+  type BeatDensity,
   type OriginalRecipe,
   type VoiceoverMicrophone,
   type VoiceoverRecorder,
@@ -62,6 +63,9 @@ export default function AudioPanel() {
   const selectClip = useProjectStore((s) => s.selectClip);
   const playing = useProjectStore((s) => s.playing);
   const setPlaying = useProjectStore((s) => s.setPlaying);
+  const updateSelectedClip = useProjectStore((s) => s.updateSelectedClip);
+  const playhead = useProjectStore((s) => s.playhead);
+  const setVoiceoverMuteProject = useProjectStore((s) => s.setVoiceoverMuteProject);
 
   const [subTab, setSubTab] = useState<'music' | 'sfx'>('music');
   const [query, setQuery] = useState('');
@@ -88,12 +92,14 @@ export default function AudioPanel() {
   useEffect(() => {
     setQuery('');
     setCategory('All');
-    setBeatInfo(null);
   }, [subTab]);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [renderingId, setRenderingId] = useState<string | null>(null);
-  const [beatInfo, setBeatInfo] = useState<{ bpm: number | null; times: number[] } | null>(null);
   const [beatError, setBeatError] = useState<string | null>(null);
+  const [beatBpm, setBeatBpm] = useState<number | null>(null);
+  // v1.0.25 (J-BEAT, P10-MATCH): CapCut's documented density choice is
+  // Beats 1 / Beats 2 (no desktop sensitivity slider is proven).
+  const [beatDensity, setBeatDensity] = useState<BeatDensity>(1);
   const [voState, setVoState] = useState<'idle' | 'requesting' | 'countdown' | 'recording' | 'error'>('idle');
   const [voError, setVoError] = useState<string | null>(null);
   const [voSeconds, setVoSeconds] = useState(0);
@@ -108,6 +114,22 @@ export default function AudioPanel() {
       return localStorage.getItem('vidora.voiceover.mic.v1') ?? '';
     } catch {
       return '';
+    }
+  });
+  // v1.0.25 (J-VOICEOVER): CapCut Volume 0–200 + Mute project toggle.
+  const [voVolume, setVoVolume] = useState<number>(() => {
+    try {
+      const v = Number(localStorage.getItem('vidora.voiceover.volume.v1'));
+      return Number.isFinite(v) && v >= 0 && v <= 200 ? v : 100;
+    } catch {
+      return 100;
+    }
+  });
+  const [voMuteProject, setVoMuteProject] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('vidora.voiceover.mute-project.v1') === '1';
+    } catch {
+      return false;
     }
   });
   const voCountdownTimer = useRef<number | null>(null);
@@ -270,32 +292,61 @@ export default function AudioPanel() {
       setBeatError('Select an audio clip with a waveform first.');
       return;
     }
-    const result = detectBeats(selectedMedia.peaks, selectedClip.duration);
+    const result = detectBeats(selectedMedia.peaks, selectedClip.duration, beatDensity);
     if (result.times.length === 0) {
       setBeatError('No clear beats found in this clip.');
-      setBeatInfo(null);
       return;
     }
-    setBeatInfo(result);
+    // v1.0.25: markers are stored on the clip and drawn on the
+    // waveform (TimelineShell), like CapCut's beat markers.
+    updateSelectedClip({ beatMarkers: result.times });
+    setBeatBpm(result.bpm);
+  };
+
+  const addBeatAtPlayhead = () => {
+    if (!selectedClip || selectedClip.type !== 'audio') {
+      setBeatError('Select an audio clip first.');
+      return;
+    }
+    const local = playhead - selectedClip.start;
+    if (local < 0 || local > selectedClip.duration) {
+      setBeatError('Move the playhead inside the selected audio clip first.');
+      return;
+    }
+    setBeatError(null);
+    const next = [...(selectedClip.beatMarkers ?? []), local].sort((a, b) => a - b);
+    updateSelectedClip({ beatMarkers: next });
+  };
+
+  const removeNearestBeat = () => {
+    if (!selectedClip || (selectedClip.beatMarkers ?? []).length === 0) return;
+    const local = playhead - selectedClip.start;
+    let nearest = 0;
+    (selectedClip.beatMarkers ?? []).forEach((t, i) => {
+      if (Math.abs(t - local) < Math.abs((selectedClip.beatMarkers ?? [])[nearest] - local)) nearest = i;
+    });
+    updateSelectedClip({ beatMarkers: (selectedClip.beatMarkers ?? []).filter((_, i) => i !== nearest) });
   };
 
   const beginRecording = async () => {
     setVoError(null);
     setVoState('requesting');
     try {
-      const recorder = await startVoiceoverRecording(micId || undefined);
+      const recorder = await startVoiceoverRecording(micId || undefined, voVolume);
       void refreshMics();
       setVoRecorder(recorder);
       setVoSeconds(0);
       // CapCut records while the video plays so the take can follow the
       // picture; restore the previous playing state when the take ends.
       voWasPlaying.current = playing;
+      if (voMuteProject) setVoiceoverMuteProject(true);
       setPlaying(true);
       setVoState('recording');
       const startedAt = Date.now();
       const timer = window.setInterval(() => setVoSeconds(Math.floor((Date.now() - startedAt) / 1000)), 500);
       setVoTimer(timer);
     } catch (e) {
+      setVoiceoverMuteProject(false);
       setPlaying(voWasPlaying.current);
       setVoError((e as Error).message);
       setVoState('error');
@@ -344,6 +395,7 @@ export default function AudioPanel() {
     }
     setVoRecorder(null);
     setVoState('idle');
+    setVoiceoverMuteProject(false);
     setPlaying(voWasPlaying.current);
     const blob = await recorder.stop();
     if (seconds < 1 && blob.size < 1000) {
@@ -391,7 +443,7 @@ export default function AudioPanel() {
         <SubNavItem active={!showFavorites && subTab === 'sfx'} onClick={() => { setSubTab('sfx'); setShowFavorites(false); }}>Sound effects</SubNavItem>
       </>}
     >
-      <PanelSearch value={query} onChange={setQuery} placeholder={subTab === 'music' ? 'People are searching music' : 'People are searching sound effects'} />
+      <PanelSearch value={query} onChange={setQuery} placeholder={subTab === 'music' ? 'Search music' : 'Search sound effects'} />
 
       <div className="mt-2 flex flex-wrap gap-1">
         {chips.map((c) => (
@@ -535,6 +587,47 @@ export default function AudioPanel() {
                 ))}
               </select>
             </label>
+            <label className="mt-2 block text-[11px] text-zinc-500">
+              <span className="flex items-center justify-between">
+                <span>Volume</span>
+                <span className="font-mono text-zinc-300">{voVolume}</span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={200}
+                step={1}
+                value={voVolume}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setVoVolume(v);
+                  try {
+                    localStorage.setItem('vidora.voiceover.volume.v1', String(v));
+                  } catch {
+                    // Private mode: the choice just does not persist.
+                  }
+                }}
+                aria-label="Voiceover volume"
+                className="mt-1 w-full"
+              />
+            </label>
+            {voVolume === 0 && <p className="mt-1 text-[11px] text-amber-300">Volume is 0 — the take will be silent.</p>}
+            <label className="mt-2 flex items-center gap-2 text-[11px] text-zinc-400">
+              <input
+                type="checkbox"
+                checked={voMuteProject}
+                onChange={(e) => {
+                  setVoMuteProject(e.target.checked);
+                  try {
+                    localStorage.setItem('vidora.voiceover.mute-project.v1', e.target.checked ? '1' : '0');
+                  } catch {
+                    // Private mode: the choice just does not persist.
+                  }
+                }}
+                aria-label="Mute project while recording"
+              />
+              Mute project while recording
+            </label>
             <button type="button" onClick={startRecording} disabled={voState === 'requesting'} className="mt-2 w-full rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-50">
               {voState === 'requesting' ? 'Asking for microphone…' : '● Record voiceover'}
             </button>
@@ -546,32 +639,62 @@ export default function AudioPanel() {
 
       <section className="mt-4 border-t border-zinc-800 pt-3">
         <h3 className="text-xs font-semibold text-zinc-300">Tools</h3>
+        <div className="mt-2 flex items-center gap-1" role="group" aria-label="Beat density">
+          {([1, 2] as BeatDensity[]).map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={beatDensity === d}
+              onClick={() => setBeatDensity(d)}
+              className={`flex-1 rounded-md border px-2 py-1 text-[11px] ${beatDensity === d ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-zinc-700'}`}
+              title={d === 1 ? 'Fewer, stronger beats' : 'More beat markers'}
+            >
+              Beats {d}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           onClick={detectBeatsForSelected}
           disabled={!canBeat}
           className="mt-2 w-full rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-50"
-          title={canBeat ? 'Detect beats in the selected audio clip' : 'Select an audio clip first'}
+          title={canBeat ? 'Add beat markers to the selected audio clip' : 'Select an audio clip first'}
         >
-          Detect beats
+          Add beat markers
         </button>
         {beatError && <p className="mt-1 text-[11px] text-red-400">{beatError}</p>}
-        {beatInfo && (
+        {selectedClip?.type === 'audio' && (selectedClip.beatMarkers ?? []).length > 0 && (
           <div className="mt-2 space-y-2 rounded-md border border-zinc-800 bg-zinc-900 p-2">
             <p className="text-[11px] text-zinc-400">
-              {beatInfo.times.length} beats found{beatInfo.bpm ? ` (~${beatInfo.bpm} BPM estimate)` : ''}. Estimated from waveform energy — not true BPM analysis.
+              {(selectedClip.beatMarkers ?? []).length} beat markers on the waveform{beatBpm ? ` (~${beatBpm} BPM estimate)` : ''}. Estimated from waveform energy — not true BPM analysis.
             </p>
             <div className="flex gap-1">
-              // CapCut-fix audit (2026-11-25): beat times are relative to
-              // the clip start, but splitClipAtTimes expects absolute
-              // timeline times — offset by the clip start or the cut
-              // silently does nothing whenever the clip starts after 0.
-              <button type="button" onClick={() => splitSelectedAtTimes(beatInfo.times.map((t) => t + (selectedClip?.start ?? 0)))} className="flex-1 rounded-md border border-zinc-700 px-2 py-1 text-[11px]">
+              <button
+                type="button"
+                onClick={() => splitSelectedAtTimes((selectedClip.beatMarkers ?? []).map((t) => t + selectedClip.start))}
+                className="flex-1 rounded-md border border-zinc-700 px-2 py-1 text-[11px]"
+              >
                 Cut at beats
+              </button>
+              <button type="button" onClick={() => updateSelectedClip({ beatMarkers: [] })} className="flex-1 rounded-md border border-zinc-700 px-2 py-1 text-[11px]">
+                Clear beats
               </button>
             </div>
           </div>
         )}
+        <div className="mt-2 flex gap-1">
+          <button type="button" onClick={addBeatAtPlayhead} disabled={selectedClip?.type !== 'audio'} className="flex-1 rounded-md border border-zinc-700 px-2 py-1 text-[11px] disabled:opacity-50">
+            Add beat at playhead
+          </button>
+          <button
+            type="button"
+            onClick={removeNearestBeat}
+            disabled={selectedClip?.type !== 'audio' || (selectedClip?.beatMarkers ?? []).length === 0}
+            className="flex-1 rounded-md border border-zinc-700 px-2 py-1 text-[11px] disabled:opacity-50"
+          >
+            Remove nearest beat
+          </button>
+        </div>
         <button type="button" onClick={() => selectClip(null)} className="mt-2 w-full rounded-md border border-zinc-700 px-2 py-1.5 text-xs">
           Open mixer
         </button>

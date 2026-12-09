@@ -24,6 +24,7 @@ import { drawTransition, transitionProgress } from './transitions';
 import { layoutRects } from './masks';
 import { canvasBlendMode } from './color';
 import { canvasFontFor, evaluateLoopAnimation, wrapLines } from './text';
+import { graphemesOf, isPerLetterKind, letterAnimationState } from './textAnim';
 import { captionStyleById, cueAt, wordAt } from './captions';
 import { decodeGif, gifFrameAt, gifFrameCanvas, type DecodedGif } from './gifDecoder';
 import type { CaptionCue, Clip, TrackPoint, VidoraProject } from '../schema/project';
@@ -146,8 +147,8 @@ export function renderTextFrame(clip: Clip, localTime: number, absTime: number, 
   ctx.globalAlpha = Math.min(1, Math.max(0, ev.opacity * ev.animOpacity * loop.opacity));
   ctx.translate(center.x, center.y + loop.offsetY);
   ctx.rotate(((ev.rotation + ev.animRotation + loop.rotation) * Math.PI) / 180);
-  const sx = ev.scaleX * ev.animScale * loop.scale;
-  const sy = ev.scaleY * ev.animScale * loop.scale;
+  const sx = ev.scaleX * ev.animScaleX * loop.scale;
+  const sy = ev.scaleY * ev.animScaleY * loop.scale;
   ctx.scale(sx, sy);
 
   ctx.font = canvasFontFor(style);
@@ -158,6 +159,37 @@ export function renderTextFrame(clip: Clip, localTime: number, absTime: number, 
   const widths = lines.map((l) => ctx.measureText(l).width);
   const blockWidth = Math.max(...widths, 0);
   const top = -blockHeight / 2;
+
+  // v1.0.25 (P10-MATCH): wipe reveal clips the whole block (bg too);
+  // blur kind blurs the glyphs. Per-letter kinds draw glyph by glyph
+  // below (src/lib/textAnim.ts) — same path for preview and export.
+  if (ev.animRevealX < 1 || ev.animRevealY < 1) {
+    const pad = style.backgroundPadding + 4;
+    const bw = blockWidth + pad * 2;
+    const bh = blockHeight + pad * 2;
+    ctx.beginPath();
+    ctx.rect(
+      ev.animRevealFromRight ? bw / 2 - bw * ev.animRevealX : -bw / 2,
+      top - pad + bh * (1 - ev.animRevealY),
+      bw * ev.animRevealX,
+      bh * ev.animRevealY,
+    );
+    ctx.clip();
+  }
+  const animIn = clip.animationIn;
+  const animOut = clip.animationOut;
+  let letterKind: string | null = null;
+  let letterProg = 1;
+  if (isPerLetterKind(animIn.kind) && localTime < animIn.duration) {
+    letterKind = animIn.kind;
+    letterProg = animIn.duration > 0 ? localTime / animIn.duration : 1;
+  } else if (isPerLetterKind(animOut.kind) && localTime > clip.duration - animOut.duration) {
+    letterKind = animOut.kind;
+    letterProg = animOut.duration > 0 ? (clip.duration - localTime) / animOut.duration : 0;
+  } else if (animIn.kind === 'letters-karaoke') {
+    letterKind = animIn.kind;
+    letterProg = 1;
+  }
 
   // Background box behind the whole block.
   if (style.backgroundColor !== 'transparent') {
@@ -191,18 +223,73 @@ export function renderTextFrame(clip: Clip, localTime: number, absTime: number, 
     ctx.shadowOffsetY = style.shadow.offsetY;
   }
 
+  if (ev.animBlur > 0) ctx.filter = `blur(${ev.animBlur.toFixed(1)}px)`;
+  const totalGlyphs = lines.reduce((n, l) => n + (graphemesOf(l)?.length ?? l.length), 0);
+  let glyphIndex = 0;
   lines.forEach((line, i) => {
     const y = top + i * lineHeight + style.fontSize;
-    if (style.fill !== 'transparent') {
-      ctx.fillStyle = fillStyle;
-      ctx.fillText(line, alignX, y);
-      // Second pass makes the glow read on video.
-      if (style.glow.enabled) ctx.fillText(line, alignX, y);
-    }
-    if (style.strokeWidth > 0) {
-      ctx.lineWidth = style.strokeWidth;
-      ctx.strokeStyle = style.strokeColor;
-      ctx.strokeText(line, alignX, y);
+    const glyphs = letterKind ? graphemesOf(line) : null;
+    if (letterKind && glyphs) {
+      // Per-letter path: stagger each grapheme (textAnim engine).
+      const k = style.fontSize / 48;
+      let x = style.align === 'left' ? -blockWidth / 2 : style.align === 'right' ? blockWidth / 2 - widths[i] : -widths[i] / 2;
+      const baseAlpha = ctx.globalAlpha;
+      for (const g of glyphs) {
+        const gw = ctx.measureText(g).width;
+        const st = letterAnimationState(letterKind, letterProg, glyphIndex, Math.max(1, totalGlyphs));
+        glyphIndex += 1;
+        if (g.trim() !== '' && st.opacity > 0) {
+          ctx.save();
+          ctx.globalAlpha = baseAlpha * st.opacity;
+          ctx.translate(x + gw / 2 + st.offsetX * k, y + st.offsetY * k);
+          ctx.rotate((st.rotation * Math.PI) / 180);
+          ctx.scale(st.scaleX, st.scaleY);
+          ctx.textAlign = 'center';
+          if (style.fill !== 'transparent') {
+            ctx.fillStyle = st.highlighted ? '#00D9D9' : fillStyle;
+            ctx.fillText(g, 0, 0);
+            if (style.glow.enabled) ctx.fillText(g, 0, 0);
+          }
+          if (style.strokeWidth > 0) {
+            ctx.lineWidth = style.strokeWidth;
+            ctx.strokeStyle = style.strokeColor;
+            ctx.strokeText(g, 0, 0);
+          }
+          if (st.sparkle > 0) {
+            // Original 4-point sparkle (glitter family evocation).
+            const r = style.fontSize * 0.22 * st.sparkle;
+            ctx.globalAlpha = baseAlpha * st.sparkle;
+            ctx.fillStyle = '#FFD34D';
+            ctx.beginPath();
+            ctx.moveTo(gw / 2, -style.fontSize * 0.8 - r);
+            ctx.lineTo(gw / 2 + r * 0.28, -style.fontSize * 0.8 - r * 0.28);
+            ctx.lineTo(gw / 2 + r, -style.fontSize * 0.8);
+            ctx.lineTo(gw / 2 + r * 0.28, -style.fontSize * 0.8 + r * 0.28);
+            ctx.lineTo(gw / 2, -style.fontSize * 0.8 + r);
+            ctx.lineTo(gw / 2 - r * 0.28, -style.fontSize * 0.8 + r * 0.28);
+            ctx.lineTo(gw / 2 - r, -style.fontSize * 0.8);
+            ctx.lineTo(gw / 2 - r * 0.28, -style.fontSize * 0.8 - r * 0.28);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        x += gw;
+      }
+      ctx.textAlign = style.align;
+    } else {
+      glyphIndex += graphemesOf(line)?.length ?? line.length;
+      if (style.fill !== 'transparent') {
+        ctx.fillStyle = fillStyle;
+        ctx.fillText(line, alignX, y);
+        // Second pass makes the glow read on video.
+        if (style.glow.enabled) ctx.fillText(line, alignX, y);
+      }
+      if (style.strokeWidth > 0) {
+        ctx.lineWidth = style.strokeWidth;
+        ctx.strokeStyle = style.strokeColor;
+        ctx.strokeText(line, alignX, y);
+      }
     }
     if (style.underline) {
       const lw = ctx.measureText(line).width;
@@ -220,6 +307,7 @@ export function renderTextFrame(clip: Clip, localTime: number, absTime: number, 
       ctx.restore();
     }
   });
+  ctx.filter = 'none';
   ctx.restore();
   return frame;
 }
@@ -241,12 +329,24 @@ export function renderStickerFrame(
   const ev = evaluateClipAt(clip, localTime);
   const loop = evaluateLoopAnimation(clip.animationLoop?.kind ?? 'none', localTime, clip.animationLoop?.duration ?? 2);
   const center = overlayCenter(clip, ev, absTime, w, h);
-  const sizeX = Math.min(w, h) * 0.35 * ev.scaleX * ev.animScale * loop.scale;
-  const sizeY = Math.min(w, h) * 0.35 * ev.scaleY * ev.animScale * loop.scale;
+  const sizeX = Math.min(w, h) * 0.35 * ev.scaleX * ev.animScaleX * loop.scale;
+  const sizeY = Math.min(w, h) * 0.35 * ev.scaleY * ev.animScaleY * loop.scale;
   ctx.save();
   ctx.globalAlpha = Math.min(1, Math.max(0, ev.opacity * ev.animOpacity * loop.opacity));
   ctx.translate(center.x, center.y + loop.offsetY);
   ctx.rotate(((ev.rotation + ev.animRotation + loop.rotation) * Math.PI) / 180);
+  // v1.0.25 (P10-MATCH): wipe reveal + blur for sticker/GIF clips too.
+  if (ev.animRevealX < 1 || ev.animRevealY < 1) {
+    ctx.beginPath();
+    ctx.rect(
+      ev.animRevealFromRight ? sizeX / 2 - sizeX * ev.animRevealX : -sizeX / 2,
+      sizeY / 2 - sizeY * ev.animRevealY,
+      sizeX * ev.animRevealX,
+      sizeY * ev.animRevealY,
+    );
+    ctx.clip();
+  }
+  if (ev.animBlur > 0) ctx.filter = `blur(${ev.animBlur.toFixed(1)}px)`;
   ctx.drawImage(img, -sizeX / 2, -sizeY / 2, sizeX, sizeY);
   ctx.restore();
   return frame;
@@ -298,8 +398,8 @@ export function renderBackgroundFrame(
   ctx.save();
   ctx.globalAlpha = Math.min(1, Math.max(0, ev.opacity * ev.animOpacity));
   const cover = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-  const dw = img.naturalWidth * cover * ev.scaleX * ev.animScale;
-  const dh = img.naturalHeight * cover * ev.scaleY * ev.animScale;
+  const dw = img.naturalWidth * cover * ev.scaleX * ev.animScaleX;
+  const dh = img.naturalHeight * cover * ev.scaleY * ev.animScaleY;
   ctx.translate(w / 2 + (ev.positionX / 100) * w, h / 2 + (ev.positionY / 100) * h);
   ctx.rotate(((ev.rotation + ev.animRotation) * Math.PI) / 180);
   ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);

@@ -222,6 +222,12 @@ function fileRegionDiff(fileA, fileB, t, region, seekB = `-ss ${t}`) {
   return n ? sum / n : null;
 }
 async function doExport(page, outFile) {
+  // v1.0.25: Figure Sketch is Pro; exporting Pro content needs a
+  // Pro/Ultra plan. Seed the owner account (lifetime Ultra).
+  await page.evaluate(() => {
+    localStorage.setItem('vidora.accounts.v1', JSON.stringify([{ createdAt: 0, email: 'kingaamir022@gmail.com', hash: 'seed', plan: 'ultra', planExpiresAt: null, salt: 'seed' }]));
+    localStorage.setItem('vidora.session.v1', 'kingaamir022@gmail.com');
+  });
   const dlPromise = page.waitForEvent('download', { timeout: 300000 });
   await page.getByRole('button', { name: 'Export', exact: true }).first().click();
   await page.waitForTimeout(600);

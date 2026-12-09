@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
-import { KEYFRAME_PROPERTIES } from '../schema/project';
+import { KEYFRAME_PROPERTIES, animationKindSchema } from '../schema/project';
 import type { Easing } from '../schema/project';
 
 /** Keyframes & animation panel (Phase 2, SPEC D). Lives in PropertiesPanel. */
@@ -130,7 +130,7 @@ export default function KeyframesPanel() {
             onChange={(e) => setAnimation('in', e.target.value as never, clip.animationIn.duration)}
             className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs"
           >
-            {['none', 'fade', 'slide-left', 'slide-right', 'slide-up', 'slide-down', 'zoom-in', 'zoom-out', 'spin', 'bounce', 'pop'].map((k) => (
+            {animationKindSchema.options.map((k) => (
               <option key={k} value={k}>{k}</option>
             ))}
           </select>
@@ -142,7 +142,7 @@ export default function KeyframesPanel() {
             onChange={(e) => setAnimation('out', e.target.value as never, clip.animationOut.duration)}
             className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs"
           >
-            {['none', 'fade', 'slide-left', 'slide-right', 'slide-up', 'slide-down', 'zoom-in', 'zoom-out', 'spin', 'bounce', 'pop'].map((k) => (
+            {animationKindSchema.options.map((k) => (
               <option key={k} value={k}>{k}</option>
             ))}
           </select>

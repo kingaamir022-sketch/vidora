@@ -216,6 +216,7 @@ function baseClip(type: Clip['type'], name: string, duration: number, start: num
     aiMovement: 'none',
     aiOpticalFlow: false,
     aiVocalMode: 'none',
+    beatMarkers: [],
     // BUG-CF-169: only real timed media gets a source length. Free
     // clips (text, sticker, image, adjustment) have no source to run
     // out of — baking their creation length here would cap later trims
@@ -252,6 +253,11 @@ interface ProjectState {
   maskEditing: boolean;
   playhead: number;
   playing: boolean;
+  /** v1.0.25 (J-VOICEOVER, P10-MATCH): CapCut's "Mute project" —
+   * transient, recording-session only. While true the preview zeroes
+   * project audio gain and TTS; project data is never touched. */
+  voiceoverMuteProject: boolean;
+  setVoiceoverMuteProject: (v: boolean) => void;
   /** CapCut-fix (W1): preview axis guide (S) and the active preview tool (V move / H hand). */
   previewAxis: boolean;
   previewTool: 'move' | 'hand';
@@ -633,6 +639,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     maskEditing: false,
     playhead: 0,
     playing: false,
+    voiceoverMuteProject: false,
     previewAxis: false,
     previewTool: 'move',
     project: null,
@@ -831,6 +838,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         aiMovement: 'none',
         aiOpticalFlow: false,
         aiVocalMode: 'none',
+        beatMarkers: [],
         // BUG-CF-169: still images get no source length (they stretch
         // freely); real video/audio keep the true media duration as
         // the trim cap — never the 5 s fallback duration.
@@ -1130,7 +1138,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       // current length — persisting it would cap later trims.
       const known = clipSourceLength(s.project, clip);
       const source = known ?? clip.duration * clip.speed;
-      const patch: Partial<Clip> = { duration: durationAtSpeed(source, clamped), speed: clamped };
+      const nd = durationAtSpeed(source, clamped);
+      const patch: Partial<Clip> = {
+        beatMarkers: (clip.beatMarkers ?? []).map((t) => (clip.duration > 0 ? (t * nd) / clip.duration : t)),
+        duration: nd,
+        speed: clamped,
+      };
       if (known !== null) patch.sourceDuration = known;
       commit((p) => updateClip(p, id, patch));
     },
@@ -1143,7 +1156,12 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const known = clipSourceLength(s.project, clip);
       const source = known ?? clip.duration * clip.speed;
       const speed = speedForDuration(source, seconds);
-      const patch: Partial<Clip> = { duration: durationAtSpeed(source, speed), speed };
+      const nd = durationAtSpeed(source, speed);
+      const patch: Partial<Clip> = {
+        beatMarkers: (clip.beatMarkers ?? []).map((t) => (clip.duration > 0 ? (t * nd) / clip.duration : t)),
+        duration: nd,
+        speed,
+      };
       if (known !== null) patch.sourceDuration = known;
       commit((p) => updateClip(p, id, patch));
     },
@@ -1152,6 +1170,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     setPreviewTool: (v) => set({ previewTool: v }),
     setPlayhead: (t) => set({ playhead: Math.max(0, t) }),
     setPlaying: (v) => set({ playing: v }),
+    setVoiceoverMuteProject: (v) => set({ voiceoverMuteProject: v }),
     setRipple: (v) => set({ ripple: v }),
     setTrackProp: (trackId, patch, pushUndo = true) => {
       const s = get();

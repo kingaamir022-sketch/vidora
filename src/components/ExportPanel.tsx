@@ -36,6 +36,8 @@ import { probeNativeExport, type NativeExportProbe } from '../lib/nativeExport';
 import { buildBundle, bundleFileName, bundleToText, loadBackupRecords, saveBackupRecords } from '../lib/cloudBackup';
 import { formatCommentTime } from '../lib/collab';
 import { SOCIAL_TARGETS, buildPresentationHtml, buildShareCaption } from '../lib/share';
+import { canUsePro, currentUser } from '../lib/auth';
+import { proContentUsed } from '../lib/proContent';
 
 /**
  * Download settings panel (CapCut-fix 2026-11-25, V1/Y12). The Export
@@ -119,6 +121,17 @@ export default function ExportPanel() {
     if (duration <= 0) {
       setStatus('Project is empty and cannot be exported.');
       return;
+    }
+    // v1.0.25 subscription gate: Pro content can be previewed free;
+    // exporting with it needs Pro/Ultra (CapCut-style upgrade prompt).
+    if (kind === 'video' || kind === 'gif') {
+      const proUsed = proContentUsed(project);
+      if (proUsed.length > 0 && !canUsePro(currentUser())) {
+        setStatus(
+          `This project uses Pro content (${proUsed.slice(0, 3).join(', ')}). Sign in with a Pro or Ultra plan to export it, or remove the Pro content.`,
+        );
+        return;
+      }
     }
     if (kind === 'frames' && framesCount > 600) {
       const ok = window.confirm(`This will download ${framesCount} PNG files, one by one. Continue?`);

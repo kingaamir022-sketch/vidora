@@ -125,18 +125,27 @@ export function effectiveClipGainForProject(clip: Clip, track: Track, project: V
 }
 
 /**
- * Beat detection from waveform peaks (J-BEAT): energy onsets above
- * mean + 1 standard deviation, minimum 0.25 s apart, edges dropped.
- * Honest estimate — not true BPM analysis.
+ * Beat detection from waveform peaks (J-BEAT): energy onsets above a
+ * threshold, edges dropped. Honest estimate — not true BPM analysis.
+ * v1.0.25 (P10-MATCH): `density` is CapCut's documented Beats 1 /
+ * Beats 2 choice (no desktop sensitivity slider is proven — see
+ * docs/behavior/P10-MATCH.md). Beats 1 = fewer, stronger beats
+ * (mean + 1σ, ≥0.25 s apart); Beats 2 = more markers (mean + 0.3σ,
+ * ≥0.15 s apart).
  */
-export function detectBeats(peaks: number[], duration: number): { times: number[]; bpm: number | null } {
+export type BeatDensity = 1 | 2;
+export function detectBeats(
+  peaks: number[],
+  duration: number,
+  density: BeatDensity = 1,
+): { times: number[]; bpm: number | null } {
   if (!peaks || peaks.length < 8 || duration < 2) return { bpm: null, times: [] };
   const bucket = duration / peaks.length;
   const diffs = peaks.map((p, i) => (i === 0 ? 0 : Math.max(0, p - peaks[i - 1])));
   const mean = diffs.reduce((a, b) => a + b, 0) / diffs.length;
   const variance = diffs.reduce((a, b) => a + (b - mean) ** 2, 0) / diffs.length;
-  const threshold = mean + Math.sqrt(variance);
-  const minGap = Math.max(1, Math.ceil(0.25 / bucket));
+  const threshold = mean + (density === 2 ? 0.3 : 1) * Math.sqrt(variance);
+  const minGap = Math.max(1, Math.ceil((density === 2 ? 0.15 : 0.25) / bucket));
   const times: number[] = [];
   let last = -minGap;
   for (let i = 1; i < diffs.length; i += 1) {
@@ -1214,7 +1223,13 @@ export async function listMicrophones(): Promise<VoiceoverMicrophone[]> {
     });
 }
 
-export async function startVoiceoverRecording(deviceId?: string): Promise<VoiceoverRecorder> {
+/**
+ * Start a voiceover take. `volume` is CapCut's Volume slider value
+ * 0–200 (100 = neutral; v1.0.25, P10-MATCH): the gain is baked into
+ * the recording through a GainNode. When Web Audio routing is
+ * unavailable the raw stream is recorded instead (honest fallback).
+ */
+export async function startVoiceoverRecording(deviceId?: string, volume = 100): Promise<VoiceoverRecorder> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     throw new VoiceoverError('unavailable', 'Microphone recording is not available in this browser.');
   }
@@ -1237,8 +1252,26 @@ export async function startVoiceoverRecording(deviceId?: string): Promise<Voiceo
     }
     throw new VoiceoverError('unavailable', 'No microphone was found.');
   }
+  const gainValue = Math.min(200, Math.max(0, volume)) / 100;
+  let recordStream = stream;
+  let audioCtx: AudioContext | null = null;
+  if (gainValue !== 1 && typeof AudioContext !== 'undefined') {
+    try {
+      audioCtx = new AudioContext();
+      const source = audioCtx.createMediaStreamSource(stream);
+      const gain = audioCtx.createGain();
+      gain.gain.value = gainValue;
+      const dest = audioCtx.createMediaStreamDestination();
+      source.connect(gain);
+      gain.connect(dest);
+      recordStream = dest.stream;
+    } catch {
+      audioCtx = null;
+      recordStream = stream;
+    }
+  }
   const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : undefined;
-  const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+  const rec = new MediaRecorder(recordStream, mimeType ? { mimeType } : undefined);
   const chunks: Blob[] = [];
   rec.ondataavailable = (ev) => {
     if (ev.data.size > 0) chunks.push(ev.data);
@@ -1246,6 +1279,7 @@ export async function startVoiceoverRecording(deviceId?: string): Promise<Voiceo
   const stopped = new Promise<Blob>((resolve) => {
     rec.onstop = () => {
       stream.getTracks().forEach((t) => t.stop());
+      if (audioCtx) void audioCtx.close().catch(() => undefined);
       resolve(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
     };
   });

@@ -100,6 +100,26 @@ export const animationKindSchema = z.enum([
   'rubber',
   'wobble',
   'sway',
+  // v1.0.25 (P10-MATCH): true clip-path wipes + per-letter kinds.
+  // Original Vidora kinds in CapCut's animation slots; the per-letter
+  // engine is src/lib/textAnim.ts, wipes reveal via AnimationState
+  // revealX/revealY (src/lib/keyframes.ts).
+  'wipe-left',
+  'wipe-right',
+  'wipe-up',
+  'letters-rise',
+  'letters-drop',
+  'letters-fade',
+  'letters-pop',
+  'letters-wave',
+  'letters-type',
+  'letters-gather',
+  'letters-flip',
+  'letters-spin',
+  'letters-zoom',
+  'letters-slide',
+  'letters-glitter',
+  'letters-karaoke',
 ]);
 export type AnimationKind = z.infer<typeof animationKindSchema>;
 
@@ -638,6 +658,11 @@ export const clipSchema = z.object({
   /** Phase 4 (J): Music / Voice / SFX — decides ducking. */
   audioRole: audioRoleSchema.default('music'),
   background: backgroundSchema.default({ color: '#000000', gradient: 'linear-gradient(135deg, #7C3AED 0%, #06B6D4 100%)', type: 'blur' }),
+  /** v1.0.25 (J-BEAT, P10-MATCH): beat marker times in seconds,
+   * clip-local (0 = clip start), sorted ascending. Rendered as dots
+   * on the audio waveform; split/trim/speed keep them consistent
+   * (src/lib/timeline.ts). Default [] so old projects validate. */
+  beatMarkers: z.array(z.number().min(0)).default([]),
   chromaKey: chromaKeySchema.default({ color: '#00FF00', enabled: false, smoothness: 0.2, tolerance: 0.3 }),
   compoundId: z.string().optional(),
   crop: cropSchema.optional(),
@@ -983,6 +1008,7 @@ export const SAMPLE_PROJECT: VidoraProject = {
           aiMovement: 'none',
           aiOpticalFlow: false,
           aiVocalMode: 'none',
+          beatMarkers: [],
           sourceDuration: 10,
           sourceStart: 0,
           speedCurve: 'none',

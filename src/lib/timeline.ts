@@ -62,6 +62,8 @@ export function snapCandidates(project: VidoraProject, playhead: number, exclude
     for (const clip of track.clips) {
       if (clip.id === excludeId) continue;
       candidates.push(clip.start, clip.start + clip.duration);
+      // v1.0.25 (J-BEAT): beat markers are snap targets, like CapCut.
+      for (const t of clip.beatMarkers ?? []) candidates.push(clip.start + t);
     }
     // v1.0.16: segment edges are snap targets too (same 0.25 s window).
     for (const seg of track.segments ?? []) {
@@ -141,7 +143,14 @@ export function setClipSpeed(project: VidoraProject, clipId: string, speed: numb
     // later trims at the length it happened to have when sped up.
     const known = clipSourceLength(project, clip);
     const source = known ?? clip.duration * clip.speed;
-    const patch: Partial<Clip> = { duration: durationAtSpeed(source, s), speed: s };
+    const newDuration = durationAtSpeed(source, s);
+    const patch: Partial<Clip> = {
+      // v1.0.25 (J-BEAT): markers scale with the clip so they stay on
+      // the same beats at the new speed.
+      beatMarkers: (clip.beatMarkers ?? []).map((t) => (clip.duration > 0 ? (t * newDuration) / clip.duration : t)),
+      duration: newDuration,
+      speed: s,
+    };
     if (known !== null) patch.sourceDuration = known;
     return patch;
   });
@@ -208,9 +217,18 @@ export function splitClipAt(
   // true source length proportionally, as before.
   const srcLen = clip.sourceDuration;
   const leftSource = srcLen !== undefined ? srcLen * (offset / clip.duration) : undefined;
-  const left: Clip = { ...clip, duration: offset, ...(leftSource !== undefined ? { sourceDuration: leftSource } : {}) };
+  // v1.0.25 (J-BEAT): beat markers are clip-local — partition them at
+  // the cut; the right half's markers shift by -offset.
+  const beats = clip.beatMarkers ?? [];
+  const left: Clip = {
+    ...clip,
+    beatMarkers: beats.filter((t) => t < offset),
+    duration: offset,
+    ...(leftSource !== undefined ? { sourceDuration: leftSource } : {}),
+  };
   const right: Clip = {
     ...clip,
+    beatMarkers: beats.filter((t) => t >= offset).map((t) => t - offset),
     id: newId('clip'),
     duration: clip.duration - offset,
     name: `${clip.name} (2)`,
@@ -272,7 +290,7 @@ export function trimClip(
   const { clip } = found;
   // v1.0.17 (B-LINK/B-SEGLINK): the trimmed clip's new span is the
   // anchor for the linked-clamp pass below.
-  let patch: { start?: number; duration: number; sourceStart?: number } | null = null;
+  let patch: { beatMarkers?: number[]; start?: number; duration: number; sourceStart?: number } | null = null;
   if (edge === 'start') {
     // Front edge: only the start moves. For real media the start may
     // not pass the source head (max left-extension = sourceStart / speed).
@@ -285,6 +303,9 @@ export function trimClip(
     const newDuration = clip.duration - d;
     if (d === 0 || newDuration < 0.1 || newStart < 0) return null;
     patch = {
+      // v1.0.25 (J-BEAT): markers stay on the same audio — shift by
+      // the trim delta and drop any that fall outside the new span.
+      beatMarkers: (clip.beatMarkers ?? []).map((t) => t - d).filter((t) => t >= 0 && t <= newDuration),
       duration: newDuration,
       sourceStart: Math.max(0, clip.sourceStart + d * clip.speed),
       start: newStart,
@@ -299,9 +320,10 @@ export function trimClip(
       // source length minus what the start trim already consumed.
       const maxDuration = (sourceCap - clip.sourceStart) / clip.speed;
       if (maxDuration < 0.1) return null;
-      patch = { duration: Math.min(newDuration, maxDuration) };
+      const capped = Math.min(newDuration, maxDuration);
+      patch = { beatMarkers: (clip.beatMarkers ?? []).filter((t) => t <= capped), duration: capped };
     } else {
-      patch = { duration: newDuration };
+      patch = { beatMarkers: (clip.beatMarkers ?? []).filter((t) => t <= newDuration), duration: newDuration };
     }
   }
   const newStart = patch.start ?? clip.start;

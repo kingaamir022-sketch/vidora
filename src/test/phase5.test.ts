@@ -17,7 +17,8 @@ import { SAMPLE_PROJECT, animationKindSchema, loopAnimationSchema, transitionTyp
 import { defaultTextStyle } from '../schema/project';
 
 const unique = (xs: string[]): boolean => new Set(xs).size === xs.length;
-const finiteState = (s: object): boolean => Object.values(s).every((v) => typeof v === 'number' && Number.isFinite(v));
+const finiteState = (s: object): boolean =>
+  Object.values(s).every((v) => typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)));
 
 describe('Phase 5 catalog floors (SPEC N)', () => {
   it('ships 138 GLSL effects, 95 transitions, 39 LUTs, 392 stickers, 40 fonts', () => {
@@ -193,7 +194,7 @@ describe('text presets + animations (N-TEXTPRESETS, N-TEXTANIM)', () => {
       const s = animationState(kind, 0.5, 0.25, 3, 'in');
       expect(finiteState(s)).toBe(true);
     }
-    expect(animationKindSchema.options.length).toBe(31);
+    expect(animationKindSchema.options.length).toBe(47); // v1.0.25: +3 wipes +13 per-letter kinds
   });
 
   it('every loop kind (including all 28 motion-*) evaluates to finite state', () => {
@@ -234,7 +235,7 @@ describe('templates (N-TEMPLATES, 25)', () => {
       // v1.0.2 (W4, D-a): templates with sticker/shape items get a
       // fourth "Stickers 1" track; templates without them stay at 3.
       const hasStickerItems = t.items.some((i) => i.kind === 'sticker' || i.kind === 'shape');
-      expect(next!.tracks.length).toBe(hasStickerItems ? 4 : 3);
+      expect(next!.tracks.length).toBe(hasStickerItems ? 5 : 4); // + Effects track (v1.0.25 template effect segment)
       expect(next!.media).toHaveLength(0);
       // Video 1 holds the slots (type 'video') plus background items
       // (type 'sticker'), so the slot count must filter by type.

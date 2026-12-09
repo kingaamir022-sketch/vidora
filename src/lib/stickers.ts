@@ -26,7 +26,11 @@ export interface StickerDef {
   category: StickerCategory;
   id: string;
   name: string;
-  /** CapCut ◆ Pro badge on the tile (from the base design's `pro`). */
+  /** ◆ Pro diamond on the tile (from the base design's `pro`).
+   * v1.0.25 (P10-MATCH): this is Vidora-original Pro marking in
+   * CapCut's slot — CapCut tiles are image-only with no name/artwork
+   * correspondence to Vidora originals, so per-tile attribution to
+   * CapCut is impossible in principle. Cosmetic only, no gating. */
   pro: boolean;
   /** The base design's CapCut row assignment (copied at expansion). */
   rows: string[];
@@ -39,8 +43,9 @@ export interface StickerBaseDef {
   category: StickerCategory;
   id: string;
   name: string;
-  /** CapCut ◆ Pro badge (the base's rows land in Vision Board /
-   *  Pumpkin Spice — see docs/behavior/P3-PRO.md). */
+  /** ◆ Pro diamond (the base's rows land in Vision Board /
+   *  Pumpkin Spice — row badges are desktop-proven; tile-level
+   *  marking is Vidora's own, see P10-MATCH). */
   pro: boolean;
   /** CapCut row assignment. */
   rows: string[];

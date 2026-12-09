@@ -373,6 +373,12 @@ function fileFrameDiff(fileA, fileB, t) {
   return n ? sum / n / 3 : null;
 }
 async function doExport(page, outFile) {
+  // v1.0.25: Zoom Punch / Firework Spiral are Pro; exporting Pro
+  // content needs a Pro/Ultra plan. Seed the owner account.
+  await page.evaluate(() => {
+    localStorage.setItem('vidora.accounts.v1', JSON.stringify([{ createdAt: 0, email: 'kingaamir022@gmail.com', hash: 'seed', plan: 'ultra', planExpiresAt: null, salt: 'seed' }]));
+    localStorage.setItem('vidora.session.v1', 'kingaamir022@gmail.com');
+  });
   const dlPromise = page.waitForEvent('download', { timeout: 300000 });
   await page.getByRole('button', { name: 'Export', exact: true }).first().click();
   await page.waitForTimeout(600);

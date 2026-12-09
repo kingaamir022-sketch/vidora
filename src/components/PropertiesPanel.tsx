@@ -4,6 +4,8 @@ import { SPEED_PRESETS, findSegment } from '../lib/timeline';
 import { anyEffectDef } from '../lib/effects';
 import { findClip } from '../lib/timeline';
 import { FONT_STACKS, LOOP_ANIMATION_LABELS, TEXT_STYLE_PRESETS } from '../lib/text';
+import { FONT_CATEGORIES, fontsByCategory } from '../lib/fonts';
+import { BACKGROUND_CATALOG, BACKGROUND_CATEGORIES, backgroundThumbnail } from '../lib/backgrounds';
 import type { AnimationKind, AspectRatio, BlendMode, Clip, LoopAnimationKind, TextStyle, VidoraProject } from '../schema/project';
 import { formatDb, VOICE_PRESETS } from '../lib/audio';
 import KeyframesPanel from './KeyframesPanel';
@@ -50,13 +52,13 @@ const inactiveCls = `border-[${BORDER}]`;
  * videos only showed the category names, never which preset sits where. */
 const ANIM_CATEGORIES = ['Trending', 'Basic', 'Light', 'Glitch', 'Mask', '3D', 'Vibration'] as const;
 type AnimCategory = (typeof ANIM_CATEGORIES)[number];
-const ANIM_BY_CATEGORY: Record<AnimCategory, AnimationKind[]> = {
-  Trending: ['fade', 'pop', 'bounce', 'zoom-in', 'spin', 'rise', 'float-up', 'heartbeat'],
-  Basic: ['slide-left', 'slide-right', 'slide-up', 'slide-down', 'slide-diagonal', 'zoom-out', 'drop', 'sway'],
-  Light: ['blur', 'swing', 'elastic', 'rubber', 'scale-x', 'scale-y'],
+export const ANIM_BY_CATEGORY: Record<AnimCategory, AnimationKind[]> = {
+  Trending: ['fade', 'letters-pop', 'letters-type', 'letters-wave', 'pop', 'bounce', 'zoom-in', 'letters-rise', 'rise', 'float-up'],
+  Basic: ['slide-left', 'slide-right', 'slide-up', 'slide-down', 'letters-fade', 'letters-drop', 'letters-slide', 'slide-diagonal', 'zoom-out', 'drop', 'sway'],
+  Light: ['blur', 'letters-glitter', 'letters-karaoke', 'swing', 'elastic', 'rubber', 'scale-x', 'scale-y'],
   Glitch: ['jitter', 'skew', 'wobble', 'spin'],
-  Mask: ['scale-x', 'scale-y', 'zoom-rotate', 'flip-x'],
-  '3D': ['flip-x', 'flip-y', 'roll', 'rotate', 'zoom-rotate'],
+  Mask: ['wipe-right', 'wipe-left', 'wipe-up', 'letters-gather', 'scale-x', 'scale-y', 'zoom-rotate', 'flip-x'],
+  '3D': ['flip-x', 'flip-y', 'letters-flip', 'letters-spin', 'letters-zoom', 'roll', 'rotate', 'zoom-rotate', 'spin', 'heartbeat'],
   Vibration: ['jitter', 'wobble', 'heartbeat', 'sway', 'swing'],
 };
 const animLabel = (k: AnimationKind) =>
@@ -507,16 +509,38 @@ export default function PropertiesPanel() {
               The background fills the clip&apos;s letterbox area (the canvas around the clip when it does not fill the frame).
             </p>
             {clip.background.type === 'image' ? (
-              <label className="block text-xs">
-                <span className="text-[#A8A8A8]">Background image URL</span>
-                <input
-                  type="text"
-                  value={clip.background.imageSrc ?? ''}
-                  onChange={(e) => setBackground({ imageSrc: e.target.value || undefined })}
-                  placeholder="https://… or media URL"
-                  className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
-                />
-              </label>
+              <div className="space-y-3">
+                {BACKGROUND_CATEGORIES.map((cat) => (
+                  <div key={cat}>
+                    <p className="text-[11px] font-semibold text-[#A8A8A8]">{cat}</p>
+                    <div className="mt-1 grid grid-cols-4 gap-1">
+                      {BACKGROUND_CATALOG.filter((b) => b.category === cat).map((b) => (
+                        <button
+                          key={b.id}
+                          type="button"
+                          title={`${b.name} — ${b.description}`}
+                          aria-label={`Background ${b.name}`}
+                          aria-pressed={clip.background.imageSrc === backgroundThumbnail(b)}
+                          onClick={() => setBackground({ imageSrc: backgroundThumbnail(b), type: 'image' })}
+                          className="overflow-hidden rounded border border-[#2E2E2E] hover:border-[#00D9D9]"
+                        >
+                          <img src={backgroundThumbnail(b)} alt={b.name} className="h-8 w-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <label className="block text-xs">
+                  <span className="text-[#A8A8A8]">Background image URL</span>
+                  <input
+                    type="text"
+                    value={clip.background.imageSrc?.startsWith('data:') ? '' : clip.background.imageSrc ?? ''}
+                    onChange={(e) => setBackground({ imageSrc: e.target.value || undefined })}
+                    placeholder="https://… or media URL"
+                    className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
+                  />
+                </label>
+              </div>
             ) : (
               <label className="flex items-center justify-between gap-2 text-xs">
                 Background color
@@ -789,8 +813,17 @@ export default function PropertiesPanel() {
                     className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
                     aria-label="Font family"
                   >
-                    {FONT_STACKS.map((f) => (
-                      <option key={f.id} value={f.stack}>{f.label}</option>
+                    <optgroup label="System">
+                      {FONT_STACKS.slice(0, 4).map((f) => (
+                        <option key={f.id} value={f.stack}>{f.label}</option>
+                      ))}
+                    </optgroup>
+                    {FONT_CATEGORIES.map((cat) => (
+                      <optgroup key={cat} label={cat}>
+                        {fontsByCategory(cat).map((f) => (
+                          <option key={f.id} value={f.stack}>{f.family}</option>
+                        ))}
+                      </optgroup>
                     ))}
                     {customFonts.map((f) => (
                       <option key={f} value={f}>{f} (uploaded)</option>
@@ -1333,6 +1366,20 @@ export default function PropertiesPanel() {
                 {isVideoClip && clip.audioDetached && (
                   <p className="text-[11px] text-[#8A8A8A]">This video&apos;s audio was separated onto its own track and the video is muted.</p>
                 )}
+                {/* v1.0.25 (K-VOCAL, P10-MATCH): CapCut puts Vocal
+                    isolation in Audio → Basic (Keep vocal / Remove
+                    vocal). The entry lives here; the separation runs
+                    in the AI tools overlay. */}
+                <button
+                  type="button"
+                  onClick={() => setAiToolsOverlay('vocal-isolation')}
+                  className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2.5 text-left text-xs hover:border-[#00D9D9] ${inactiveCls}`}
+                >
+                  <span>
+                    <span className="block font-medium">Vocal isolation</span>
+                    <span className="block text-[11px] text-[#8A8A8A]">Keep vocal or remove vocal</span>
+                  </span>
+                </button>
               </div>
             ) : (
               <div className="space-y-3">

@@ -1266,6 +1266,19 @@ export default function TimelineShell() {
                               ))}
                             </span>
                           )}
+                          {/* v1.0.25 (J-BEAT, P10-MATCH): beat markers as
+                              dots on the waveform. Colour is unproven
+                              for current CapCut desktop (yellow vs blue
+                              guides conflict) — one token to change. */}
+                          {clip.type === 'audio' && (clip.beatMarkers ?? []).map((t, i) => (
+                            <span
+                              key={`beat-${i}`}
+                              data-testid="beat-marker"
+                              className="pointer-events-none absolute bottom-1 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#FFD34D] ring-1 ring-black/40"
+                              style={{ left: `${clip.duration > 0 ? (t / clip.duration) * 100 : 0}%` }}
+                              aria-hidden="true"
+                            />
+                          ))}
                           <span data-edge="start" className="absolute top-0 left-0 h-full w-2 cursor-ew-resize bg-white/30" title="Drag to trim start" />
                           <span data-edge="end" className="absolute top-0 right-0 h-full w-2 cursor-ew-resize bg-white/30" title="Drag to trim end" />
                         </div>

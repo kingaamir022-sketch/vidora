@@ -10,7 +10,7 @@ import {
   aiLibraryInstalled,
   aiMatches,
 } from '../lib/aiLibrary';
-import { BACKGROUND_CATALOG, backgroundThumbnail } from '../lib/backgrounds';
+import { BACKGROUND_CATALOG, BACKGROUND_CATEGORIES, backgroundThumbnail } from '../lib/backgrounds';
 import { newId, type MediaItem } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShell';
 import { IconChevronDown, IconChevronRight, IconPlus, IconStar } from './icons';
@@ -366,15 +366,20 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
             <div className="mt-3 grid grid-cols-2 gap-2">{filtered.map(mediaCard)}</div>
           )}
           <SectionHeading>Backgrounds</SectionHeading>
-          <p className="mt-1 text-[11px] text-[#6E6E6E]">Procedural full-frame backgrounds. Click one to add it as a 5-second clip.</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {BACKGROUND_CATALOG.slice(0, 8).map((b) => (
+          <p className="mt-1 text-[11px] text-[#6E6E6E]">All 30 procedural full-frame backgrounds. Click one to add it as a 5-second clip.</p>
+          {BACKGROUND_CATEGORIES.map((cat) => (
+            <div key={cat} className="mt-2">
+              <p className="text-[11px] font-semibold text-[#A8A8A8]">{cat}</p>
+              <div className="mt-1 grid grid-cols-2 gap-2">
+                {BACKGROUND_CATALOG.filter((b) => b.category === cat).map((b) => (
               <button key={b.id} type="button" onClick={() => addBackgroundClip(b.id)} title={`${b.name} — ${b.description}`} className="overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#3D3D3D]">
                 <img src={backgroundThumbnail(b)} alt={b.name} className="h-14 w-full object-cover" />
-                <span className="block truncate px-2 py-1 text-[11px]">{b.name}</span>
-              </button>
-            ))}
-          </div>
+                  <span className="block truncate px-2 py-1 text-[11px]">{b.name}</span>
+                </button>
+                ))}
+              </div>
+            </div>
+          ))}
           <section className="mt-3">
             <SectionHeading>AI clips</SectionHeading>
             {aiInstalled?.clips === false ? (

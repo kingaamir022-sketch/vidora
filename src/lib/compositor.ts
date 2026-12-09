@@ -46,6 +46,14 @@ export interface EvaluatedClip {
   animOpacity: number;
   animRotation: number;
   animScale: number;
+  /** v1.0.25 (P10-MATCH): per-axis animation scale, wipe reveal
+   * fractions and blur from AnimationState. */
+  animScaleX: number;
+  animScaleY: number;
+  animRevealX: number;
+  animRevealY: number;
+  animRevealFromRight: boolean;
+  animBlur: number;
 }
 
 /** Keyframe-evaluated transform values for a clip at a clip-local time. */
@@ -74,6 +82,12 @@ export function evaluateClipAt(clip: Clip, localTime: number): EvaluatedClip {
     animOpacity: anim.opacity,
     animRotation: anim.rotation,
     animScale: anim.scale,
+    animScaleX: anim.scaleX,
+    animScaleY: anim.scaleY,
+    animRevealX: anim.revealX,
+    animRevealY: anim.revealY,
+    animRevealFromRight: anim.revealFromRight,
+    animBlur: anim.blur,
   };
 }
 
@@ -148,7 +162,7 @@ export function renderClipFrame(
   const cy = h / 2 + ((ev.positionY + ev.animOffsetY) / 100) * h;
   ctx.translate(cx, cy);
   ctx.rotate(((ev.rotation + ev.animRotation) * Math.PI) / 180);
-  ctx.scale((clip.flipH ? -1 : 1) * ev.scaleX * ev.animScale, (clip.flipV ? -1 : 1) * ev.scaleY * ev.animScale);
+  ctx.scale((clip.flipH ? -1 : 1) * ev.scaleX * ev.animScaleX, (clip.flipV ? -1 : 1) * ev.scaleY * ev.animScaleY);
   const crop = clip.crop ?? { height: 1, width: 1, x: 0, y: 0 };
   const sx = sourceW * crop.x;
   const sy = sourceH * crop.y;
@@ -159,6 +173,16 @@ export function renderClipFrame(
   const fr = fitRect(sW, sH, clip.fit, w, h);
   const dw = fr.w;
   const dh = fr.h;
+  // v1.0.25 (P10-MATCH): wipe reveal — clip to the revealed part of
+  // the frame rect (wipe-up reveals bottom→top).
+  if (ev.animRevealX < 1 || ev.animRevealY < 1) {
+    ctx.beginPath();
+    const rw = dw * ev.animRevealX;
+    const rh = dh * ev.animRevealY;
+    ctx.rect(ev.animRevealFromRight ? dw / 2 - rw : -dw / 2, dh / 2 - rh, rw, rh);
+    ctx.clip();
+  }
+  if (ev.animBlur > 0) ctx.filter = `${ctx.filter && ctx.filter !== 'none' ? `${ctx.filter} ` : ''}blur(${ev.animBlur.toFixed(1)}px)`;
   ctx.drawImage(source, sx, sy, sW, sH, -dw / 2, -dh / 2, dw, dh);
   ctx.restore();
   ctx.filter = 'none';

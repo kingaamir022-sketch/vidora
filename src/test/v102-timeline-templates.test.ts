@@ -12,8 +12,8 @@ describe('v1.0.2 template track split (D12.5)', () => {
     expect(templateDef('bold-open')?.name).toBe('Bold Opening');
     const next = applyTemplate(SAMPLE_PROJECT, 'bold-open');
     expect(next).not.toBeNull();
-    expect(next!.tracks.map((t) => t.name)).toEqual(['Video 1', 'Audio 1', 'Text 1', 'Stickers 1']);
-    expect(next!.tracks.map((t) => t.kind)).toEqual(['video', 'audio', 'text', 'sticker']);
+    expect(next!.tracks.map((t) => t.name)).toEqual(['Video 1', 'Audio 1', 'Text 1', 'Stickers 1', 'Effects']);
+    expect(next!.tracks.map((t) => t.kind)).toEqual(['video', 'audio', 'text', 'sticker', 'effect']);
     const byName = new Map(next!.tracks.map((t) => [t.name, t]));
     expect(byName.get('Video 1')!.clips.map((c) => c.name)).toEqual(['Violet Dusk']);
     expect(byName.get('Text 1')!.clips.map((c) => c.name)).toEqual(['Your Title Here']);
@@ -49,7 +49,7 @@ describe('v1.0.2 template track split (D12.5)', () => {
   it('templates with no sticker/shape items get no Stickers track', () => {
     const next = applyTemplate(SAMPLE_PROJECT, 'minimal-intro');
     expect(next).not.toBeNull();
-    expect(next!.tracks.map((t) => t.name)).toEqual(['Video 1', 'Audio 1', 'Text 1']);
+    expect(next!.tracks.map((t) => t.name)).toEqual(['Video 1', 'Audio 1', 'Text 1', 'Effects']);
     expect(next!.tracks[0].clips.map((c) => c.name)).toEqual(['Paper Grain']);
     expect(next!.tracks[2].clips.map((c) => c.name)).toEqual(['Welcome']);
   });

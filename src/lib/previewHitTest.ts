@@ -109,8 +109,8 @@ export function clipFrameRect(
       return { cx: W / 2, cy: H / 2, w: W, h: H, rotation: 0 };
     }
     if (clip.sticker) {
-      const scaleEffX = ev.scaleX * ev.animScale * loop.scale;
-      const scaleEffY = ev.scaleY * ev.animScale * loop.scale;
+      const scaleEffX = ev.scaleX * ev.animScaleX * loop.scale;
+      const scaleEffY = ev.scaleY * ev.animScaleY * loop.scale;
       const sizeX = Math.min(W, H) * 0.35 * scaleEffX;
       const sizeY = Math.min(W, H) * 0.35 * scaleEffY;
       return {
@@ -136,8 +136,8 @@ export function clipFrameRect(
     const blockHeight = lines.length * lineHeight;
     const blockWidth = Math.max(...lines.map((l) => ctx.measureText(l).width), 0);
     const pad = style.backgroundColor !== 'transparent' ? style.backgroundPadding : 0;
-    const scaleEffX = ev.scaleX * ev.animScale * loop.scale;
-    const scaleEffY = ev.scaleY * ev.animScale * loop.scale;
+    const scaleEffX = ev.scaleX * ev.animScaleX * loop.scale;
+    const scaleEffY = ev.scaleY * ev.animScaleY * loop.scale;
     return {
       cx: center.x,
       cy: center.y + loop.offsetY,
@@ -160,8 +160,8 @@ export function clipFrameRect(
       dh = H;
       dw = (H * sW) / sH;
     }
-    const scaleEffX = ev.scaleX * ev.animScale;
-    const scaleEffY = ev.scaleY * ev.animScale;
+    const scaleEffX = ev.scaleX * ev.animScaleX;
+    const scaleEffY = ev.scaleY * ev.animScaleY;
     return {
       cx: center.x,
       cy: center.y,
