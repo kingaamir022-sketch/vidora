@@ -81,11 +81,11 @@ export default function AuthDialog({
     'rounded-lg border border-[#2E2E2E] px-3 py-2 text-sm text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2]';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-label="Vidora account">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-label="Vexora account">
       <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#2E2E2E] bg-[#141414] p-5 text-[#F2F2F2]">
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-bold">Vidora account</h2>
+            <h2 className="text-lg font-bold">Vexora account</h2>
             <p className="text-xs text-[#A8A8A8]">
               Accounts stay on this PC for now (Google Drive is used in place of a server). No password is ever sent anywhere.
             </p>

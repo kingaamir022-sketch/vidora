@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Vidora Phase 2 self-audit (Rule 12.4).
+ * Vexora Phase 2 self-audit (Rule 12.4).
  * Serves the production build with `vite preview`, drives it with
  * Playwright (chromium headless shell), performs each behaviour card's
  * steps, screenshots into audit/phase2/<ID>/, measures panel geometry,
@@ -61,7 +61,7 @@ async function main() {
     await fs.mkdir(path.join(AUDIT, 'P0-SHELL'), { recursive: true });
     await shot(page, 'A-DASH', 'dashboard.png');
     check('A-DASH', 'dashboard shows sample project', (await page.getByText('Sunset Coast').count()) > 0);
-    check('P0-BRAND', 'logo + wordmark visible', (await page.getByText('Vidora').first().isVisible()));
+    check('P0-BRAND', 'logo + wordmark visible', (await page.getByText('Vexora').first().isVisible()));
 
     // ---- Measure layout in the editor ----
     await page.getByRole('button', { name: 'New Project' }).click();
@@ -222,9 +222,9 @@ async function main() {
     // ---- LUT: built-in look ----
     await page.locator('nav[aria-label="Editor tools"] button[title="Filters"]').click();
     await page.waitForTimeout(300);
-    await page.locator('[aria-label="Effects and filters"] button', { hasText: 'Vidora Warm' }).click();
+    await page.locator('[aria-label="Effects and filters"] button', { hasText: 'Vexora Warm' }).click();
     await page.waitForTimeout(300);
-    check('E-LUT', 'Vidora Warm look applies', true);
+    check('E-LUT', 'Vexora Warm look applies', true);
     await shot(page, 'E-LUT', 'lut-warm.png');
 
     // ---- Preview transport: frame step, loop, safe, grid ----
@@ -267,7 +267,7 @@ async function main() {
     // ---- Report ----
     const fails = results.filter((r) => !r.ok);
     const report = [
-      '# Vidora Phase 2 — Self-Audit Report (Rule 12.4)',
+      '# Vexora Phase 2 — Self-Audit Report (Rule 12.4)',
       '',
       `- Run: ${new Date().toISOString()}`,
       '- App: production build served with `vite preview` on http://127.0.0.1:4173/',

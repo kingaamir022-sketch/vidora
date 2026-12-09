@@ -13,18 +13,18 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     const s = src();
     for (const label of [
       'Create', 'Explore', 'Marketing Studio', 'Influencer Studio', 'Motion Studio', 'Drama Studio',
-      'AI Image', 'AI Video', 'AI Audio', 'Vidora Image 2.0', 'Video recreator', 'Canvas',
+      'AI Image', 'AI Video', 'AI Audio', 'Vexora Image 2.0', 'Video recreator', 'Canvas',
       'All tools', 'Assets & Elements', 'Generative sessions', 'Canvases',
     ]) {
       expect(s).toContain(`label: '${label}'`);
     }
   });
 
-  it('CF-145: badges corrected — Canvas Pro, AI Audio New, Vidora Image 2.0 New; Marketing / Influencer / Motion carry no badge', () => {
+  it('CF-145: badges corrected — Canvas Pro, AI Audio New, Vexora Image 2.0 New; Marketing / Influencer / Motion carry no badge', () => {
     const s = src();
     expect(s).toContain("{ badge: 'Pro', icon: '▦', id: 'canvas', label: 'Canvas' }");
     expect(s).toContain("{ badge: 'New', icon: '♪', id: 'ai-audio', label: 'AI Audio' }");
-    expect(s).toContain("{ badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vidora Image 2.0' }");
+    expect(s).toContain("{ badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vexora Image 2.0' }");
     expect(s).toContain("{ icon: '🛒', id: 'marketing', label: 'Marketing Studio' }");
     expect(s).toContain("{ icon: '◉', id: 'influencer', label: 'Influencer Studio' }");
     expect(s).toContain("{ icon: '〰', id: 'motion', label: 'Motion Studio' }");
@@ -62,7 +62,7 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
   it('CF-149: gated empty states say sign-in is unavailable instead of faking a list', () => {
     const s = src();
     expect(s).toContain('Sign in to start creating');
-    expect(s).toContain('Vidora has no accounts yet');
+    expect(s).toContain('Vexora has no accounts yet');
     expect(s).toContain('GatedEmptyState');
   });
 
@@ -73,13 +73,13 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(s).toContain('Ends in {countdown}');
     expect(s).toContain('Browse templates');
     expect(s).toContain('Try a voice');
-    expect(s).toContain('Vidora Voice 1.5');
+    expect(s).toContain('Vexora Voice 1.5');
   });
 
   it('CF-153: dark pages carry the product header — name + tagline, Pro pill, local pill, avatar', () => {
     const s = src();
     expect(s).toContain('function DarkHeader');
-    expect(s).toContain('✦ Vidora Create');
+    expect(s).toContain('✦ Vexora Create');
     expect(s).toContain('Pro included');
     expect(s).toContain('Pro features are included in this build. Nothing is charged.');
     expect(s).toContain('Local · no credits');
@@ -136,9 +136,9 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(s).toContain('For small shops');
     expect(s).toContain('For creators');
     expect(s).toContain('For agencies');
-    expect(s).toContain('Vidora Video 2.5');
+    expect(s).toContain('Vexora Video 2.5');
     expect(s).toContain("go('explore')");
-    expect(s).toContain('Vidora has no paid plans — Pro features are included free.');
+    expect(s).toContain('Vexora has no paid plans — Pro features are included free.');
   });
 
   it('CF-163: navigation shows a brief dark loading overlay', () => {

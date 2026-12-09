@@ -12,7 +12,7 @@ import type { MediaItem } from '../../schema/project';
  * Spaces page (CapCut desktop shot 18).
  * Storage meter = real browser-storage estimate (local only, 5.0 GB shown
  * as the local cap label). Media = imported media across saved projects.
- * Brand kit = Vidora's real text presets, looks and music styles.
+ * Brand kit = Vexora's real text presets, looks and music styles.
  * The .vidora bundle backup lives here (Y11).
  */
 
@@ -397,7 +397,7 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
             <h2 className="text-base font-semibold text-[#F2F2F2]">Backup</h2>
             <p className="mt-1 text-sm text-[#A8A8A8]">
               Save a project as a .vidora file and keep it anywhere — Google Drive, a USB stick, a message to yourself.
-              The file holds the project and the names of its media; when you restore it, Vidora asks you to point at
+              The file holds the project and the names of its media; when you restore it, Vexora asks you to point at
               the media again.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -440,7 +440,7 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
                       const ok = importBundle(text);
                       setBackupNotice(
                         ok.error
-                          ? 'That file is not a valid Vidora backup.'
+                          ? 'That file is not a valid Vexora backup.'
                           : `Restored “${file.name}”. If any media was missing, re-import the files and re-attach them.`,
                       );
                     })

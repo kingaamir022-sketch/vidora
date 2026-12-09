@@ -8,7 +8,7 @@ import { GrayButton, TealButton } from './HomeDialogs';
 /**
  * Templates home page (CapCut desktop shots 05/06).
  * Search + 3 filter dropdowns + category chips in two rows + vertical 9:16
- * cards. Templates are Vidora Originals. View counts are real local usage
+ * cards. Templates are Vexora Originals. View counts are real local usage
  * counts (localStorage, starting at 0) — never invented.
  * v1.0.2 (D11): NO click modal. Hovering a card shows an enlarged preview
  * anchored to that card (bigger visual + title + duration + clip count +
@@ -21,7 +21,7 @@ import { GrayButton, TealButton } from './HomeDialogs';
  * v1.0.10 (BUG-CF-045): the 1.25x popup still covered "Su" of the next
  * card's title — gap 16px + inset 0 vs 37.5px overhang at 1920. CapCut's
  * gap is ~21px and its titles start ~5-10px inside the card edge, so its
- * popup ends just before the next title. Vidora now matches that geometry:
+ * popup ends just before the next title. Vexora now matches that geometry:
  * xl grid gap 28px + title inset 12px (pl-3), so no neighbour title is
  * ever covered (see neighbourTitleOverlap in lib/templateHover.ts).
  * Cards show views + clip count on the image and the title below — no

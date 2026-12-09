@@ -50,7 +50,7 @@ describe('.cube LUTs', () => {
 
   it('ships 39 built-in original looks with valid data (Phase 5 + v1.0.14: 7 more for Christmas / Flash / Landscape / Portrait)', () => {
     expect(BUILTIN_LUTS.length).toBe(39);
-    expect(BUILTIN_LUTS.map((l) => l.name).slice(0, 3)).toEqual(['Vidora Warm', 'Vidora Cool Teal', 'Vidora Mono']);
+    expect(BUILTIN_LUTS.map((l) => l.name).slice(0, 3)).toEqual(['Vexora Warm', 'Vexora Cool Teal', 'Vexora Mono']);
     for (const lut of BUILTIN_LUTS) {
       expect(lut.data.length).toBe(lut.size ** 3 * 3);
       expect(lut.data.every((v) => v >= 0 && v <= 1)).toBe(true);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Vidora Phase 5 self-audit (Rule 12.4).
+ * Vexora Phase 5 self-audit (Rule 12.4).
  * Serves the production build with `vite preview`, drives it with
  * Playwright (chromium headless shell), performs each Phase 5 behaviour
  * card's steps (N-GLSL, E-TRANS, N-LUTS, N-FONTS, N-TEXTPRESETS,
@@ -338,7 +338,7 @@ async function main() {
     const audioPanel = leftCol(page);
     // v1.0.2: the "Add … to timeline" row is shared by the originals and
     // the AI sections (100 AI tracks / 100 AI SFX) — scope the count to
-    // the "Recommended" (Vidora Originals) section only.
+    // the "Recommended" (Vexora Originals) section only.
     const recSection = audioPanel.locator('section:has(h3:text-is("Recommended"))');
     const loopCards = await recSection.locator('button[aria-label^="Add "][aria-label$=" to timeline"]').count();
     check('N-MUSIC', 'Music tab lists 30 original loops', loopCards === 30, `cards: ${loopCards}`);
@@ -411,7 +411,7 @@ async function main() {
   const passed = results.filter((r) => r.ok).length;
   const failed = results.filter((r) => !r.ok);
   const report = [
-    '# Vidora Phase 5 audit report',
+    '# Vexora Phase 5 audit report',
     '',
     `Run: ${new Date().toISOString()}`,
     `Result: ${passed}/${results.length} checks passed, ${failed.length} failed.`,

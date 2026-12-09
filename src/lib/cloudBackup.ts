@@ -1,11 +1,11 @@
 /**
  * Cloud backup (Phase 8, Section L — L-CLOUD).
  *
- * Vidora has no server and the user's budget is zero, so there is no
+ * Vexora has no server and the user's budget is zero, so there is no
  * account sync. The honest local-first equivalent: a backup is a
  * `.vidora` bundle FILE (project JSON + comments + shared-with list +
  * media metadata). The user saves it into their Google Drive
- * `All softwares / Vidora` folder — Drive IS the cloud. Media FILES are
+ * `All softwares / Vexora` folder — Drive IS the cloud. Media FILES are
  * not inside the bundle (they are large); after a restore the user
  * re-imports the same files and clips re-link automatically by file
  * name + size.
@@ -77,14 +77,14 @@ export function parseBundle(text: string): VidoraBundle {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('This is not a Vidora backup file (not JSON).');
+    throw new Error('This is not a Vexora backup file (not JSON).');
   }
   const b = parsed as Partial<VidoraBundle>;
   if (b?.kind !== 'vidora-bundle' || typeof b.project !== 'object' || !b.project) {
-    throw new Error('This is not a Vidora backup file.');
+    throw new Error('This is not a Vexora backup file.');
   }
   if (typeof b.version === 'string' && isNewerVersion(b.version, BUNDLE_VERSION)) {
-    throw new Error(`This backup was made by a newer Vidora (v${b.version}) — update Vidora first.`);
+    throw new Error(`This backup was made by a newer Vexora (v${b.version}) — update Vexora first.`);
   }
   return b as VidoraBundle;
 }

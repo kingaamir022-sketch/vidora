@@ -6,9 +6,11 @@ import { APP_VERSION } from '../lib/updater';
 /**
  * v1.0.26 — new ultra-level logo/icon + owner name (user order 2026-12-09:
  * "ek best ur ultra level ka logo ur icon bi bna kar lagao ur owner ka
- * name bi add Muhammad Aamir"). Original SVG artwork: bold geometric V
- * fused with a play triangle and a shine sparkle on a deep-violet to
- * cyan glass tile. Applied to every logo slot; owner name in the Home
+ * name bi add Muhammad Aamir"). Final round same day: app renamed
+ * Vidora -> Vexora (display name only) and the final logo artwork
+ * supplied by the owner (generated via ChatGPT at the owner's
+ * request; neon violet/blue glass V + play triangle on black) is
+ * embedded as PNG base64 in every logo slot. Owner name in the Home
  * footer, Help Center About, and the owner panel. Addenda same day:
  * all tiles fixed to CapCut-style picture previews (tileScene).
  */
@@ -17,7 +19,7 @@ const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 const pkg = JSON.parse(read('package.json')) as {
   version: string;
   author?: string;
-  build?: { copyright?: string };
+  build?: { appId?: string; productName?: string; artifactName?: string; copyright?: string; publish?: { repo?: string } };
 };
 
 const LOGO_FILES = [
@@ -74,16 +76,28 @@ describe('v1.0.26 logo + owner name', () => {
     expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.26'");
   });
 
-  it('every logo slot carries the new original mark', () => {
+  it('every logo slot embeds the owner-supplied Vexora artwork', () => {
     for (const f of LOGO_FILES) {
       expect(existsSync(path.join(process.cwd(), f)), f).toBe(true);
       const svg = read(f);
-      // The v1.0.26 mark: geometric V + play triangle + shine sparkle.
-      expect(svg, f).toContain('M24 24 H40 L48 55.5 L56 24 H72 L48 76 Z');
-      expect(svg, f).toContain('M44.8 34 L44.8 46 L54.2 40 Z');
-      expect(svg, f).toContain('#5B21B6');
-      expect(svg, f).toContain('#22D3EE');
+      expect(svg, f).toContain('Vexora — Create. Cut. Shine.');
+      expect(svg, f).toContain('data:image/png;base64,');
+      expect(svg, f).toContain('Muhammad Aamir');
+      expect(svg, f).not.toContain('Vidora');
     }
+  });
+
+  it('rename is display-only: appId, repo and keys unchanged', () => {
+    expect(pkg.build?.productName).toBe('Vexora');
+    expect(pkg.build?.artifactName).toBe('Vexora-Setup-${version}.${ext}');
+    expect(pkg.build?.appId).toBe('com.vidora.app');
+    expect(pkg.build?.publish?.repo).toBe('vidora');
+    expect(read('index.html')).toContain('<title>Vexora — Create. Cut. Shine.</title>');
+    expect(read('src/components/TopBar.tsx')).toContain('alt="Vexora logo"');
+    // Internal identifiers / storage keys keep the old name on purpose.
+    expect(read('src/schema/project.ts')).toContain('VidoraProject');
+    expect(read('src/lib/i18n.ts')).toContain("'vidora.locale.v1'");
+    expect(read('src/lib/auth.ts')).toContain("'VIDORA-'");
   });
 
   it('logo.svg keeps the width/height convention build-assets rewrites', () => {
@@ -93,14 +107,14 @@ describe('v1.0.26 logo + owner name', () => {
 
   it('wordmark carries the name and tagline', () => {
     const svg = read('public/wordmark.svg');
-    expect(svg).toContain('>Vidora</text>');
+    expect(svg).toContain('>Vexora</text>');
     expect(svg).toContain('CREATE. CUT. SHINE.');
   });
 
   it('desktop icon script embeds the new art', () => {
     const script = read('scripts/make-icon.mjs');
-    expect(script).toContain('v1.0.26');
-    expect(script).toContain('Owner: Muhammad Aamir');
+    expect(script).toContain('Vexora desktop icon generator');
+    expect(script).toContain('Muhammad Aamir');
     const b64 = script.match(/const PNG_BASE64 = `([^`]+)`;/)?.[1] ?? '';
     expect(b64.length).toBeGreaterThan(10000);
     // PNG magic bytes.
@@ -121,6 +135,6 @@ describe('v1.0.26 logo + owner name', () => {
   it('HelpCenter says what is new in v1.0.26', () => {
     const src = read('src/components/HelpCenter.tsx');
     expect(src).toContain('What’s new in v1.0.26');
-    expect(src).toContain('Vidora-Setup-1.0.26.exe');
+    expect(src).toContain('Vexora-Setup-1.0.26.exe');
   });
 });

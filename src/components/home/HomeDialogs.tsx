@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 
 /**
  * Home dialogs (CapCut desktop shots 02/03) — Terms of Service, Manage
- * software updates, plus the honest stand-ins for the slots Vidora has no
+ * software updates, plus the honest stand-ins for the slots Vexora has no
  * cloud backend for (sign-in, Pro, video extension). No CapCut branding.
  */
 
@@ -98,7 +98,7 @@ export function TermsDialog({
         to learn how we collect, use, and share your data.
       </p>
       <p className="mt-3 text-xs leading-relaxed text-[#6E6E6E]">
-        Vidora runs entirely on this computer. Your projects and media are stored locally in this browser and are never
+        Vexora runs entirely on this computer. Your projects and media are stored locally in this browser and are never
         uploaded anywhere.
       </p>
       <div className="mt-6 flex justify-end gap-2">
@@ -166,13 +166,13 @@ export function InviteDialog({ onClose }: { onClose: () => void }) {
     <HomeModal onClose={onClose}>
       <h2 className="text-lg font-semibold">Invite friends</h2>
       <p className="mt-3 text-sm leading-relaxed text-[#A8A8A8]">
-        Share Vidora with a friend — they can open it in their browser, no install needed.
+        Share Vexora with a friend — they can open it in their browser, no install needed.
       </p>
       <div className="mt-4 flex items-center gap-2">
         <input
           readOnly
           value={link}
-          aria-label="Vidora link"
+          aria-label="Vexora link"
           className="min-w-0 flex-1 rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-2 text-sm text-[#F2F2F2]"
           onClick={(e) => e.currentTarget.select()}
         />
@@ -189,7 +189,7 @@ export function InviteDialog({ onClose }: { onClose: () => void }) {
           {copied ? 'Copied' : 'Copy link'}
         </TealButton>
       </div>
-      {copied && <p className="mt-2 text-xs text-[#00D9D9]">Link copied — paste it anywhere to share Vidora.</p>}
+      {copied && <p className="mt-2 text-xs text-[#00D9D9]">Link copied — paste it anywhere to share Vexora.</p>}
       <div className="mt-6 flex justify-end">
         <GrayButton onClick={onClose}>Close</GrayButton>
       </div>
@@ -214,7 +214,7 @@ export function ScriptDialog({
     <HomeModal onClose={onClose}>
       <h2 className="text-lg font-semibold">AI edit — script to video</h2>
       <p className="mt-3 text-sm leading-relaxed text-[#A8A8A8]">
-        Write your script, one scene per line. Vidora builds a project with a captioned text clip for every scene —
+        Write your script, one scene per line. Vexora builds a project with a captioned text clip for every scene —
         then add your own footage to the slots in the editor.
       </p>
       <textarea

@@ -83,7 +83,7 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     const src = read('src/components/HelpCenter.tsx');
     expect(src).toContain('UpdatesPanel');
     expect(src).toContain('What’s new in v1.0.26');
-    expect(src).toContain('Vidora-Setup-1.0.26.exe');
+    expect(src).toContain('Vexora-Setup-1.0.26.exe');
   });
 
   it('Updates panel shows version, status, progress and the Update Now / Restart buttons', () => {
@@ -117,8 +117,8 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     // the SHAPE (a versioned name), not one stale version, so the test
     // stays green across the website bump. The glob path must stay a
     // glob so a stale version never breaks the upload again (run #4).
-    expect(src).toMatch(/name: Vidora-Setup-1\.0\.\d+/);
-    expect(src).toContain('path: release/Vidora-Setup-*.exe');
+    expect(src).toMatch(/name: Vexora-Setup-1\.0\.\d+/);
+    expect(src).toContain('path: release/Vexora-Setup-*.exe');
   });
 
   it('CHANGELOG has the v1.0.13 entry', () => {

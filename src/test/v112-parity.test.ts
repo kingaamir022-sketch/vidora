@@ -108,7 +108,7 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
   it('CF-061/062: editor Templates tab dropdowns wrap; no instruction paragraph; no card star; Favorites sub-nav (v1.0.14 CF-115 SUPERSEDES the old "no Favorites" rule — CapCut v11 shows Favorites first)', () => {
     const src = read('src/components/TemplatesPanel.tsx');
     expect(src).toContain('flex flex-wrap gap-1');
-    expect(src).not.toContain('Original Vidora layouts');
+    expect(src).not.toContain('Original Vexora layouts');
     expect(src).toContain('onToggleFavorite');
     expect(src).not.toContain("title=\"Yours\"");
   });
@@ -129,7 +129,7 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
     expect(src).toContain('+ Create project');
     expect(src).toContain('Create new project');
     expect(src).toContain('border-dashed');
-    expect(src).toContain('Vidora Showroom');
+    expect(src).toContain('Vexora Showroom');
     expect(src).toContain('AI-powered creative suite');
     expect(src).not.toContain('AI_CARDS');
     expect(src).not.toContain('SUITE_CARDS');

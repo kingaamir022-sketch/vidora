@@ -22,14 +22,14 @@ import { IconFilter, IconPro, IconSearch } from './icons';
  *   column so tiles stay big and usable instead of ~55px slivers.
  */
 
-/** Purple Pro diamond, CapCut's Pro mark. Display-only: Vidora has
+/** Purple Pro diamond, CapCut's Pro mark. Display-only: Vexora has
  *  no paid tier, so a Pro badge never gates anything — clicking a Pro
  *  item shows the honest note instead (v1.0.14, BUG-CF-096). */
 export function ProDiamond({ title }: { title?: string }) {
   return (
     <span
       aria-label="Pro"
-      title={title ?? 'Marked Pro in CapCut — Vidora has no paid tier, so this is included free.'}
+      title={title ?? 'Marked Pro in CapCut — Vexora has no paid tier, so this is included free.'}
       className="shrink-0 text-[13px] leading-none text-[#A78BFA]"
     >
       ◆
@@ -37,7 +37,7 @@ export function ProDiamond({ title }: { title?: string }) {
   );
 }
 
-export const PRO_NOTE = 'Marked Pro in CapCut — Vidora has no paid tier, so this is included free.';
+export const PRO_NOTE = 'Marked Pro in CapCut — Vexora has no paid tier, so this is included free.';
 
 export function SubNavItem({
   active,

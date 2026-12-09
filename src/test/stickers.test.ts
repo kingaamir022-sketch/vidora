@@ -64,7 +64,7 @@ describe('shapes (Phase 3, H-SHAPE)', () => {
     expect(svg).toMatch(/viewBox="0 0 120 120"/);
   });
 
-  it('shapeSvg falls back to the Vidora violet for a bad colour', () => {
+  it('shapeSvg falls back to the Vexora violet for a bad colour', () => {
     expect(shapeSvg('circle', 'not-a-colour')).toContain('#7C3AED');
   });
 });

@@ -128,7 +128,7 @@ export function updaterReducer(state: UpdaterState, action: UpdaterAction): Upda
 export function updaterStatusText(state: UpdaterState, version: string): string {
   switch (state.status) {
     case 'idle':
-      return `You're on Vidora ${version}.`;
+      return `You're on Vexora ${version}.`;
     case 'checking':
       return 'Checking for updates…';
     case 'up-to-date':
@@ -138,7 +138,7 @@ export function updaterStatusText(state: UpdaterState, version: string): string 
     case 'downloading':
       return `Downloading update… ${state.percent}%`;
     case 'downloaded':
-      return `Update v${state.availableVersion ?? ''} downloaded — restart Vidora to install it.`;
+      return `Update v${state.availableVersion ?? ''} downloaded — restart Vexora to install it.`;
     case 'error':
       return `Update check failed: ${state.message ?? 'unknown error'}`;
     case 'unavailable':

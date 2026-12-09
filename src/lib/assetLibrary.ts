@@ -95,56 +95,56 @@ export interface ManifestEntry {
 export function assetManifestEntries(): ManifestEntry[] {
   const entries: ManifestEntry[] = [];
   for (const e of GLSL_EFFECT_CATALOG) {
-    entries.push({ category: e.category, id: e.id, license: 'CC0 (Vidora original)', name: e.name, tags: ['glsl', 'effect', e.category.toLowerCase()], type: 'glsl-effect' });
+    entries.push({ category: e.category, id: e.id, license: 'CC0 (Vexora original)', name: e.name, tags: ['glsl', 'effect', e.category.toLowerCase()], type: 'glsl-effect' });
   }
   for (const t of TRANSITION_TYPES) {
-    entries.push({ category: t.category, id: t.id, license: 'CC0 (Vidora original)', name: t.id, tags: ['transition', t.category.toLowerCase()], type: 'transition' });
+    entries.push({ category: t.category, id: t.id, license: 'CC0 (Vexora original)', name: t.id, tags: ['transition', t.category.toLowerCase()], type: 'transition' });
   }
   for (const l of BUILTIN_LUTS) {
-    entries.push({ category: l.category, id: l.id, license: 'CC0 (Vidora original)', name: l.name, tags: ['lut', 'look', l.category.toLowerCase()], type: 'lut' });
+    entries.push({ category: l.category, id: l.id, license: 'CC0 (Vexora original)', name: l.name, tags: ['lut', 'look', l.category.toLowerCase()], type: 'lut' });
   }
   for (const s of STICKER_CATALOG) {
-    entries.push({ category: s.category, id: s.id, license: 'CC0 (Vidora original)', name: s.name, tags: ['sticker', s.category.toLowerCase()], type: 'sticker' });
+    entries.push({ category: s.category, id: s.id, license: 'CC0 (Vexora original)', name: s.name, tags: ['sticker', s.category.toLowerCase()], type: 'sticker' });
   }
   for (const s of SHAPE_DEFS) {
-    entries.push({ category: 'Shapes', id: `shape-${s.id}`, license: 'CC0 (Vidora original)', name: s.name, tags: ['shape'], type: 'shape' });
+    entries.push({ category: 'Shapes', id: `shape-${s.id}`, license: 'CC0 (Vexora original)', name: s.name, tags: ['shape'], type: 'shape' });
   }
   for (const f of FONT_CATALOG) {
     entries.push({ category: f.category, id: f.id, license: f.license, name: f.family, tags: ['font', f.category.toLowerCase()], type: 'font' });
   }
   for (const p of TEXT_STYLE_PRESETS) {
-    entries.push({ category: p.category, id: p.id, license: 'CC0 (Vidora original)', name: p.name, tags: ['text', 'preset', p.category.toLowerCase()], type: 'text-preset' });
+    entries.push({ category: p.category, id: p.id, license: 'CC0 (Vexora original)', name: p.name, tags: ['text', 'preset', p.category.toLowerCase()], type: 'text-preset' });
   }
   for (const c of CAPTION_STYLE_PRESETS) {
-    entries.push({ category: 'Captions', id: c.id, license: 'CC0 (Vidora original)', name: c.name, tags: ['caption', 'preset'], type: 'caption-preset' });
+    entries.push({ category: 'Captions', id: c.id, license: 'CC0 (Vexora original)', name: c.name, tags: ['caption', 'preset'], type: 'caption-preset' });
   }
   for (const t of TEMPLATE_CATALOG) {
-    entries.push({ category: t.category, id: t.id, license: 'CC0 (Vidora original)', name: t.name, tags: ['template', t.category.toLowerCase(), t.ratio], type: 'template' });
+    entries.push({ category: t.category, id: t.id, license: 'CC0 (Vexora original)', name: t.name, tags: ['template', t.category.toLowerCase(), t.ratio], type: 'template' });
   }
   for (const l of ORIGINAL_LOOPS) {
-    entries.push({ category: l.category, id: l.id, license: 'CC0 (Vidora original)', name: l.name, tags: ['music', 'loop', ...l.tags], type: 'loop' });
+    entries.push({ category: l.category, id: l.id, license: 'CC0 (Vexora original)', name: l.name, tags: ['music', 'loop', ...l.tags], type: 'loop' });
   }
   for (const s of ORIGINAL_SFX) {
-    entries.push({ category: s.category, id: s.id, license: 'CC0 (Vidora original)', name: s.name, tags: ['sfx', ...s.tags], type: 'sfx' });
+    entries.push({ category: s.category, id: s.id, license: 'CC0 (Vexora original)', name: s.name, tags: ['sfx', ...s.tags], type: 'sfx' });
   }
   for (const b of BACKGROUND_CATALOG) {
-    entries.push({ category: b.category, id: b.id, license: 'CC0 (Vidora original)', name: b.name, tags: ['background', b.category.toLowerCase()], type: 'background' });
+    entries.push({ category: b.category, id: b.id, license: 'CC0 (Vexora original)', name: b.name, tags: ['background', b.category.toLowerCase()], type: 'background' });
   }
   // Phase 6 (Section O) — AI-generated library (assets/ai-manifest.json).
   for (const t of AI_MUSIC_TRACKS) {
-    entries.push({ category: t.style, id: t.id, license: 'CC0 (Vidora original)', name: t.name, tags: ['ai', 'music', 'track', t.style.toLowerCase(), t.mood], type: 'ai-track' });
+    entries.push({ category: t.style, id: t.id, license: 'CC0 (Vexora original)', name: t.name, tags: ['ai', 'music', 'track', t.style.toLowerCase(), t.mood], type: 'ai-track' });
   }
   for (const s of AI_SFX) {
-    entries.push({ category: s.family, id: s.id, license: 'CC0 (Vidora original)', name: s.name, tags: ['ai', 'sfx', s.family], type: 'ai-sfx' });
+    entries.push({ category: s.family, id: s.id, license: 'CC0 (Vexora original)', name: s.name, tags: ['ai', 'sfx', s.family], type: 'ai-sfx' });
   }
   for (const c of AI_CLIPS) {
-    entries.push({ category: c.scene, id: c.id, license: 'CC0 (Vidora original)', name: c.name, tags: ['ai', 'clip', c.scene.toLowerCase(), c.motion], type: 'ai-clip' });
+    entries.push({ category: c.scene, id: c.id, license: 'CC0 (Vexora original)', name: c.name, tags: ['ai', 'clip', c.scene.toLowerCase(), c.motion], type: 'ai-clip' });
   }
   for (const im of AI_IMAGES) {
-    entries.push({ category: im.kind, id: im.id, license: 'CC0 (Vidora original)', name: im.name, tags: ['ai', 'image', im.kind, im.design], type: 'ai-image' });
+    entries.push({ category: im.kind, id: im.id, license: 'CC0 (Vexora original)', name: im.name, tags: ['ai', 'image', im.kind, im.design], type: 'ai-image' });
   }
   for (const v of AI_VOICES) {
-    entries.push({ category: v.lang, id: v.id, license: 'CC0 (Vidora original)', name: v.name, tags: ['ai', 'voice', v.lang.toLowerCase(), v.role.toLowerCase()], type: 'ai-voice' });
+    entries.push({ category: v.lang, id: v.id, license: 'CC0 (Vexora original)', name: v.name, tags: ['ai', 'voice', v.lang.toLowerCase(), v.role.toLowerCase()], type: 'ai-voice' });
   }
   return entries;
 }

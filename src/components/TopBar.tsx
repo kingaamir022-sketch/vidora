@@ -5,7 +5,7 @@ import { IconChevronDown, IconExport, IconLayout, IconPro, IconShare } from './i
 
 /**
  * Top bar (CapCut-fix 2026-11-25, B1–B6; v1.0.2 D7). 48px, near-black #0A0A0A.
- * Order (verified vs CapCut #19): [Vidora logo+wordmark] [Menu ⌄] …
+ * Order (verified vs CapCut #19): [Vexora logo+wordmark] [Menu ⌄] …
  * [project name CENTERED, editable] … [layout icons] [Pro ◆] [Share]
  * [Export teal]. No cloud autosave icon (D7), no "…" more menu (D7 —
  * its unique "Feature usage" item moved into the Menu dropdown; the
@@ -78,8 +78,8 @@ export default function TopBar({
   return (
     <header className="relative flex h-12 shrink-0 items-center gap-2 border-b border-[#2E2E2E] bg-[#0A0A0A] px-3 text-[#F2F2F2]">
       <button type="button" onClick={openDashboard} className="flex shrink-0 items-center gap-2 rounded-md px-1 py-1 hover:bg-[#242424]" aria-label="Back to dashboard" title="Back to dashboard">
-        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Vidora logo" className="h-7 w-7" />
-        <span className="bg-gradient-to-r from-violet-600 to-cyan-500 bg-clip-text text-lg font-bold text-transparent">Vidora</span>
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Vexora logo" className="h-7 w-7" />
+        <span className="bg-gradient-to-r from-violet-600 to-cyan-500 bg-clip-text text-lg font-bold text-transparent">Vexora</span>
       </button>
 
       <div className="relative shrink-0">

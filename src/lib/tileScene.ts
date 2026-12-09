@@ -4,7 +4,7 @@
  *
  * CapCut's Effects / Filters / Transitions tiles (reference #23/#25/
  * #27) show real photos — a portrait or a landscape — with the effect
- * applied. Vidora's tiles used its AI-library clip posters as the
+ * applied. Vexora's tiles used its AI-library clip posters as the
  * sample photo, but those posters are abstract purple waves, so every
  * tile read as a flat gradient. The GLSL video-effect tiles were
  * worse: a test gradient with a big white circle.

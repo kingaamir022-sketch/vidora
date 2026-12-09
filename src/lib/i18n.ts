@@ -1,10 +1,10 @@
 /**
- * Vidora i18n (Phase 9, Section M — M-LOCALE).
+ * Vexora i18n (Phase 9, Section M — M-LOCALE).
  * Locales: English, Urdu, Hindi, Arabic (RTL). The chrome (top bar, left
  * tabs, dashboard headings, common buttons, settings) is translated;
  * deep editor labels (effect names, panel internals) stay in English —
  * the Settings dialog says so plainly.
- * All strings are original Vidora copy.
+ * All strings are original Vexora copy.
  */
 
 export type Locale = 'en' | 'ur' | 'hi' | 'ar';

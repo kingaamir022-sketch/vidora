@@ -1,5 +1,5 @@
 'use strict';
-// Pure AI helpers for Vidora's offline AI engines (Phase 7, v1.0.22).
+// Pure AI helpers for Vexora's offline AI engines (Phase 7, v1.0.22).
 //
 // No Electron imports here on purpose: electron/main.cjs requires this
 // file, and the unit tests require it too (vitest, node env, via

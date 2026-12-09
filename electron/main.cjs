@@ -1,5 +1,5 @@
 'use strict';
-// Vidora desktop shell — Electron main process (v1.0.13).
+// Vexora desktop shell — Electron main process (v1.0.13).
 //
 // The app is a static Vite build (dist/). The main process serves dist/
 // over a tiny localhost HTTP server (127.0.0.1 only, dynamic port) so the
@@ -117,7 +117,7 @@ function createWindow(url) {
     height: 900,
     minWidth: 1024,
     minHeight: 640,
-    title: 'Vidora',
+    title: 'Vexora',
     backgroundColor: '#0b0b12',
     autoHideMenuBar: true,
     webPreferences: {
@@ -714,14 +714,14 @@ function setupAiEngines() {
 }
 
 app.whenReady().then(async () => {
-  // CapCut-desktop feel: no browser menu bar — Vidora has its own top bar.
+  // CapCut-desktop feel: no browser menu bar — Vexora has its own top bar.
   Menu.setApplicationMenu(null);
   setupUpdater();
   setupNativeExport();
   setupAiEngines();
   if (!fs.existsSync(INDEX_FILE)) {
     dialog.showErrorBox(
-      'Vidora is not built yet',
+      'Vexora is not built yet',
       'The app files (dist/index.html) are missing. Run "npm run dist:win" to build the desktop app first.',
     );
     app.quit();

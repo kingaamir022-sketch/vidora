@@ -1,6 +1,6 @@
 /**
  * Original project templates (Phase 5, SPEC N — N-TEMPLATES).
- * 46 templates built only from Vidora's own assets: original text
+ * 46 templates built only from Vexora's own assets: original text
  * presets, original stickers/shapes, procedural backgrounds, and named
  * media slots. Using a template always creates a NEW project — it never
  * overwrites the current one. A slot with no media shows its label on
@@ -167,7 +167,7 @@ function makeClip(partial: Record<string, unknown>): Clip {
 
 /**
  * v1.0.25 (P10 additions): CapCut templates arrive with animations,
- * transitions and effects baked in. The audit found Vidora templates
+ * transitions and effects baked in. The audit found Vexora templates
  * mostly flat (no Out, no transitions, no effects, static slots).
  * These deterministic original palettes fill the gaps at apply time —
  * authored item animationIn/motion always win.

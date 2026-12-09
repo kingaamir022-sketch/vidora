@@ -26,7 +26,7 @@ import { currentUser, type CurrentUser } from '../lib/auth';
  * scrolled down): a DARK top section first — full-width teal
  * "+ Create project" banner, the 5-tile AI tools row, the
  * "AI-powered creative suite" carousel — then the LIGHT My projects +
- * Vidora Showroom sections below it on scroll. (v1.0.12 rebuilt Home
+ * Vexora Showroom sections below it on scroll. (v1.0.12 rebuilt Home
  * all-light; that was wrong — the dark top is restored here.)
  * Left sidebar stays dark. Templates / Library / Spaces / More tools
  * are sidebar views; the AI studios live under "Create with AI".
@@ -109,7 +109,7 @@ export default function Dashboard({
   const [promoIndex, setPromoIndex] = useState(0);
   useEffect(() => {
     // v1.0.14 (BUG-CF-165): three cards now rotate (Video Studio /
-    // Vidora Voice / Marketing Studio).
+    // Vexora Voice / Marketing Studio).
     const t = window.setInterval(() => setPromoIndex((i) => (i + 1) % 3), 6000);
     return () => window.clearInterval(t);
   }, []);
@@ -254,12 +254,12 @@ export default function Dashboard({
   );
 
   // v1.0.14 (BUG-CF-079/080): the five v13 AI tiles, in CapCut's order.
-  // AI image's orange pill carries an ORIGINAL label ("Vidora Image"),
+  // AI image's orange pill carries an ORIGINAL label ("Vexora Image"),
   // never CapCut's model name. Extend / Enhance / AI remove have no
   // engine in this build, so they open the honest NoteDialog stand-in.
   const aiTiles: { badge?: string; icon: string; onClick: () => void; sub: string; title: string }[] = [
     {
-      badge: 'Vidora Image',
+      badge: 'Vexora Image',
       icon: '🖼',
       onClick: () => openCreate('image'),
       sub: 'Turn ideas into imagery',
@@ -337,10 +337,10 @@ export default function Dashboard({
   if (termsState === 'declined') {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#0A0A0A] px-6 text-center text-[#F2F2F2]">
-        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Vidora logo" className="h-12 w-12" />
-        <h1 className="mt-4 text-2xl font-bold">Vidora is closed</h1>
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Vexora logo" className="h-12 w-12" />
+        <h1 className="mt-4 text-2xl font-bold">Vexora is closed</h1>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-[#A8A8A8]">
-          You chose not to agree to the Terms of Service and Privacy Policy, so Vidora can&rsquo;t open. Your projects
+          You chose not to agree to the Terms of Service and Privacy Policy, so Vexora can&rsquo;t open. Your projects
           stay on this computer — nothing was deleted.
         </p>
         <button
@@ -370,9 +370,9 @@ export default function Dashboard({
           clamp(232px,22vw,290px): exactly 290px at 1920, 232px at 1024. ---- */}
       <aside className="flex w-[clamp(232px,22vw,290px)] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[#2E2E2E] bg-[#141414] px-3 py-4">
         <div className="mb-2 flex items-center gap-2 px-2">
-          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Vidora logo" className="h-8 w-8" />
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Vexora logo" className="h-8 w-8" />
           <span className="bg-gradient-to-r from-violet-500 to-cyan-400 bg-clip-text text-xl font-bold text-transparent">
-            Vidora
+            Vexora
           </span>
         </div>
 
@@ -465,7 +465,7 @@ export default function Dashboard({
         {/* v1.0.14 (BUG-CF-087): rotating promo slot (thumbnail + text
             card), not a bare button. Card 1 is the #08 "Try Video
             Studio" slot; card 2 is an original "Seed Audio"-equivalent
-            ("Vidora Voice"). Rotates every 6 s. */}
+            ("Vexora Voice"). Rotates every 6 s. */}
         <div className="mt-auto pt-3">
           {promoIndex === 0 ? (
             <button
@@ -490,7 +490,7 @@ export default function Dashboard({
               style={{ background: 'linear-gradient(160deg,#6D28D9 0%,#2E1065 100%)' }}
             >
               <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">♪</span>
-              <span className="block text-base font-bold text-violet-200">Try Vidora Voice</span>
+              <span className="block text-base font-bold text-violet-200">Try Vexora Voice</span>
               <span className="mt-0.5 block text-sm text-violet-200">New voices. More tones.</span>
             </button>
           ) : (
@@ -801,8 +801,8 @@ export default function Dashboard({
                   AI drama), 16:9 cards, creator under title, clip-count
                   badge, ">" chevron — reusing AIStudios' ShowroomRow —
                   plus the floating prompt bar. */}
-              <h2 className="mt-10 text-xl font-bold">Vidora Showroom</h2>
-              <p className="mt-1 text-sm text-[#6E6E6E]">Original Vidora templates — open one to start editing.</p>
+              <h2 className="mt-10 text-xl font-bold">Vexora Showroom</h2>
+              <p className="mt-1 text-sm text-[#6E6E6E]">Original Vexora templates — open one to start editing.</p>
               <ShowroomRow heading="Short films" items={SHOWROOM_SHORT} posters={showroomPosters} />
               <ShowroomRow heading="AI drama" items={SHOWROOM_DRAMA} posters={showroomPosters.slice(4)} />
               <FloatingPromptBar
@@ -811,7 +811,7 @@ export default function Dashboard({
               />
               {/* v1.0.26: owner credit in the Home footer. */}
               <p className="mt-10 pb-2 text-center text-xs text-[#6E6E6E]">
-                Vidora — Create. Cut. Shine. · Owner: Muhammad Aamir
+                Vexora — Create. Cut. Shine. · Owner: Muhammad Aamir
               </p>
             </div>
           </>
@@ -824,7 +824,7 @@ export default function Dashboard({
             onProNote={() =>
               setNote({
                 body: 'Pro features are included in this build. Nothing is charged.',
-                title: 'Vidora Pro',
+                title: 'Vexora Pro',
               })
             }
           />
@@ -865,7 +865,7 @@ export default function Dashboard({
       {showSplash && (
         <div
           role="dialog"
-          aria-label="Welcome to Vidora"
+          aria-label="Welcome to Vexora"
           className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 px-6"
         >
           <button
@@ -909,7 +909,7 @@ export default function Dashboard({
           overlay sits below the first-run splash (z-40) and modals.
           CF-173 (CapCut v17 f016): the overlay matches the destination —
           CapCut shows a WHITE loading screen for its light pages (Video
-          Studio) and dark for its dark AI pages. Vidora's light
+          Studio) and dark for its dark AI pages. Vexora's light
           Dashboard views are Video Studio and Design Studio (Inspiration
           is reached inside the studio shell, where the view stays
           video-studio, so it is light too). */}

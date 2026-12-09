@@ -116,7 +116,7 @@ describe('GitHub Actions — Node 20 deprecation bump to v5 (Phase 9)', () => {
     expect(yml).toContain('actions/checkout@v5');
     expect(yml).toContain('actions/setup-node@v5');
     expect(yml).toContain('actions/upload-artifact@v5');
-    expect(yml).toContain('name: Vidora-Setup-1.0.26');
+    expect(yml).toContain('name: Vexora-Setup-1.0.26');
     expect(yml).not.toMatch(/actions\/(checkout|setup-node|upload-artifact)@v4/);
   });
 

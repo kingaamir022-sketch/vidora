@@ -37,7 +37,7 @@ export default function UpdatesPanel() {
     if (!bridge) {
       dispatch({
         type: 'unavailable',
-        message: 'You are using Vidora on the web — install the desktop app to get in-app updates.',
+        message: 'You are using Vexora on the web — install the desktop app to get in-app updates.',
       });
       return;
     }

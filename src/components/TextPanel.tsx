@@ -13,7 +13,7 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShel
  * no items until a text clip is selected) — Templates/Effects/AI text FX
  * sub-tabs, "Add heading" + "Add body text", template rows by category,
  * inspector Presets/Basic/TTS/AI avatars/Animation (In/Out/Loop). All
- * style and animation names here are ORIGINAL Vidora names.
+ * style and animation names here are ORIGINAL Vexora names.
  */
 export default function TextPanel() {
   const project = useProjectStore((s) => s.project);
@@ -69,7 +69,7 @@ export default function TextPanel() {
           <h3 className="text-xs font-semibold text-zinc-300">AI text FX</h3>
           <p className="text-[11px] leading-relaxed text-zinc-500">
             {isText
-              ? 'AI text effects are generated from the selected text clip — Phase 7. The reference generates effects here; Vidora does not fake them yet.'
+              ? 'AI text effects are generated from the selected text clip — Phase 7. The reference generates effects here; Vexora does not fake them yet.'
               : 'Select a text clip to generate AI text effects. AI-generated text effects are Phase 7 work — nothing is generated in this build.'}
           </p>
         </section>
@@ -80,7 +80,7 @@ export default function TextPanel() {
         <button type="button" onClick={() => setCommercial(false)} aria-pressed={!commercial} className={`rounded-full border px-2.5 py-0.5 text-[11px] ${!commercial ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8]'}`}>All</button>
         <button type="button" onClick={() => setCommercial(true)} aria-pressed={commercial} className={`rounded-full border px-2.5 py-0.5 text-[11px] ${commercial ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8]'}`}>Commercial</button>
       </div>
-      {commercial && <p className="mt-1 text-[11px] text-zinc-500">All Vidora styles are original designs, safe for commercial use.</p>}
+      {commercial && <p className="mt-1 text-[11px] text-zinc-500">All Vexora styles are original designs, safe for commercial use.</p>}
       <section className="mt-3 space-y-2">
         <h3 className="text-xs font-semibold text-zinc-300">Basic</h3>
         <div className="flex gap-2">
@@ -158,7 +158,7 @@ export default function TextPanel() {
             </div>
           );
         })}
-        <p className="text-[11px] text-zinc-500">Click a style to apply it to the selected text clip — or to add a new text clip with that style when nothing is selected. Drag a style onto the preview or the timeline to add it there. All styles are original Vidora designs.</p>
+        <p className="text-[11px] text-zinc-500">Click a style to apply it to the selected text clip — or to add a new text clip with that style when nothing is selected. Drag a style onto the preview or the timeline to add it there. All styles are original Vexora designs.</p>
       </section>
 
       {isText && clip && (

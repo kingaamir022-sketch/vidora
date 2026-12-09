@@ -1,5 +1,5 @@
 'use strict';
-// Vidora desktop shell — preload (v1.0.13).
+// Vexora desktop shell — preload (v1.0.13).
 // Minimal, secure bridge: the renderer gets read-only facts plus a narrow
 // updater API (check / download / install / progress events / version).
 // No Node access, no raw IPC — the app runs entirely in the page.

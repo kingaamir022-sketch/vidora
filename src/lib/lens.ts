@@ -1,5 +1,5 @@
 /**
- * Vidora lens correction math (Phase 9, Section M — M-LENS, closes BUG-D2).
+ * Vexora lens correction math (Phase 9, Section M — M-LENS, closes BUG-D2).
  * Generic single-coefficient radial distortion (Brown's model, k1 only):
  * a point at normalized radius r from the centre moves to
  * r' = r * (1 + k * r^2). No camera/lens profiles exist in this build —

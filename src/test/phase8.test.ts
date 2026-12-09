@@ -159,7 +159,7 @@ describe('Phase 8 — cloud backup bundle (L-CLOUD)', () => {
   it('rejects garbage, wrong-kind and newer-version bundles', () => {
     expect(() => parseBundle('not json')).toThrow();
     expect(() => parseBundle(JSON.stringify({ kind: 'other', version: '0.9.0', project: {} }))).toThrow();
-    expect(() => parseBundle(JSON.stringify({ kind: 'vidora-bundle', version: '99.0.0', project: {} }))).toThrow('newer Vidora');
+    expect(() => parseBundle(JSON.stringify({ kind: 'vidora-bundle', version: '99.0.0', project: {} }))).toThrow('newer Vexora');
     // An older bundle is fine to open.
     expect(() => parseBundle(JSON.stringify({ kind: 'vidora-bundle', version: '0.8.0', project: fakeProject() }))).not.toThrow();
   });
@@ -219,10 +219,10 @@ describe('Phase 8 — comments (L-COLLAB)', () => {
 });
 
 describe('Phase 8 — share helpers (L-SHARE)', () => {
-  it('buildShareCaption mentions the project and Vidora', () => {
+  it('buildShareCaption mentions the project and Vexora', () => {
     const caption = buildShareCaption('My Video', 12);
     expect(caption).toContain('My Video');
-    expect(caption).toContain('Made with Vidora');
+    expect(caption).toContain('Made with Vexora');
     expect(caption).toContain('12s');
   });
 

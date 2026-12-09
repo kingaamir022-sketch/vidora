@@ -7,8 +7,8 @@ artist names, song melodies/lyrics, proprietary assets or copied source code.
 | Asset | Source / author | License |
 |---|---|---|
 | App name "Vidora", tagline "Create. Cut. Shine." | Original, created for this project | MIT (this repo) |
-| Logo, wordmark, favicon, splash screen (`public/logo.svg`, `wordmark.svg`, `favicon.svg`, `splash.svg`, `logo-dark.svg`, `logo-light.svg`) | Original SVG artwork, created for this project; redesigned v1.0.26 (2026-12-09) — geometric V + play triangle + shine sparkle on a deep-violet→cyan glass tile, drawn from scratch, no third-party marks. Owner: Muhammad Aamir | MIT |
-| App icons 16–512px (`public/icons/`) + desktop icon (`build/icon.png`/`icon.ico` via `scripts/make-icon.mjs`) | Original, regenerated from `public/logo.svg` (v1.0.26 art rendered at 1024, downscaled to 256) | MIT |
+| Logo, wordmark, favicon, splash screen (`public/logo.svg`, `wordmark.svg`, `favicon.svg`, `splash.svg`, `logo-dark.svg`, `logo-light.svg`) | Logo artwork supplied by the owner (Muhammad Aamir), generated via ChatGPT at the owner's request, 2026-12-09 — neon violet/blue glass V with play triangle on black; embedded as optimized PNG inside SVG wrappers | MIT |
+| App icons 16–512px (`public/icons/`) + desktop icon (`build/icon.png`/`icon.ico` via `scripts/make-icon.mjs`) | Same owner-supplied artwork as above, resized (512px in-app, 256px desktop icon) | MIT |
 | Icon set (`src/components/icons.tsx`) | Original hand-drawn SVG paths | MIT |
 | Design tokens (`design/tokens.json`) | Original | MIT |
 | All source code (`src/`, `scripts/`, configs) | Original, written for this project | MIT |

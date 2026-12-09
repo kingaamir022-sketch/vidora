@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Vidora Phase 4 self-audit (Rule 12.4).
+ * Vexora Phase 4 self-audit (Rule 12.4).
  * Serves the production build with `vite preview`, drives it with
  * Playwright (chromium headless shell), performs each Phase 4 behaviour
  * card's steps (J-AUDIO, J-INSPECTOR, J-VOICE, J-DETACH,
@@ -174,7 +174,7 @@ async function main() {
     const sfxTab = page.getByRole('button', { name: 'Sound effects', exact: true });
     check('J-AUDIO', 'Audio panel opens', await musicTab.isVisible());
     check('J-AUDIO', 'Music / Sound effects sub-tabs present', (await musicTab.count()) === 1 && (await sfxTab.count()) === 1);
-    check('J-AUDIO', 'Vidora Originals list shows Calm Pad', (await page.getByText('Calm Pad', { exact: true }).count()) === 1);
+    check('J-AUDIO', 'Vexora Originals list shows Calm Pad', (await page.getByText('Calm Pad', { exact: true }).count()) === 1);
     await sfxTab.click();
     await page.waitForTimeout(200);
     check('J-AUDIO', 'Sound effects tab shows Soft Pop', (await page.getByText('Soft Pop', { exact: true }).count()) === 1);
@@ -328,7 +328,7 @@ async function main() {
     // ---- Report ----
     const fails = results.filter((r) => !r.ok);
     const report = [
-      '# Vidora Phase 4 — Self-Audit Report (Rule 12.4)',
+      '# Vexora Phase 4 — Self-Audit Report (Rule 12.4)',
       '',
       `- Run: ${new Date().toISOString()}`,
       '- App: production build served with `vite preview` on http://127.0.0.1:4173/',

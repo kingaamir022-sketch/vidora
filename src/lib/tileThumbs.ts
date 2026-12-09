@@ -29,7 +29,7 @@ export const TRANSITION_TO_SRC = '/ai-library/clips/posters/ai-clip-001.jpg';
 
 /** v1.0.14 (BUG-CF-102): Filters + Effects tiles vary the per-tile
  *  sample photo instead of sharing one photo for every tile. Twelve
- *  of Vidora's own AI-library posters, picked deterministically from
+ *  of Vexora's own AI-library posters, picked deterministically from
  *  a seed (tile id) so a tile always shows the same photo. */
 export const TILE_SAMPLE_SRCS: string[] = Array.from({ length: 12 }, (_, i) => `/ai-library/clips/posters/ai-clip-${String(i + 1).padStart(3, '0')}.jpg`);
 

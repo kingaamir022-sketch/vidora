@@ -41,10 +41,10 @@ function loadFavorites(): string[] {
  * Media tab (CapCut-fix 2026-11-25, E1–E6). Sub-nav: Import, Media,
  * Timeline, Subprojects, Yours ⌄ (Favorites / My presets / Brand
  * assets), Generate ⌄ (AI image / AI video / AI dialogue scene),
- * Spaces ⌄, Library ⌄, Create ⌄ (Dreamina-equivalent, Vidora's own
+ * Spaces ⌄, Library ⌄, Create ⌄ (Dreamina-equivalent, Vexora's own
  * name). Import is a dashed drop zone + three tool cards. Media grid
  * shows an "Added" badge once a clip is on the timeline. Generate
- * runs Vidora's local models (Vidora Image 1.0 / Vidora Motion 1.0 —
+ * runs Vexora's local models (Vexora Image 1.0 / Vexora Motion 1.0 —
  * CapCut's "Seedream" name is never used).
  *
  * Spaces / Library / Create open the home pages (the sidebar there
@@ -149,7 +149,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   const toggleFavorite = (id: string) =>
     setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
 
-  const modelName = section === 'generate-video' ? 'Vidora Motion 1.0' : section === 'generate-dialogue' ? 'Vidora Dialogue 1.0' : 'Vidora Image 1.0';
+  const modelName = section === 'generate-video' ? 'Vexora Motion 1.0' : section === 'generate-dialogue' ? 'Vexora Dialogue 1.0' : 'Vexora Image 1.0';
 
   const runGenerate = async () => {
     if (!prompt.trim()) return;
@@ -181,7 +181,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
 
   const addGenerated = async (g: { id: string; src: string; kind: 'image' | 'video'; blob?: Blob }) => {
     if (g.kind === 'video' && g.blob) {
-      await addRenderedMedia(g.blob, `Vidora video — ${prompt.slice(0, 40) || 'untitled'}`);
+      await addRenderedMedia(g.blob, `Vexora video — ${prompt.slice(0, 40) || 'untitled'}`);
       return;
     }
     if (section === 'generate-dialogue') {
@@ -213,7 +213,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
       id: newId('media'),
       kind: 'image',
       mime: 'image/png',
-      name: `Vidora image — ${prompt.slice(0, 40) || 'untitled'}`,
+      name: `Vexora image — ${prompt.slice(0, 40) || 'untitled'}`,
       size: 0,
       src: g.src,
       thumbnail: g.src,

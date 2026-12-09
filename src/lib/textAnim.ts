@@ -4,7 +4,7 @@
  * CapCut's "In" list (73 names observed on Web, v120 check) is
  * dominated by animations that move letters one by one. Exact CapCut
  * motion per name was never observed (names only), so these are
- * Vidora-original kinds in the same slots with Vidora labels — family
+ * Vexora-original kinds in the same slots with Vexora labels — family
  * behaviour (sequential letters), never claimed as a named CapCut
  * preset. Pure functions, no DOM: renderTextFrame (shared by preview
  * and export) draws each grapheme with the state computed here.

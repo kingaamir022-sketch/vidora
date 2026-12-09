@@ -49,7 +49,7 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
       expect(src).toContain(title);
       expect(src).toContain(sub);
     }
-    expect(src).toContain("badge: 'Vidora Image'");
+    expect(src).toContain("badge: 'Vexora Image'");
     expect(src).not.toContain('GPT Image');
     expect(src).not.toContain('GPT');
   });
@@ -132,13 +132,13 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).not.toContain('aspect-[9/16]');
   });
 
-  it('CF-087: bottom sidebar promo rotates between the Video Studio card and an original Vidora Voice card', () => {
+  it('CF-087: bottom sidebar promo rotates between the Video Studio card and an original Vexora Voice card', () => {
     const src = dash();
     expect(src).toContain('promoIndex');
     expect(src).toContain('setInterval');
     expect(src).toContain('Try Video Studio');
     expect(src).toContain('Generate 4K videos');
-    expect(src).toContain('Try Vidora Voice');
+    expect(src).toContain('Try Vexora Voice');
     expect(src).toContain('New voices. More tones.');
     // The rendered promo cards carry original names only ("Seed Audio"
     // appears solely in the code comment naming the slot it replaces).
@@ -181,7 +181,7 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).toContain('vidora.onboarding.v1');
     expect(src).toContain('Get started with our professional and AI-powered video editor');
     expect(src).toContain('New project');
-    expect(src).toContain('aria-label="Welcome to Vidora"');
+    expect(src).toContain('aria-label="Welcome to Vexora"');
     expect(src).toContain('bg-black/70');
     // Terms dialog is untouched and separate.
     expect(src).toContain('<TermsDialog');
@@ -217,7 +217,7 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
 
   it('Record-only items are untouched: logo row, Sign in / Pro notes, Library under Management, Invite "New" badge, update pill, project "…" menu', () => {
     const src = dash();
-    expect(src).toContain('Vidora');
+    expect(src).toContain('Vexora');
     expect(src).toContain('Sign in');
     expect(src).toContain('Join Pro');
     expect(src).toContain('Management');

@@ -37,7 +37,7 @@ import { tileSceneDataUrl } from '../lib/tileScene';
  * Reference: signed-in CapCut Web walkthrough — Music / Sound effects
  * sub-tabs, search box, suggestion chips, Categories with "View all",
  * Recommended lists (cover, title, duration, author) with play + "+"
- * add buttons. Vidora's tracks are ORIGINAL: procedural loops/SFX
+ * add buttons. Vexora's tracks are ORIGINAL: procedural loops/SFX
  * synthesized in-browser (src/lib/audio.ts), the 100 AI music tracks
  * and 100 AI sound effects from the AI library (src/lib/aiLibrary.ts
  * — added from the library files when installed, otherwise music
@@ -479,7 +479,7 @@ export default function AudioPanel() {
 
       <section className="mt-3">
         <SectionHeading>Recommended</SectionHeading>
-        <p className="mt-0.5 text-[11px] text-zinc-500">Vidora Originals — {subTab === 'music' ? 'Music' : 'Sound effects'}. Synthesized in your browser. Original sounds, free to use in your videos.</p>
+        <p className="mt-0.5 text-[11px] text-zinc-500">Vexora Originals — {subTab === 'music' ? 'Music' : 'Sound effects'}. Synthesized in your browser. Original sounds, free to use in your videos.</p>
         {filteredOriginals.length === 0 ? (
           <p className="mt-2 text-xs text-zinc-500">
             No tracks match “{query}”. <button type="button" className="text-violet-400" onClick={() => { setQuery(''); setCategory('All'); }}>Clear</button>
@@ -487,7 +487,7 @@ export default function AudioPanel() {
         ) : (
           <ul className="mt-2 space-y-1.5">
             {filteredOriginals.map((o) =>
-              row(o.id, o.name, o.duration, 'Vidora Originals', () => previewOriginal(o), () => addOriginal(o), renderingId === o.id),
+              row(o.id, o.name, o.duration, 'Vexora Originals', () => previewOriginal(o), () => addOriginal(o), renderingId === o.id),
             )}
           </ul>
         )}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Vidora Phase 9 self-audit (Rule 12.4).
+ * Vexora Phase 9 self-audit (Rule 12.4).
  * Serves the production build with `vite preview`, drives it with
  * Playwright (chromium headless shell), performs each Phase 9 behaviour
  * card's steps (M-LOCALE, M-SETTINGS, M-ACCESS, M-PERF, M-LENS, M-ASS,
@@ -349,7 +349,7 @@ async function main() {
   const passed = results.filter((r) => r.ok).length;
   const failed = results.filter((r) => !r.ok);
   const report = [
-    '# Vidora Phase 9 audit report',
+    '# Vexora Phase 9 audit report',
     '',
     `Run: ${new Date().toISOString()}`,
     `Result: ${passed}/${results.length} checks passed, ${failed.length} failed.`,

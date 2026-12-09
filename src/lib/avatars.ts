@@ -3,7 +3,7 @@ import { loadAvatarsCatalog } from './catalog';
 
 /**
  * Original avatar portraits for the AI avatar tab (CapCut-fix 2026-11-25).
- * CapCut's avatar library shows portrait photos; Vidora ships no photos,
+ * CapCut's avatar library shows portrait photos; Vexora ships no photos,
  * so these are original stylised portrait tiles — a studio backdrop plus
  * a detailed illustrated person (v1.0.26; was a white silhouette) —
  * generated as inline SVG data URIs (no files

@@ -79,7 +79,7 @@ export function curvePreset(name: CurvePresetName): CurvePoint[] {
 
 export const CURVE_PRESETS: CurvePresetName[] = ['custom', 'lighten', 'darken', 'fade', 'contrast', 'cool', 'warm', 'vintage'];
 
-/** Map a Vidora blend mode to the canvas globalCompositeOperation value. */
+/** Map a Vexora blend mode to the canvas globalCompositeOperation value. */
 export function canvasBlendMode(mode: string): GlobalCompositeOperation {
   if (mode === 'normal') return 'source-over';
   const valid: GlobalCompositeOperation[] = ['multiply', 'screen', 'overlay', 'darken', 'lighten', 'soft-light', 'hard-light', 'difference', 'color-burn', 'color-dodge'];

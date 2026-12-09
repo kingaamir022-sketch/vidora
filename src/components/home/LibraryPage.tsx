@@ -4,8 +4,8 @@ import { GrayButton, TealButton } from './HomeDialogs';
 
 /**
  * Library page (CapCut desktop shot 17).
- * Generated assets = Vidora's AI library (music / clips / images / SFX,
- * all Vidora Originals). Elements = Characters / Locations / Props / Styles
+ * Generated assets = Vexora's AI library (music / clips / images / SFX,
+ * all Vexora Originals). Elements = Characters / Locations / Props / Styles
  * groups drawn from the same AI images. Honest info bar: assets live on
  * this computer only — no cloud sync.
  */

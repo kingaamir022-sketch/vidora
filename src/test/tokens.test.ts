@@ -12,7 +12,7 @@ describe('design tokens', () => {
   });
 
   it('defines the brand name and tagline', () => {
-    expect(tokens.brand.name).toBe('Vidora');
+    expect(tokens.brand.name).toBe('Vexora');
     expect(tokens.brand.tagline).toBe('Create. Cut. Shine.');
   });
 

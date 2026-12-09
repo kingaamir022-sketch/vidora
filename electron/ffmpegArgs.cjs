@@ -1,5 +1,5 @@
 'use strict';
-// Pure ffmpeg helpers for Vidora's native export (Phase 6, v1.0.21).
+// Pure ffmpeg helpers for Vexora's native export (Phase 6, v1.0.21).
 //
 // No Electron imports here on purpose: electron/main.cjs requires this
 // file, and the unit tests require it too (vitest, node env, via

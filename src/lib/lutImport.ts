@@ -1,6 +1,6 @@
 /**
  * .3dl LUT parsing (v1.0.14, BUG-CF-123). CapCut's LUT import tile
- * accepts ".cube/.3dl", so Vidora accepts both: .cube stays in
+ * accepts ".cube/.3dl", so Vexora accepts both: .cube stays in
  * src/lib/lut.ts (parseCube), .3dl lives here.
  *
  * The Autodesk/Discreet .3dl format has no size header — it is a flat

@@ -30,7 +30,7 @@ import { actionForCombo, eventToCombo } from './lib/shortcuts';
 import { isRtl } from './lib/i18n';
 
 /**
- * Vidora editor shell (CapCut-fix 2026-11-25, v1.0.1).
+ * Vexora editor shell (CapCut-fix 2026-11-25, v1.0.1).
  * Layout: 48px TopBar, then a row — left column (horizontal 64px tab
  * rail on top + active panel; NO keyboard icon at the bottom — CapCut
  * has none, shortcuts open from Menu → Shortcuts), preview,

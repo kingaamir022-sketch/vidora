@@ -74,7 +74,7 @@ function GlslPhotoThumb({ def, onStill }: { def: GlslEffectDef; onStill: (url: s
  * per-item (`def.pro`) and the Pro nav diamond comes from the
  * data's `proRows` (the Body "Pro" row) — never hard-coded.
  * LUT filters moved to the Filters tab (L1). 2-col card grid (D3)
- * with thumbnails + names below. Effect names stay Vidora Originals.
+ * with thumbnails + names below. Effect names stay Vexora Originals.
  *
  * v1.0.4 (desktop wins): tiles are desktop's larger 2-column photo
  * tiles — measured from CapCut #23/#25/#27: photo ~130×130, 2 columns,
@@ -89,7 +89,7 @@ function GlslPhotoThumb({ def, onStill }: { def: GlslEffectDef; onStill: (url: s
  * ends ~792 — so clicking a tile showed nothing) and applying an
  * effect scrolls it into view. GLSL effects with no p1/p2 say so
  * honestly ("No additional settings — Intensity only"). The card is
- * an accepted Vidora extra (it stays).
+ * an accepted Vexora extra (it stays).
  *
  * v1.0.2 (W4, D15): every tile is draggable onto a timeline clip or
  * the preview, and carries a visible "+" apply button. Effects only
@@ -147,7 +147,7 @@ export default function EffectsPanel() {
   };
 
   /** v1.0.14 (CF-096): a Pro nav row is Pro-badged — display-only,
-   *  the click shows the honest note (Vidora has no paid tier).
+   *  the click shows the honest note (Vexora has no paid tier).
    *  Phase 3: which rows are Pro comes from the data's `proRows`. */
   const selectNav = (nav: EffectNav) => {
     setEffectNav(nav);

@@ -27,9 +27,9 @@ export interface StickerDef {
   id: string;
   name: string;
   /** ◆ Pro diamond on the tile (from the base design's `pro`).
-   * v1.0.25 (P10-MATCH): this is Vidora-original Pro marking in
+   * v1.0.25 (P10-MATCH): this is Vexora-original Pro marking in
    * CapCut's slot — CapCut tiles are image-only with no name/artwork
-   * correspondence to Vidora originals, so per-tile attribution to
+   * correspondence to Vexora originals, so per-tile attribution to
    * CapCut is impossible in principle. Cosmetic only, no gating. */
   pro: boolean;
   /** The base design's CapCut row assignment (copied at expansion). */
@@ -45,7 +45,7 @@ export interface StickerBaseDef {
   name: string;
   /** ◆ Pro diamond (the base's rows land in Vision Board /
    *  Pumpkin Spice — row badges are desktop-proven; tile-level
-   *  marking is Vidora's own, see P10-MATCH). */
+   *  marking is Vexora's own, see P10-MATCH). */
   pro: boolean;
   /** CapCut row assignment. */
   rows: string[];
@@ -108,8 +108,8 @@ export function searchStickers(query: string): StickerDef[] {
 
 // ---- GIPHY (v1.0.14, BUG-CF-105) ----
 // CapCut's Stickers tab ends with an expandable GIPHY group (GIFs /
-// Stickers). Vidora has no GIPHY account, so the GIF tiles are
-// Vidora's own AI-library posters (original stills, never CapCut's
+// Stickers). Vexora has no GIPHY account, so the GIF tiles are
+// Vexora's own AI-library posters (original stills, never CapCut's
 // art) and the GIPHY Sticker tiles are cut-outs from the procedural
 // catalog above. Clicking a GIF adds its poster to the media library.
 

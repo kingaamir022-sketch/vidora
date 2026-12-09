@@ -17,10 +17,10 @@ import { IconPlus, IconPro } from './icons';
  * "AI avatar" heading; chips "My avatars" / "Trending" / "Marketing";
  * cards: "Create" card (avatar+ icon) + avatar cards (portrait tile,
  * truncated name, download icon); "Next" teal button bottom-right.
- * Step 2 "Add speech": text + voice pick (16 Vidora voices) +
+ * Step 2 "Add speech": text + voice pick (16 Vexora voices) +
  * Generate narration → adds an avatar clip + a narration clip to the
- * timeline. All avatars are Vidora's own original portrait tiles
- * (src/lib/avatars.ts) — CapCut shows photos; Vidora ships no photos,
+ * timeline. All avatars are Vexora's own original portrait tiles
+ * (src/lib/avatars.ts) — CapCut shows photos; Vexora ships no photos,
  * so the same slot holds a stylised portrait render with the same
  * behaviour; ◆ badges mean "Included in this build — nothing is charged."
  */
@@ -363,7 +363,7 @@ export default function AIAvatarPanel() {
             <textarea value={speech} onChange={(e) => setSpeech(e.target.value)} rows={4} placeholder="Type the speech…" aria-label="Avatar speech" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs outline-none placeholder:text-[#6E6E6E]" />
           </label>
           <label className="mt-2 block text-xs">
-            <span className="text-zinc-400">Voice ({AI_VOICES.length} Vidora voices)</span>
+            <span className="text-zinc-400">Voice ({AI_VOICES.length} Vexora voices)</span>
             <select value={voiceId} onChange={(e) => setVoiceId(e.target.value)} aria-label="Avatar voice" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs">
               {AI_VOICES.map((v) => (
                 <option key={v.id} value={v.id}>{v.name} ({v.lang})</option>
@@ -399,7 +399,7 @@ export default function AIAvatarPanel() {
       {section === 'fashion' && (
         <>
           <SectionHeading>Fashion model</SectionHeading>
-          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Avatars in fashion poses — original Vidora renders. Pick one to use it as your avatar.</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Avatars in fashion poses — original Vexora renders. Pick one to use it as your avatar.</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {fashion.map((i) => avatarCard(i, true))}
           </div>
@@ -409,7 +409,7 @@ export default function AIAvatarPanel() {
       {section === 'translator' && (
         <>
           <SectionHeading>Video translator</SectionHeading>
-          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Translate the narration into another language with one of Vidora’s voices.</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Translate the narration into another language with one of Vexora’s voices.</p>
           <label className="mt-2 block text-xs">
             <span className="text-zinc-400">Language</span>
             <select value={translateSource} onChange={(e) => setTranslateSource(e.target.value)} aria-label="Source language" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs">

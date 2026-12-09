@@ -11,7 +11,7 @@ import { IconChevronRight } from './icons';
  * Instagram Reels, Free Schedule) / Download. "Download" opens the
  * Download settings panel; the share entries open the same panel at
  * their section. "Free Schedule" stays disabled with its reason (V3).
- * Social targets open the platform's own upload page — Vidora has no
+ * Social targets open the platform's own upload page — Vexora has no
  * connected social accounts, so it cannot post for you.
  */
 const SOCIAL_ORDER = ['tiktok', 'tiktok-ads', 'youtube', 'youtube-shorts', 'facebook', 'instagram'];

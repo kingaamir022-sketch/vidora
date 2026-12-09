@@ -112,7 +112,7 @@ export interface BuiltinLut {
   data: number[];
   id: string;
   name: string;
-  /** CapCut marks this look Pro (purple diamond). Vidora has no paid
+  /** CapCut marks this look Pro (purple diamond). Vexora has no paid
    *  tier, so the badge is display-only — the look is included. */
   pro: boolean;
   /** CapCut row assignment (home category + Featured / Life /
@@ -143,7 +143,7 @@ export const PORTRAIT_LUT_IDS = new Set(loaded.entries.filter((e) => e.rows.incl
 /** Nav rows that carry a ◆ Pro diamond (data-driven, from the JSON). */
 export const LUT_PRO_ROWS: readonly string[] = loaded.proRows;
 
-/** 39 built-in original Vidora looks (generated, no third-party LUTs).
+/** 39 built-in original Vexora looks (generated, no third-party LUTs).
  *  Home categories follow CapCut's Filters nav (v15): Christmas (Pro),
  *  NEW, Hits, the 11 Life sub-categories, Landscape, Portrait. */
 export const BUILTIN_LUTS: BuiltinLut[] = loaded.entries.map((e) => ({

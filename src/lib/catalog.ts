@@ -721,7 +721,7 @@ export function loadAvatarsCatalog(raw: unknown): AvatarJsonEntry[] {
 /** Interpret a declarative LUT transform into the `(r, g, b) => [r, g, b]`
  *  function `generateLut` takes. Kinds:
  *  - `affine`: out[i] = in[i] * scale[i] + offset[i] (most looks).
- *  - `lum`: out = luminance grey (pure mono — Vidora Mono).
+ *  - `lum`: out = luminance grey (pure mono — Vexora Mono).
  *  - `lum-affine`: out[i] = luminance * scale[i] + offset[i] (mono
  *    with a tint/contrast — Sepia Soft, Graphite, Silver Mono,
  *    Charcoal). Luminance uses the Rec. 709 weights, exactly as the

@@ -6,7 +6,7 @@ import { useProjectStore } from '../store/projectStore';
  * "…" menu → "Feature usage". Two tabs — Pro and Commercial — listing
  * which Pro or commercial features this project uses, counted from the
  * project itself. When the project used none, it says so. Pro features
- * are included in this build; nothing is charged. Everything in Vidora
+ * are included in this build; nothing is charged. Everything in Vexora
  * is original or openly licensed, so no commercial licence is needed
  * for anything listed here.
  */
@@ -85,7 +85,7 @@ export default function FeatureUsageDialog({ onClose }: { onClose: () => void })
         <p className="mt-3 text-[12px] leading-relaxed text-[#6E6E6E]">
           {tab === 'pro'
             ? 'Pro features are included in this build. Nothing is charged.'
-            : 'Everything in Vidora is original or openly licensed — no commercial licence is needed for anything in this project.'}
+            : 'Everything in Vexora is original or openly licensed — no commercial licence is needed for anything in this project.'}
         </p>
         <div className="mt-4 flex justify-end">
           <button type="button" onClick={onClose} className="rounded-md bg-[#00D9D9] px-4 py-1.5 font-semibold text-[#062A2A]">Close</button>

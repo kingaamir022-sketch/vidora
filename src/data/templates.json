@@ -331,7 +331,7 @@
       },
       {
         "animationIn": "rise",
-        "content": "Made with Vidora",
+        "content": "Made with Vexora",
         "duration": 7,
         "kind": "text",
         "presetId": "quote-card",
@@ -1303,7 +1303,7 @@
       },
       {
         "animationIn": "pop",
-        "content": "Use code VIDORA",
+        "content": "Use code VEXORA",
         "duration": 8.33,
         "kind": "text",
         "presetId": "bold-title",

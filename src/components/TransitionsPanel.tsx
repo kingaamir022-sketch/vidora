@@ -24,7 +24,7 @@ import PanelShell, { PanelLoading, PanelSearch, ProDiamond, SectionHeading, SubN
  * shows a note instead of applying (v1.0.14, CF-113 — a transition
  * sits between two consecutive clips). Duration/Direction show only
  * when a transition is applied to the selected clip. Transition names
- * stay Vidora Originals.
+ * stay Vexora Originals.
  *
  * v1.0.14 (BUG-CF-111–114): "B.Duck" joins the nav between Hits and
  * Overlay; tiles render the display `name` (e.g. "Dip to Black") from

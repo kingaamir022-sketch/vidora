@@ -77,10 +77,10 @@ describe('v1.0.2 D15 — effects only land where they can show', () => {
   it('setBuiltinLut redirects the same way, setTransition targets a clip id', () => {
     const s = freshStore();
     s.addStickerClip('star-violet');
-    const res = useProjectStore.getState().setBuiltinLut('Vidora Warm');
+    const res = useProjectStore.getState().setBuiltinLut('Vexora Warm');
     expect(res.status).toBe('redirected');
     const project = useProjectStore.getState().project!;
-    expect(project.tracks[0].clips[0].lut?.name).toBe('Vidora Warm');
+    expect(project.tracks[0].clips[0].lut?.name).toBe('Vexora Warm');
     expect(project.tracks.find((t) => t.kind === 'sticker')!.clips[0].lut).toBeUndefined();
     useProjectStore.getState().setTransition({ direction: 'right', duration: 0.5, type: 'fade' }, 'clip-sample-1');
     expect(useProjectStore.getState().project!.tracks[0].clips[0].transitionIn?.type).toBe('fade');
@@ -137,7 +137,7 @@ describe('v1.0.2 D15 — panel drag payload round-trips', () => {
   it('encode/decode keeps kind + id (+ fill for shapes)', () => {
     for (const p of [
       { id: 'warm-glow', kind: 'effect' as const },
-      { id: 'Vidora Warm', kind: 'filter' as const },
+      { id: 'Vexora Warm', kind: 'filter' as const },
       { id: 'fade', kind: 'transition' as const },
       { id: 'star', kind: 'sticker' as const },
       { fill: '#7C3AED', id: 'circle', kind: 'shape' as const },

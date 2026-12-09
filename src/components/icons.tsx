@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
 /**
- * Vidora original icon set — hand-drawn SVG paths (Phase 0).
+ * Vexora original icon set — hand-drawn SVG paths (Phase 0).
  * No third-party icon font or copied artwork. 24x24, stroke-based,
  * inherits currentColor. Add new icons here only, never inline elsewhere.
  */

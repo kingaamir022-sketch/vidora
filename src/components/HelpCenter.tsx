@@ -34,10 +34,10 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'New Vidora logo and app icon: a bold geometric V fused with a play triangle and a shine sparkle on a deep-violet to cyan glass tile — on the home screen, in the editor, and on your desktop shortcut.',
-  'Owner name added: Vidora is owned by Muhammad Aamir — shown on the home footer, here in Help, and in the owner panel.',
+  'Vidora is now Vexora — a more advanced name, with a new ultra-level logo and app icon (neon violet/blue glass V with a play triangle) on the home screen, in the editor, and on your desktop shortcut. Your projects and account stay exactly as they were.',
+  'Owner name added: Vexora is owned by Muhammad Aamir — shown on the home footer, here in Help, and in the owner panel.',
   'All tiles fixed: Effects, Filters, Transitions, Stickers, Templates, Backgrounds and music covers now show proper picture previews like CapCut — no more plain gradients with a big circle.',
-  'The Windows installer is now Vidora-Setup-1.0.26.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'The Windows installer is now Vexora-Setup-1.0.26.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -59,7 +59,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </ul>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">About</h3>
         <p className="mt-1 text-[13px] leading-relaxed text-[#A8A8A8]">
-          Vidora — Create. Cut. Shine. Owner: Muhammad Aamir.
+          Vexora — Create. Cut. Shine. Owner: Muhammad Aamir.
         </p>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Topics</h3>
         <div className="mt-1 space-y-1">

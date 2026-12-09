@@ -1,5 +1,5 @@
 /**
- * Vidora caches (Phase 9, Section M — M-PERF).
+ * Vexora caches (Phase 9, Section M — M-PERF).
  * Media thumbnails + probe results are generated once and reused: an
  * LRU cache (default 200 entries). A failed generation is never
  * cached as failed — the next import retries.

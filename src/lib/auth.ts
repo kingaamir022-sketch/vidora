@@ -265,7 +265,7 @@ export async function generateAccessKey(
 
 export async function parseAccessKey(key: string): Promise<KeyPayload> {
   const trimmed = key.trim();
-  if (!trimmed.startsWith('VIDORA-')) throw new Error('This is not a Vidora access key.');
+  if (!trimmed.startsWith('VIDORA-')) throw new Error('This is not a Vexora access key.');
   const rest = trimmed.slice('VIDORA-'.length);
   const dot = rest.lastIndexOf('.');
   if (dot < 0) throw new Error('This access key is damaged.');

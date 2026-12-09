@@ -283,7 +283,7 @@ describe('voice presets (originality)', () => {
   });
 });
 
-describe('Vidora Originals (originality)', () => {
+describe('Vexora Originals (originality)', () => {
   it('has 30 loops and 100 SFX, all original names, no duplicate ids', () => {
     expect(ORIGINAL_LOOPS).toHaveLength(30);
     expect(ORIGINAL_SFX).toHaveLength(100);

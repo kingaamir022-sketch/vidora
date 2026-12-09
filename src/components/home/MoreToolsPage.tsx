@@ -1,7 +1,7 @@
 /**
  * More tools destination (CapCut v14 first-run variant, 7 tiles in v14
  * order). Reached by clicking the sidebar "More tools" group header.
- * Each tile opens a real Vidora tool or the honest NoteDialog stand-in —
+ * Each tile opens a real Vexora tool or the honest NoteDialog stand-in —
  * never a dead click.
  */
 export type MoreToolsTarget = 'video-studio' | 'design-studio' | 'marketing' | 'create-video' | 'create-audio' | 'create-agent';

@@ -8,7 +8,7 @@
  * (~12px gap) and fully inside the viewport. The popup overhangs the card
  * by ~35px on each side, so neighbours are only slightly covered.
  *
- * Vidora before the fix used a FIXED 360px popup aligned to the card top:
+ * Vexora before the fix used a FIXED 360px popup aligned to the card top:
  * at 1920x1080 that was ratio 1.20x and the buttons were visible, but at
  * the user's 150% zoom (CSS 1280x720, card 174px) the ratio was 2.07x and
  * the popup bottom (918) ran 198px past the viewport (720) — the
@@ -32,11 +32,11 @@ export const HOVER_BUTTONS_ROW = 44;
  * inside the card's left edge, popup overhang ~29px per side — so the popup
  * ends ~4px BEFORE the next title's first glyph and 0px of it is covered.
  *
- * Vidora v1.0.9: gap 16px, title inset 0, overhang 37.5px at 1920 — the
+ * Vexora v1.0.9: gap 16px, title inset 0, overhang 37.5px at 1920 — the
  * popup intruded 21.5px into the next card and covered "Sun" of
  * "Sunset Intro" (live check: "Su" hidden, "nset Intro" legible).
  *
- * Fix (matches CapCut's proportions, scaled to Vidora's 300px cards):
+ * Fix (matches CapCut's proportions, scaled to Vexora's 300px cards):
  * xl grid gap 28px + title inset 12px (pl-3) — overhang - gap - inset
  * is then <= 0 at every size, so the neighbour title stays fully readable.
  * Returns the overlap in px: <= 0 means the neighbour title is fully clear.

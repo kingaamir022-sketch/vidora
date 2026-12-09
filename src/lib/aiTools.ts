@@ -1087,7 +1087,7 @@ export function upscaleFrame(f: ImageFrame, factor: number, sharpen = 0.4): Imag
  * v1.0.25 (K-MOVEMENT, P10-MATCH): CapCut's documented AI movement
  * options are dynamic / soft / zoom / shake, adjusted with scale,
  * rotation and distance sliders (official CapCut AI-movement page;
- * Smart tools entry proven in local Web evidence). Vidora writes the
+ * Smart tools entry proven in local Web evidence). Vexora writes the
  * move as ordinary keyframes — honestly labelled, no ML camera.
  * Legacy move ids (zoom-in/out, pan-*, tilt-*, dolly-arc) still work
  * in cameraMoveKeyframes so old projects keep their moves.

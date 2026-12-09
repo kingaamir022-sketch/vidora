@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Vidora Phase 3 self-audit (Rule 12.4).
+ * Vexora Phase 3 self-audit (Rule 12.4).
  * Serves the production build with `vite preview`, drives it with
  * Playwright (chromium headless shell), performs each Phase 3 behaviour
  * card's steps (H-TEXT, H-TEXTSTYLE, H-TEXTANIM, H-STICKER, H-SHAPE,
@@ -298,7 +298,7 @@ async function main() {
 
     // ---- I-TTS: add a narration clip ----
     await fs.mkdir(path.join(AUDIT, 'I-TTS'), { recursive: true });
-    await page.getByLabel('Narration text').fill('Hello Vidora');
+    await page.getByLabel('Narration text').fill('Hello Vexora');
     const beforeTts = await clipCount(page);
     await page.getByRole('button', { name: 'Add narration clip' }).click();
     await page.waitForTimeout(400);
@@ -310,7 +310,7 @@ async function main() {
     // ---- Report ----
     const fails = results.filter((r) => !r.ok);
     const report = [
-      '# Vidora Phase 3 — Self-Audit Report (Rule 12.4)',
+      '# Vexora Phase 3 — Self-Audit Report (Rule 12.4)',
       '',
       `- Run: ${new Date().toISOString()}`,
       '- App: production build served with `vite preview` on http://127.0.0.1:4173/',

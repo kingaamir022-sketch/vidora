@@ -241,7 +241,7 @@ export function encodeWav(samples: Float32Array, sampleRate: number, channels = 
 }
 
 // ---------------------------------------------------------------------------
-// Vidora Originals (J-AUDIO) — procedural music loops + SFX, synthesized
+// Vexora Originals (J-AUDIO) — procedural music loops + SFX, synthesized
 // in-browser with Web Audio. All names and sounds are original; nothing
 // is copied from the reference. Phase 5 expands this seed library.
 // ---------------------------------------------------------------------------
@@ -342,7 +342,7 @@ const CM = [261.63, 329.63, 392]; // C major
 const GM = [196, 246.94, 293.66]; // G major
 
 // ---- Phase 5 (Section N): data-driven loop/SFX pattern helpers.
-// MIDI note -> frequency. All patterns are original Vidora compositions.
+// MIDI note -> frequency. All patterns are original Vexora compositions.
 const NOTE = (midi: number): number => 440 * Math.pow(2, (midi - 69) / 12);
 const kick = (ctx: OfflineAudioContext, at: number, gain = 0.6): void => {
   osc(ctx, { at, dur: 0.25, freq: 150, freqEnd: 45, gain, type: 'sine' });
@@ -1014,7 +1014,7 @@ export const ORIGINAL_SFX: OriginalRecipe[] = [
 
 const renderCache = new Map<string, Promise<RenderedOriginal>>();
 
-/** Render a Vidora Original to a WAV blob (cached per recipe id). */
+/** Render a Vexora Original to a WAV blob (cached per recipe id). */
 export function renderOriginal(recipe: OriginalRecipe): Promise<RenderedOriginal> {
   const cached = renderCache.get(recipe.id);
   if (cached) return cached;

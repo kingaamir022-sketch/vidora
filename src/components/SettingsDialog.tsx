@@ -146,7 +146,7 @@ export default function SettingsDialog() {
           <section aria-label="Feature usage" className="rounded-lg border border-zinc-800 bg-[#1C1C1C] p-3">
             <h3 className="font-semibold">{t(locale, 'settings.featureUsage')}</h3>
             <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-              Vidora has no paid Pro tier — every feature is included.
+              Vexora has no paid Pro tier — every feature is included.
             </p>
             <p className="mt-2 text-xs text-zinc-500">Pro is not available in this build. Nothing is charged.</p>
           </section>

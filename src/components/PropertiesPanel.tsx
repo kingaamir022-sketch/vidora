@@ -47,7 +47,7 @@ const inputCls = `rounded-md border border-[${BORDER}] bg-[#242424] px-2 py-1 te
 const activeCls = 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]';
 const inactiveCls = `border-[${BORDER}]`;
 
-/** Original Vidora animation kinds (animationKindSchema, minus 'none'),
+/** Original Vexora animation kinds (animationKindSchema, minus 'none'),
  * grouped into CapCut's category chips. The grouping is ASSUMED — the
  * videos only showed the category names, never which preset sits where. */
 const ANIM_CATEGORIES = ['Trending', 'Basic', 'Light', 'Glitch', 'Mask', '3D', 'Vibration'] as const;
@@ -413,7 +413,7 @@ export default function PropertiesPanel() {
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-[#A8A8A8]">
                   Proxy{' '}
-                  <span title="Proxy editing renders a lightweight copy for smoother playback. Vidora edits the original media directly, so proxies stay off." className="cursor-help text-[#6E6E6E]">ⓘ</span>
+                  <span title="Proxy editing renders a lightweight copy for smoother playback. Vexora edits the original media directly, so proxies stay off." className="cursor-help text-[#6E6E6E]">ⓘ</span>
                 </dt>
                 <dd>Turned off</dd>
               </div>
@@ -835,7 +835,7 @@ export default function PropertiesPanel() {
                   <input type="file" accept=".ttf,.otf,.woff,.woff2" onChange={(e) => void onCustomFont(e.target.files?.[0])} className="mt-1 block w-full text-[11px] text-[#A8A8A8]" />
                 </label>
                 {fontError && <p className="text-[11px] text-red-400">{fontError}</p>}
-                <p className="text-[11px] leading-relaxed text-[#8A8A8A]">40 open-license fonts ship with Vidora and appear in the font list above, plus the 4 system stacks. An uploaded font works in this session; reload the page and it must be uploaded again (the project keeps only the font name).</p>
+                <p className="text-[11px] leading-relaxed text-[#8A8A8A]">40 open-license fonts ship with Vexora and appear in the font list above, plus the 4 system stacks. An uploaded font works in this session; reload the page and it must be uploaded again (the project keeps only the font name).</p>
                 {num('Size', style.fontSize, 8, 200, 1, (v) => patchStyle({ fontSize: Math.min(200, Math.max(8, v)) }))}
                 <div className="flex gap-1">
                   {(['bold', 'italic', 'underline'] as const).map((k) => (
@@ -1481,7 +1481,7 @@ export default function PropertiesPanel() {
               />
             </label>
             <p className="text-[11px] leading-relaxed text-[#8A8A8A]">
-              Animation names are Vidora originals. In and Out play in the preview; a Combo preset is saved with the clip and the preview plays its In and Out animations.
+              Animation names are Vexora originals. In and Out play in the preview; a Combo preset is saved with the clip and the preview plays its In and Out animations.
             </p>
           </div>
         )}

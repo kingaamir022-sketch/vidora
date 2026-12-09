@@ -38,14 +38,14 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(pkg.scripts?.['dist:win']).toContain('electron-builder --win nsis');
   });
 
-  it('packaging contract: original Vidora id, product name, installer name', () => {
+  it('packaging contract: original Vexora id, product name, installer name', () => {
     expect(pkg.build?.appId).toBe('com.vidora.app');
-    expect(pkg.build?.productName).toBe('Vidora');
-    expect(pkg.build?.artifactName).toBe('Vidora-Setup-${version}.${ext}');
+    expect(pkg.build?.productName).toBe('Vexora');
+    expect(pkg.build?.artifactName).toBe('Vexora-Setup-${version}.${ext}');
     expect(pkg.build?.directories?.output).toBe('release');
     expect(pkg.build?.win?.target).toBe('nsis');
     expect(pkg.build?.win?.icon).toBe('build/icon.ico');
-    expect(pkg.build?.nsis?.shortcutName).toBe('Vidora');
+    expect(pkg.build?.nsis?.shortcutName).toBe('Vexora');
     expect(pkg.build?.nsis?.oneClick).toBe(false);
   });
 
@@ -94,7 +94,7 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(src).not.toContain('nodeIntegration');
   });
 
-  it('icon generator exists and embeds the Vidora logo PNG', () => {
+  it('icon generator exists and embeds the Vexora logo PNG', () => {
     expect(existsSync(path.join(process.cwd(), 'scripts', 'make-icon.mjs'))).toBe(true);
     const src = read('scripts/make-icon.mjs');
     expect(src).toContain('PNG_BASE64');
@@ -106,7 +106,7 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
   it('HelpCenter says what is new in v1.0.26', () => {
     const src = read('src/components/HelpCenter.tsx');
     expect(src).toContain('What’s new in v1.0.26');
-    expect(src).toContain('Vidora-Setup-1.0.26.exe');
+    expect(src).toContain('Vexora-Setup-1.0.26.exe');
   });
 
   it('ffmpeg-static is an optionalDependency (its install download must never fail npm ci)', () => {

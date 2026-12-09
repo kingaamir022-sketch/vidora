@@ -14,7 +14,7 @@ import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, Sub
  * label and value run together ("OrientationAll", "ClipsNo limit",
  * "DurationNo limit"); "For you" heading; vertical cards with a
  * "Featured" badge ONLY on the curated FEATURED_TEMPLATE_IDS set.
- * 46 original templates built only from Vidora's own assets. The AI
+ * 46 original templates built only from Vexora's own assets. The AI
  * category is populated with real AI templates (CF-116). "Use template"
  * always creates a NEW project — it never overwrites the current one. A slot
  * with no media shows its label on the canvas until footage is added.

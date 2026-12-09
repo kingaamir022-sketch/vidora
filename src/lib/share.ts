@@ -1,7 +1,7 @@
 /**
  * Share helpers (Phase 8, Section L — L-SHARE).
  *
- * CapCut posts through its logged-in accounts. Vidora has no connected
+ * CapCut posts through its logged-in accounts. Vexora has no connected
  * social accounts and no server, so social sharing prepares the file
  * and opens the platform's own upload page — the panel says so plainly.
  * Direct API posting needs a connected account (Phase 9).
@@ -28,7 +28,7 @@ export function buildShareCaption(projectName: string, duration: number): string
   const mins = Math.floor(duration / 60);
   const secs = Math.round(duration % 60);
   const len = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
-  return `${projectName} (${len})\n\nMade with Vidora — Create. Cut. Shine.`;
+  return `${projectName} (${len})\n\nMade with Vexora — Create. Cut. Shine.`;
 }
 
 /** Standalone presentation page: a small HTML player that plays the
@@ -41,7 +41,7 @@ export function buildPresentationHtml(projectName: string, videoFileName: string
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${safe} — Vidora presentation</title>
+<title>${safe} — Vexora presentation</title>
 <style>
   body { margin: 0; background: #09090b; color: #f4f4f5; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
   h1 { font-size: 18px; margin: 24px 16px 8px; text-align: center; }
@@ -52,7 +52,7 @@ export function buildPresentationHtml(projectName: string, videoFileName: string
 </head>
 <body>
 <h1>${safe}</h1>
-<p>Presentation — ${duration.toFixed(1)}s · made with Vidora</p>
+<p>Presentation — ${duration.toFixed(1)}s · made with Vexora</p>
 <video src="${videoFileName}" controls autoplay></video>
 <p class="note">Keep this file next to <code>${videoFileName}</code> in the same folder.</p>
 </body>

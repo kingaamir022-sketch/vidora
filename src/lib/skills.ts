@@ -7,7 +7,7 @@
  * creator, use count) and a dark detail overlay with "Use skill", prev/next
  * chevrons and an error state with Retry.
  *
- * All skills below are Vidora Originals — original titles, descriptions and
+ * All skills below are Vexora Originals — original titles, descriptions and
  * creator names (CapCut's skill names and creators are NOT copied). Use
  * counts are REAL local counts (localStorage, starting at 0) — never
  * invented, same rule as the Templates page.

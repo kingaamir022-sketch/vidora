@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Vidora project document schema (Phase 3, v0.4.0).
+ * Vexora project document schema (Phase 3, v0.4.0).
  * Non-destructive: the project JSON describes tracks, clips, effects,
  * keyframes and markers. Source media is never modified (SPEC Section 2).
  * v0.1.0 / v0.2.0 / v0.3.0 documents still validate and are migrated by
@@ -101,7 +101,7 @@ export const animationKindSchema = z.enum([
   'wobble',
   'sway',
   // v1.0.25 (P10-MATCH): true clip-path wipes + per-letter kinds.
-  // Original Vidora kinds in CapCut's animation slots; the per-letter
+  // Original Vexora kinds in CapCut's animation slots; the per-letter
   // engine is src/lib/textAnim.ts, wipes reveal via AnimationState
   // revealX/revealY (src/lib/keyframes.ts).
   'wipe-left',

@@ -1259,7 +1259,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const found = findClip(s.project, clipId);
       if (!found) return;
       // "Below" is CapCut's layer sense: the clip on the track
-      // directly underneath this one in the layer stack. Vidora
+      // directly underneath this one in the layer stack. Vexora
       // renders the main track at the TOP of the timeline, so the
       // layer below is toward LOWER track indices — search from the
       // track just above this one up to the first track (the main

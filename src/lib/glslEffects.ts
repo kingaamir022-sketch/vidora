@@ -8,7 +8,7 @@ import { loadGlslCatalog } from './catalog';
  * Every body is GLSL that assigns `vec3 o` from `vec3 c` (source colour),
  * `vec2 uv`, `u_time`, `u_p1`, `u_p2`, `u_res`, and the shared helpers
  * `vhash` / `vnoise` / `vblur4` (see `src/lib/glsl.ts` PRELUDE).
- * Names are Vidora originals — no reference effect names are copied.
+ * Names are Vexora originals — no reference effect names are copied.
  * `p1`/`p2` are the effect's sliders (defaults in `params`).
  *
  * The catalog lives in src/data/glsl-effects.json (Phase 3) — the

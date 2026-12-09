@@ -19,7 +19,7 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from
  * Manual captions + .srt/.vtt/.ass/.lrc upload (K4 — .lrc import added
  * 2026-11-25). CapCut's "1 use/month" limit does NOT apply — generation
  * is local, and the panel says so. All caption styles are ORIGINAL
- * Vidora designs. Word category (K5): 3 word-by-word highlight styles.
+ * Vexora designs. Word category (K5): 3 word-by-word highlight styles.
  */
 export const CAPTION_TEMPLATE_NAV = ['Favorites', 'Trending', 'Classic', 'NEW', 'Hits', 'Word'] as const;
 

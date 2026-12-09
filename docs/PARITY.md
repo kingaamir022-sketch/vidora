@@ -32,7 +32,7 @@
 > Web evidence; H-DRAW and I-TRANSLATE stay UNKNOWN — no draw/pen
 > tool or translation UI was found in any check).
 > **Correction round v1.0.1 (2026-11-25):** the user ordered a
-> complete CapCut clone (only the app name and logo stay Vidora) and
+> complete CapCut clone (only the app name and logo stay our own — Vexora since v1.0.26) and
 > sent 10 desktop screen-recording videos (~13 min) as the primary
 > reference (`docs/reference/capcut/VIDEOS-2026-11-25.md`). The
 > 114-item diff list (`docs/CAPCUT-FIX-2026-11-25.md`) was worked
@@ -59,7 +59,7 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 
 | Feature (card) | Layout | Controls | Behavior | Shortcut | Workflow | Evidence | Status |
 |---|---|---|---|---|---|---|---|
-| Branding & theme (P0-BRAND) | ✓ | ✓ | ✓ | — | ✓ | `design/tokens.json`, `public/logo.svg` · v1.0.26 (user order 2026-12-09): new original ultra-level logo/icon (geometric V + play triangle + shine sparkle, deep-violet→cyan glass tile) applied to all logo slots + desktop icon; owner name "Muhammad Aamir" added (Home footer, Help About, owner panel). App name/logo stay Vidora-original per the corrected CapCut rule — this row's status is unchanged | MATCH |
+| Branding & theme (P0-BRAND) | ✓ | ✓ | ✓ | — | ✓ | `design/tokens.json`, `public/logo.svg` · v1.0.26 (user orders 2026-12-09): app renamed Vidora → **Vexora** (display name only; appId/repo/keys unchanged), final logo artwork supplied by owner Muhammad Aamir (generated via ChatGPT at owner's request; neon violet/blue glass V + play triangle) applied to all logo slots + desktop icon; owner name added (Home footer, Help About, owner panel). App name/logo stay our own per the corrected CapCut rule — this row's status is unchanged | MATCH |
 | Editor shell layout (P0-SHELL) | ✓ | ✓ | ✓ | — | ✓ | `docs/UI_LAYOUT.md`, audit screenshots · v1.0.2: widths verified at 1920×1080/100% (left 610 / preview 790 / Details 520) + `min(610px,32vw)` / `min(520px,28vw)` caps for narrow viewports | MATCH |
 | Dashboard lists & new project (A-DASH) | ✓ | ✓ | ✓ | — | ✓ | `Dashboard.tsx` · v1.0.14: Home is ONE scrollable page — dark top (teal "+ Create project" banner, 5 AI tiles, "AI-powered creative suite" carousel) + light below ("My projects" + two-row Showroom + floating prompt bar); first-run splash; Updates notice is a bottom-right popup; More tools page (7 tiles); sidebar scrolls independently; promo rotates 3 cards; app-level "Loading... N%" on navigation · v1.0.15: banner rebuilt to CapCut's measured size — 21.4% of the window height, one-way gradient #69E3E2→#39C9CA, dark badge + teal '+', big bold dark text; preview blur background now COVERS the bars (BUG-CF-179) and a black-opening video auto-seeks to its first content frame (BUG-CF-178) | MATCH |
 | Rename / duplicate / delete (A-MANAGE) | ✓ | ✓ | ✓ | — | ✓ | `Dashboard.tsx` | MATCH |

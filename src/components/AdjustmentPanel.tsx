@@ -13,7 +13,7 @@ import PanelShell, { SectionHeading, SubNavGroup, SubNavItem } from './PanelShel
  * the inspector's Adjust tab). Saving the current colours as a named
  * preset is a separate button. Yours lists saved presets (Brand
  * presets = the brand kit on the Spaces page); LUT holds the .cube /
- * .3dl import tile + the built-in Vidora looks.
+ * .3dl import tile + the built-in Vexora looks.
  */
 export default function AdjustmentPanel() {
   const project = useProjectStore((s) => s.project);
@@ -157,7 +157,7 @@ export default function AdjustmentPanel() {
       {section === 'lut' && (
         <>
           <SectionHeading>LUT</SectionHeading>
-          <p className="mt-1 text-[11px] text-zinc-500">Import a .cube or .3dl file or pick a built-in Vidora look. Intensity blends the look in.</p>
+          <p className="mt-1 text-[11px] text-zinc-500">Import a .cube or .3dl file or pick a built-in Vexora look. Intensity blends the look in.</p>
           {/* BUG-CF-123: the large grey Import tile, first in the LUT view. */}
           <input
             ref={lutFileRef}

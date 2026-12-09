@@ -29,7 +29,7 @@ import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHea
  * Sub-nav: Favorites, Filters ^ (Featured, Christmas ◆ Pro, NEW, Hits,
  * Life ^ [Natural, Creamy, Digital, Mobile, Film, Sundown, Beach,
  * Action, Early 2000s, Finish, Flash], Landscape, Mono, Portrait).
- * 2-col grid of the 39 Vidora looks (D3).
+ * 2-col grid of the 39 Vexora looks (D3).
  *
  * v1.0.14: "Mono" is gone (no frame counterpart) and "Christmas" is a
  * Pro-badged nav item (CF-098). "Life" is an expandable group whose 11
@@ -42,7 +42,7 @@ import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHea
  * row (see the v1.0.16 note above). The "Applied tools" card and the
  * "Import .cube file" section are removed too (CF-104); LUT import
  * lives in the Adjust LUT view. The "Applied filter" intensity card
- * stays — it is the only intensity control (accepted Vidora extra).
+ * stays — it is the only intensity control (accepted Vexora extra).
  *
  * Phase 3 (v1.0.18): the rows come from the DATA — each look carries
  * `rows` in src/data/luts.json (the old `filterNavFilter` category
@@ -63,13 +63,13 @@ import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHea
  * redirects to the video clip under the playhead and says so.
  *
  * v1.0.2 (W4, D16): every tile shows a SAMPLE PHOTO with the filter
- * actually applied (the LUT sampled over one of Vidora's own AI-library
+ * actually applied (the LUT sampled over one of Vexora's own AI-library
  * posters through the same sampleLut the compositor uses) — CapCut #25
  * shows real photo thumbnails, never a flat gradient. v1.0.14
  * (CF-102): the photo varies per tile (tileSampleSrc) instead of one
  * shared photo for all tiles. The download icon at bottom-right is
  * REAL: it downloads the look as a .cube preset. Pro looks carry the
- * purple ◆ diamond (CF-096) — display-only, Vidora has no paid tier.
+ * purple ◆ diamond (CF-096) — display-only, Vexora has no paid tier.
  *
  * v1.0.4 (desktop wins): tiles are desktop's larger 2-column photo
  * tiles — measured from CapCut #27: photo ~130×130, 2 columns, 24px
@@ -136,7 +136,7 @@ export default function FiltersPanel() {
   }, [category]);
 
   /** v1.0.14 (CF-096): a Pro nav row is Pro-badged — the badge is
-   *  display only; clicking shows the honest note (Vidora has no paid
+   *  display only; clicking shows the honest note (Vexora has no paid
    *  tier). Phase 3: which rows are Pro comes from the data. */
   const selectCategory = (nav: string) => {
     setCategory(nav);
@@ -242,7 +242,7 @@ export default function FiltersPanel() {
         </p>
       )}
       {/* D14: the applied-filter card sits ABOVE the grid. Kept as the
-          only intensity control (accepted Vidora extra, CF-104). */}
+          only intensity control (accepted Vexora extra, CF-104). */}
       {clip?.lut && (
         <div ref={appliedRef} className="mt-3 rounded-md border border-zinc-800 bg-zinc-900 p-2 text-xs" aria-label="Applied filter">
           <div className="flex items-center justify-between gap-2">
@@ -329,7 +329,7 @@ export default function FiltersPanel() {
         </div>
       )}
       <p className="mt-4 border-t border-zinc-800 pt-3 text-[11px] leading-relaxed text-zinc-500">
-        All {BUILTIN_LUTS.length} looks are original Vidora designs.
+        All {BUILTIN_LUTS.length} looks are original Vexora designs.
       </p>
     </PanelShell>
   );

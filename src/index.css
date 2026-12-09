@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Vidora design tokens (Phase 0) — see design/tokens.json for the source of truth.
+/* Vexora design tokens (Phase 0) — see design/tokens.json for the source of truth.
    Dark theme is the default. Phase 9 finished the light theme: the zinc
    palette is remapped under data-theme="light" so every panel, the
    timeline, dialogs and inputs flip together (the video canvas itself
@@ -13,7 +13,7 @@
   --color-vidora-teal: #00d9d9;
   --color-vidora-teal-dark: #00b8c4;
   /* CapCut-fix (2026-11-25, A1/A2): the violet utility ramp is remapped
-     to teal (violet-600 is NOT remapped — the Vidora wordmark gradient
+     to teal (violet-600 is NOT remapped — the Vexora wordmark gradient
      uses from-violet-600 and the logo keeps violet/cyan), and the zinc
      ramp is retuned to CapCut's near-black grays. */
   --color-violet-200: #00d9d9;

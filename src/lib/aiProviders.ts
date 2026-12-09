@@ -2,7 +2,7 @@
  * AI provider adapters (Phase 7, K-PROVIDERS, SPEC K).
  *
  * A provider is a named source of generated media. Only the Local
- * provider exists in this build — it runs Vidora's own in-browser
+ * provider exists in this build — it runs Vexora's own in-browser
  * generators (Phase 6, `lib/aiGenerate.ts`): seeded canvas images,
  * canvas-capture video, Web Audio music, dialogue scenes. No network,
  * no API key, no account.
@@ -28,7 +28,7 @@ export const LOCAL_PROVIDER: AIProvider = {
   id: 'local',
   kind: 'local',
   label: 'Local (on-device)',
-  note: 'Vidora’s own generators — seeded canvas + Web Audio. No credits, no network.',
+  note: 'Vexora’s own generators — seeded canvas + Web Audio. No credits, no network.',
   ready: true,
 };
 

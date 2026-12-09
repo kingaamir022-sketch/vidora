@@ -18,10 +18,10 @@ import { AI_VOICES, type AiVoicePreset } from './voices';
 export type AiGenerateType = 'dialogue' | 'image' | 'music' | 'video';
 
 export const AI_GENERATE_TYPES: { id: AiGenerateType; label: string; model: string }[] = [
-  { id: 'image', label: 'AI image', model: 'Vidora Canvas' },
-  { id: 'video', label: 'AI video', model: 'Vidora Motion' },
-  { id: 'music', label: 'AI music', model: 'Vidora Synth' },
-  { id: 'dialogue', label: 'AI dialogue scene', model: 'Vidora Canvas' },
+  { id: 'image', label: 'AI image', model: 'Vexora Canvas' },
+  { id: 'video', label: 'AI video', model: 'Vexora Motion' },
+  { id: 'music', label: 'AI music', model: 'Vexora Synth' },
+  { id: 'dialogue', label: 'AI dialogue scene', model: 'Vexora Canvas' },
 ];
 
 /** FNV-1a hash of the prompt text -> stable seed. */

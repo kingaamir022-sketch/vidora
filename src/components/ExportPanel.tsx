@@ -47,7 +47,7 @@ import { proContentUsed } from '../lib/proContent';
  * renders ONLY that section. Video export renders offline (frame by
  * frame, with the audio mix) — no longer realtime, and no longer
  * silent. H.265 is not offered: no browser encoder exists for it.
- * Social sharing opens the platform's own upload page — Vidora has no
+ * Social sharing opens the platform's own upload page — Vexora has no
  * connected social accounts, so it cannot post for you.
  */
 export default function ExportPanel() {
@@ -511,7 +511,7 @@ export default function ExportPanel() {
             </div>
             <div className="mt-4 border-t border-zinc-800 pt-3">
               <h3 className="text-sm font-semibold">Shared with</h3>
-              <p className="mt-1 text-[11px] text-zinc-500">A record of who received the file — Vidora sends nothing itself.</p>
+              <p className="mt-1 text-[11px] text-zinc-500">A record of who received the file — Vexora sends nothing itself.</p>
               <div className="mt-2 flex gap-2">
                 <input value={shareName} onChange={(e) => setShareName(e.target.value)} placeholder="Person's name" aria-label="Share with name" className="min-w-0 flex-1 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm text-zinc-100" />
                 <button
@@ -564,7 +564,7 @@ export default function ExportPanel() {
         {exportTab === 'social' && (
           <div className="mt-4">
             <p className="text-xs leading-relaxed text-zinc-400">
-              Vidora prepares the file — you upload it on the platform. Direct posting needs a connected account (Phase 9). Export the video first (Download), then open the platform&apos;s upload page.
+              Vexora prepares the file — you upload it on the platform. Direct posting needs a connected account (Phase 9). Export the video first (Download), then open the platform&apos;s upload page.
             </p>
             {finishedJobs.length === 0 && <p className="mt-2 text-xs text-amber-300">No exported file yet in this session — export the video first.</p>}
             <label className="mt-3 block text-xs text-zinc-400">

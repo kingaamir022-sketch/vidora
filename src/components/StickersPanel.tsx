@@ -19,11 +19,11 @@ import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGr
  *
  * GIPHY (CF-105): when GIFs / Stickers under GIPHY is active, a
  * second search box ("Search GIPHY") sits at the top of the content
- * area. Phase 5 (v1.0.20, GIF engine): the GIF tiles are Vidora's
+ * area. Phase 5 (v1.0.20, GIF engine): the GIF tiles are Vexora's
  * OWN real animated GIFs (public/gifs/, generated locally — no
  * GIPHY account, no GIPHY integration, no downloaded GIFs; CapCut
  * Web's own GIPHY banner forbids commercial use of GIPHY content,
- * which is why Vidora ships its own). Clicking a GIF adds it as an
+ * which is why Vexora ships its own). Clicking a GIF adds it as an
  * ANIMATED sticker clip; the tile download saves the real .gif file.
  * GIPHY Sticker tiles are cut-outs from the procedural catalog.
  *
@@ -88,7 +88,7 @@ export default function StickersPanel() {
   const selectCategory = (nav: string) => {
     setCategory(nav);
     // v1.0.14 (BUG-CF-096): Pro-badged nav items — badge is
-    // display-only, clicking shows the honest note (Vidora has no
+    // display-only, clicking shows the honest note (Vexora has no
     // paid tier). Phase 3: which rows are Pro comes from the data.
     setProNote(STICKER_PRO_ROWS.includes(nav) ? PRO_NOTE : null);
     setGiphyNote(null);

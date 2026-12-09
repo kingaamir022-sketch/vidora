@@ -5,7 +5,7 @@
  * travel inside the shared `.vidora` bundle file, not through a server.
  * Two people pass the file back and forth; importing merges comments
  * by id (no duplicates). "Shared with" is only a record of who
- * received the file — Vidora sends nothing itself.
+ * received the file — Vexora sends nothing itself.
  */
 
 export interface ProjectComment {

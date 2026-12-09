@@ -788,7 +788,7 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
       <Section
         id="ai-movement"
         title="AI movement"
-        note="Dynamic, soft, zoom or shake — adjusted with scale, rotation and distance, like CapCut. Vidora writes the move as ordinary keyframes (not an ML camera) — edit them afterwards."
+        note="Dynamic, soft, zoom or shake — adjusted with scale, rotation and distance, like CapCut. Vexora writes the move as ordinary keyframes (not an ML camera) — edit them afterwards."
       >
         <label className={labelCls} htmlFor="ai-move-kind">
           Movement
@@ -933,7 +933,7 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
       <Section
         id="vocal-isolation"
         title="Vocal isolation"
-        note="Keep vocal or remove vocal, like CapCut's Audio → Basic flow. Vidora's engine is centre-channel separation, not ML: the vocal is the centred content, the rest is the wide content. Works best on centre-panned vocals. Multi-stem separation (drums, bass…) is not in this build."
+        note="Keep vocal or remove vocal, like CapCut's Audio → Basic flow. Vexora's engine is centre-channel separation, not ML: the vocal is the centred content, the rest is the wide content. Works best on centre-panned vocals. Multi-stem separation (drums, bass…) is not in this build."
       >
         <label className={labelCls} htmlFor="ai-vocal-mode">
           Mode
@@ -1082,7 +1082,7 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
       <Section
         id="script-to-video"
         title="Script-to-Video"
-        note="One line = one scene. Visuals come from Vidora's local generator; narration is preview voices unless rendered with the Piper pipeline."
+        note="One line = one scene. Visuals come from Vexora's local generator; narration is preview voices unless rendered with the Piper pipeline."
       >
         <label className={labelCls} htmlFor="ai-script">
           Script (one scene per line)

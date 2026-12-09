@@ -7,7 +7,7 @@ import { loadTextPresetsCatalog } from './catalog';
 /**
  * Text styles, presets and loop animations (Phase 3, SPEC H; Phase 5
  * adds 36 presets, 40 open-license fonts and the `motion-*` loop kinds).
- * All preset names, colours and styles are ORIGINAL Vidora work — no
+ * All preset names, colours and styles are ORIGINAL Vexora work — no
  * reference-app template or animation names are copied.
  * Fonts: the 4 legacy system stacks stay first (existing presets index
  * them), then the 40 open-license families from `src/lib/fonts.ts`
@@ -19,7 +19,7 @@ import { loadTextPresetsCatalog } from './catalog';
  */
 
 export const FONT_STACKS: { id: string; label: string; stack: string }[] = [
-  { id: 'sans', label: 'Vidora Sans (system)', stack: 'Inter, system-ui, sans-serif' },
+  { id: 'sans', label: 'Vexora Sans (system)', stack: 'Inter, system-ui, sans-serif' },
   { id: 'serif', label: 'Classic Serif (Georgia)', stack: 'Georgia, "Times New Roman", serif' },
   { id: 'mono', label: 'Mono (system)', stack: 'ui-monospace, "Cascadia Mono", Consolas, monospace' },
   { id: 'hand', label: 'Handwritten (cursive)', stack: '"Segoe Script", "Comic Sans MS", cursive' },

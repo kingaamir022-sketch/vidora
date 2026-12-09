@@ -6,7 +6,7 @@
       "id": "vidora-warm",
       "landscape": false,
       "mono": false,
-      "name": "Vidora Warm",
+      "name": "Vexora Warm",
       "portrait": false,
       "pro": false,
       "rows": [
@@ -34,7 +34,7 @@
       "id": "vidora-cool-teal",
       "landscape": false,
       "mono": false,
-      "name": "Vidora Cool Teal",
+      "name": "Vexora Cool Teal",
       "portrait": false,
       "pro": false,
       "rows": [
@@ -61,7 +61,7 @@
       "id": "vidora-mono",
       "landscape": false,
       "mono": true,
-      "name": "Vidora Mono",
+      "name": "Vexora Mono",
       "portrait": false,
       "pro": false,
       "rows": [

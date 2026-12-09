@@ -12,7 +12,7 @@ import { TEXT_STYLE_PRESETS } from '../lib/text';
  * template visual. This renders the first frame from the template's own
  * items: procedural background (or dark base for slot templates, whose
  * footage comes from the user) + first title text in its preset fill +
- * first sticker/shape at its template position. All artwork is Vidora's
+ * first sticker/shape at its template position. All artwork is Vexora's
  * own (original backgrounds, text presets, stickers).
  *
  * Sizing: the wrapper is a container (containerType inline-size) so the

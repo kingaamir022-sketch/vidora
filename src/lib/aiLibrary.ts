@@ -2,7 +2,7 @@
  * AI library catalog (Phase 6, Section O).
  * Runtime source of truth is `assets/ai-manifest.json`, written by
  * `python3 generation/render_all.py` (100 AI tracks, 100 AI SFX,
- * 100 AI clips, 110 AI images — all Vidora Originals, CC0).
+ * 100 AI clips, 110 AI images — all Vexora Originals, CC0).
  * Media files live in `public/ai-library/` and ship in the Drive release
  * zip; a text-only checkout has the catalog but not the files, so every
  * entry is checked for availability before use and music falls back to

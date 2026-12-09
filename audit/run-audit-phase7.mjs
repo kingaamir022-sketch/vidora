@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Vidora Phase 7 self-audit (Rule 12.4).
+ * Vexora Phase 7 self-audit (Rule 12.4).
  * Serves the production build with `vite preview`, drives it with
  * Playwright (chromium headless shell), performs each Phase 7 behaviour
  * card's steps (K-STT, K-TTS, K-SMARTCUT, K-REFRAME, K-BGREMOVE,
@@ -400,7 +400,7 @@ async function main() {
   const passed = results.filter((r) => r.ok).length;
   const failed = results.filter((r) => !r.ok);
   const report = [
-    '# Vidora Phase 7 audit report',
+    '# Vexora Phase 7 audit report',
     '',
     `Run: ${new Date().toISOString()}`,
     `Result: ${passed}/${results.length} checks passed, ${failed.length} failed.`,
