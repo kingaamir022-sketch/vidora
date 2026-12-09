@@ -10,7 +10,8 @@ import {
   lutToCubeText,
   type BuiltinLut,
 } from '../lib/lut';
-import { downloadTextFile, loadSampleImage, lutPhotoDataUrl, middleTruncate, tileSampleSrc } from '../lib/tileThumbs';
+import { downloadTextFile, lutPhotoDataUrl, middleTruncate } from '../lib/tileThumbs';
+import { tileSceneCanvas } from '../lib/tileScene';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
@@ -80,19 +81,14 @@ export const FILTER_NAV = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Land
 
 const LIFE_SET = new Set<string>(LIFE_SUBCATEGORIES);
 
-/** One tile's photo thumbnail: the sample photo with this LUT applied.
- *  `src` varies per tile (CF-102) — one of Vidora's own posters. */
-function FilterPhotoThumb({ lut, src }: { lut: BuiltinLut; src: string }) {
+/** One tile's photo thumbnail: the sample scene with this LUT applied.
+ *  v1.0.26: original procedural scene (tileScene) seeded per tile —
+ *  the old AI-library posters were abstract waves. */
+function FilterPhotoThumb({ lut }: { lut: BuiltinLut }) {
   const [thumb, setThumb] = useState<string | null>(null);
   useEffect(() => {
-    let live = true;
-    void loadSampleImage(src).then((img) => {
-      if (live && img) setThumb(lutPhotoDataUrl(lut, img));
-    });
-    return () => {
-      live = false;
-    };
-  }, [lut, src]);
+    setThumb(lutPhotoDataUrl(lut, tileSceneCanvas(lut.id, 260, 260), 260, 260));
+  }, [lut]);
   if (!thumb) {
     return <span className="flex aspect-square w-full items-center justify-center bg-[#1A1A1A] text-[11px] text-zinc-500">Loading photo…</span>;
   }
@@ -319,7 +315,7 @@ export default function FiltersPanel() {
                 className={`group relative overflow-hidden rounded-lg border ${clip?.lut?.name === lut.name ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
               >
                 <button type="button" onClick={() => clip && applyFilter(lut.name)} disabled={!clip} title={lut.name} className="block w-full text-left disabled:opacity-60">
-                  <FilterPhotoThumb lut={lut} src={tileSampleSrc(lut.id)} />
+                  <FilterPhotoThumb lut={lut} />
                   <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={lut.name}>{middleTruncate(lut.name)}{clip?.lut?.name === lut.name ? ' ✓' : ''}</span>
                 </button>
                 {lut.pro && <span className="absolute left-1 top-1"><ProDiamond /></span>}

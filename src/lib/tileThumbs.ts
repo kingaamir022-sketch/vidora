@@ -5,8 +5,11 @@
  * the filter/effect applied, and a sample still for the transition —
  * never a flat gradient and never a bare letter.
  *
- * Source photos are Vidora's own AI-library clip posters (real JPEGs
- * shipped in the repo under public/ai-library/clips/posters/). Both
+ * v1.0.26: the sample "photo" is an original procedural scene from
+ * tileScene.ts (landscape / portrait / city / beach) — the old
+ * AI-library posters were abstract purple waves, so tiles read as
+ * flat gradients, which the user called out ("ajeeb si lagti hin").
+ * Both
  * renderers are pure canvas work on top of the existing machinery:
  * filters reuse sampleLut (the same 3D-LUT sampling the compositor
  * uses); transitions reuse drawTransition (the same renderer the
@@ -54,18 +57,20 @@ export function loadSampleImage(src: string): Promise<HTMLImageElement | null> {
   return pending;
 }
 
-function coverInto(canvas: HTMLCanvasElement, img: HTMLImageElement): void {
+function coverInto(canvas: HTMLCanvasElement, img: HTMLImageElement | HTMLCanvasElement): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const s = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
-  const dw = img.naturalWidth * s;
-  const dh = img.naturalHeight * s;
+  const iw = img instanceof HTMLCanvasElement ? img.width : img.naturalWidth;
+  const ih = img instanceof HTMLCanvasElement ? img.height : img.naturalHeight;
+  const s = Math.max(canvas.width / iw, canvas.height / ih);
+  const dw = iw * s;
+  const dh = ih * s;
   ctx.drawImage(img, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
 }
 
 /** The sample photo with a builtin LUT actually applied, as a data URL.
  * Per-pixel 3D-LUT sampling at thumbnail size (192×108). */
-export function lutPhotoDataUrl(lut: BuiltinLut, img: HTMLImageElement, w = 192, h = 108): string {
+export function lutPhotoDataUrl(lut: BuiltinLut, img: HTMLImageElement | HTMLCanvasElement, w = 192, h = 108): string {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -88,12 +93,12 @@ export function lutPhotoDataUrl(lut: BuiltinLut, img: HTMLImageElement, w = 192,
  * transition shape (wipe / slide / fade / …) instead of a letter. */
 export function transitionStillDataUrl(
   type: TransitionType,
-  fromImg: HTMLImageElement,
-  toImg: HTMLImageElement,
+  fromImg: HTMLImageElement | HTMLCanvasElement,
+  toImg: HTMLImageElement | HTMLCanvasElement,
   w = 192,
   h = 108,
 ): string {
-  const frame = (img: HTMLImageElement): HTMLCanvasElement => {
+  const frame = (img: HTMLImageElement | HTMLCanvasElement): HTMLCanvasElement => {
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
@@ -119,7 +124,7 @@ export function transitionStillDataUrl(
  * radial darkening; rgb-split = red/blue channels pulled apart;
  * glitch = offset slices). Square 130×130 to match the desktop
  * 2-column tiles. */
-export function effectPhotoDataUrl(def: EffectDef, img: HTMLImageElement, w = 130, h = 130): string {
+export function effectPhotoDataUrl(def: EffectDef, img: HTMLImageElement | HTMLCanvasElement, w = 130, h = 130): string {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;

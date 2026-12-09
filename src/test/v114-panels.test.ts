@@ -103,8 +103,9 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect(tileSampleSrc('vidora-warm')).toBe(tileSampleSrc('vidora-warm'));
     const seen = new Set(BUILTIN_LUTS.map((l) => tileSampleSrc(l.id)));
     expect(seen.size).toBeGreaterThan(1);
-    expect(read('src/components/FiltersPanel.tsx')).toContain('tileSampleSrc(lut.id)');
-    expect(read('src/components/EffectsPanel.tsx')).toContain('tileSampleSrc(def.id)');
+    // v1.0.26: per-tile sample is now a procedural scene seeded by id.
+    expect(read('src/components/FiltersPanel.tsx')).toContain('tileSceneCanvas(lut.id');
+    expect(read('src/components/EffectsPanel.tsx')).toContain('tileSceneCanvas(def.id');
   });
 
   it('CF-103/104: no Tools group, no Applied tools card, no Import .cube section in Filters; Applied filter card stays', () => {
@@ -158,7 +159,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect([...BODY_EFFECT_NAV]).toEqual(['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke']);
     const src = read('src/components/EffectsPanel.tsx');
     expect(src).toContain('no body-detection engine');
-    expect(src).toContain('BodyEffectThumb');
+    expect(src).toContain('GlslPhotoThumb'); // v1.0.26: body + video GLSL tiles share the scene thumb
   });
 
   it('CF-110: Trending / NEW / Hits come from the data rows (no first-12/last-12 slices, no category filter)', () => {

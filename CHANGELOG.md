@@ -2,6 +2,18 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.26] — 2026-12-09 — New logo/icon + owner name
+
+Trigger: user order 2026-12-09 — "ek best ur ultra level ka logo ur icon bi bna kar lagao ur owner ka name bi add Muhammad Aamir".
+
+### Changed
+- New original logo/icon artwork (no third-party assets): a bold geometric "V" fused with a play triangle and a shine sparkle on a deep-violet → indigo → cyan glass tile (multi-stop gradient, glass highlight, inner glow, soft mark shadow, rounded-square tile). Reads clearly at 16px favicon size and premium at 512px. Applied everywhere: `public/logo.svg`, `logo-dark.svg`, `logo-light.svg`, `favicon.svg`, `wordmark.svg` (logo + "Vidora" + "Create. Cut. Shine."), `splash.svg`, `public/icons/icon-{16,32,48,192,512}.svg`, and the desktop icon embedded in `scripts/make-icon.mjs` (rendered at 1024, downscaled to 256; `build/icon.png` + `build/icon.ico` regenerated). In-app slots (Dashboard sidebar/home/loading, editor TopBar) pick it up via `logo.svg` unchanged.
+- All tiles fixed (user addenda 2026-12-09: "yah ajeeb si lagti hin", "sab ki tiles set karo"): CapCut's tiles show photos with the effect applied (reference #23/#25/#27); Vidora's GLSL video-effect tiles showed a test gradient with a big white circle and the photo tiles used abstract-wave posters. New original procedural scene generator (`src/lib/tileScene.ts`: landscape / portrait / city / beach, seeded per tile) now feeds Effects (classic + GLSL video + body, shader actually applied), Filters (LUT applied), Transitions (two scenes mid-transition), Adjustment LUT tiles, music/SFX covers, and Home project cards. Sticker rows interleave base designs instead of opening with one sticker in 8 colours. Background gradient SVGs enriched with mesh glows. Test-gradient thumbnail code removed from `src/lib/glsl.ts`. Tile sizes, labels and badges (+ / download / Pro) unchanged.
+- Owner name "Muhammad Aamir" added: Dashboard Home footer, Help Center About section, AuthDialog owner panel heading area, splash screen, `package.json` author, and electron-builder copyright. CapCut-slot layout unchanged.
+
+### Tests
+- New `src/test/v126-logo-owner.test.ts` (8 tests): version pins agree, every logo slot carries the new mark, icon script embeds the new PNG art, owner name in the three places, author/copyright fields.
+
 ## [1.0.25] — 2026-12-08 — Match CapCut by checking, not guessing
 
 Trigger: user order 2026-12-08 — everything must match CapCut by checking CapCut itself; same slot/flow/behaviour, Vidora-original content. Evidence: `docs/behavior/P10-MATCH.md`. Parity score: MATCH 84/100, ASSUMED 0/100, INTENTIONAL-DIFF 16/100, DIFF 0/100 (was MATCH 81/98, ASSUMED 7/98, INTENTIONAL-DIFF 9/98, DIFF 1/98; M-AUTH + M-SUBS rows added).

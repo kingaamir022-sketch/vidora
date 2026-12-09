@@ -3,14 +3,8 @@ import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
 import { canApplyTransitionAt, searchTransitions } from '../lib/transitions';
 import type { TransitionType } from '../schema/project';
-import {
-  TRANSITION_FROM_SRC,
-  TRANSITION_TO_SRC,
-  downloadDataUrlFile,
-  loadSampleImage,
-  middleTruncate,
-  transitionStillDataUrl,
-} from '../lib/tileThumbs';
+import { downloadDataUrlFile, middleTruncate, transitionStillDataUrl } from '../lib/tileThumbs';
+import { tileSceneCanvas } from '../lib/tileScene';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import PanelShell, { PanelLoading, PanelSearch, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
@@ -73,18 +67,17 @@ export const TRANSITION_NAV = ['Trending', 'Classic', 'NEW', 'Hits', 'B.Duck', '
 function TransitionThumb({ type, onStill }: { type: TransitionType; onStill?: (dataUrl: string) => void }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
-    let live = true;
-    void Promise.all([loadSampleImage(TRANSITION_FROM_SRC), loadSampleImage(TRANSITION_TO_SRC)]).then(([from, to]) => {
-      if (!live || !from || !to) return;
-      const url = transitionStillDataUrl(type, from, to);
-      if (live) {
-        setSrc(url);
-        onStill?.(url);
-      }
-    });
-    return () => {
-      live = false;
-    };
+    // v1.0.26: two original procedural scenes (tileScene) as the
+    // from/to frames — the old posters were abstract waves.
+    const url = transitionStillDataUrl(
+      type,
+      tileSceneCanvas(`${type}-from`, 260, 260),
+      tileSceneCanvas(`${type}-to`, 260, 260),
+      260,
+      260,
+    );
+    setSrc(url);
+    onStill?.(url);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type]);
   if (!src) {

@@ -1,5 +1,6 @@
 import lutsJson from '../data/luts.json';
 import { interpretLutTransform, loadLutsCatalog } from './catalog';
+import { tileSceneCanvas } from './tileScene';
 
 /** .cube LUT parsing + application (Phase 2, SPEC E). Pure functions.
  *
@@ -161,26 +162,21 @@ export function builtinLutById(id: string): BuiltinLut | undefined {
 
 const lutThumbnailCache = new Map<string, string>();
 
-/** Small LUT thumbnail: a gradient strip through the LUT (cached). */
-export function lutThumbnail(lut: BuiltinLut, w = 96, h = 32): string {
+/** Small LUT thumbnail: the tile scene with this LUT applied (cached).
+ * v1.0.26 — was a gradient strip; CapCut shows a photo with the look
+ * applied, so the Adjustment LUT tiles now do the same. */
+export function lutThumbnail(lut: BuiltinLut, w = 192, h = 108): string {
   const cached = lutThumbnailCache.get(lut.id);
   if (cached) return cached;
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
+  const c = tileSceneCanvas(lut.id, w, h);
   const ctx = c.getContext('2d');
   if (!ctx) return '';
-  const img = ctx.createImageData(w, h);
-  for (let x = 0; x < w; x += 1) {
-    const t = x / (w - 1);
-    const [r, g, b] = sampleLut(lut.data, lut.size, t, 0.5 + 0.5 * Math.sin(t * Math.PI), 1 - t);
-    for (let y = 0; y < h; y += 1) {
-      const i = (y * w + x) * 4;
-      img.data[i] = Math.round(r * 255);
-      img.data[i + 1] = Math.round(g * 255);
-      img.data[i + 2] = Math.round(b * 255);
-      img.data[i + 3] = 255;
-    }
+  const img = ctx.getImageData(0, 0, w, h);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const [r, g, b] = sampleLut(lut.data, lut.size, img.data[i] / 255, img.data[i + 1] / 255, img.data[i + 2] / 255);
+    img.data[i] = Math.round(r * 255);
+    img.data[i + 1] = Math.round(g * 255);
+    img.data[i + 2] = Math.round(b * 255);
   }
   ctx.putImageData(img, 0, 0);
   const url = c.toDataURL('image/png');

@@ -96,11 +96,30 @@ export default function StickersPanel() {
 
   const results = useMemo(() => {
     const found = searchStickers(query);
-    if (query) return found;
-    if (category === 'Favorites') return found.filter((s) => favorites.includes(s.id));
-    // Phase 3: rows come from the data (`rows` on each sticker,
-    // copied from its base design).
-    return found.filter((s) => s.rows.includes(category));
+    const list = query
+      ? found
+      : category === 'Favorites'
+        ? found.filter((s) => favorites.includes(s.id))
+        : // Phase 3: rows come from the data (`rows` on each sticker,
+          // copied from its base design).
+          found.filter((s) => s.rows.includes(category));
+    // v1.0.26: interleave base designs — the catalog is base × palette,
+    // so a row used to open with the same sticker in 8 colours (the
+    // user: "sab ki tiles set karo"). Round-robin by base design so
+    // the grid shows varied art first, like CapCut's sticker grid.
+    const groups = new Map<string, typeof list>();
+    for (const s of list) {
+      const base = s.name.split(' · ')[0];
+      const g = groups.get(base);
+      if (g) g.push(s);
+      else groups.set(base, [s]);
+    }
+    const queues = [...groups.values()];
+    const out: typeof list = [];
+    for (let i = 0; out.length < list.length; i += 1) {
+      for (const q of queues) if (q[i]) out.push(q[i]);
+    }
+    return out;
   }, [query, category, favorites]);
 
   // Phase 5 (v1.0.20): GIPHY search matches GIF name AND tags.

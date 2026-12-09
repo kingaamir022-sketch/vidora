@@ -190,6 +190,7 @@ export default function AuthDialog({
             {user.isOwner && (
               <div className="space-y-3 rounded-xl border border-[#00D9D9]/40 p-3">
                 <h3 className="text-sm font-semibold text-[#00D9D9]">Owner panel</h3>
+                <p className="-mt-2 text-xs text-[#A8A8A8]">Owner: Muhammad Aamir</p>
                 <input aria-label="Grant email" type="email" value={grantEmail} onChange={(e) => setGrantEmail(e.target.value)} placeholder="Email to grant" className={inputClass} />
                 <div className="flex gap-2">
                   <select aria-label="Grant plan" value={grantPlan} onChange={(e) => setGrantPlan(e.target.value as Exclude<Plan, 'free'>)} className={inputClass}>

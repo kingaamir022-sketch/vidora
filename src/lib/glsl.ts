@@ -262,7 +262,15 @@ export class GlslRenderer {
       }
       if (applied === 0) return null;
       // Copy the last result to the default framebuffer (this.canvas).
-      const copy = this.compile(assembleGlslShader('vec3 o = texture2D(u_tex, v_uv).rgb;'));
+      // v1.0.26: each FBO pass flips the image vertically (GL texture
+      // row order), so after an odd number of passes the result is
+      // upside down — flip v in the copy pass to correct it. This was
+      // invisible on the old abstract test-gradient thumbnails; the
+      // new scene tiles (and real clips) showed it plainly.
+      const copyBody = applied % 2 === 1
+        ? 'vec3 o = texture2D(u_tex, vec2(v_uv.x, 1.0 - v_uv.y)).rgb;'
+        : 'vec3 o = texture2D(u_tex, v_uv).rgb;';
+      const copy = this.compile(assembleGlslShader(copyBody));
       if (!copy) return null;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.useProgram(copy.program);
@@ -311,43 +319,4 @@ export function renderGlslFrame(
   } catch {
     return null;
   }
-}
-
-/** Fixed test image (gradient + bars + circle) for effect thumbnails. */
-export function makeTestGradient(w = 96, h = 54): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext('2d');
-  if (!ctx) return c;
-  const grad = ctx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, '#7C3AED');
-  grad.addColorStop(0.5, '#F59E0B');
-  grad.addColorStop(1, '#06B6D4');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(w * 0.7, h * 0.5, h * 0.28, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#18181B';
-  ctx.fillRect(0, h * 0.72, w, h * 0.28);
-  return c;
-}
-
-const thumbnailCache = new Map<string, string | null>();
-
-/** Auto thumbnail: the test gradient rendered through one effect (cached). */
-export function glslThumbnail(body: string, p1: number, p2: number): string | null {
-  const key = `${body}|${p1}|${p2}`;
-  if (thumbnailCache.has(key)) return thumbnailCache.get(key) ?? null;
-  let url: string | null = null;
-  try {
-    const out = renderGlslFrame(makeTestGradient(), [{ body, intensity: 1, p1, p2 }], 0.6);
-    if (out) url = out.toDataURL('image/png');
-  } catch {
-    url = null;
-  }
-  thumbnailCache.set(key, url);
-  return url;
 }

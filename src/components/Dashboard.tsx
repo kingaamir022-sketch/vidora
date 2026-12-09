@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { tileSceneDataUrl } from '../lib/tileScene';
 import { useProjectStore } from '../store/projectStore';
 import { formatDate } from '../lib/i18n';
 import { getAppVersion } from '../lib/updater';
@@ -56,21 +57,6 @@ const STUDIO_INITIAL: Record<
   'video-studio': 'video',
   'create-ai': 'create',
 };
-
-const CARD_GRADIENTS = [
-  'linear-gradient(135deg,#7C3AED,#312E81)',
-  'linear-gradient(135deg,#0E7490,#164E63)',
-  'linear-gradient(135deg,#DB2777,#4C1D95)',
-  'linear-gradient(135deg,#059669,#134E4A)',
-  'linear-gradient(135deg,#EA580C,#7C2D12)',
-  'linear-gradient(135deg,#2563EB,#1E3A8A)',
-];
-
-function gradientFor(id: string): string {
-  let h = 0;
-  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return CARD_GRADIENTS[h % CARD_GRADIENTS.length];
-}
 
 function projectClips(p: VidoraProject): number {
   return p.tracks.reduce((n, t) => n + t.clips.length, 0);
@@ -721,11 +707,9 @@ export default function Dashboard({
                       onClick={() => openProject(p)}
                       aria-label={`Open ${p.name}`}
                       className="relative block aspect-video w-full overflow-hidden rounded-xl text-left"
-                      style={{ background: gradientFor(p.id) }}
                     >
-                      <span className="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/80">
-                        {p.name.charAt(0).toUpperCase()}
-                      </span>
+                      {/* v1.0.26: scene cover instead of gradient + letter tile. */}
+                      <img src={tileSceneDataUrl(p.id, 480, 270)} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
                       <span className="absolute bottom-2 right-2 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white">
                         {formatClock(projectDuration(p))}
                       </span>
@@ -825,6 +809,10 @@ export default function Dashboard({
                 placeholder="Describe a video to create…"
                 onGenerate={(prompt) => openCreate('video', prompt)}
               />
+              {/* v1.0.26: owner credit in the Home footer. */}
+              <p className="mt-10 pb-2 text-center text-xs text-[#6E6E6E]">
+                Vidora — Create. Cut. Shine. · Owner: Muhammad Aamir
+              </p>
             </div>
           </>
         )}

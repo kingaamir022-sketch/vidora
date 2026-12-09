@@ -3,72 +3,52 @@ import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
 import { EFFECT_CATALOG, anyEffectDef, type EffectDef } from '../lib/effects';
 import { GLSL_EFFECT_CATALOG, GLSL_PRO_ROWS, searchGlslEffects, type GlslEffectDef } from '../lib/glslEffects';
-import { glslThumbnail, isGlslSupported, renderGlslFrame } from '../lib/glsl';
-import { downloadDataUrlFile, effectPhotoDataUrl, loadSampleImage, middleTruncate, tileSampleSrc } from '../lib/tileThumbs';
+import { isGlslSupported, renderGlslFrame } from '../lib/glsl';
+import { downloadDataUrlFile, effectPhotoDataUrl, middleTruncate } from '../lib/tileThumbs';
+import { tileSceneCanvas } from '../lib/tileScene';
 import { canShowEffects, encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
-/** One tile's photo thumbnail: the sample photo with this classic
+/** One tile's photo thumbnail: the sample scene with this classic
  * effect actually applied (v1.0.4 — the gradient + name tile is gone;
- * CapCut #23 shows real photos on effect tiles too). v1.0.14
- * (CF-102): the photo varies per tile (tileSampleSrc) instead of one
- * shared photo for all tiles. */
-function EffectPhotoThumb({ def, onStill, src }: { def: EffectDef; onStill: (url: string) => void; src: string }) {
+ * CapCut #23 shows real photos on effect tiles too). v1.0.26: the
+ * sample is an original procedural scene (tileScene) seeded per tile
+ * — the old AI-library posters were abstract waves. */
+function EffectPhotoThumb({ def, onStill }: { def: EffectDef; onStill: (url: string) => void }) {
   const [thumb, setThumb] = useState<string | null>(null);
   useEffect(() => {
-    let live = true;
-    void loadSampleImage(src).then((img) => {
-      if (live && img) {
-        const url = effectPhotoDataUrl(def, img);
-        setThumb(url);
-        onStill(url);
-      }
-    });
-    return () => {
-      live = false;
-    };
+    const url = effectPhotoDataUrl(def, tileSceneCanvas(def.id, 260, 260), 260, 260);
+    setThumb(url);
+    onStill(url);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def.id, src]);
+  }, [def.id]);
   if (!thumb) {
     return <span className="flex aspect-square w-full items-center justify-center bg-[#1A1A1A] text-[11px] text-zinc-500">Loading photo…</span>;
   }
   return <img src={thumb} alt={`${def.name} preview`} className="aspect-square w-full object-cover" />;
 }
 
-/** Body-effect tile: the GLSL effect rendered over a real photo
- *  (v1.0.14, BUG-CF-109 — CapCut's body-effect tiles show a person
- *  with the effect applied). Vidora has no person-photo set, so the
- *  tile uses one of Vidora's own AI-library posters, varied per tile,
- *  with the shader run over it through the same WebGL chain the
- *  compositor uses. Falls back to the plain poster when WebGL is
- *  unavailable. */
-function BodyEffectThumb({ def, src }: { def: GlslEffectDef; src: string }) {
+/** GLSL effect tile (video + body): the shader rendered over the
+ *  sample scene through the same WebGL chain the compositor uses,
+ *  like CapCut's photo tiles (#23/#24). v1.0.26 — video-effect tiles
+ *  used to show a test gradient with a big white circle, which the
+ *  user called out ("ajeeb si lagti hin"); body tiles used an
+ *  abstract poster. Both now use the original procedural scene.
+ *  Falls back to the plain scene when WebGL is unavailable. */
+function GlslPhotoThumb({ def, onStill }: { def: GlslEffectDef; onStill: (url: string) => void }) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
-    let live = true;
-    void loadSampleImage(src).then((img) => {
-      if (!live || !img) return;
-      const c = document.createElement('canvas');
-      c.width = 130;
-      c.height = 130;
-      const ctx = c.getContext('2d');
-      if (!ctx) return;
-      const s = Math.max(130 / img.naturalWidth, 130 / img.naturalHeight);
-      const dw = img.naturalWidth * s;
-      const dh = img.naturalHeight * s;
-      ctx.drawImage(img, (130 - dw) / 2, (130 - dh) / 2, dw, dh);
-      const out = renderGlslFrame(
-        c,
-        [{ body: def.body, intensity: 1, p1: def.p1?.default ?? 0, p2: def.p2?.default ?? 0 }],
-        0.6,
-      );
-      if (live) setUrl(out ? out.toDataURL('image/png') : c.toDataURL('image/png'));
-    });
-    return () => {
-      live = false;
-    };
+    const c = tileSceneCanvas(def.id, 260, 260);
+    const out = renderGlslFrame(
+      c,
+      [{ body: def.body, intensity: 1, p1: def.p1?.default ?? 0, p2: def.p2?.default ?? 0 }],
+      0.6,
+    );
+    const still = out ? out.toDataURL('image/png') : c.toDataURL('image/png');
+    setUrl(still);
+    onStill(still);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def.id, src]);
+  }, [def.id]);
   if (!url) {
     return <span className="flex aspect-square w-full items-center justify-center bg-[#1A1A1A] text-[11px] text-zinc-500">Loading photo…</span>;
   }
@@ -408,7 +388,7 @@ export default function EffectsPanel() {
                       title={def.description}
                       className="block w-full text-left"
                     >
-                      <EffectPhotoThumb def={def} src={tileSampleSrc(def.id)} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
+                      <EffectPhotoThumb def={def} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
                       <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={def.name}>
                         {middleTruncate(def.name)}
                         {active && ' ✓'}
@@ -436,7 +416,6 @@ export default function EffectsPanel() {
               })}
               {results.glsl.map((def) => {
                 const active = showsEffects && Boolean(clip?.effects.some((e) => e.name === def.id));
-                const thumb = effectNav.group === 'body' ? null : glslSupported ? glslThumbnail(def.body, def.p1?.default ?? 0, def.p2?.default ?? 0) : null;
                 return (
                   <div
                     key={def.id}
@@ -451,13 +430,7 @@ export default function EffectsPanel() {
                       title={def.description}
                       className="block w-full text-left"
                     >
-                      {effectNav.group === 'body' ? (
-                        <BodyEffectThumb def={def} src={tileSampleSrc(def.id)} />
-                      ) : thumb ? (
-                        <img src={thumb} alt="" className="aspect-square w-full object-cover" />
-                      ) : (
-                        <span className="flex aspect-square w-full items-center justify-center bg-gradient-to-br from-[#3D3D3D] via-[#242424] to-[#141414] px-1 text-center text-[11px] font-bold leading-tight text-[#F2F2F2]">{def.name}</span>
-                      )}
+                      <GlslPhotoThumb def={def} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
                       <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={def.name}>
                         {middleTruncate(def.name)}
                         {active && ' ✓'}
@@ -472,8 +445,8 @@ export default function EffectsPanel() {
                     <button type="button" onClick={() => toggleFavorite(def.id)} aria-pressed={favorites.includes(def.id)} aria-label={`Favorite ${def.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(def.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
                     <button
                       type="button"
-                      onClick={() => { if (thumb) downloadDataUrlFile(`${def.id}-effect.png`, thumb); }}
-                      disabled={!thumb}
+                      onClick={() => { const still = stills[def.id]; if (still) downloadDataUrlFile(`${def.id}-effect.png`, still); }}
+                      disabled={!stills[def.id]}
                       aria-label={`Download ${def.name} preview still as PNG`}
                       title="Download preview still (PNG)"
                       className="absolute bottom-1 right-1 rounded bg-black/50 px-1 py-0.5 text-[13px] text-zinc-300 hover:text-white disabled:opacity-40"

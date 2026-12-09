@@ -1,4 +1,5 @@
 {
+  "author": "Muhammad Aamir",
   "dependencies": {
     "@mediapipe/selfie_segmentation": "^0.1.1675465747",
     "electron-updater": "^6.8.11",
@@ -62,10 +63,11 @@
     "audit:phase9": "npm run build && node audit/run-audit-phase9.mjs"
   },
   "type": "module",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "build": {
     "appId": "com.vidora.app",
     "productName": "Vidora",
+    "copyright": "Copyright © 2026 Muhammad Aamir",
     "artifactName": "Vidora-Setup-${version}.${ext}",
     "publish": {
       "provider": "github",

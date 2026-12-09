@@ -30,6 +30,7 @@ import {
 import { newId } from '../schema/project';
 import type { MediaItem } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShell';
+import { tileSceneDataUrl } from '../lib/tileScene';
 
 /**
  * Audio panel (Phase 4, SPEC J — J-AUDIO, J-BEAT, J-VOICEOVER).
@@ -46,12 +47,9 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShel
 const MUSIC_CHIPS = ['calm', 'electronic', 'ambient', 'pop', 'beat', 'happy'];
 const SFX_CHIPS = ['ui', 'whoosh', 'impact', 'magic', 'transition', 'bell'];
 
-function swatchFor(id: string): string {
-  const palette = ['#7C3AED', '#06B6D4', '#F59E0B', '#10B981', '#EF4444', '#EC4899'];
-  let h = 0;
-  for (let i = 0; i < id.length; i += 1) h = (h * 31 + id.charCodeAt(i)) % palette.length;
-  return palette[h];
-}
+// v1.0.26: track covers are original procedural scenes (tileScene)
+// seeded per track, like CapCut's music cover art — not flat colour
+// squares with a note on them.
 
 export default function AudioPanel() {
   const project = useProjectStore((s) => s.project);
@@ -416,8 +414,9 @@ export default function AudioPanel() {
     adding?: boolean,
   ) => (
     <li key={id} className="flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-[10px] font-bold text-white" style={{ backgroundColor: swatchFor(id) }} aria-hidden="true">
-        ♪
+      <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded" aria-hidden="true">
+        <img src={tileSceneDataUrl(id, 96, 96)} alt="" className="h-full w-full object-cover" />
+        <span className="absolute right-0.5 bottom-0 text-[10px] font-bold text-white drop-shadow">♪</span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-xs font-medium">{name}</span>

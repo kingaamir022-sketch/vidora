@@ -34,14 +34,10 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Beat markers like CapCut: Audio → Tools → Beats 1 or Beats 2 → Add beat markers puts dots on the waveform. Add a beat at the playhead, remove the nearest, or Cut at beats.',
-  'Voiceover gains CapCut’s Volume slider (0–200) and Mute project toggle, next to the microphone picker.',
-  'Text animations: true wipes plus 13 per-letter animations (rise, drop, pop, wave, typewriter, gather, flip, glitter, karaoke and more) — pick them under Animation → In/Out.',
-  'AI movement now matches CapCut: Dynamic, Soft, Zoom or Shake with Scale, Rotation and Distance sliders. Vocal isolation sits in Audio → Basic with Keep vocal / Remove vocal.',
-  'All 30 backgrounds are reachable now (Media → Backgrounds, grouped), and the inspector Background → Image picker shows the same catalog. Fonts are grouped by category.',
-  'Templates now arrive animated like CapCut: text, sticker and slot animations, transitions and an effect are baked in when you use a template.',
-  'Sign in from the home sidebar: create a local account, see Free/Pro/Ultra plans, and activate an access key if the owner gave you one. The owner account has lifetime Ultra and the owner panel.',
-  'The Windows installer is now Vidora-Setup-1.0.25.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'New Vidora logo and app icon: a bold geometric V fused with a play triangle and a shine sparkle on a deep-violet to cyan glass tile — on the home screen, in the editor, and on your desktop shortcut.',
+  'Owner name added: Vidora is owned by Muhammad Aamir — shown on the home footer, here in Help, and in the owner panel.',
+  'All tiles fixed: Effects, Filters, Transitions, Stickers, Templates, Backgrounds and music covers now show proper picture previews like CapCut — no more plain gradients with a big circle.',
+  'The Windows installer is now Vidora-Setup-1.0.26.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -55,12 +51,16 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.25</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.26</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">About</h3>
+        <p className="mt-1 text-[13px] leading-relaxed text-[#A8A8A8]">
+          Vidora — Create. Cut. Shine. Owner: Muhammad Aamir.
+        </p>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Topics</h3>
         <div className="mt-1 space-y-1">
           {TOPICS.map((t) => (

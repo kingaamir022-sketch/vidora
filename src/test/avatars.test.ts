@@ -10,15 +10,16 @@ describe('avatar portrait tiles (CapCut-fix 2026-11-25, O1)', () => {
     expect(names.size).toBe(24);
   });
 
-  it('each tile is an inline SVG data URI with a portrait silhouette', () => {
+  it('each tile is an inline SVG data URI with a detailed portrait (v1.0.26)', () => {
     for (const tile of AVATAR_TILES) {
       expect(tile.src.startsWith('data:image/svg+xml;utf8,')).toBe(true);
       const svg = decodeURIComponent(tile.src.slice('data:image/svg+xml;utf8,'.length));
       expect(svg).toContain('<svg');
       expect(svg).toContain('viewBox="0 0 400 520"');
-      // head circle + shoulders path
-      expect(svg).toContain('<circle cx="200" cy="200" r="70"');
-      expect(svg).toContain('<path d="M200 292');
+      // face ellipse + shoulders path (v1.0.26 detailed portrait,
+      // no longer a white silhouette)
+      expect(svg).toContain('<ellipse cx="200" cy="222" rx="64" ry="80"');
+      expect(svg).toContain('<path d="M200 356');
     }
   });
 
