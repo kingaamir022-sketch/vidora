@@ -2,6 +2,18 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.28] — 2026-12-10 — Realistic template videos
+
+Trigger: user order 2026-12-10 — "realistic videos lagin us hisab sy bnao". The v1.0.27 cartoon template scenes (illustrated faces, flat shapes) were rejected; CapCut template cards (#05/#06/#29) show real camera footage.
+
+### Changed
+- New `src/lib/realScene.ts`: original photorealistic-style environments on canvas — golden-hour valley lake, city night with bokeh and wet-street reflections, ocean sunset, misty mountains, neon rain street, desert dunes, forest light. Multi-stop skies, layered sun glow + lens-flare ghosts, soft shaded clouds, atmospheric haze, fractal ridges with texture/snow, jittered water-reflection columns, blurred foreground depth of field, slow push-in with layer parallax and handheld sway, film grain, vignette, warm/teal grade and light leak. No people, no cartoon faces, no flat sticker/shape marks, no binary assets.
+- Template previews (Templates page + editor panel) play these scenes with a mid-loop crossfade to a second scene and a cinematic tracking-in title; on-screen-only ~30 fps animation, reduced-motion static frame, owner credit and hover Use template / Edit more unchanged.
+- Picture tiles upgraded through the same engine (`tileScene.ts` now delegates to `realScene.ts`): Effects, Filters, Transitions, Adjustment, music covers and Home project cards show the realistic scenes through their real effect/filter.
+
+### Tests
+- New `src/test/v128-realistic-templates.test.ts`: realistic scene kinds/techniques present, no portrait/cartoon code in the preview path, version pins agree on 1.0.28.
+
 ## [1.0.27] — 2026-12-10 — CapCut-style template videos + owner-uploaded templates
 
 Trigger: user order 2026-12-10 with a Templates-page screenshot from her PC — "yah bi to capcut ki trha karo, jisay us mein videos hin ap bi is mein usi trha ki videos bna kar mery account par upload karo jo owner ky tor par add karwaya hy". Evidence: CapCut Desktop #05/#06/#29 (portrait video cards, hover preview popup, Use template / Edit more).

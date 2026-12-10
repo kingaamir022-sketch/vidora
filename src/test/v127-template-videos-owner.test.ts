@@ -22,7 +22,7 @@ describe('v1.0.27 template video previews', () => {
   it('TemplateThumb is an animated canvas video preview, not flat gradient+shape', () => {
     const src = read('components/TemplateThumb.tsx');
     expect(src).toContain('data-template-preview="animated-video"');
-    expect(src).toContain('tileSceneCanvas');
+    expect(src).toContain('drawRealSceneFrame');
     expect(src).toContain('requestAnimationFrame');
     expect(src).toContain('IntersectionObserver');
     expect(src).toContain('prefers-reduced-motion');

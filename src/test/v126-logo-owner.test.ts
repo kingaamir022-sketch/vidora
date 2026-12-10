@@ -63,17 +63,17 @@ describe('v1.0.26 tiles (CapCut-style picture previews)', () => {
     expect(read('src/components/StickersPanel.tsx')).toContain('interleave base designs');
   });
 
-  it('scene generator is original procedural code with 4 scene kinds', () => {
-    const src = read('src/lib/tileScene.ts');
-    for (const kind of ['landscape', 'portrait', 'city', 'beach']) expect(src).toContain(`function ${kind}`);
+  it('scene generator is original procedural code with 7 realistic scene kinds', () => {
+    const src = read('src/lib/realScene.ts');
+    for (const kind of ['valley', 'cityNight', 'ocean', 'mist', 'neon', 'desert', 'forest']) expect(src).toContain(`'${kind}'`);
   });
 });
 
 describe('v1.0.26 logo + owner name', () => {
-  it('version pins agree on 1.0.27', () => {
-    expect(pkg.version).toBe('1.0.27');
-    expect(APP_VERSION).toBe('1.0.27');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.27'");
+  it('version pins agree on 1.0.28', () => {
+    expect(pkg.version).toBe('1.0.28');
+    expect(APP_VERSION).toBe('1.0.28');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.28'");
   });
 
   it('every logo slot embeds the owner-supplied Vexora artwork', () => {
@@ -132,9 +132,9 @@ describe('v1.0.26 logo + owner name', () => {
     expect(pkg.build?.copyright).toContain('Muhammad Aamir');
   });
 
-  it('HelpCenter says what is new in v1.0.27', () => {
+  it('HelpCenter says what is new in v1.0.28', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.27');
-    expect(src).toContain('Vexora-Setup-1.0.27.exe');
+    expect(src).toContain('What’s new in v1.0.28');
+    expect(src).toContain('Vexora-Setup-1.0.28.exe');
   });
 });

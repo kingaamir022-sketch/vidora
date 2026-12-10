@@ -21,9 +21,9 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
-  it('version is 1.0.27', () => {
-    expect(pkg.version).toBe('1.0.27');
-    expect(APP_VERSION).toBe('1.0.27');
+  it('version is 1.0.28', () => {
+    expect(pkg.version).toBe('1.0.28');
+    expect(APP_VERSION).toBe('1.0.28');
   });
 
   it('electron-updater is a runtime dependency (the main process requires it)', () => {
@@ -79,11 +79,11 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     expect(src).not.toContain('ipcRenderer:');
   });
 
-  it('HelpCenter has the Updates section and says what is new in v1.0.27', () => {
+  it('HelpCenter has the Updates section and says what is new in v1.0.28', () => {
     const src = read('src/components/HelpCenter.tsx');
     expect(src).toContain('UpdatesPanel');
-    expect(src).toContain('What’s new in v1.0.27');
-    expect(src).toContain('Vexora-Setup-1.0.27.exe');
+    expect(src).toContain('What’s new in v1.0.28');
+    expect(src).toContain('Vexora-Setup-1.0.28.exe');
   });
 
   it('Updates panel shows version, status, progress and the Update Now / Restart buttons', () => {
@@ -127,9 +127,9 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     expect(src).toContain('Vidora-Setup-1.0.13.exe');
   });
 
-  it('audit version expectation is 1.0.27', () => {
+  it('audit version expectation is 1.0.28', () => {
     const src = read('audit/run-audit-phase9.mjs');
-    expect(src).toContain("pkg.version === '1.0.27'");
+    expect(src).toContain("pkg.version === '1.0.28'");
   });
 });
 

@@ -34,10 +34,11 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Templates now play like CapCut template videos: every card is an animated video-style preview (scene, title, sticker and transitions moving), on the Templates page and in the editor.',
+  'Template videos now look realistic: every card plays a camera-style scene (golden valley, city-night lights, ocean, misty mountains, neon street, desert, forest) with a slow zoom, film grain and a cinematic title — no cartoon faces.',
+  'Effects, Filters, Transitions and other picture tiles use the same realistic scenes.',
   'Owner templates: the built-in templates are published under the owner account (Muhammad Aamir), and the owner can upload a project as a template from the Templates page. Uploads appear at once on that PC and travel to other users through the owner Drive template registry.',
   'Use template still opens the editor with the template animations applied and fully editable.',
-  'The Windows installer is now Vexora-Setup-1.0.27.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'The Windows installer is now Vexora-Setup-1.0.28.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -51,7 +52,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.27</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.28</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>
