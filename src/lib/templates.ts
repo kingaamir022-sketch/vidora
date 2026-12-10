@@ -59,6 +59,12 @@ export interface TemplateMediaSlot {
 
 export interface TemplateDef {
   category: TemplateCategory;
+  /** v1.0.27: owner-published templates (CapCut-style creator uploads).
+   *  Built-ins are seeded as uploaded by the owner account. */
+  ownerName?: string;
+  ownerEmailHash?: string;
+  publishedAt?: number;
+  source?: 'builtin-owner' | 'owner-upload' | 'drive' | 'local';
   description: string;
   duration: number;
   /** The curated Featured set (v1.0.14, BUG-CF-118) — never the
@@ -86,6 +92,8 @@ assertTemplateReferences(
 
 export const TEMPLATE_CATALOG: TemplateDef[] = loadedTemplates.map((t) => ({
   category: t.category as TemplateCategory,
+  ownerName: 'Muhammad Aamir',
+  source: 'builtin-owner' as const,
   description: t.description,
   duration: t.duration,
   featured: t.featured,
@@ -104,8 +112,20 @@ export const TEMPLATE_CATALOG: TemplateDef[] = loadedTemplates.map((t) => ({
 //  the JSON `featured` flags (Phase 3). */
 export const FEATURED_TEMPLATE_IDS = new Set(TEMPLATE_CATALOG.filter((t) => t.featured).map((t) => t.id));
 
+/** v1.0.27: owner-uploaded / Drive-registry templates registered at
+ *  runtime so Use template, slot filling and search work exactly like
+ *  built-ins. Internal ids/keys are untouched. */
+const runtimeTemplates = new Map<string, TemplateDef>();
+export function registerRuntimeTemplates(defs: TemplateDef[]): void {
+  for (const def of defs) runtimeTemplates.set(def.id, def);
+}
+export function allTemplates(): TemplateDef[] {
+  const uploaded = [...runtimeTemplates.values()].filter((t) => !TEMPLATE_CATALOG.some((b) => b.id === t.id));
+  return [...uploaded, ...TEMPLATE_CATALOG];
+}
+
 export function templateDef(id: string): TemplateDef | undefined {
-  return TEMPLATE_CATALOG.find((t) => t.id === id);
+  return runtimeTemplates.get(id) ?? TEMPLATE_CATALOG.find((t) => t.id === id);
 }
 
 /**
@@ -152,13 +172,13 @@ export function applyTemplateWithSlots(
 }
 
 export function templatesByCategory(category: TemplateCategory): TemplateDef[] {
-  return TEMPLATE_CATALOG.filter((t) => t.category === category);
+  return allTemplates().filter((t) => t.category === category);
 }
 
 export function searchTemplates(query: string): TemplateDef[] {
   const q = query.trim().toLowerCase();
-  if (!q) return TEMPLATE_CATALOG;
-  return TEMPLATE_CATALOG.filter((t) => t.name.toLowerCase().includes(q) || t.category.toLowerCase().includes(q) || t.description.toLowerCase().includes(q));
+  if (!q) return allTemplates();
+  return allTemplates().filter((t) => t.name.toLowerCase().includes(q) || t.category.toLowerCase().includes(q) || t.description.toLowerCase().includes(q));
 }
 
 function makeClip(partial: Record<string, unknown>): Clip {
@@ -204,6 +224,10 @@ function zoomKeyframes(duration: number, from: number, to: number) {
 export function applyTemplate(project: VidoraProject, templateId: string): VidoraProject | null {
   const def = templateDef(templateId);
   if (!def) return null;
+  return applyTemplateDef(project, def);
+}
+
+export function applyTemplateDef(project: VidoraProject, def: TemplateDef): VidoraProject {
   const videoTrackId = newId('track');
   const textTrackId = newId('track');
   const stickerTrackId = newId('track');

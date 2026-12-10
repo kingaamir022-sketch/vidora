@@ -3,6 +3,15 @@ import { useProjectStore } from '../../store/projectStore';
 import { FEATURED_TEMPLATE_IDS, searchTemplates, type TemplateDef } from '../../lib/templates';
 import { hoverPopupGeometry } from '../../lib/templateHover';
 import TemplateThumb from '../TemplateThumb';
+import { currentUser } from '../../lib/auth';
+import {
+  fetchDriveOwnerTemplates,
+  publishOwnerTemplate,
+  registerLocalOwnerTemplates,
+  setTemplateRegistryUrl,
+  templateFromProject,
+  templateRegistryUrl,
+} from '../../lib/ownerTemplates';
 import { GrayButton, TealButton } from './HomeDialogs';
 
 /**
@@ -151,6 +160,23 @@ export default function TemplatesPage() {
     };
   }, [hovered, compactBtns]);
   const [uses, setUses] = useState<Record<string, number>>(readUses);
+  // v1.0.27: owner-uploaded templates. Local uploads register at once;
+  // the owner's Drive registry (when its URL is configured) merges in
+  // so other users see owner-published templates.
+  const [ownerTick, setOwnerTick] = useState(0);
+  const [uploadName, setUploadName] = useState('');
+  const [uploadNote, setUploadNote] = useState('');
+  const [registryJson, setRegistryJson] = useState('');
+  const [registryUrlInput, setRegistryUrlInput] = useState(() => templateRegistryUrl());
+  const account = currentUser();
+  const project = useProjectStore((s) => s.project);
+  useEffect(() => {
+    registerLocalOwnerTemplates();
+    setOwnerTick((n) => n + 1);
+    fetchDriveOwnerTemplates()
+      .then((defs) => { if (defs.length > 0) setOwnerTick((n) => n + 1); })
+      .catch(() => undefined);
+  }, []);
   const [favs, setFavs] = useState<string[]>(readFavs);
   const useTemplate = useProjectStore((s) => s.useTemplate);
 
@@ -169,7 +195,9 @@ export default function TemplatesPage() {
       );
     }
     return list;
-  }, [query, chip, orientation, clips, duration]);
+    // ownerTick: re-run after owner uploads / Drive registry merge.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, chip, orientation, clips, duration, ownerTick]);
 
   const recordUse = (id: string) => {
     setUses((prev) => {
@@ -295,6 +323,74 @@ export default function TemplatesPage() {
         ))}
       </div>
 
+      {account?.isOwner && (
+        <div className="mt-4 rounded-xl border border-[#00D9D9]/40 bg-[#1E1E1E] p-3">
+          <p className="text-sm font-semibold text-[#00D9D9]">Owner templates — Muhammad Aamir</p>
+          <p className="mt-1 text-xs text-[#A8A8A8]">
+            Upload the current project as a template on your owner account. It appears here at once;
+            paste the registry JSON into your Drive template file so other users see it too.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <input
+              value={uploadName}
+              onChange={(e) => setUploadName(e.target.value)}
+              placeholder={project ? `Template name (default: ${project.name})` : 'Open a project first'}
+              aria-label="Upload template name"
+              className="min-w-56 flex-1 rounded-lg border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-[#F2F2F2] outline-none focus:border-[#00D9D9]"
+            />
+            <button
+              type="button"
+              disabled={!project}
+              className="rounded-lg bg-[#00D9D9] px-4 py-2 text-sm font-semibold text-[#062A2A] disabled:opacity-40"
+              onClick={async () => {
+                if (!project || !account) return;
+                const result = await publishOwnerTemplate(account.email, templateFromProject(project, uploadName || undefined));
+                setUploadNote(result.note);
+                setRegistryJson(JSON.stringify(result.registry, null, 2));
+                setOwnerTick((n) => n + 1);
+              }}
+            >
+              Upload template
+            </button>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <input
+              value={registryUrlInput}
+              onChange={(e) => setRegistryUrlInput(e.target.value)}
+              placeholder="Drive template registry URL (anyone-with-link JSON)"
+              aria-label="Drive template registry URL"
+              className="min-w-56 flex-1 rounded-lg border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-[#F2F2F2] outline-none focus:border-[#00D9D9]"
+            />
+            <button
+              type="button"
+              className="rounded-lg border border-[#2E2E2E] px-4 py-2 text-sm text-[#F2F2F2]"
+              onClick={async () => {
+                setTemplateRegistryUrl(registryUrlInput);
+                try {
+                  const defs = await fetchDriveOwnerTemplates(registryUrlInput.trim());
+                  setUploadNote(`Loaded ${defs.length} owner template(s) from Drive.`);
+                  setOwnerTick((n) => n + 1);
+                } catch (err) {
+                  setUploadNote(err instanceof Error ? err.message : 'Registry could not be read.');
+                }
+              }}
+            >
+              Save registry URL
+            </button>
+          </div>
+          {uploadNote && <p className="mt-2 text-xs text-[#A8A8A8]">{uploadNote}</p>}
+          {registryJson && (
+            <textarea
+              aria-label="Drive template registry JSON"
+              readOnly
+              value={registryJson}
+              rows={5}
+              className="mt-2 w-full rounded-lg border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-xs text-[#F2F2F2]"
+            />
+          )}
+        </div>
+      )}
+
       {shown.length === 0 ? (
         <div className="mt-16 flex flex-col items-center text-center">
           <p className="text-sm text-[#A8A8A8]">No templates match these filters.</p>
@@ -335,6 +431,11 @@ export default function TemplatesPage() {
                 </span>
               </div>
               <p className="mt-2 truncate pl-3 text-sm text-[#F2F2F2]">{t.name}</p>
+              {t.ownerName && (
+                <p className="truncate pl-3 text-xs text-[#A8A8A8]">
+                  @{t.ownerName}{t.source === 'local' ? ' · Local only' : t.source === 'drive' ? ' · Owner upload' : ''}
+                </p>
+              )}
               {hovered?.id === t.id && (
                 <div ref={popupRef} className="absolute left-1/2 top-0 z-30 w-[125%]">  <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl shadow-2xl ring-1 ring-white/20">
                     <TemplateThumb def={t} className="absolute inset-0" />

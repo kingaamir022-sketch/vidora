@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { FEATURED_TEMPLATE_IDS, searchTemplates, type TemplateDef } from '../lib/templates';
 import TemplateThumb from './TemplateThumb';
+import { fetchDriveOwnerTemplates, registerLocalOwnerTemplates } from '../lib/ownerTemplates';
 import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
 /** Templates panel (Phase 5, SPEC N — N-TEMPLATES; Phase 8 — L-TEMPLATES-SLOTS:
@@ -37,6 +38,14 @@ export default function TemplatesPanel() {
   const [clips, setClips] = useState<string>('No limit');
   const [duration, setDuration] = useState<string>('No limit');
   const [usedId, setUsedId] = useState<string | null>(null);
+  const [ownerTick, setOwnerTick] = useState(0);
+  useEffect(() => {
+    registerLocalOwnerTemplates();
+    setOwnerTick((n) => n + 1);
+    fetchDriveOwnerTemplates()
+      .then((defs) => { if (defs.length > 0) setOwnerTick((n) => n + 1); })
+      .catch(() => undefined);
+  }, []);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [slotMedia, setSlotMedia] = useState<Record<string, Record<string, string>>>({});
   const [favorites, setFavorites] = useState<string[]>(() => {
@@ -87,7 +96,7 @@ export default function TemplatesPanel() {
           (duration === '15–30s' && t.duration >= 15 && t.duration <= 30) ||
           (duration === 'Over 30s' && t.duration > 30)),
     );
-  }, [query, category, orientation, clips, duration]);
+  }, [query, category, orientation, clips, duration, ownerTick]);
 
   const media = (project?.media ?? []).filter((m) => m.kind === 'video' || m.kind === 'image' || m.kind === 'gif');
 
@@ -217,14 +226,14 @@ function TemplateCard({
         <span className="absolute left-2 top-2 z-10 rounded bg-[#00D9D9] px-1.5 py-0.5 text-[10px] font-semibold text-[#062A2A]">Featured</span>
       )}
       <button type="button" onClick={onToggleExpand} className="block w-full text-left" aria-expanded={expanded} aria-label={`${def.name} details`}>
-        <TemplateThumb def={def} className={`relative w-full rounded ${def.ratio === '9:16' ? 'aspect-[232/160]' : 'aspect-[232/130]'}`} />
+        <TemplateThumb def={def} className={`relative w-full rounded ${def.ratio === '9:16' ? 'aspect-[232/300]' : 'aspect-[232/130]'}`} />
       </button>
       <div className="mt-1.5 flex items-start justify-between gap-2">
         <div>
           <p className="text-xs font-semibold">{def.name}</p>
           <p className="text-[11px] text-zinc-400">{def.description}</p>
           <p className="mt-0.5 text-[11px] text-zinc-500">
-            {def.ratio} · {def.duration}s
+            {def.ownerName ? `@${def.ownerName}${def.source === 'local' ? ' · Local only' : ''} · ` : ''}{def.ratio} · {def.duration}s
             {def.slots.length > 0 ? ` · ${def.slots.length} media slot${def.slots.length > 1 ? 's' : ''}` : ' · no media needed'}
           </p>
         </div>

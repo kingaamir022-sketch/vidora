@@ -34,10 +34,10 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Vidora is now Vexora — a more advanced name, with a new ultra-level logo and app icon (neon violet/blue glass V with a play triangle) on the home screen, in the editor, and on your desktop shortcut. Your projects and account stay exactly as they were.',
-  'Owner name added: Vexora is owned by Muhammad Aamir — shown on the home footer, here in Help, and in the owner panel.',
-  'All tiles fixed: Effects, Filters, Transitions, Stickers, Templates, Backgrounds and music covers now show proper picture previews like CapCut — no more plain gradients with a big circle.',
-  'The Windows installer is now Vexora-Setup-1.0.26.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'Templates now play like CapCut template videos: every card is an animated video-style preview (scene, title, sticker and transitions moving), on the Templates page and in the editor.',
+  'Owner templates: the built-in templates are published under the owner account (Muhammad Aamir), and the owner can upload a project as a template from the Templates page. Uploads appear at once on that PC and travel to other users through the owner Drive template registry.',
+  'Use template still opens the editor with the template animations applied and fully editable.',
+  'The Windows installer is now Vexora-Setup-1.0.27.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -51,7 +51,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.26</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.27</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

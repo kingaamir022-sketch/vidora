@@ -2,6 +2,18 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.27] — 2026-12-10 — CapCut-style template videos + owner-uploaded templates
+
+Trigger: user order 2026-12-10 with a Templates-page screenshot from her PC — "yah bi to capcut ki trha karo, jisay us mein videos hin ap bi is mein usi trha ki videos bna kar mery account par upload karo jo owner ky tor par add karwaya hy". Evidence: CapCut Desktop #05/#06/#29 (portrait video cards, hover preview popup, Use template / Edit more).
+
+### Changed
+- Template cards now play animated video-style previews (Templates page + editor panel): original procedural scene (landscape/portrait/city/beach) with slow zoom/pan, a second scene transitioning in mid-loop, the template title/subtitle playing their In + Loop feel, sticker/shape pop + float, sparkles and owner credit — canvas only, no binary video files. Previews run only on screen and honour reduced motion.
+- Owner templates: the built-in set is seeded as published by the owner account (Muhammad Aamir). Signed in as owner, the Templates page gains "Upload template" (current project → template; footage becomes replaceable slots, never uploaded). Publishing saves locally at once (labelled "Local only") and produces the Drive template-registry JSON to paste into the owner's Drive file; installs with the registry URL configured read owner-published templates from Drive. Same Drive-as-server pattern and honest limits as the grants registry — no fake uploads, no passwords in Drive (hashed owner email only).
+- "Use template" / "Edit more" unchanged: opens the editor with animations applied and editable, for built-in and owner-uploaded templates alike.
+
+### Tests
+- New `src/test/v127-template-videos-owner.test.ts`: animated-preview wiring, owner seeding, non-owner publish rejected, local vs verified-Drive publish labels (mock writer), Drive registry fetch/validation, project→template slot conversion.
+
 ## [1.0.26] — 2026-12-09 — Renamed to Vexora + new logo/icon + owner name
 
 Trigger: user orders 2026-12-09 — "ek best ur ultra level ka logo ur icon bi bna kar lagao ur owner ka name bi add Muhammad Aamir", then "logo icon thek ni hy isko ur best bnao" and "ab iska name ur bi advance rakho"; user chose the name **Vexora** and supplied the final logo artwork (generated via ChatGPT at the owner's request; best of 3).
