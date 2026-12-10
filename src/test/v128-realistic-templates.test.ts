@@ -12,7 +12,7 @@ import pkg from '../../package.json';
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 describe('v1.0.28 realistic template videos', () => {
-  it('realScene ships 7 photorealistic-style environment kinds', () => {
+  it('realScene keeps the original 7 photorealistic-style environment kinds (v1.0.29 adds 18 more)', () => {
     const src = read('lib/realScene.ts');
     for (const kind of ['valley', 'cityNight', 'ocean', 'mist', 'neon', 'desert', 'forest']) {
       expect(src).toContain(`'${kind}'`);
@@ -45,10 +45,10 @@ describe('v1.0.28 realistic template videos', () => {
     expect(thumb).not.toMatch(/className=\{`relative overflow-hidden/);
   });
 
-  it('version pins agree on 1.0.28', () => {
-    expect(pkg.version).toBe('1.0.28');
-    expect(APP_VERSION).toBe('1.0.28');
-    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.28');
-    expect(read('components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.28.exe');
+  it('version pins agree on 1.0.29', () => {
+    expect(pkg.version).toBe('1.0.29');
+    expect(APP_VERSION).toBe('1.0.29');
+    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.29');
+    expect(read('components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.29.exe');
   });
 });

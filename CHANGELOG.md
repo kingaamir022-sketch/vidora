@@ -2,6 +2,20 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.29] — 2026-12-10 — Template video diversity
+
+Trigger: user feedback 2026-12-10 with a PC screenshot of the Templates page — "taqrebn sab thek hy lakin mukhtalf honi chahiyin thin apny taqrebn same same video hi use ki hin". Almost all OK, but the videos should have been different. Root cause: only 7 scene kinds in `realScene.ts` for 60 templates — the valley-lake sunset alone repeated across Quote Reel, Story Promo, Tutorial Reel, Meme Reel, Flash Sale, Our Story, You Are Invited and Download Now; city-night repeated across Sale Reel / Introducing.
+
+### Changed
+- `src/lib/realScene.ts` now ships **25 clearly distinct scene kinds**, each with its own palette, composition, time of day, weather and focal subject: valley lake, city night, ocean sunset, misty mountains, neon rain street, desert dunes, forest light (v1.0.28 set) + snowy peaks, autumn road, tropical beach, city rain, canyon, waterfall, lavender field, aurora night, starry desert, foggy bridge, lighthouse coast, rice terraces, cherry blossom, hot-air balloons, market dusk, rooftop sunset, ice cave, volcano glow. New helpers: aurora curtains, hot-air balloons, converging road, suspension bridge, rice terraces, dune shapes. Original procedural canvas only — no people, no cartoon faces, no binary assets.
+- New `src/lib/templateScenes.ts`: deterministic per-template assignment over the catalog order — **no two neighbouring cards share a kind** (5-card window covers same-row and same-column neighbours at 2/3/4/5 grid columns, plus the previous 5 of the same category on category pages), **each kind at most 3 times** as a shot-A kind and 3 times as a shot-B kind across the 60 templates (distribution 2–3 per kind), and the mid-loop second shot walks the same interleaved window, so two cards caught mid-crossfade can't show the same scene either. Even same-kind repeats read differently: colour grade (warm/teal/cool/violet), camera move (push-in/pull-back/left/right pan), sun/moon position and foreground layer (foliage/bokeh/sparse) vary per template and are encoded in the seed (`kind:…:grade:…:cam:…:sun:…:fg:…`), parsed by `realScene.ts`. Composition fixes after the first visual check: canyon renders flat-top mesas + winding river instead of sawtooth peaks, mist is heavier fog over low faint ridges, ocean's far headland is lower so the water is the subject.
+- `TemplateThumb.tsx` uses the assignment seeds; picture tiles (`tileScene.ts`) hash into the full 25-kind set, so tiles diversify too. On-screen-only animation, reduced-motion, owner credit, hover Use template / Edit more, editor portrait cards and the owner upload flow are unchanged.
+- Version bumped to 1.0.29 everywhere (package.json, updater.ts, HelpCenter, audit pin, EXE workflow artifact name).
+
+### Tests
+- New `src/test/v129-template-diversity.test.ts` (7 tests): 25 kinds with a palette + scene branch each, seed spec parsing, assignment rules (60 templates, cap 3 per shot, no flat-window or same-category repeats, interleaved A/B shots never repeat within 5 cards, shot B ≠ shot A, same-kind repeats vary), TemplateThumb wiring, version pins agree on 1.0.29.
+- Playwright verify `audit/capcut-fix/v129/verify.mjs`: Templates page at 1920×1080, full grid + scrolled second page, per-card mean-colour diversity check of neighbours, hover Use template → editor.
+
 ## [1.0.28] — 2026-12-10 — Realistic template videos
 
 Trigger: user order 2026-12-10 — "realistic videos lagin us hisab sy bnao". The v1.0.27 cartoon template scenes (illustrated faces, flat shapes) were rejected; CapCut template cards (#05/#06/#29) show real camera footage.

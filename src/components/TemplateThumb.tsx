@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { TemplateDef } from '../lib/templates';
 import { TEXT_STYLE_PRESETS } from '../lib/text';
 import { drawRealSceneFrame } from '../lib/realScene';
+import { templateSceneSeed } from '../lib/templateScenes';
 
 /**
  * TemplateThumb — realistic template VIDEO preview (v1.0.28).
@@ -21,6 +22,11 @@ import { drawRealSceneFrame } from '../lib/realScene';
  * binary video files. Animation runs only on screen
  * (IntersectionObserver, ~30 fps) and honours prefers-reduced-motion
  * with a static frame.
+ *
+ * v1.0.29: scenes come from templateScenes.ts — 25 kinds, no
+ * neighbouring cards share a kind, each kind at most 3 times, and
+ * grade / camera move / sun position / foreground vary per template,
+ * so the grid no longer reads as the same video everywhere.
  *
  * BUG-CF-033: the root must NOT hard-code `relative` — callers supply
  * positioning (dashboard passes `absolute inset-0`, editor passes
@@ -69,8 +75,9 @@ export default function TemplateThumb({ def, className = '' }: { def: TemplateDe
     const fillOf = (presetId?: string) =>
       (presetId ? TEXT_STYLE_PRESETS.find((p) => p.id === presetId)?.style.fill : undefined) ?? '#FFFFFF';
     const loopSeconds = Math.min(8, Math.max(4, def.duration));
-    const seedA = `template:${def.id}`;
-    const seedB = `template:${def.id}:scene-b`;
+    // v1.0.29: deterministic diverse scene per template (templateScenes.ts).
+    const seedA = templateSceneSeed(def.id, 'a');
+    const seedB = templateSceneSeed(def.id, 'b');
 
     let w = 0;
     let h = 0;

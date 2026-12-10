@@ -111,12 +111,12 @@ describe('GitHub Actions — Node 20 deprecation bump to v5 (Phase 9)', () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 
-  it('the EXE workflow uses v5 actions and the 1.0.28 artifact name', () => {
+  it('the EXE workflow uses v5 actions and the 1.0.29 artifact name', () => {
     const yml = read('.github/workflows/build-exe.yml');
     expect(yml).toContain('actions/checkout@v5');
     expect(yml).toContain('actions/setup-node@v5');
     expect(yml).toContain('actions/upload-artifact@v5');
-    expect(yml).toContain('name: Vexora-Setup-1.0.28');
+    expect(yml).toContain('name: Vexora-Setup-1.0.29');
     expect(yml).not.toMatch(/actions\/(checkout|setup-node|upload-artifact)@v4/);
   });
 
