@@ -1293,6 +1293,88 @@ export async function startVoiceoverRecording(deviceId?: string, volume = 100): 
   };
 }
 
+/**
+ * v1.0.33 (J-VOICEOVER — "Enhance voice"): CapCut's voiceover panel
+ * has an "Enhance voice" option with no web equivalent, so Vexora's
+ * is an honest local chain, not an ML voice model: a high-pass filter
+ * (80 Hz, cuts rumble), a presence lift (+4 dB at 3 kHz), a gentle
+ * compressor (threshold −24 dB, ratio 4:1) and a peak normalise to
+ * −1 dBFS. Runs offline on the recorded take before it is added to
+ * the timeline; the panel says exactly what it does. Returns a WAV
+ * blob (16-bit PCM). Throws a readable error when offline rendering
+ * is unavailable in this browser.
+ */
+export async function enhanceVoiceAudio(blob: Blob): Promise<Blob> {
+  if (typeof OfflineAudioContext === 'undefined') {
+    throw new Error('Voice enhancement needs OfflineAudioContext, which is not available in this browser.');
+  }
+  const bytes = await blob.arrayBuffer();
+  // Decode with a throwaway context (decodeAudioData on the offline
+  // context itself is equally fine, but some browsers reject a second
+  // decode on a context that is already rendering).
+  const decodeCtx = new OfflineAudioContext(1, 1, 44100);
+  let decoded: AudioBuffer;
+  try {
+    decoded = await decodeCtx.decodeAudioData(bytes);
+  } catch {
+    throw new Error('Could not decode the voiceover take — the recording may be empty or corrupt.');
+  }
+  if (decoded.duration <= 0 || decoded.length === 0) {
+    throw new Error('The voiceover take is empty — nothing to enhance.');
+  }
+  const rendered = await applyVoiceEnhancement(decoded);
+  const channels = rendered.numberOfChannels;
+  const interleaved = new Float32Array(rendered.length * channels);
+  for (let c = 0; c < channels; c += 1) {
+    const data = rendered.getChannelData(c);
+    for (let i = 0; i < rendered.length; i += 1) interleaved[i * channels + c] = data[i];
+  }
+  return encodeWav(interleaved, rendered.sampleRate, channels);
+}
+
+/**
+ * The enhancement chain itself, on an already-decoded buffer. Kept
+ * separate so the DSP shape is visible (and testable with a stubbed
+ * OfflineAudioContext): high-pass → presence EQ → compressor → peak
+ * normalise to −1 dBFS (0.89 linear).
+ */
+export async function applyVoiceEnhancement(input: AudioBuffer): Promise<AudioBuffer> {
+  const ctx = new OfflineAudioContext(input.numberOfChannels, input.length, input.sampleRate);
+  const source = ctx.createBufferSource();
+  source.buffer = input;
+  const highpass = ctx.createBiquadFilter();
+  highpass.type = 'highpass';
+  highpass.frequency.value = 80;
+  const presence = ctx.createBiquadFilter();
+  presence.type = 'peaking';
+  presence.frequency.value = 3000;
+  presence.Q.value = 1;
+  presence.gain.value = 4;
+  const compressor = ctx.createDynamicsCompressor();
+  compressor.threshold.value = -24;
+  compressor.knee.value = 12;
+  compressor.ratio.value = 4;
+  compressor.attack.value = 0.004;
+  compressor.release.value = 0.18;
+  const normaliser = ctx.createGain();
+  // Peak-normalise to −1 dBFS from the source peak (computed before
+  // the chain — the compressor can only lower peaks, so the result
+  // stays under full scale).
+  let peak = 0;
+  for (let c = 0; c < input.numberOfChannels; c += 1) {
+    const data = input.getChannelData(c);
+    for (let i = 0; i < data.length; i += 1) peak = Math.max(peak, Math.abs(data[i]));
+  }
+  normaliser.gain.value = peak > 0 ? Math.min(2, 0.89 / peak) : 1;
+  source.connect(highpass);
+  highpass.connect(presence);
+  presence.connect(compressor);
+  compressor.connect(normaliser);
+  normaliser.connect(ctx.destination);
+  source.start();
+  return ctx.startRendering();
+}
+
 let previewEl: HTMLAudioElement | null = null;
 let previewSrc: string | null = null;
 

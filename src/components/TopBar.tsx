@@ -102,6 +102,11 @@ export default function TopBar({
               { label: 'Help', run: () => { setMenuOpen(false); onShowHelp(); } },
               { label: 'Check for updates', run: () => { setMenuOpen(false); setUpdatesOpen(true); } },
               { label: 'Feature usage', run: () => { setMenuOpen(false); onShowFeatureUsage(); } },
+              // v1.0.33 (FULL-WALKTHROUGH § top bar): CapCut's "…" menu
+              // carries "Task bar" and "Sidebar" submenus — show/hide
+              // toggles, here as check-marked items in the Menu.
+              { label: `${showTaskBar ? '✓ ' : ''}Task bar`, run: () => { setMenuOpen(false); setShowTaskBar(!showTaskBar); } },
+              { label: `${sidebarVisible ? '✓ ' : ''}Sidebar`, run: () => { setMenuOpen(false); onToggleSidebar(); } },
             ].map((item) => (
               <button key={item.label} type="button" role="menuitem" onClick={item.run} className="block w-full px-3 py-2 text-left hover:bg-[#242424]">
                 {item.label}

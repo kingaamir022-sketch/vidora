@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../../store/projectStore';
-import { FEATURED_TEMPLATE_IDS, searchTemplates, type TemplateDef } from '../../lib/templates';
+import { FEATURED_TEMPLATE_IDS, TEMPLATE_CATALOG, searchTemplates, type TemplateDef } from '../../lib/templates';
+import { GENERATED_TEMPLATE_COUNT, generatedGroups } from '../../lib/templateGenerator';
 import { hoverPopupGeometry } from '../../lib/templateHover';
 import TemplateThumb from '../TemplateThumb';
 import { currentUser } from '../../lib/auth';
@@ -179,6 +180,11 @@ export default function TemplatesPage() {
   }, []);
   const [favs, setFavs] = useState<string[]>(readFavs);
   const useTemplate = useProjectStore((s) => s.useTemplate);
+  // v1.0.30: 4,218 templates — only one page of cards mounts at a
+  // time (60), so 1000+ animated canvas previews never mount at once.
+  const PAGE_SIZE = 60;
+  const [page, setPage] = useState(1);
+  useEffect(() => { setPage(1); }, [query, chip, orientation, clips, duration]);
 
   const shown = useMemo(() => {
     let list = searchTemplates(query).filter((t) => chipMatches(t, chip));
@@ -198,6 +204,11 @@ export default function TemplatesPage() {
     // ownerTick: re-run after owner uploads / Drive registry merge.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, chip, orientation, clips, duration, ownerTick]);
+
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pageItems = shown.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const groupCounts = useMemo(() => generatedGroups(), []);
 
   const recordUse = (id: string) => {
     setUses((prev) => {
@@ -323,6 +334,10 @@ export default function TemplatesPage() {
         ))}
       </div>
 
+      <p className="mt-3 text-xs text-[#A8A8A8]">
+        {`${(TEMPLATE_CATALOG.length + GENERATED_TEMPLATE_COUNT).toLocaleString()} templates · ${TEMPLATE_CATALOG.length} curated · ${GENERATED_TEMPLATE_COUNT.toLocaleString()} generated — ${groupCounts.map((g) => `${g.templates.toLocaleString()} ${g.label.toLowerCase()}`).join(' · ')}`}
+      </p>
+
       {account?.isOwner && (
         <div className="mt-4 rounded-xl border border-[#00D9D9]/40 bg-[#1E1E1E] p-3">
           <p className="text-sm font-semibold text-[#00D9D9]">Owner templates — Muhammad Aamir</p>
@@ -411,7 +426,7 @@ export default function TemplatesPage() {
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 tpl-grid-5">
-          {shown.map((t) => (
+          {pageItems.map((t) => (
             <article
               key={t.id}
               data-tpl={t.id}
@@ -433,7 +448,7 @@ export default function TemplatesPage() {
               <p className="mt-2 truncate pl-3 text-sm text-[#F2F2F2]">{t.name}</p>
               {t.ownerName && (
                 <p className="truncate pl-3 text-xs text-[#A8A8A8]">
-                  @{t.ownerName}{t.source === 'local' ? ' · Local only' : t.source === 'drive' ? ' · Owner upload' : ''}
+                  @{t.ownerName}{t.source === 'local' ? ' · Local only' : t.source === 'drive' ? ' · Owner upload' : t.source === 'generated' ? ' · Generated' : ''}
                 </p>
               )}
               {hovered?.id === t.id && (
@@ -483,6 +498,16 @@ export default function TemplatesPage() {
               )}
             </article>
           ))}
+        </div>
+      )}
+      {shown.length > 0 && (
+        <div className="mt-6 flex items-center justify-between gap-2 text-sm text-[#A8A8A8]">
+          <span>{`Showing ${(safePage - 1) * PAGE_SIZE + 1}–${Math.min(safePage * PAGE_SIZE, shown.length)} of ${shown.length.toLocaleString()} templates`}</span>
+          <span className="flex items-center gap-2">
+            <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="rounded-lg border border-[#2E2E2E] px-3 py-1.5 disabled:opacity-40">‹ Prev</button>
+            <span>{`Page ${safePage} of ${pageCount}`}</span>
+            <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="rounded-lg border border-[#2E2E2E] px-3 py-1.5 disabled:opacity-40">Next ›</button>
+          </span>
         </div>
       )}
     </div>

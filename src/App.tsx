@@ -164,6 +164,12 @@ export default function App() {
       else if (action === 'addMarker') s.toggleMarkerAtPlayhead();
       else if (action === 'nextMarker') s.nextMarker();
       else if (action === 'prevMarker') s.prevMarker();
+      // v1.0.33 (range — I/O, Shift+X, Alt+X): in/out points on the
+      // ruler; Shift+X selects the selected clip's span.
+      else if (action === 'markIn') s.setInPoint(s.playhead);
+      else if (action === 'markOut') s.setOutPoint(s.playhead);
+      else if (action === 'selectByClip') s.selectRangeByClip();
+      else if (action === 'clearRange') s.clearRange();
       else if (action === 'toggleMainTrackMagnet') s.setMainTrackMagnet(!s.mainTrackMagnet);
       else if (action === 'toggleLinkage') s.setLinkage(!s.linkage);
       else if (action === 'previewAxis') s.setPreviewAxis(!s.previewAxis);

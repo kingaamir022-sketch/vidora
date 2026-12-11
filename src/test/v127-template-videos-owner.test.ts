@@ -22,7 +22,10 @@ describe('v1.0.27 template video previews', () => {
   it('TemplateThumb is an animated canvas video preview, not flat gradient+shape', () => {
     const src = read('components/TemplateThumb.tsx');
     expect(src).toContain('data-template-preview="animated-video"');
-    expect(src).toContain('drawRealSceneFrame');
+    // v1.0.30: the scene still comes from drawRealSceneFrame, baked
+    // once via realSceneCanvas (per-frame re-render measured 2 fps).
+    expect(src).toContain('realSceneCanvas');
+    expect(src).toContain('bakeShots');
     expect(src).toContain('requestAnimationFrame');
     expect(src).toContain('IntersectionObserver');
     expect(src).toContain('prefers-reduced-motion');

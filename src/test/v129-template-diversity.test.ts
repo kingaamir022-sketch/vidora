@@ -1,5 +1,5 @@
 /**
- * v1.0.29 — template video DIVERSITY (user feedback 2026-12-10,
+ * v1.0.30 — template video DIVERSITY (user feedback 2026-12-10,
  * with a PC screenshot of the Templates page: "taqrebn sab thek hy
  * lakin mukhtalf honi chahiyin thin apny taqrebn same same video hi
  * use ki hin"). Root cause: only 7 scene kinds in realScene.ts for
@@ -31,7 +31,7 @@ const NEW_KINDS = [
   'marketDusk', 'rooftop', 'iceCave', 'volcano',
 ];
 
-describe('v1.0.29 template video diversity', () => {
+describe('v1.0.30 template video diversity', () => {
   it('realScene ships at least 20 clearly distinct scene kinds', () => {
     expect(SCENE_KINDS.length).toBeGreaterThanOrEqual(20);
     expect(SCENE_KINDS.length).toBe(25);
@@ -150,21 +150,23 @@ describe('v1.0.29 template video diversity', () => {
 
   it('TemplateThumb uses the diverse assignment seeds', () => {
     const thumb = read('components/TemplateThumb.tsx');
-    expect(thumb).toContain('templateSceneSeed');
-    expect(thumb).toContain("templateSceneSeed(def.id, 'a')");
-    expect(thumb).toContain("templateSceneSeed(def.id, 'b')");
+    // v1.0.30: the def-based helper — generated defs carry their
+    // stored scene spec instead of the hash fallback.
+    expect(thumb).toContain('templateSceneSeedFor');
+    expect(thumb).toContain("templateSceneSeedFor(def, 'a')");
+    expect(thumb).toContain("templateSceneSeedFor(def, 'b')");
     expect(thumb).not.toContain('`template:${def.id}`');
     expect(thumb).toContain('IntersectionObserver');
     expect(thumb).toContain('prefers-reduced-motion');
     expect(thumb).toContain('ownerName');
   });
 
-  it('version pins agree on 1.0.29', () => {
-    expect(pkg.version).toBe('1.0.29');
-    expect(APP_VERSION).toBe('1.0.29');
-    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.29');
-    expect(read('components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.29.exe');
-    expect(read('../audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.29'");
-    expect(read('../.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.29');
+  it('version pins agree on 1.0.33', () => {
+    expect(pkg.version).toBe('1.0.33');
+    expect(APP_VERSION).toBe('1.0.33');
+    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.33');
+    expect(read('components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.33.exe');
+    expect(read('../audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.33'");
+    expect(read('../.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.33');
   });
 });

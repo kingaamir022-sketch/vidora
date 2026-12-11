@@ -1,14 +1,80 @@
 import { useEffect, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { LOCALES, t, type Locale } from '../lib/i18n';
+import { cacheEntryCount, clearAllCaches } from '../lib/mediaCache';
+import { formatCombo, SHORTCUT_LABELS, SHORTCUT_ORDER } from '../lib/shortcuts';
 
 const AUTO_UPDATES_KEY = 'vidora.autoUpdates.v1';
 
+type SettingsTab = 'general' | 'performance' | 'project' | 'shortcuts';
+
+const TABS: { id: SettingsTab; label: string }[] = [
+  { id: 'general', label: 'General' },
+  { id: 'performance', label: 'Performance' },
+  { id: 'project', label: 'Project' },
+  { id: 'shortcuts', label: 'Shortcuts' },
+];
+
+const AUTOSAVE_OPTIONS: { label: string; seconds: number }[] = [
+  { label: 'Every 3 seconds', seconds: 3 },
+  { label: 'Every 30 seconds', seconds: 30 },
+  { label: 'Every 1 minute', seconds: 60 },
+  { label: 'Every 2 minutes', seconds: 120 },
+  { label: 'Every 5 minutes', seconds: 300 },
+  { label: 'Every 10 minutes', seconds: 600 },
+];
+
 /**
- * Settings dialog (CapCut-fix 2026-11-25, X1 + Y4/Y5). CapCut's order:
- * General, Language, Theme, Input preferences, Task bar, Sidebar,
- * Feature usage. No Diagnostics section, no plans list, no tour
- * replay, no reset. Esc closes it (App.tsx also handles Esc).
+ * Settings (Preferences) — rebuilt v1.0.33 to match CapCut Desktop's
+ * settings as far as the evidence goes.
+ *
+ * OBSERVED (desktop evidence):
+ * - Official CapCut help (capcut.com/help/how-to-switch-languages-in-
+ *   capcut): Settings, top-right gear → General → Language; restart
+ *   if prompted. Language/Theme/Input preferences also appear in the
+ *   editor "…" menu (FULL-WALKTHROUGH-2026-11-23.md § top bar).
+ * - The v14 "Manage software updates" popup (VIDEOS-2026-12-03.md):
+ *   "Automatic updates are on… You can change this anytime in
+ *   Settings." with a "Go to Settings" button — that button opens
+ *   this dialog on General.
+ * - The Settings window itself was NEVER opened in any screenshot or
+ *   video, so the tab layout (left nav: General / Performance /
+ *   Project / Shortcuts) and the Performance/Project option sets are
+ *   ASSUMED from CapCut's documented settings routes + desktop
+ *   guides (Menu → Settings → Performance: Acceleration, Proxy,
+ *   Preview Quality; Settings → General → Clear Cache; Settings →
+ *   Cache → auto-delete; project defaults: save location, frame
+ *   rate): theeditflows.com/fix-capcut-lag-4gb-ram/,
+ *   blog.moviezoo.me (Settings → General → Clear Cache), the
+ *   CapCut Desktop Master Guide (project defaults). Rows marked
+ *   ASSUMED in docs/PARITY.md (M-SETTINGS).
+ *
+ * FUNCTIONAL PARITY: every control below does something real and
+ * persists — nothing is a dead toggle:
+ * - Language / Theme apply live (i18n / theme store).
+ * - Automatic updates is the stored update-check flag.
+ * - Input preferences flips the timeline wheel direction.
+ * - Preview Quality / Proxy change the preview's backing resolution
+ *   (PreviewArea) — Performance renders at half resolution, Proxy
+ *   caps it at the chosen height; export is untouched.
+ * - Hardware encoding is the WebCodecs hint on export
+ *   (exportEngine); hardware decoding gates the WebGL GLSL pass in
+ *   the preview compositor (export always renders full quality).
+ * - Auto-render gates the effect-tile still renders (Effects panel);
+ *   off = plain photo tiles, no background effect renders.
+ * - Default frame rate / resolution apply to the next new project.
+ * - Autosave interval is re-read on every autosave tick.
+ * - Cache limit applies live to the in-memory thumbnail/probe
+ *   caches; Clear cache drops them and reports the count. The cache
+ *   is in-memory only (nothing on disk), so there is no cache folder
+ *   or auto-delete-days option — the dialog says so honestly.
+ * - Shortcuts lists the real bindings; editing lives in the
+ *   Keyboard shortcuts dialog, Reset restores CapCut's defaults.
+ *
+ * Task bar / Sidebar are NOT here: in CapCut they live in the "…"
+ * menu (FULL-WALKTHROUGH), so they are toggle items in the editor
+ * Menu dropdown (TopBar.tsx). Feature usage is a Menu item too.
+ * Esc closes the dialog (App.tsx also handles Esc).
  */
 export default function SettingsDialog() {
   const open = useProjectStore((s) => s.settingsOpen);
@@ -19,10 +85,32 @@ export default function SettingsDialog() {
   const setTheme = useProjectStore((s) => s.setTheme);
   const inputPreference = useProjectStore((s) => s.inputPreference);
   const setInputPreference = useProjectStore((s) => s.setInputPreference);
-  const showTaskBar = useProjectStore((s) => s.showTaskBar);
-  const setShowTaskBar = useProjectStore((s) => s.setShowTaskBar);
-  const showSidebar = useProjectStore((s) => s.showSidebar);
-  const setShowSidebar = useProjectStore((s) => s.setShowSidebar);
+  const previewQuality = useProjectStore((s) => s.previewQuality);
+  const setPreviewQuality = useProjectStore((s) => s.setPreviewQuality);
+  const proxyEnabled = useProjectStore((s) => s.proxyEnabled);
+  const setProxyEnabled = useProjectStore((s) => s.setProxyEnabled);
+  const proxyResolution = useProjectStore((s) => s.proxyResolution);
+  const setProxyResolution = useProjectStore((s) => s.setProxyResolution);
+  const hardwareEncoding = useProjectStore((s) => s.hardwareEncoding);
+  const setHardwareEncoding = useProjectStore((s) => s.setHardwareEncoding);
+  const hardwareDecoding = useProjectStore((s) => s.hardwareDecoding);
+  const setHardwareDecoding = useProjectStore((s) => s.setHardwareDecoding);
+  const autoRender = useProjectStore((s) => s.autoRender);
+  const setAutoRender = useProjectStore((s) => s.setAutoRender);
+  const autosaveIntervalSec = useProjectStore((s) => s.autosaveIntervalSec);
+  const setAutosaveIntervalSec = useProjectStore((s) => s.setAutosaveIntervalSec);
+  const defaultFrameRate = useProjectStore((s) => s.defaultFrameRate);
+  const setDefaultFrameRate = useProjectStore((s) => s.setDefaultFrameRate);
+  const defaultResolution = useProjectStore((s) => s.defaultResolution);
+  const setDefaultResolution = useProjectStore((s) => s.setDefaultResolution);
+  const cacheLimit = useProjectStore((s) => s.cacheLimit);
+  const setCacheLimit = useProjectStore((s) => s.setCacheLimit);
+  const shortcuts = useProjectStore((s) => s.shortcuts);
+  const resetShortcuts = useProjectStore((s) => s.resetShortcuts);
+  const setShortcutsOpen = useProjectStore((s) => s.setShortcutsOpen);
+  const resetSettings = useProjectStore((s) => s.resetSettings);
+
+  const [tab, setTab] = useState<SettingsTab>('general');
   const [autoUpdates, setAutoUpdates] = useState<boolean>(() => {
     try {
       return localStorage.getItem(AUTO_UPDATES_KEY) !== 'off';
@@ -30,6 +118,8 @@ export default function SettingsDialog() {
       return true;
     }
   });
+  const [cacheCount, setCacheCount] = useState<number>(() => cacheEntryCount());
+  const [cacheNote, setCacheNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -39,6 +129,16 @@ export default function SettingsDialog() {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [open, setOpen]);
+
+  // The updates popup's "Go to Settings" opens General; reset the tab
+  // whenever the dialog opens so it never re-opens on a stale tab.
+  useEffect(() => {
+    if (open) {
+      setTab('general');
+      setCacheCount(cacheEntryCount());
+      setCacheNote(null);
+    }
+  }, [open ]);
 
   if (!open) return null;
 
@@ -51,111 +151,294 @@ export default function SettingsDialog() {
     }
   };
 
+  const clearCache = () => {
+    const cleared = clearAllCaches();
+    setCacheCount(cacheEntryCount());
+    setCacheNote(cleared === 0 ? 'Cache is already empty.' : `Cleared ${cleared} cached ${cleared === 1 ? 'entry' : 'entries'}.`);
+  };
+
+  const rowCls = 'flex items-center justify-between gap-3 py-2';
+  const labelCls = 'text-sm text-zinc-200';
+  const noteCls = 'mt-0.5 text-xs leading-relaxed text-zinc-500';
+  const selectCls = 'rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-sm';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="settings-heading" onClick={() => setOpen(false)}>
       <div
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#3D3D3D] bg-[#0A0A0A] p-5 text-zinc-100"
+        className="flex max-h-[85vh] w-full max-w-2xl overflow-hidden rounded-xl border border-[#3D3D3D] bg-[#0A0A0A] text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="settings-heading" className="text-lg font-semibold">{t(locale, 'settings.title')}</h2>
-          <button type="button" onClick={() => setOpen(false)} className="rounded-md border border-zinc-700 px-2 py-1 text-xs" aria-label={t(locale, 'common.close')}>
-            ✕ {t(locale, 'common.close')}
-          </button>
-        </div>
+        {/* Left nav — CapCut's settings window has a section rail. */}
+        <nav className="w-40 shrink-0 border-r border-[#2E2E2E] bg-[#141414] p-3" aria-label="Settings sections">
+          <h2 id="settings-heading" className="px-2 pb-2 text-lg font-semibold">{t(locale, 'settings.title')}</h2>
+          {TABS.map((tb) => (
+            <button
+              key={tb.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === tb.id}
+              onClick={() => setTab(tb.id)}
+              className={`mb-1 block w-full rounded-md px-2 py-2 text-left text-sm ${tab === tb.id ? 'bg-[#00D9D9]/15 font-semibold text-[#00D9D9]' : 'text-zinc-300 hover:bg-[#242424]'}`}
+            >
+              {tb.label}
+            </button>
+          ))}
+          <p className="mt-4 px-2 text-[11px] leading-relaxed text-zinc-600">
+            Language, theme and updates are CapCut&apos;s General section. Performance and Project follow CapCut&apos;s documented settings routes.
+          </p>
+        </nav>
 
-        <div className="mt-4 space-y-5 text-sm">
-          <section aria-label="General">
-            <h3 className="font-semibold">General</h3>
-            <label className="mt-2 flex items-center justify-between gap-3">
-              <span>Automatic updates</span>
-              <input type="checkbox" checked={autoUpdates} onChange={(e) => toggleAutoUpdates(e.target.checked)} aria-label="Automatic updates" />
-            </label>
-            <p className="mt-1 text-xs text-zinc-500">The web app updates on reload.</p>
-          </section>
+        <div className="min-w-0 flex-1 overflow-y-auto p-5">
+          {tab === 'general' && (
+            <div className="space-y-4">
+              <section>
+                <h3 className="text-sm font-semibold">Language</h3>
+                <div className={rowCls}>
+                  <span className={labelCls}>{t(locale, 'settings.language')}</span>
+                  <select
+                    value={locale}
+                    onChange={(e) => setLocale(e.target.value as Locale)}
+                    className={selectCls}
+                    aria-label={t(locale, 'settings.language')}
+                  >
+                    {LOCALES.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.native}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <p className={noteCls}>Menus, dashboard and settings are translated. Effect and panel names stay in English. Applies at once — no restart needed.</p>
+              </section>
 
-          <section aria-label="Language">
-            <h3 className="font-semibold">{t(locale, 'settings.language')}</h3>
-            <label className="mt-2 flex items-center justify-between gap-3">
-              <span>{t(locale, 'settings.language')}</span>
-              <select
-                value={locale}
-                onChange={(e) => setLocale(e.target.value as Locale)}
-                className="rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1.5"
-                aria-label={t(locale, 'settings.language')}
-              >
-                {LOCALES.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.native}
-                  </option>
+              <section>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.theme')}</h3>
+                <div className={rowCls}>
+                  <span className={labelCls}>{t(locale, 'settings.theme')}</span>
+                  <select
+                    value={theme}
+                    onChange={(e) => setTheme(e.target.value as 'dark' | 'light')}
+                    className={selectCls}
+                    aria-label={t(locale, 'settings.theme')}
+                  >
+                    <option value="dark">{t(locale, 'settings.themeDark')}</option>
+                    <option value="light">{t(locale, 'settings.themeLight')}</option>
+                  </select>
+                </div>
+              </section>
+
+              <section>
+                <h3 className="text-sm font-semibold">Updates</h3>
+                <label className={rowCls}>
+                  <span className={labelCls}>Automatic updates</span>
+                  <input type="checkbox" checked={autoUpdates} onChange={(e) => toggleAutoUpdates(e.target.checked)} aria-label="Automatic updates" />
+                </label>
+                <p className={noteCls}>Automatic updates are on, giving you early access to the latest features. The web app updates on reload.</p>
+              </section>
+
+              <section>
+                <h3 className="text-sm font-semibold">Input preferences</h3>
+                <div className={rowCls}>
+                  <span className={labelCls}>Input preferences</span>
+                  <select
+                    value={inputPreference}
+                    onChange={(e) => setInputPreference(e.target.value as 'default' | 'left-handed')}
+                    className={selectCls}
+                    aria-label="Input preferences"
+                  >
+                    <option value="default">Default</option>
+                    <option value="left-handed">Left-handed mouse</option>
+                  </select>
+                </div>
+                <p className={noteCls}>Left-handed mouse: timeline scroll direction is reversed (the wheel still zooms with Ctrl held).</p>
+              </section>
+            </div>
+          )}
+
+          {tab === 'performance' && (
+            <div className="space-y-4">
+              <section>
+                <h3 className="text-sm font-semibold">Preview quality</h3>
+                <div className={rowCls}>
+                  <span className={labelCls}>Preview mode</span>
+                  <select
+                    value={previewQuality}
+                    onChange={(e) => setPreviewQuality(e.target.value as 'quality' | 'performance')}
+                    className={selectCls}
+                    aria-label="Preview mode"
+                  >
+                    <option value="quality">Quality</option>
+                    <option value="performance">Performance</option>
+                  </select>
+                </div>
+                <p className={noteCls}>Performance renders the preview at half resolution so playback stays smooth on slower machines. Export quality is never affected.</p>
+              </section>
+
+              <section>
+                <h3 className="text-sm font-semibold">Proxy</h3>
+                <label className={rowCls}>
+                  <span className={labelCls}>Use proxy files while editing</span>
+                  <input type="checkbox" checked={proxyEnabled} onChange={(e) => setProxyEnabled(e.target.checked)} aria-label="Use proxy files while editing" />
+                </label>
+                <div className={rowCls}>
+                  <span className={labelCls}>Proxy resolution</span>
+                  <select
+                    value={proxyResolution}
+                    disabled={!proxyEnabled}
+                    onChange={(e) => setProxyResolution(Number(e.target.value) as 540 | 720 | 1080)}
+                    className={`${selectCls} disabled:opacity-40`}
+                    aria-label="Proxy resolution"
+                  >
+                    <option value={540}>540p</option>
+                    <option value={720}>720p</option>
+                    <option value={1080}>1080p</option>
+                  </select>
+                </div>
+                <p className={noteCls}>With proxy on, the preview renders at the proxy resolution and the full-quality file is used at export — the same swap CapCut does.</p>
+              </section>
+
+              <section>
+                <h3 className="text-sm font-semibold">Acceleration</h3>
+                <label className={rowCls}>
+                  <span className={labelCls}>Speed up hardware encoding</span>
+                  <input type="checkbox" checked={hardwareEncoding} onChange={(e) => setHardwareEncoding(e.target.checked)} aria-label="Speed up hardware encoding" />
+                </label>
+                <label className={rowCls}>
+                  <span className={labelCls}>Speed up hardware decoding</span>
+                  <input type="checkbox" checked={hardwareDecoding} onChange={(e) => setHardwareDecoding(e.target.checked)} aria-label="Speed up hardware decoding" />
+                </label>
+                <p className={noteCls}>Encoding is the hardware hint given to the video encoder at export. Decoding off skips the GPU (WebGL) effects pass in the preview — 2D effects still apply, and export always renders full quality.</p>
+              </section>
+
+              <section>
+                <h3 className="text-sm font-semibold">Rendering</h3>
+                <label className={rowCls}>
+                  <span className={labelCls}>Auto-render while editing</span>
+                  <input type="checkbox" checked={autoRender} onChange={(e) => setAutoRender(e.target.checked)} aria-label="Auto-render while editing" />
+                </label>
+                <p className={noteCls}>On, effect tiles render their applied look in the background. Off, tiles show the plain photo and no background renders run.</p>
+              </section>
+            </div>
+          )}
+
+          {tab === 'project' && (
+            <div className="space-y-4">
+              <section>
+                <h3 className="text-sm font-semibold">New project defaults</h3>
+                <div className={rowCls}>
+                  <span className={labelCls}>Default frame rate</span>
+                  <select
+                    value={defaultFrameRate}
+                    onChange={(e) => setDefaultFrameRate(Number(e.target.value))}
+                    className={selectCls}
+                    aria-label="Default frame rate"
+                  >
+                    {[24, 25, 30, 50, 60].map((fps) => (
+                      <option key={fps} value={fps}>{fps} fps</option>
+                    ))}
+                  </select>
+                </div>
+                <div className={rowCls}>
+                  <span className={labelCls}>Default resolution</span>
+                  <select
+                    value={defaultResolution}
+                    onChange={(e) => setDefaultResolution(e.target.value as '720p' | '1080p' | '4K')}
+                    className={selectCls}
+                    aria-label="Default resolution"
+                  >
+                    <option value="720p">720p</option>
+                    <option value="1080p">1080p</option>
+                    <option value="4K">4K</option>
+                  </select>
+                </div>
+                <p className={noteCls}>Applies to the next project you create. The open project keeps its own frame rate and resolution (change those in the preview&apos;s Modify panel).</p>
+              </section>
+
+              <section>
+                <h3 className="text-sm font-semibold">Autosave</h3>
+                <div className={rowCls}>
+                  <span className={labelCls}>Autosave interval</span>
+                  <select
+                    value={autosaveIntervalSec}
+                    onChange={(e) => setAutosaveIntervalSec(Number(e.target.value))}
+                    className={selectCls}
+                    aria-label="Autosave interval"
+                  >
+                    {AUTOSAVE_OPTIONS.map((o) => (
+                      <option key={o.seconds} value={o.seconds}>{o.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <p className={noteCls}>Your work is saved automatically while you edit. Closing the tab always saves first, whatever the interval.</p>
+              </section>
+
+              <section>
+                <h3 className="text-sm font-semibold">Cache</h3>
+                <div className={rowCls}>
+                  <span className={labelCls}>Cache size (entries)</span>
+                  <select
+                    value={cacheLimit}
+                    onChange={(e) => setCacheLimit(Number(e.target.value))}
+                    className={selectCls}
+                    aria-label="Cache size"
+                  >
+                    <option value={100}>100</option>
+                    <option value={200}>200</option>
+                    <option value={500}>500</option>
+                  </select>
+                </div>
+                <div className={rowCls}>
+                  <span className={labelCls}>Cached thumbnails &amp; probes: {cacheCount}</span>
+                  <button type="button" onClick={clearCache} className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:border-[#00D9D9]">
+                    Clear cache
+                  </button>
+                </div>
+                {cacheNote && <p className="text-xs text-emerald-400">{cacheNote}</p>}
+                <p className={noteCls}>Vexora&apos;s cache lives in memory for this session only — thumbnails and media probes, nothing on disk. There is no cache folder to move and no auto-delete timer to set.</p>
+              </section>
+            </div>
+          )}
+
+          {tab === 'shortcuts' && (
+            <div className="space-y-3">
+              <p className="text-xs leading-relaxed text-zinc-400">
+                CapCut&apos;s shortcut list, in CapCut&apos;s order. Click “Customize shortcuts” to rebind a key, or reset them all to CapCut&apos;s defaults.
+              </p>
+              <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
+                {SHORTCUT_ORDER.map((action) => (
+                  <li key={action} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-zinc-300">{SHORTCUT_LABELS[action]}</span>
+                    <span className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-xs">{formatCombo(shortcuts[action])}</span>
+                  </li>
                 ))}
-              </select>
-            </label>
-            <p className="mt-1 text-xs text-zinc-500">Menus, dashboard and settings are translated. Effect and panel names stay in English.</p>
-          </section>
+              </ul>
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => { setShortcutsOpen(true); }}
+                  className="rounded-lg bg-[#00D9D9] px-4 py-2 text-sm font-semibold text-[#062A2A]"
+                >
+                  Customize shortcuts…
+                </button>
+                <button type="button" onClick={resetShortcuts} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm">
+                  Reset to defaults
+                </button>
+              </div>
+            </div>
+          )}
 
-          <section aria-label="Theme">
-            <h3 className="font-semibold">{t(locale, 'settings.theme')}</h3>
-            <label className="mt-2 flex items-center justify-between gap-3">
-              <span>{t(locale, 'settings.theme')}</span>
-              <select
-                value={theme}
-                onChange={(e) => setTheme(e.target.value as 'dark' | 'light')}
-                className="rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1.5"
-                aria-label={t(locale, 'settings.theme')}
-              >
-                <option value="dark">{t(locale, 'settings.themeDark')}</option>
-                <option value="light">{t(locale, 'settings.themeLight')}</option>
-              </select>
-            </label>
-          </section>
-
-          <section aria-label="Input preferences">
-            <h3 className="font-semibold">Input preferences</h3>
-            <label className="mt-2 flex items-center justify-between gap-3">
-              <span>Input preferences</span>
-              <select
-                value={inputPreference}
-                onChange={(e) => setInputPreference(e.target.value as 'default' | 'left-handed')}
-                className="rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1.5"
-                aria-label="Input preferences"
-              >
-                <option value="default">Default</option>
-                <option value="left-handed">Left-handed mouse</option>
-              </select>
-            </label>
-            <p className="mt-1 text-xs text-zinc-500">Left-handed mouse: timeline scroll direction is reversed (the wheel still zooms with Ctrl held).</p>
-          </section>
-
-          <section aria-label="Task bar">
-            <h3 className="font-semibold">Task bar</h3>
-            <label className="mt-2 flex items-center justify-between gap-3">
-              <span>Show task bar</span>
-              <input type="checkbox" checked={showTaskBar} onChange={(e) => setShowTaskBar(e.target.checked)} aria-label="Show task bar" />
-            </label>
-          </section>
-
-          <section aria-label="Sidebar">
-            <h3 className="font-semibold">Sidebar</h3>
-            <label className="mt-2 flex items-center justify-between gap-3">
-              <span>Show sidebar</span>
-              <input type="checkbox" checked={showSidebar} onChange={(e) => setShowSidebar(e.target.checked)} aria-label="Show sidebar" />
-            </label>
-          </section>
-
-          <section aria-label="Feature usage" className="rounded-lg border border-zinc-800 bg-[#1C1C1C] p-3">
-            <h3 className="font-semibold">{t(locale, 'settings.featureUsage')}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-              Vexora has no paid Pro tier — every feature is included.
-            </p>
-            <p className="mt-2 text-xs text-zinc-500">Pro is not available in this build. Nothing is charged.</p>
-          </section>
-        </div>
-
-        <div className="mt-5 flex justify-end">
-          <button type="button" onClick={() => setOpen(false)} className="rounded-lg bg-[#00D9D9] px-4 py-2 text-sm font-semibold text-[#062A2A]">
-            Done
-          </button>
+          <div className="mt-6 flex items-center justify-between border-t border-[#2E2E2E] pt-4">
+            <button
+              type="button"
+              onClick={() => { resetSettings(); setTab('general'); }}
+              className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300"
+            >
+              Reset all settings
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-lg bg-[#00D9D9] px-4 py-2 text-sm font-semibold text-[#062A2A]">
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>

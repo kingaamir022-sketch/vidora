@@ -1306,3 +1306,55 @@ export function editPoints(project: VidoraProject): number[] {
   for (const m of project.markers) pts.add(m.time);
   return [...pts].sort((a, b) => a - b);
 }
+
+/**
+ * v1.0.33 (timeline sub-gaps — sync-slip warning). Linked audio/video
+ * pairs are supposed to share one span; a trim/split/undo that moves
+ * one side without the other leaves the pair out of sync. A pair is
+ * "slipped" when its start or end differs by more than one frame
+ * (1/30 s). Returns the slipped pairs for the warning strip.
+ */
+export interface SyncSlip {
+  audioId: string;
+  audioName: string;
+  drift: number;
+  videoId: string;
+  videoName: string;
+}
+
+export function findSyncSlips(project: VidoraProject, fps = 30): SyncSlip[] {
+  const slips: SyncSlip[] = [];
+  const all = project.tracks.flatMap((t) => t.clips);
+  for (const audio of all) {
+    if (audio.type !== 'audio' || !audio.linkedClipId) continue;
+    const video = all.find((c) => c.id === audio.linkedClipId);
+    if (!video || video.type === 'audio') continue;
+    const startDrift = Math.abs(audio.start - video.start);
+    const endDrift = Math.abs(audio.start + audio.duration - (video.start + video.duration));
+    const drift = Math.max(startDrift, endDrift);
+    if (drift > 1 / fps) {
+      slips.push({ audioId: audio.id, audioName: audio.name, drift, videoId: video.id, videoName: video.name });
+    }
+  }
+  return slips;
+}
+
+/**
+ * v1.0.33 (Markers window — clip markers). A clip marker stores its
+ * offset into the clip (`clipTime`); its absolute `time` is derived
+ * from the clip's current position, so it follows the clip through
+ * moves, trims and ripple edits. Markers whose clip no longer exists
+ * are dropped (they died with the clip).
+ */
+export function syncClipMarkerTimes(project: VidoraProject): VidoraProject {
+  const markers = project.markers ?? [];
+  if (!markers.some((m) => m.clipId)) return project;
+  const all = project.tracks.flatMap((t) => t.clips);
+  const next = markers.flatMap((m) => {
+    if (!m.clipId) return [m];
+    const clip = all.find((c) => c.id === m.clipId);
+    if (!clip) return [];
+    return [{ ...m, time: clip.start + (m.clipTime ?? 0) }];
+  });
+  return { ...project, markers: next };
+}

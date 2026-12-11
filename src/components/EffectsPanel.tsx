@@ -14,14 +14,18 @@ import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGr
  * CapCut #23 shows real photos on effect tiles too). v1.0.26: the
  * sample is an original procedural scene (tileScene) seeded per tile
  * — the old AI-library posters were abstract waves. */
-function EffectPhotoThumb({ def, onStill }: { def: EffectDef; onStill: (url: string) => void }) {
+function EffectPhotoThumb({ def, onStill, autoRender }: { autoRender: boolean; def: EffectDef; onStill: (url: string) => void }) {
   const [thumb, setThumb] = useState<string | null>(null);
   useEffect(() => {
-    const url = effectPhotoDataUrl(def, tileSceneCanvas(def.id, 260, 260), 260, 260);
+    // v1.0.33 (Settings → Performance): with Auto-render off, the
+    // tile shows the plain photo scene — no background effect render.
+    const url = autoRender
+      ? effectPhotoDataUrl(def, tileSceneCanvas(def.id, 260, 260), 260, 260)
+      : tileSceneCanvas(def.id, 260, 260).toDataURL('image/png');
     setThumb(url);
     onStill(url);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def.id]);
+  }, [def.id, autoRender]);
   if (!thumb) {
     return <span className="flex aspect-square w-full items-center justify-center bg-[#1A1A1A] text-[11px] text-zinc-500">Loading photo…</span>;
   }
@@ -35,20 +39,24 @@ function EffectPhotoThumb({ def, onStill }: { def: EffectDef; onStill: (url: str
  *  user called out ("ajeeb si lagti hin"); body tiles used an
  *  abstract poster. Both now use the original procedural scene.
  *  Falls back to the plain scene when WebGL is unavailable. */
-function GlslPhotoThumb({ def, onStill }: { def: GlslEffectDef; onStill: (url: string) => void }) {
+function GlslPhotoThumb({ def, onStill, autoRender }: { autoRender: boolean; def: GlslEffectDef; onStill: (url: string) => void }) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     const c = tileSceneCanvas(def.id, 260, 260);
-    const out = renderGlslFrame(
-      c,
-      [{ body: def.body, intensity: 1, p1: def.p1?.default ?? 0, p2: def.p2?.default ?? 0 }],
-      0.6,
-    );
+    // v1.0.33 (Settings → Performance): with Auto-render off, the
+    // tile shows the plain photo scene — no background shader render.
+    const out = autoRender
+      ? renderGlslFrame(
+          c,
+          [{ body: def.body, intensity: 1, p1: def.p1?.default ?? 0, p2: def.p2?.default ?? 0 }],
+          0.6,
+        )
+      : null;
     const still = out ? out.toDataURL('image/png') : c.toDataURL('image/png');
     setUrl(still);
     onStill(still);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def.id]);
+  }, [def.id, autoRender]);
   if (!url) {
     return <span className="flex aspect-square w-full items-center justify-center bg-[#1A1A1A] text-[11px] text-zinc-500">Loading photo…</span>;
   }
@@ -115,6 +123,9 @@ type EffectNav = { category: string; group: 'video' | 'body' | 'favorites' };
 
 export default function EffectsPanel() {
   const project = useProjectStore((s) => s.project);
+  // v1.0.33 (Settings → Performance): Auto-render gates the tile
+  // still renders (see the thumb components above).
+  const autoRender = useProjectStore((s) => s.autoRender);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const addEffectSegment = useProjectStore((s) => s.addEffectSegment);
   const selectSegment = useProjectStore((s) => s.selectSegment);
@@ -388,7 +399,7 @@ export default function EffectsPanel() {
                       title={def.description}
                       className="block w-full text-left"
                     >
-                      <EffectPhotoThumb def={def} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
+                      <EffectPhotoThumb autoRender={autoRender} def={def} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
                       <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={def.name}>
                         {middleTruncate(def.name)}
                         {active && ' ✓'}
@@ -430,7 +441,7 @@ export default function EffectsPanel() {
                       title={def.description}
                       className="block w-full text-left"
                     >
-                      <GlslPhotoThumb def={def} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
+                      <GlslPhotoThumb autoRender={autoRender} def={def} onStill={(url) => setStills((prev) => (prev[def.id] === url ? prev : { ...prev, [def.id]: url }))} />
                       <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={def.name}>
                         {middleTruncate(def.name)}
                         {active && ' ✓'}

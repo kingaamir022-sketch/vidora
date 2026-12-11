@@ -37,7 +37,7 @@
  * catalog) fall back to a hash-derived spec, so they still get a
  * varied scene instead of colliding with a neighbour by accident.
  */
-import { TEMPLATE_CATALOG } from './templates';
+import { TEMPLATE_CATALOG, type TemplateDef, type TemplateSceneSpec } from './templates';
 import {
   SCENE_KINDS,
   parseSceneSpec,
@@ -180,6 +180,17 @@ export function templateScene(id: string): TemplateScene {
   return { kind, kindB, ...variationFor(id) };
 }
 
+/**
+ * v1.0.30: the scene spec for a template DEF. Generated templates
+ * carry their deterministic spec on the def (templateGenerator.ts);
+ * everything else keeps the catalog assignment / hash fallback.
+ */
+export function sceneForDef(def: Pick<TemplateDef, 'id' | 'scene'>): TemplateScene {
+  const s: TemplateSceneSpec | undefined = def.scene;
+  if (s) return { cam: s.cam, fg: s.fg, grade: s.grade, kind: s.kind, kindB: s.kindB, sunX: s.sunX, sunY: s.sunY };
+  return templateScene(def.id);
+}
+
 function specSeed(id: string, shot: 'a' | 'b'): string {
   const s = templateScene(id);
   const kind = shot === 'a' ? s.kind : s.kindB;
@@ -189,9 +200,23 @@ function specSeed(id: string, shot: 'a' | 'b'): string {
   return `template:${id}${shot === 'b' ? ':scene-b' : ''}:kind:${kind}:grade:${s.grade}:cam:${s.cam}:sun:${sun}:fg:${s.fg}`;
 }
 
+function specSeedFor(scene: TemplateScene, id: string, shot: 'a' | 'b'): string {
+  const kind = shot === 'a' ? scene.kind : scene.kindB;
+  const sunX = shot === 'a' ? scene.sunX : 0.24 + ((hashOf(`${id}:b`) >>> 2) % 100) / 100 * 0.52;
+  const sunY = shot === 'a' ? scene.sunY : 0.26 + ((hashOf(`${id}:b`) >>> 5) % 100) / 100 * 0.18;
+  const sun = `${sunX.toFixed(2)}x${sunY.toFixed(2)}`;
+  return `template:${id}${shot === 'b' ? ':scene-b' : ''}:kind:${kind}:grade:${scene.grade}:cam:${scene.cam}:sun:${sun}:fg:${scene.fg}`;
+}
+
 /** Seed for shot A (main loop) or shot B (mid-loop crossfade) of a template. */
 export function templateSceneSeed(id: string, shot: 'a' | 'b'): string {
   return specSeed(id, shot);
+}
+
+/** v1.0.30: seed for a template DEF — generated defs use their
+ *  stored scene spec instead of the hash fallback. */
+export function templateSceneSeedFor(def: Pick<TemplateDef, 'id' | 'scene'>, shot: 'a' | 'b'): string {
+  return specSeedFor(sceneForDef(def), def.id, shot);
 }
 
 /** The scene kind a seed string resolves to (parses the encoded spec). */

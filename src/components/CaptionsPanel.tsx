@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { CAPTION_LANGUAGES, CAPTION_STYLE_PRESETS } from '../lib/captions';
+import { CAPTION_LANGUAGES, allCaptionStyles, countFillerWords, generateAiFontStyle, registerCustomCaptionStyle } from '../lib/captions';
 import { clampTtsRatePitch, pickVoice, voiceInfos, type TtsVoiceInfo } from '../lib/tts';
 import { findClip } from '../lib/timeline';
 import { probeAi, transcribeAudio, type AiProbe } from '../lib/aiEngines';
@@ -11,6 +11,11 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from
  * I-TRANSLATE, I-TTS, I-TRANSCRIPT).
  * CapCut-fix (2026-11-25, K1–K5): sub-nav Auto captions, Templates ^
  * (Favorites, Trending, Classic, NEW, Hits, Word), Auto lyrics.
+ * v1.0.33 (Captions rail, v03): the rail also has "Add captions"
+ * (manual cues), "Local captions" (import a caption file) and
+ * "Generate AI font" — all three now have their own views. Auto
+ * captions also has CapCut's "Bilingual captions" dropdown and
+ * "Identify filler words" toggle (v03).
  * Templates view: search "People are searching Basic" + filter, a
  * "Trending" heading, a 2-col grid of caption style cards (dark, styled
  * text preview) with star + download icons, and a bottom bar —
@@ -40,8 +45,10 @@ export default function CaptionsPanel() {
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const translateCaptionCue = useProjectStore((s) => s.translateCaptionCue);
   const addTtsNarration = useProjectStore((s) => s.addTtsNarration);
+  const setBilingualLanguage = useProjectStore((s) => s.setBilingualLanguage);
+  const removeFillerWordsFromCaptions = useProjectStore((s) => s.removeFillerWordsFromCaptions);
 
-  const [capSection, setCapSection] = useState<'auto' | 'templates' | 'lyrics'>('templates');
+  const [capSection, setCapSection] = useState<'auto' | 'templates' | 'lyrics' | 'local' | 'aifont' | 'manual'>('templates');
   const [templateCategory, setTemplateCategory] = useState<string>('Trending');
   const [query, setQuery] = useState('');
   const [language, setLanguage] = useState('en');
@@ -93,7 +100,7 @@ export default function CaptionsPanel() {
       if (words.length === 0) {
         setSttNote('No speech was recognised in this clip — check the audio, or paste a transcript below.');
       } else {
-        generateCaptionsFromWords(words, clip.start);
+        generateCaptionsFromWords(words, clip.start, identifyFillers);
         setSttNote(`Added ${words.length} recognised words as captions. Check the words — the small offline model can mis-hear some.`);
       }
     } catch (err) {
@@ -101,6 +108,22 @@ export default function CaptionsPanel() {
     } finally {
       setSttBusy(false);
     }
+  };
+  // v1.0.33 (Captions rail, v03): "Bilingual captions" (second
+  // language under the main line) + "Identify filler words" live in
+  // the Auto captions section; "Generate AI font" has its own view.
+  const [identifyFillers, setIdentifyFillers] = useState(false);
+  const [fillerNote, setFillerNote] = useState<string | null>(null);
+  const [aiFontPrompt, setAiFontPrompt] = useState('');
+  const [aiFontNote, setAiFontNote] = useState<string | null>(null);
+  const [aiFonts, setAiFonts] = useState(() => allCaptionStyles().filter((s) => s.id.startsWith('ai-font-')));
+  const generateAiFont = () => {
+    if (!aiFontPrompt.trim()) return;
+    const style = generateAiFontStyle(aiFontPrompt);
+    registerCustomCaptionStyle(style);
+    setAiFonts((f) => [...f, style]);
+    setCaptionStyle(style.id);
+    setAiFontNote(`Generated “${style.name}” (${style.fontFamily ?? 'sans-serif'}, ${style.fontSize}px) and applied it to all captions.`);
   };
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -121,7 +144,7 @@ export default function CaptionsPanel() {
   const cues = project?.captions ?? [];
   const activeStyleId = project?.captionStyleId ?? 'classic-box';
 
-  const templateStyles = CAPTION_STYLE_PRESETS.filter((s) => {
+  const templateStyles = allCaptionStyles().filter((s) => {
     if (query && !`${s.name} ${s.description}`.toLowerCase().includes(query.toLowerCase())) return false;
     if (templateCategory === 'Favorites') return favorites.includes(s.id);
     return s.category === templateCategory;
@@ -177,7 +200,7 @@ export default function CaptionsPanel() {
 
   const generateFrom = (text: string) => {
     if (!text.trim()) return;
-    generateCaptionsFromTranscript(text, language);
+    generateCaptionsFromTranscript(text, language, identifyFillers);
     setTranscript('');
     setLyrics('');
   };
@@ -192,6 +215,12 @@ export default function CaptionsPanel() {
           ))}
         </SubNavGroup>
         <SubNavItem active={capSection === 'lyrics'} onClick={() => setCapSection('lyrics')}>Auto lyrics</SubNavItem>
+        {/* v1.0.33 (Captions rail, v03): the rail items that were
+            missing — "Add captions" (manual cues), "Local captions"
+            (import a caption file) and "Generate AI font". */}
+        <SubNavItem active={capSection === 'manual'} onClick={() => setCapSection('manual')}>Add captions</SubNavItem>
+        <SubNavItem active={capSection === 'local'} onClick={() => setCapSection('local')}>Local captions</SubNavItem>
+        <SubNavItem active={capSection === 'aifont'} onClick={() => setCapSection('aifont')}>Generate AI font</SubNavItem>
       </>}
     >
       {capSection === 'templates' && (
@@ -202,7 +231,7 @@ export default function CaptionsPanel() {
             {templateStyles.map((style) => (
               <div key={style.id} className={`relative overflow-hidden rounded-lg border ${activeStyleId === style.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}>
                 <button type="button" onClick={() => setCaptionStyle(style.id)} title={style.description} className="block w-full text-left">
-                  <span className="block px-2 py-3 text-center text-sm font-semibold" style={{ background: style.background, color: style.color }}>
+                  <span className="block px-2 py-3 text-center text-sm font-semibold" style={{ background: style.background, color: style.color, fontFamily: style.fontFamily ?? 'sans-serif' }}>
                     {style.name}
                   </span>
                   <span className="block px-2 py-1 text-[11px] text-zinc-500">{style.position} · {style.fontSize}px</span>
@@ -240,6 +269,43 @@ export default function CaptionsPanel() {
                 ))}
               </select>
             </label>
+            <label className="flex items-center justify-between gap-2 text-xs">
+              Bilingual captions
+              <select
+                value={project?.bilingualLanguage ?? ''}
+                onChange={(e) => setBilingualLanguage(e.target.value === '' ? null : e.target.value)}
+                className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1"
+                aria-label="Bilingual captions second language"
+              >
+                <option value="">None</option>
+                {CAPTION_LANGUAGES.filter((l) => l.code !== language).map((l) => (
+                  <option key={l.code} value={l.code}>{l.label}</option>
+                ))}
+              </select>
+            </label>
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              With a second language, any cue that has a translation in it shows that line under the main caption (write translations per cue in Add captions).
+            </p>
+            <label className="flex items-center gap-2 text-xs">
+              <input type="checkbox" checked={identifyFillers} onChange={(e) => setIdentifyFillers(e.target.checked)} />
+              Identify filler words
+            </label>
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              Flags “um”, “uh”, “like” and other fillers on the generated cues — they show underlined in the transcript below, and you can remove them all at once.
+            </p>
+            {countFillerWords(cues) > 0 && (
+              <div className="flex items-center justify-between gap-2 rounded-md border border-amber-900 bg-amber-950/40 px-2 py-1.5">
+                <span className="text-[11px] text-amber-200">{countFillerWords(cues)} filler {countFillerWords(cues) === 1 ? 'word' : 'words'} flagged.</span>
+                <button
+                  type="button"
+                  onClick={() => { const removed = removeFillerWordsFromCaptions(); setFillerNote(removed > 0 ? `Removed ${removed} filler ${removed === 1 ? 'word' : 'words'} from the captions.` : 'No filler words to remove.'); }}
+                  className="rounded-md border border-amber-700 px-2 py-1 text-[11px] text-amber-200"
+                >
+                  Remove filler words
+                </button>
+              </div>
+            )}
+            {fillerNote && <p className="text-[11px] text-emerald-400">{fillerNote}</p>}
             {/* Phase 7 (v1.0.22): Vosk speech-to-text, desktop app only.
                 The probe runs once on panel mount; the button is honest
                 about why it is unavailable (web build / model missing). */}
@@ -284,100 +350,6 @@ export default function CaptionsPanel() {
           </section>
 
           <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
-            <h3 className="text-xs font-semibold text-zinc-300">Manual captions ({cues.length})</h3>
-            <div className="flex gap-2">
-              <button type="button" onClick={addCaptionCue} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs">Add cue at playhead</button>
-              <button type="button" onClick={splitCaptionCueAtPlayhead} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs" title="Split the cue under the playhead into two">
-                Split cue at playhead
-              </button>
-            </div>
-            {cues.length === 0 && <p className="text-[11px] text-zinc-500">No captions yet. Generate from a transcript, import a file, or add a cue.</p>}
-            <div className="space-y-2">
-              {cues.map((cue) => {
-                const active = playhead >= cue.start && playhead < cue.end;
-                return (
-                  <div key={cue.id} className={`rounded-md border p-2 text-xs ${active ? 'border-[#00D9D9] bg-[#00D9D9]/10' : 'border-zinc-800 bg-zinc-900'}`}>
-                    <button type="button" onClick={() => setPlayhead(cue.start)} className="font-mono text-[11px] text-cyan-300" title="Seek to this cue">
-                      {cue.start.toFixed(2)}s – {cue.end.toFixed(2)}s
-                    </button>
-                    <div className="mt-1 flex gap-1">
-                      <input
-                        type="number" min={0} step={0.1} value={cue.start}
-                        onChange={(e) => updateCaptionCue(cue.id, { start: Number(e.target.value) })}
-                        aria-label="Cue start seconds" className="w-16 rounded border border-zinc-700 bg-zinc-950 px-1 py-0.5 text-[11px]"
-                      />
-                      <input
-                        type="number" min={0} step={0.1} value={cue.end}
-                        onChange={(e) => updateCaptionCue(cue.id, { end: Number(e.target.value) })}
-                        aria-label="Cue end seconds" className="w-16 rounded border border-zinc-700 bg-zinc-950 px-1 py-0.5 text-[11px]"
-                      />
-                      <button type="button" onClick={() => deleteCaptionCue(cue.id)} aria-label="Delete cue" className="rounded border border-zinc-700 px-1.5 text-zinc-400">×</button>
-                    </div>
-                    <input
-                      type="text" value={cue.text}
-                      onChange={(e) => updateCaptionCue(cue.id, { text: e.target.value })}
-                      aria-label="Cue text" className="mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-1.5 py-1 text-xs"
-                    />
-                    <div className="mt-1 flex gap-1">
-                      <select value={translateLang} onChange={(e) => setTranslateLang(e.target.value)} aria-label="Translation language" className="rounded border border-zinc-700 bg-zinc-950 px-1 py-0.5 text-[11px]">
-                        {CAPTION_LANGUAGES.map((l) => (
-                          <option key={l.code} value={l.code}>{l.label}</option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => setTranslateDrafts((d) => ({ ...d, [cue.id]: cue.text }))}
-                        className="rounded border border-zinc-700 px-1.5 py-0.5 text-[11px]"
-                        title="Copy the source text as a starting point for your translation"
-                      >
-                        Copy source
-                      </button>
-                    </div>
-                    {translateDrafts[cue.id] !== undefined && (
-                      <div className="mt-1 flex gap-1">
-                        <input
-                          type="text" value={translateDrafts[cue.id]}
-                          onChange={(e) => setTranslateDrafts((d) => ({ ...d, [cue.id]: e.target.value }))}
-                          placeholder={`Translation (${CAPTION_LANGUAGES.find((l) => l.code === translateLang)?.label ?? translateLang})`}
-                          aria-label="Translation text" className="flex-1 rounded border border-zinc-700 bg-zinc-950 px-1.5 py-1 text-[11px]"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => { translateCaptionCue(cue.id, translateLang, translateDrafts[cue.id]); setTranslateDrafts((d) => { const next = { ...d }; delete next[cue.id]; return next; }); }}
-                          className="rounded border border-[#00D9D9] px-1.5 py-0.5 text-[11px]"
-                        >
-                          Save
-                        </button>
-                      </div>
-                    )}
-                    {cue.translations && Object.keys(cue.translations).length > 0 && (
-                      <p className="mt-1 text-[11px] text-zinc-500">Translations: {Object.keys(cue.translations).join(', ')}</p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-[11px] leading-relaxed text-zinc-500">
-              Machine translation needs a provider (Phase 7). The translation editor above is the real feature: write the translation yourself, per cue, per language.
-            </p>
-          </section>
-
-          <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
-            <h3 className="text-xs font-semibold text-zinc-300">Import / export</h3>
-            <label className="block text-xs">
-              <span className="text-zinc-400">Import caption file (.srt / .vtt / .ass / .lrc)</span>
-              <input type="file" accept=".srt,.vtt,.ass,.lrc" onChange={(e) => void onImport(e.target.files?.[0])} className="mt-1 block w-full text-[11px] text-zinc-400" />
-            </label>
-            <p className="text-[11px] text-zinc-500">.ass styles are not imported — cues use the current caption style. .lrc lines look like “[00:12.34] your lyrics”.</p>
-            {importError && <p className="text-[11px] text-red-400">{importError}</p>}
-            {importInfo && <p className="text-[11px] text-emerald-400">{importInfo}</p>}
-            <div className="flex gap-2">
-              <button type="button" onClick={() => download('srt')} disabled={cues.length === 0} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-40">Export .srt</button>
-              <button type="button" onClick={() => download('vtt')} disabled={cues.length === 0} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-40">Export .vtt</button>
-            </div>
-          </section>
-
-          <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
             <h3 className="text-xs font-semibold text-zinc-300">Transcript</h3>
             {cues.length === 0 && <p className="text-[11px] text-zinc-500">No cues yet — the transcript appears here once captions exist. Click any word to seek to it.</p>}
             <div className="space-y-1">
@@ -388,8 +360,8 @@ export default function CaptionsPanel() {
                       key={`${cue.id}-${i}`}
                       type="button"
                       onClick={() => setPlayhead(word.start)}
-                      className={`mr-1 rounded px-0.5 hover:bg-[#00D9D9]/20 ${playhead >= word.start && playhead < word.end ? 'bg-[#00D9D9]/30 text-white' : ''}`}
-                      title={`${word.start.toFixed(2)}s`}
+                      className={`mr-1 rounded px-0.5 hover:bg-[#00D9D9]/20 ${playhead >= word.start && playhead < word.end ? 'bg-[#00D9D9]/30 text-white' : ''} ${word.filler ? 'underline decoration-amber-400 decoration-2 underline-offset-2' : ''}`}
+                      title={`${word.start.toFixed(2)}s${word.filler ? ' — filler word' : ''}`}
                     >
                       {word.text}
                     </button>
@@ -443,41 +415,217 @@ export default function CaptionsPanel() {
         </>
       )}
 
-      {capSection === 'lyrics' && (
-        <section className="space-y-2">
-          <h3 className="text-xs font-semibold text-zinc-300">Auto lyrics</h3>
-          <label className="flex items-center justify-between gap-2 text-xs">
-            Language
-            <select value={language} onChange={(e) => setLanguage(e.target.value)} className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1" aria-label="Lyrics language">
-              {CAPTION_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>{l.label}</option>
+            {capSection === 'lyrics' && (
+        <>
+          <section className="space-y-2">
+            <h3 className="text-xs font-semibold text-zinc-300">Auto lyrics</h3>
+            <label className="block text-xs">
+              <span className="text-zinc-400">Lyrics (paste or type the song words)</span>
+              <textarea
+                value={lyrics}
+                onChange={(e) => setLyrics(e.target.value)}
+                rows={4}
+                placeholder="Type or paste the lyrics here…"
+                aria-label="Lyrics for auto lyrics"
+                className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => generateFrom(lyrics)}
+              disabled={!lyrics.trim()}
+              className="w-full rounded-md bg-[#00D9D9] px-2 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40"
+            >
+              Generate lyrics captions
+            </button>
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              Same flow as Auto captions: the words are spread across the selected clip (or the whole project) with word-level timing.
+            </p>
+          </section>
+        </>
+      )}
+
+      {capSection === 'manual' && (
+        <>
+          <section className="space-y-2">
+            <h3 className="text-xs font-semibold text-zinc-300">Add captions</h3>
+            <button
+              type="button"
+              onClick={addCaptionCue}
+              className="w-full rounded-md bg-[#00D9D9] px-2 py-1.5 text-xs font-semibold text-[#062A2A]"
+            >
+              Add caption at playhead
+            </button>
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              Each cue is a timed line. Edit the text or times in place, split a cue at the playhead, or add a second-language line for Bilingual captions below.
+            </p>
+            {cues.length === 0 && <p className="text-[11px] text-zinc-500">No captions yet — add one at the playhead.</p>}
+            <div className="space-y-2">
+              {cues.map((cue) => (
+                <div key={cue.id} className="rounded-md border border-zinc-800 bg-zinc-900 p-2">
+                  <textarea
+                    value={cue.text}
+                    onChange={(e) => updateCaptionCue(cue.id, { text: e.target.value })}
+                    rows={2}
+                    aria-label={`Caption text ${cue.id}`}
+                    className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs"
+                  />
+                  <div className="mt-1.5 flex items-center gap-2 text-[11px]">
+                    <label className="flex items-center gap-1 text-zinc-400">
+                      Start
+                      <input
+                        type="number"
+                        min={0}
+                        step={0.1}
+                        value={cue.start}
+                        onChange={(e) => updateCaptionCue(cue.id, { start: Math.max(0, Number(e.target.value)) })}
+                        aria-label={`Caption start ${cue.id}`}
+                        className="w-16 rounded border border-zinc-700 bg-zinc-950 px-1 py-0.5 font-mono"
+                      />
+                    </label>
+                    <label className="flex items-center gap-1 text-zinc-400">
+                      End
+                      <input
+                        type="number"
+                        min={0}
+                        step={0.1}
+                        value={cue.end}
+                        onChange={(e) => updateCaptionCue(cue.id, { end: Math.max(0, Number(e.target.value)) })}
+                        aria-label={`Caption end ${cue.id}`}
+                        className="w-16 rounded border border-zinc-700 bg-zinc-950 px-1 py-0.5 font-mono"
+                      />
+                    </label>
+                    <button type="button" onClick={() => { setPlayhead(cue.start); }} className="rounded border border-zinc-700 px-1.5 py-0.5" title="Seek to this cue">Seek</button>
+                    <button type="button" onClick={() => deleteCaptionCue(cue.id)} className="rounded border border-zinc-700 px-1.5 py-0.5 text-red-300" aria-label={`Delete caption ${cue.id}`}>Delete</button>
+                  </div>
+                  {project?.bilingualLanguage && (
+                    <label className="mt-1.5 block text-[11px] text-zinc-400">
+                      {project.bilingualLanguage.toUpperCase()} line (bilingual captions)
+                      <input
+                        type="text"
+                        value={translateDrafts[cue.id] ?? cue.translations[project.bilingualLanguage] ?? ''}
+                        onChange={(e) => setTranslateDrafts((d) => ({ ...d, [cue.id]: e.target.value }))}
+                        onBlur={() => translateCaptionCue(cue.id, project.bilingualLanguage ?? '', translateDrafts[cue.id] ?? '')}
+                        placeholder={`Translation in ${project.bilingualLanguage}`}
+                        aria-label={`Bilingual line for caption ${cue.id}`}
+                        className="mt-0.5 w-full rounded border border-zinc-700 bg-zinc-950 px-2 py-1 text-xs"
+                      />
+                    </label>
+                  )}
+                </div>
               ))}
-            </select>
-          </label>
-          <label className="block text-xs">
-            <span className="text-zinc-400">Lyrics (paste or type the song words)</span>
-            <textarea
-              value={lyrics}
-              onChange={(e) => setLyrics(e.target.value)}
-              rows={5}
-              placeholder="Type or paste the lyrics here…"
-              aria-label="Lyrics for auto lyrics"
-              className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs"
-            />
-          </label>
-          <button
-            type="button"
-            onClick={() => generateFrom(lyrics)}
-            disabled={!lyrics.trim()}
-            className="w-full rounded-md bg-[#00D9D9] px-2 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40"
-          >
-            Generate lyrics
-          </button>
-          <p className="text-[11px] leading-relaxed text-zinc-500">
-            Lyrics are timed like captions: the words spread evenly across the selected clip (or the whole project). For a timed .lrc file, use Import in the Auto captions section. No monthly limit — generation is local.
-          </p>
-          <p className="text-[11px] text-zinc-500">Tip: the “Lyric Centre” and “Word Karaoke” styles in Templates suit song words.</p>
-        </section>
+            </div>
+            <button
+              type="button"
+              onClick={splitCaptionCueAtPlayhead}
+              disabled={cues.length === 0}
+              className="w-full rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-40"
+              title="Split the cue under the playhead into two at the playhead"
+            >
+              Split cue at playhead
+            </button>
+          </section>
+        </>
+      )}
+
+      {capSection === 'local' && (
+        <>
+          <section className="space-y-2">
+            <h3 className="text-xs font-semibold text-zinc-300">Local captions</h3>
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              Import a caption file from your computer (SRT or VTT) — the cues land on the timeline. Nothing is uploaded anywhere.
+            </p>
+            <label className="block rounded-md border border-dashed border-zinc-600 px-3 py-3 text-center text-xs text-zinc-300 hover:border-[#00D9D9]">
+              Import SRT / VTT file
+              <input
+                type="file"
+                accept=".srt,.vtt,text/plain"
+                className="hidden"
+                onChange={(e) => void onImport(e.target.files?.[0])}
+                aria-label="Import caption file"
+              />
+            </label>
+            {importError && <p className="text-[11px] text-red-400">{importError}</p>}
+            {importInfo && <p className="text-[11px] text-emerald-400">{importInfo}</p>}
+            <div className="flex gap-2">
+              <button type="button" onClick={() => download('srt')} disabled={cues.length === 0} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-40">
+                Export SRT
+              </button>
+              <button type="button" onClick={() => download('vtt')} disabled={cues.length === 0} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-40">
+                Export VTT
+              </button>
+            </div>
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              Export writes the current captions ({cues.length} {cues.length === 1 ? 'cue' : 'cues'}) to a file you can open in any editor.
+            </p>
+            <label className="flex items-center justify-between gap-2 text-xs">
+              Translation language
+              <select
+                value={translateLang}
+                onChange={(e) => setTranslateLang(e.target.value)}
+                className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1"
+                aria-label="Translation language"
+              >
+                {CAPTION_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>{l.label}</option>
+                ))}
+              </select>
+            </label>
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              Set the language above, then type each cue's translation in Add captions — it shows as the second line when Bilingual captions is on.
+            </p>
+          </section>
+        </>
+      )}
+
+      {capSection === 'aifont' && (
+        <>
+          <section className="space-y-2">
+            <h3 className="text-xs font-semibold text-zinc-300">Generate AI font</h3>
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              Describe the look you want — “bold neon title”, “soft handwritten”, “retro poster” — and a matching caption style is generated on your device and applied to all captions. It is a keyword-matched style, not a hosted AI model.
+            </p>
+            <label className="block text-xs">
+              <span className="text-zinc-400">Describe the font style</span>
+              <input
+                type="text"
+                value={aiFontPrompt}
+                onChange={(e) => setAiFontPrompt(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') generateAiFont(); }}
+                placeholder="e.g. bold neon title for a travel video"
+                aria-label="AI font prompt"
+                className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-xs"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={generateAiFont}
+              disabled={!aiFontPrompt.trim()}
+              className="w-full rounded-md bg-[#00D9D9] px-2 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40"
+            >
+              Generate font style
+            </button>
+            {aiFontNote && <p className="text-[11px] text-emerald-400">{aiFontNote}</p>}
+            {aiFonts.length > 0 && (
+              <>
+                <h4 className="pt-2 text-xs font-semibold text-zinc-300">My fonts ({aiFonts.length})</h4>
+                <div className="space-y-1">
+                  {aiFonts.map((style) => (
+                    <button
+                      key={style.id}
+                      type="button"
+                      onClick={() => setCaptionStyle(style.id)}
+                      className={`block w-full rounded-md border px-2 py-1.5 text-left text-xs ${activeStyleId === style.id ? 'border-[#00D9D9] bg-[#00D9D9]/10' : 'border-zinc-800 bg-zinc-900'}`}
+                    >
+                      <span className="block font-semibold" style={{ fontFamily: style.fontFamily ?? 'sans-serif' }}>{style.name}</span>
+                      <span className="block text-[11px] text-zinc-500">{style.fontFamily ?? 'sans-serif'} · {style.fontSize}px · {style.position}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        </>
       )}
     </PanelShell>
   );

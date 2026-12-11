@@ -18,8 +18,16 @@
  * selection, Up/Down prev/next edit point, Home/End go to start/end,
  * Shift+M next marker, Ctrl+Shift+M previous marker, Ctrl+Shift+B
  * split all, Ctrl+G group, Ctrl+Shift+G ungroup, Ctrl+T insert text,
- * Ctrl+L lock the selected track, Ctrl+Y redo. J/K/L, I/O, quote and
- * X are NOT bound — no desktop source confirmed them (ASSUMED).
+ * Ctrl+L lock the selected track, Ctrl+Y redo. J/K/L and quote are
+ * NOT bound — no desktop source confirmed them (ASSUMED).
+ *
+ * v1.0.33 (P10-COMPLETENESS, timeline sub-gaps): the "/"+"X" gap is
+ * really Shift+X / Alt+X — CapCut 9.9.0's own Shortcuts panel (read
+ * from the installed app, inputzen.com/shortcuts/capcut) lists
+ * "Select by clip Shift+X" and "Deselect Alt+X", plus "In point I"
+ * and "Out point O" for the same range. A bare "/" key is NOT in
+ * that panel, so it stays unbound. Range = in/out points on the
+ * timeline ruler; Shift+X sets the range to the selected clip's span.
  *
  * NOTE: Ctrl+T and Ctrl+D are browser-reserved in Chrome (new tab /
  * bookmark) — they still fire in the Electron desktop app and in the
@@ -66,7 +74,11 @@ export type ShortcutAction =
   | 'group'
   | 'ungroup'
   | 'insertText'
-  | 'toggleTrackLock';
+  | 'toggleTrackLock'
+  | 'markIn'
+  | 'markOut'
+  | 'selectByClip'
+  | 'clearRange';
 
 /** CapCut's order in the shortcuts list. */
 export const SHORTCUT_ORDER: ShortcutAction[] = [
@@ -110,6 +122,10 @@ export const SHORTCUT_ORDER: ShortcutAction[] = [
   'ungroup',
   'insertText',
   'toggleTrackLock',
+  'markIn',
+  'markOut',
+  'selectByClip',
+  'clearRange',
 ];
 
 export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
@@ -153,6 +169,10 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   ungroup: 'Ungroup',
   insertText: 'Insert text',
   toggleTrackLock: 'Lock track',
+  markIn: 'In point',
+  markOut: 'Out point',
+  selectByClip: 'Select by clip',
+  clearRange: 'Deselect range',
 };
 
 export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
@@ -196,6 +216,10 @@ export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
   ungroup: 'ctrl+shift+g',
   insertText: 'ctrl+t',
   toggleTrackLock: 'ctrl+l',
+  markIn: 'i',
+  markOut: 'o',
+  selectByClip: 'shift+x',
+  clearRange: 'alt+x',
 };
 
 export const SHORTCUTS_STORAGE_KEY = 'vidora.shortcuts.v1';

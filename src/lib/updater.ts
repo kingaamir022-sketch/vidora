@@ -12,7 +12,7 @@
 // a check result) ever notifies the user — the quiet startup check in the
 // main process stays silent when there is nothing new.
 
-export const APP_VERSION = '1.0.29';
+export const APP_VERSION = '1.0.33';
 
 export type UpdaterStatus =
   | 'idle'

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { findClip, findSegment, projectDuration, snapTarget, snapTime, snapToFrame, snapTrimDelta } from '../lib/timeline';
+import { findClip, findSegment, findSyncSlips, projectDuration, snapTarget, snapTime, snapToFrame, snapTrimDelta } from '../lib/timeline';
 import type { Track } from '../schema/project';
 import { anyEffectDef } from '../lib/effects';
 import { formatTimecode } from '../lib/renderFrame';
@@ -18,6 +18,7 @@ import {
   IconLayout,
   IconLink,
   IconMagnet,
+  IconMenu,
   IconMic,
   IconRedo,
   IconReference,
@@ -206,6 +207,12 @@ export default function TimelineShell() {
   const deleteMarker = useProjectStore((s) => s.deleteMarker);
   const renameMarker = useProjectStore((s) => s.renameMarker);
   const cycleMarkerColor = useProjectStore((s) => s.cycleMarkerColor);
+  // v1.0.33 (Markers window, range, sync-slip): in/out range, clip
+  // markers, and the slip fix live on the timeline toolbar/status.
+  const inPoint = useProjectStore((s) => s.inPoint);
+  const outPoint = useProjectStore((s) => s.outPoint);
+  const addClipMarker = useProjectStore((s) => s.addClipMarker);
+  const fixSyncSlip = useProjectStore((s) => s.fixSyncSlip);
   const moveTrack = useProjectStore((s) => s.moveTrack);
   const addTrackAt = useProjectStore((s) => s.addTrackAt);
   const packMainTrack = useProjectStore((s) => s.packMainTrack);
@@ -308,12 +315,19 @@ export default function TimelineShell() {
   const lanesInnerRef = useRef<HTMLDivElement>(null);
   const [laneMenu, setLaneMenu] = useState<{ time: number; trackId: string; x: number; y: number } | null>(null);
   const [markerMenu, setMarkerMenu] = useState<{ key: string; x: number; y: number } | null>(null);
+  // v1.0.33 (Markers window): the list dialog — project markers and
+  // clip markers, with seek / rename / delete / add-clip-marker.
+  const [markersOpen, setMarkersOpen] = useState(false);
   const [segmentMenu, setSegmentMenu] = useState<{ segmentId: string; x: number; y: number } | null>(null);
   const [renamingTrackId, setRenamingTrackId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const heightDragRef = useRef<{ startHeight: number; startY: number; trackId: string } | null>(null);
   const duration = project ? projectDuration(project) : 0;
   const totalWidth = Math.max(duration + 10, 30) * zoom;
+  // v1.0.33 (sync-slip warning): linked audio/video pairs whose spans
+  // drifted apart by more than a frame — shown in the status strip.
+  const syncSlips = project ? findSyncSlips(project, project.fps ?? 30) : [];
+  const markers = project?.markers ?? [];
   const menuClip = menu && project ? findClip(project, menu.clipId)?.clip ?? null : null;
   const menuTrack = trackMenu ? tracks.find((t) => t.id === trackMenu.trackId) ?? null : null;
   const selectedClip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
@@ -741,6 +755,11 @@ export default function TimelineShell() {
         <button type="button" onClick={toggleMarkerAtPlayhead} className={iconBtn} title="Add marker at playhead (M)" aria-label="Add marker">
           <IconFlag size={18} />
         </button>
+        {/* v1.0.33 (B-MARKER): the Markers window — every marker in one
+            list, with seek / rename / delete, plus clip markers. */}
+        <button type="button" onClick={() => setMarkersOpen(true)} className={iconBtn} title={`Markers (${markers.length}) — list, seek, rename, delete`} aria-label="Markers">
+          <IconMenu size={18} />
+        </button>
         <button type="button" onClick={reverseSelected} disabled={!hasClipSelection} className={iconBtn} title="Reverse" aria-label="Reverse clip">
           <IconReverse size={18} />
         </button>
@@ -844,6 +863,25 @@ export default function TimelineShell() {
       {dropHint && (
         <div className="shrink-0 border-b border-[#2E2E2E] bg-[#1E1E1E] px-3 py-1.5 text-[11px] text-[#A8A8A8]" role="status">
           {dropHint}
+        </div>
+      )}
+
+      {/* v1.0.33 (sync-slip warning): a linked audio clip drifted off
+          its video clip's span — show the drift and offer the fix. */}
+      {syncSlips.length > 0 && (
+        <div className="shrink-0 border-b border-amber-900 bg-amber-950/60 px-3 py-1.5 text-[11px] text-amber-200" role="alert">
+          {syncSlips.map((slip) => (
+            <span key={slip.audioId} className="mr-4">
+              ⚠ “{slip.audioName}” is out of sync with “{slip.videoName}” by {slip.drift.toFixed(2)}s.
+              <button
+                type="button"
+                onClick={() => fixSyncSlip(slip.audioId)}
+                className="ml-2 rounded border border-amber-700 px-1.5 py-0.5 text-[11px] hover:bg-amber-900"
+              >
+                Snap audio to video
+              </button>
+            </span>
+          ))}
         </div>
       )}
 
@@ -1164,6 +1202,16 @@ export default function TimelineShell() {
                 );
               })}
               <span className="pointer-events-none absolute top-0 h-full w-0.5 bg-red-500" style={{ left: playhead * zoom }} />
+              {/* v1.0.33 (range — I/O, Shift+X, Alt+X): the in/out range
+                  as a teal band on the ruler. */}
+              {inPoint !== null && outPoint !== null && outPoint > inPoint && (
+                <span
+                  className="pointer-events-none absolute top-0 h-full bg-[#00D9D9]/20 ring-1 ring-inset ring-[#00D9D9]/50"
+                  style={{ left: inPoint * zoom, width: (outPoint - inPoint) * zoom }}
+                  title={`Range ${inPoint.toFixed(2)}s – ${outPoint.toFixed(2)}s (I/O set it, Shift+X selects a clip, Alt+X clears it)`}
+                  aria-label={`Selected range ${inPoint.toFixed(2)} to ${outPoint.toFixed(2)} seconds`}
+                />
+              )}
               <span className="pointer-events-none absolute top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-b bg-red-500" style={{ left: playhead * zoom }} aria-hidden="true" />
             </div>
             {!hasClips ? (
@@ -1277,6 +1325,19 @@ export default function TimelineShell() {
                               className="pointer-events-none absolute bottom-1 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#FFD34D] ring-1 ring-black/40"
                               style={{ left: `${clip.duration > 0 ? (t / clip.duration) * 100 : 0}%` }}
                               aria-hidden="true"
+                            />
+                          ))}
+                          {/* v1.0.33 (clip markers): amber diamonds on the
+                              clip they belong to — they move with it. */}
+                          {(project?.markers ?? []).filter((m) => m.clipId === clip.id).map((m) => (
+                            <button
+                              key={m.id ?? `cm-${m.time}`}
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); setPlayhead(m.time); }}
+                              className="absolute top-0.5 h-2.5 w-2.5 -translate-x-1/2 rotate-45 rounded-[2px] bg-amber-400 ring-1 ring-black/40"
+                              style={{ left: `${clip.duration > 0 ? ((m.clipTime ?? 0) / clip.duration) * 100 : 0}%` }}
+                              title={`Clip marker: ${m.label} — click to jump`}
+                              aria-label={`Clip marker ${m.label}`}
                             />
                           ))}
                           <span data-edge="start" className="absolute top-0 left-0 h-full w-2 cursor-ew-resize bg-white/30" title="Drag to trim start" />
@@ -1844,6 +1905,70 @@ export default function TimelineShell() {
             </button>
           </div>
         </>
+      )}
+      {/* v1.0.33 (Markers window): every marker in one list — project
+          markers and clip markers — with seek / rename / delete, and
+          add-marker / add-clip-marker actions. */}
+      {markersOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Markers" onClick={() => setMarkersOpen(false)}>
+          <div className="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#3D3D3D] bg-[#0A0A0A] p-5 text-zinc-100" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Markers ({markers.length})</h2>
+              <button type="button" onClick={() => setMarkersOpen(false)} className="rounded-md border border-zinc-700 px-2 py-1 text-xs" aria-label="Close markers">
+                ✕ Close
+              </button>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={toggleMarkerAtPlayhead} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs">
+                Add marker at playhead (M)
+              </button>
+              <button type="button" onClick={addClipMarker} disabled={!selectedClip} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-40" title="Add a marker bound to the selected clip — it follows the clip">
+                Add clip marker
+              </button>
+            </div>
+            {markers.length === 0 && (
+              <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+                No markers yet. Press M to drop one at the playhead, or add a clip marker to pin a note to the selected clip.
+              </p>
+            )}
+            <ul className="mt-3 space-y-2">
+              {[...markers].sort((a, b) => a.time - b.time).map((m) => {
+                const key = m.id ?? `t${m.time}-${m.label}`;
+                const clipName = m.clipId ? project?.tracks.flatMap((t) => t.clips).find((c) => c.id === m.clipId)?.name : undefined;
+                return (
+                  <li key={key} className="flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs">
+                    <span className="h-2.5 w-2.5 shrink-0 rotate-45 rounded-[2px]" style={{ backgroundColor: m.color }} aria-hidden="true" />
+                    <button type="button" onClick={() => { setPlayhead(m.time); }} className="min-w-0 flex-1 text-left" title="Seek to this marker">
+                      <span className="block truncate font-medium">{m.label}</span>
+                      <span className="block font-mono text-[11px] text-zinc-500">
+                        {m.time.toFixed(2)}s{clipName ? ` · on clip “${clipName}”` : ''}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { const next = window.prompt('Rename marker', m.label); if (next && next.trim()) renameMarker(key, next.trim()); }}
+                      className="rounded border border-zinc-700 px-1.5 py-0.5 text-[11px]"
+                      aria-label={`Rename marker ${m.label}`}
+                    >
+                      Rename
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteMarker(key)}
+                      className="rounded border border-zinc-700 px-1.5 py-0.5 text-[11px] text-red-300"
+                      aria-label={`Delete marker ${m.label}`}
+                    >
+                      Delete
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
+              Markers jump with Shift+M / Ctrl+Shift+M. Clip markers move with their clip; project markers stay at their time.
+            </p>
+          </div>
+        </div>
       )}
     </section>
   );

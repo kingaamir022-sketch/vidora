@@ -31,6 +31,8 @@ export interface Account {
   createdAt: number;
   email: string;
   hash: string;
+  /** Optional phone linked from the account area; enables phone-code sign-in. */
+  phone?: string;
   plan: Plan;
   planExpiresAt: number | null;
   salt: string;
@@ -75,15 +77,172 @@ const ACCOUNTS_KEY = 'vidora.accounts.v1';
 const SESSION_KEY = 'vidora.session.v1';
 const GRANTS_KEY = 'vidora.grants.v1';
 export const REGISTRY_URL_KEY = 'vidora.grants.registryUrl.v1';
+/** Pending QR pairing request (v1.0.32) — same bridge/localStorage store as the rest of auth. */
+const PAIRING_KEY = 'vidora.pairing.v1';
 
 // PageCommand-style signing secret. Ships in the app by design under
 // the no-server constraint; see the honest-limits note above.
 const KEY_SECRET = 'vidora-access-key-v1-owner-signed';
 
-function storage(): Storage | null {
+function localGet(key: string): string | null {
   try {
-    return typeof localStorage !== 'undefined' ? localStorage : null;
+    return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
   } catch {
+    return null;
+  }
+}
+
+function localSet(key: string, value: string | null): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Storage unavailable — the in-memory cache still holds the value.
+  }
+}
+
+/**
+ * v1.0.31 — session persistence (BUG: login lost on every restart).
+ *
+ * Root cause: the desktop app served itself on a RANDOM localhost port
+ * (main.cjs listen(0)), so every launch was a new origin and the browser
+ * threw away all localStorage — accounts, session, everything. Two fixes:
+ * (1) the main process now pins the port (17843–17845), so the origin is
+ * stable; (2) auth data ALSO lives in a JSON file under Electron userData
+ * via the vidoraDesktop.authStore preload bridge, so the login survives
+ * even if the port ever changes. The renderer keeps a hydrated in-memory
+ * cache; every write updates the cache and persists to the bridge (when
+ * present) and to localStorage (web/dev fallback). Passwords are never
+ * stored here — only salted hashes (accounts) and a session record.
+ */
+export interface AuthStoreBridge {
+  getAll(): Promise<Record<string, string>>;
+  set(key: string, value: string | null): Promise<unknown>;
+}
+
+const AUTH_KEYS = [ACCOUNTS_KEY, SESSION_KEY, GRANTS_KEY, REGISTRY_URL_KEY, PAIRING_KEY];
+
+let authCache: Record<string, string> | null = null;
+let hydratePromise: Promise<void> | null = null;
+let testBridge: AuthStoreBridge | null = null;
+
+/** Tests only: inject a fake bridge. Production detects the real one. */
+export function __setAuthBridgeForTests(bridge: AuthStoreBridge | null): void {
+  testBridge = bridge;
+}
+
+/** Tests only: drop the hydrated cache so a "restart" can be simulated. */
+export function __resetAuthCacheForTests(): void {
+  authCache = null;
+  hydratePromise = null;
+}
+
+function getBridge(): AuthStoreBridge | null {
+  if (testBridge) return testBridge;
+  try {
+    const w = typeof window !== 'undefined' ? (window as unknown as { vidoraDesktop?: { authStore?: AuthStoreBridge } }) : null;
+    return w?.vidoraDesktop?.authStore ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Load auth data once (bridge first, localStorage fallback + migration). */
+export function hydrateAuthStore(): Promise<void> {
+  if (hydratePromise) return hydratePromise;
+  hydratePromise = (async () => {
+    const cache: Record<string, string> = {};
+    const bridge = getBridge();
+    if (bridge) {
+      let stored: Record<string, string> = {};
+      try {
+        stored = (await bridge.getAll()) ?? {};
+      } catch {
+        stored = {};
+      }
+      for (const key of AUTH_KEYS) {
+        if (typeof stored[key] === 'string') cache[key] = stored[key];
+      }
+      // First run in the desktop app: migrate anything localStorage has.
+      for (const key of AUTH_KEYS) {
+        const local = localGet(key);
+        if (local !== null && cache[key] === undefined) {
+          cache[key] = local;
+          try {
+            await bridge.set(key, local);
+          } catch {
+            // Migration is best-effort; the cache still holds the value.
+          }
+        }
+      }
+    } else {
+      for (const key of AUTH_KEYS) {
+        const local = localGet(key);
+        if (local !== null) cache[key] = local;
+      }
+    }
+    authCache = cache;
+  })();
+  return hydratePromise;
+}
+
+/** True once hydrateAuthStore() has finished (session restore is safe). */
+export function isAuthHydrated(): boolean {
+  return authCache !== null;
+}
+
+function readKey(key: string): string | null {
+  if (authCache && key in authCache) return authCache[key];
+  return localGet(key);
+}
+
+let persistQueue: Promise<void> = Promise.resolve();
+
+function writeKey(key: string, value: string | null): void {
+  if (authCache) {
+    if (value === null) delete authCache[key];
+    else authCache[key] = value;
+  }
+  const bridge = getBridge();
+  if (bridge) {
+    // Chain writes so a later read/flush never overtakes an earlier one
+    // (e.g. sign out, then immediately quit — the delete must land).
+    persistQueue = persistQueue
+      .then(() => bridge.set(key, value))
+      .then(() => {})
+      .catch(() => {});
+  } else {
+    localSet(key, value);
+  }
+}
+
+/** Await all queued bridge writes (tests + quit paths). */
+export function flushAuthStore(): Promise<void> {
+  return persistQueue;
+}
+
+/** A session lasts 90 days; signing out clears it at once. */
+export const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+
+interface SessionRecord {
+  createdAt: number;
+  email: string;
+  expiresAt: number;
+}
+
+function parseSession(raw: string | null): SessionRecord | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as SessionRecord;
+    if (typeof parsed.email === 'string' && typeof parsed.expiresAt === 'number') return parsed;
+    return null;
+  } catch {
+    // Legacy format (v1.0.25–v1.0.30): the raw email address on its own.
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw.trim())) {
+      const now = Date.now();
+      return { createdAt: now, email: raw.trim().toLowerCase(), expiresAt: now + SESSION_TTL_MS };
+    }
     return null;
   }
 }
@@ -91,7 +250,7 @@ function storage(): Storage | null {
 export class LocalAccountsStore implements AccountsStore {
   all(): Account[] {
     try {
-      const raw = storage()?.getItem(ACCOUNTS_KEY);
+      const raw = readKey(ACCOUNTS_KEY);
       return raw ? (JSON.parse(raw) as Account[]) : [];
     } catch {
       return [];
@@ -102,14 +261,33 @@ export class LocalAccountsStore implements AccountsStore {
   }
   save(account: Account): void {
     const rest = this.all().filter((a) => a.email !== account.email);
-    storage()?.setItem(ACCOUNTS_KEY, JSON.stringify([...rest, account]));
+    writeKey(ACCOUNTS_KEY, JSON.stringify([...rest, account]));
   }
   sessionEmail(): string | null {
-    return storage()?.getItem(SESSION_KEY) ?? null;
+    const raw = readKey(SESSION_KEY);
+    const session = parseSession(raw);
+    if (!session) {
+      if (raw !== null) writeKey(SESSION_KEY, null);
+      return null;
+    }
+    if (session.expiresAt <= Date.now()) {
+      writeKey(SESSION_KEY, null);
+      return null;
+    }
+    // Legacy bare-email session: rewrite it in the new format once.
+    if (raw !== JSON.stringify(session)) {
+      writeKey(SESSION_KEY, JSON.stringify(session));
+    }
+    return session.email;
   }
   setSession(email: string | null): void {
-    if (email) storage()?.setItem(SESSION_KEY, email);
-    else storage()?.removeItem(SESSION_KEY);
+    if (!email) {
+      writeKey(SESSION_KEY, null);
+      return;
+    }
+    const now = Date.now();
+    const session: SessionRecord = { createdAt: now, email: normalizeEmail(email), expiresAt: now + SESSION_TTL_MS };
+    writeKey(SESSION_KEY, JSON.stringify(session));
   }
 }
 
@@ -153,6 +331,7 @@ export async function signup(
   email: string,
   password: string,
   store: AccountsStore = accountsStore,
+  phone?: string,
 ): Promise<CurrentUser> {
   const normalized = normalizeEmail(email);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalized)) throw new Error('Enter a valid email address.');
@@ -164,6 +343,7 @@ export async function signup(
     createdAt: Date.now(),
     email: normalized,
     hash: await passwordHash(salt, password),
+    phone: phone ? normalizePhone(phone) : undefined,
     plan: owner ? 'ultra' : 'free',
     planExpiresAt: null,
     salt,
@@ -303,7 +483,7 @@ export async function activateAccessKey(
 
 export function listGrants(): GrantRecord[] {
   try {
-    const raw = storage()?.getItem(GRANTS_KEY);
+    const raw = readKey(GRANTS_KEY);
     return raw ? (JSON.parse(raw) as GrantRecord[]) : [];
   } catch {
     return [];
@@ -311,18 +491,17 @@ export function listGrants(): GrantRecord[] {
 }
 
 function recordGrant(grant: GrantRecord): void {
-  storage()?.setItem(GRANTS_KEY, JSON.stringify([...listGrants(), grant]));
+  writeKey(GRANTS_KEY, JSON.stringify([...listGrants(), grant]));
 }
 
 /* ---------- Drive grants registry (Drive-as-server) ---------- */
 
 export function registryUrl(): string {
-  return storage()?.getItem(REGISTRY_URL_KEY) ?? '';
+  return readKey(REGISTRY_URL_KEY) ?? '';
 }
 
 export function setRegistryUrl(url: string): void {
-  if (url.trim()) storage()?.setItem(REGISTRY_URL_KEY, url.trim());
-  else storage()?.removeItem(REGISTRY_URL_KEY);
+  writeKey(REGISTRY_URL_KEY, url.trim() ? url.trim() : null);
 }
 
 /** Registry row the owner pastes into the Drive JSON file. */
@@ -372,4 +551,175 @@ export async function syncPlanFromRegistry(
     store.save(account);
   }
   return toCurrentUser(account);
+}
+
+/* ---------- Phone + code sign-in (v1.0.32, local only) ----------
+ *
+ * There is no SMS server (zero budget), so the 6-digit code is shown
+ * inside the app — the dialog labels it a demo code. Codes live only
+ * in memory (never persisted): they vanish on restart, expire after
+ * 10 minutes, and a code signs in ONLY an account that already linked
+ * that phone on this PC. Linking happens from the signed-in account
+ * area, so a stranger with a phone number cannot create an account
+ * from it. The phone is stored on the local account record only.
+ */
+
+export function normalizePhone(phone: string): string {
+  const digits = phone.replace(/[^\d]/g, '');
+  return phone.trim().startsWith('+') ? `+${digits}` : digits;
+}
+
+function validPhone(phone: string): boolean {
+  return normalizePhone(phone).replace(/\D/g, '').length >= 7;
+}
+
+export interface PhoneCodeRecord {
+  code: string;
+  createdAt: number;
+  expiresAt: number;
+  phone: string;
+}
+
+export const PHONE_CODE_TTL_MS = 10 * 60 * 1000;
+
+const phoneCodes = new Map<string, PhoneCodeRecord>();
+
+/** Tests only: drop all issued demo codes. */
+export function __clearPhoneCodesForTests(): void {
+  phoneCodes.clear();
+}
+
+/** Issue a demo code for a phone number. The caller shows it in-app. */
+export function requestPhoneCode(phone: string): PhoneCodeRecord {
+  const normalized = normalizePhone(phone);
+  if (!validPhone(normalized)) throw new Error('Enter a valid phone number.');
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const now = Date.now();
+  const record: PhoneCodeRecord = { code, createdAt: now, expiresAt: now + PHONE_CODE_TTL_MS, phone: normalized };
+  phoneCodes.set(normalized, record);
+  return record;
+}
+
+export function verifyPhoneCode(phone: string, code: string): boolean {
+  const normalized = normalizePhone(phone);
+  const record = phoneCodes.get(normalized);
+  if (!record) return false;
+  if (record.expiresAt <= Date.now()) {
+    phoneCodes.delete(normalized);
+    return false;
+  }
+  return record.code === code.trim();
+}
+
+/** Sign in with a phone code. Only works for an account that linked this phone. */
+export function loginWithPhone(phone: string, code: string, store: AccountsStore = accountsStore): CurrentUser {
+  if (!verifyPhoneCode(phone, code)) throw new Error('Wrong or expired code. Ask for a new one.');
+  const account = store.all().find((a) => a.phone === normalizePhone(phone));
+  if (!account) {
+    throw new Error('No account on this PC uses this phone yet. Sign up with email first, then link this phone from your account.');
+  }
+  phoneCodes.delete(normalizePhone(phone));
+  store.setSession(account.email);
+  return toCurrentUser(account);
+}
+
+/** Link a phone number to the signed-in account (enables phone-code sign-in). */
+export function linkPhoneToAccount(email: string, phone: string, store: AccountsStore = accountsStore): CurrentUser {
+  const account = store.get(email);
+  if (!account) throw new Error('No account with this email on this PC.');
+  const normalized = normalizePhone(phone);
+  if (!validPhone(normalized)) throw new Error('Enter a valid phone number.');
+  const clash = store.all().find((a) => a.phone === normalized && a.email !== account.email);
+  if (clash) throw new Error('This phone is already linked to another account on this PC.');
+  account.phone = normalized;
+  store.save(account);
+  return toCurrentUser(account);
+}
+
+/* ---------- QR pairing sign-in (v1.0.32, same-PC only) ----------
+ *
+ * A QR login tab shows a pairing code. A second device could approve
+ * it only through a server — there is none, so cross-device pairing
+ * does NOT work yet and the dialog says so. What DOES work on this PC:
+ * a signed-in account approves the code from its account area, and
+ * the QR screen (polling the same local store) then signs in as that
+ * account. The request expires after 10 minutes and is cleared once
+ * used. Nothing about this flow pretends a scan happened.
+ */
+
+export interface PairingRequest {
+  approvedEmail: string | null;
+  code: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
+export const PAIRING_TTL_MS = 10 * 60 * 1000;
+
+const PAIRING_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+export function createPairingRequest(): PairingRequest {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  const raw = [...bytes].map((b) => PAIRING_ALPHABET[b % PAIRING_ALPHABET.length]).join('');
+  const code = `${raw.slice(0, 4)}-${raw.slice(4)}`;
+  const now = Date.now();
+  const request: PairingRequest = { approvedEmail: null, code, createdAt: now, expiresAt: now + PAIRING_TTL_MS };
+  writeKey(PAIRING_KEY, JSON.stringify(request));
+  return request;
+}
+
+export function getPairingRequest(): PairingRequest | null {
+  try {
+    const raw = readKey(PAIRING_KEY);
+    if (!raw) return null;
+    const request = JSON.parse(raw) as PairingRequest;
+    if (typeof request.code !== 'string' || typeof request.expiresAt !== 'number') return null;
+    if (request.expiresAt <= Date.now()) {
+      writeKey(PAIRING_KEY, null);
+      return null;
+    }
+    return request;
+  } catch {
+    return null;
+  }
+}
+
+/** Approve a pairing code from the account signed in on this PC. */
+export function approvePairing(
+  code: string,
+  approverEmail: string,
+  store: AccountsStore = accountsStore,
+): PairingRequest {
+  const request = getPairingRequest();
+  if (!request || request.code !== code.trim().toUpperCase()) {
+    throw new Error('No pairing request with this code on this PC.');
+  }
+  const sessionEmail = store.sessionEmail();
+  if (!sessionEmail || sessionEmail !== normalizeEmail(approverEmail)) {
+    throw new Error('Only the account signed in on this PC can approve a pairing code.');
+  }
+  if (!store.get(approverEmail)) throw new Error('No account with this email on this PC.');
+  request.approvedEmail = normalizeEmail(approverEmail);
+  writeKey(PAIRING_KEY, JSON.stringify(request));
+  return request;
+}
+
+/**
+ * Called by the QR screen while it polls: once approved, signs in as
+ * the approving account and clears the request. Returns null until
+ * the code is approved.
+ */
+export function completePairingLogin(store: AccountsStore = accountsStore): CurrentUser | null {
+  const request = getPairingRequest();
+  if (!request?.approvedEmail) return null;
+  const account = store.get(request.approvedEmail);
+  if (!account) return null;
+  writeKey(PAIRING_KEY, null);
+  store.setSession(account.email);
+  return toCurrentUser(account);
+}
+
+export function cancelPairingRequest(): void {
+  writeKey(PAIRING_KEY, null);
 }

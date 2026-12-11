@@ -34,12 +34,10 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'Template videos are now all different: 25 original scenes — valley lake, city night, ocean, misty mountains, neon street, desert, forest, snowy peaks, autumn road, tropical beach, city rain, canyon, waterfall, lavender fields, aurora night, starry desert, foggy bridge, lighthouse coast, rice terraces, cherry blossom, hot-air balloons, market dusk, rooftop sunset, ice cave and volcano — with no two neighbouring cards sharing a scene and no scene used more than 3 times across the 60 templates.',
-  'Even repeats read differently: the colour grade, camera move, sun position and foreground change per template.',
-  'Effects, Filters, Transitions and other picture tiles use the same 25 scenes.',
-  'Owner templates: the built-in templates are published under the owner account (Muhammad Aamir), and the owner can upload a project as a template from the Templates page. Uploads appear at once on that PC and travel to other users through the owner Drive template registry.',
-  'Use template still opens the editor with the template animations applied and fully editable.',
-  'The Windows installer is now Vexora-Setup-1.0.29.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'Settings now looks like CapCut: General (language, theme, automatic updates, input preferences), Performance (preview quality, proxy, hardware encoding/decoding, auto-render), Project (default frame rate and resolution, autosave interval, cache size with Clear cache), and Shortcuts (view and customise). Every setting actually does something — it is saved and takes effect straight away.',
+  'The Captions rail is complete: Local captions (import SRT/VTT, export SRT/VTT), Generate AI font (describe a style and it is made on your device), Add captions (write cues by hand, split at the playhead, add a second-language line), plus Bilingual captions and Identify filler words in Auto captions.',
+  'AI stylez is now its own inspector tab for image and video clips (Style / AI effects), and the timeline has a Markers window, clip markers, in/out range (I / O, Shift+X, Alt+X), and a warning when a linked audio clip drifts out of sync — with a one-click fix. Voiceover has Enhance voice, and ducking (music quieter under voice) has its own control.',
+  'The Windows installer is now Vexora-Setup-1.0.33.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -53,7 +51,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.29</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.33</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

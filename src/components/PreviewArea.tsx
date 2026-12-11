@@ -63,6 +63,28 @@ export default function PreviewArea() {
   const addShapeClip = useProjectStore((s) => s.addShapeClip);
   const addTextClip = useProjectStore((s) => s.addTextClip);
   const maskEditing = useProjectStore((s) => s.maskEditing);
+  // v1.0.33 (Settings → Performance): the preview backing store
+  // follows Preview Quality / Proxy — Performance halves the render
+  // resolution, Proxy caps it at the proxy height. The CSS box (and
+  // the layout) never changes, and export is untouched.
+  const previewQuality = useProjectStore((s) => s.previewQuality);
+  const proxyEnabled = useProjectStore((s) => s.proxyEnabled);
+  const proxyResolution = useProjectStore((s) => s.proxyResolution);
+  const hardwareDecoding = useProjectStore((s) => s.hardwareDecoding);
+  const previewScale = (() => {
+    let scale = previewQuality === 'performance' ? 0.5 : 1;
+    const resH = project?.resolution.height ?? 1080;
+    if (proxyEnabled && resH > 0) scale = Math.min(scale, proxyResolution / resH);
+    return Math.min(1, Math.max(0.1, scale));
+  })();
+  const previewBacking = (() => {
+    const w = project?.resolution.width ?? 1920;
+    const h = project?.resolution.height ?? 1080;
+    return {
+      height: Math.max(2, Math.round((h * previewScale) / 2) * 2),
+      width: Math.max(2, Math.round((w * previewScale) / 2) * 2),
+    };
+  })();
   const addPenPoint = useProjectStore((s) => s.addPenPoint);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const selectClip = useProjectStore((s) => s.selectClip);
@@ -355,6 +377,10 @@ export default function PreviewArea() {
       const img = new Image();
       img.onload = () => {
         bgImageRef.current = img;
+        // The ref alone never re-renders: without this tick a
+        // freshly applied template's background stays black while
+        // paused (same class as the sticker case below, v1.0.30).
+        setImgTick((t) => t + 1);
       };
       img.src = src;
     } else {
@@ -374,6 +400,7 @@ export default function PreviewArea() {
     const pool = getRenderPool();
     pool.bgImage = bgImageRef.current;
     void renderTimelineFrame(ctx, project, playhead, canvas.width, canvas.height, fps, pool, {
+      disableGlsl: !hardwareDecoding,
       isCurrent: () => drawSeqRef.current === seq,
       maskEditing,
       showBadges: true,
@@ -392,7 +419,15 @@ export default function PreviewArea() {
           if (!clip.sticker || playhead < clip.start || playhead >= clip.start + clip.duration) continue;
           const svg = clip.sticker.svg;
           if (stickerRedrawRef.current.has(svg)) continue;
-          const img = stickerElementFor(pool, svg);
+          // v1.0.30: stickerElementFor returns null while the SVG is
+          // still loading — but it already cached the Image in the
+          // pool. Use the cached element: the old code `continue`d on
+          // null and never attached the load listener, so a freshly
+          // applied template (e.g. Bold Opening's Violet Dusk
+          // background sticker) stayed BLACK while paused — verified
+          // 2026-12-10, player mean [0,0,0] at rest and the same black
+          // frame in v129's verify screenshot.
+          const img = pool.stickers.get(svg) ?? stickerElementFor(pool, svg);
           if (!img) continue;
           stickerRedrawRef.current.add(svg);
           if (img.complete && img.naturalWidth > 0) setImgTick((t) => t + 1);
@@ -776,8 +811,8 @@ export default function PreviewArea() {
           <canvas
             id="vidora-export-canvas"
             ref={canvasRef}
-            width={project?.resolution.width ?? 1920}
-            height={project?.resolution.height ?? 1080}
+            width={previewBacking.width}
+            height={previewBacking.height}
             className={`h-full w-full ${maskEditing || drawMode || trackingMode ? 'cursor-crosshair' : previewTool === 'hand' ? 'cursor-grab' : ''}`}
             aria-label="Preview canvas"
             onPointerDown={onCanvasPointerDown}

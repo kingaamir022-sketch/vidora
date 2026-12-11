@@ -70,10 +70,10 @@ describe('v1.0.26 tiles (CapCut-style picture previews)', () => {
 });
 
 describe('v1.0.26 logo + owner name', () => {
-  it('version pins agree on 1.0.29', () => {
-    expect(pkg.version).toBe('1.0.29');
-    expect(APP_VERSION).toBe('1.0.29');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.29'");
+  it('version pins agree on 1.0.33', () => {
+    expect(pkg.version).toBe('1.0.33');
+    expect(APP_VERSION).toBe('1.0.33');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.33'");
   });
 
   it('every logo slot embeds the owner-supplied Vexora artwork', () => {
@@ -122,9 +122,13 @@ describe('v1.0.26 logo + owner name', () => {
   });
 
   it('owner name Muhammad Aamir shows in the three places', () => {
+    // v1.0.32: the owner panel moved out of the dialog into its own
+    // OwnerPanel component (rendered inside the dialog for the owner
+    // AND from the sidebar Owner entry), so the name lives there now.
     expect(read('src/components/Dashboard.tsx')).toContain('Owner: Muhammad Aamir');
     expect(read('src/components/HelpCenter.tsx')).toContain('Owner: Muhammad Aamir');
-    expect(read('src/components/AuthDialog.tsx')).toContain('Owner: Muhammad Aamir');
+    expect(read('src/components/OwnerPanel.tsx')).toContain('Owner: Muhammad Aamir');
+    expect(read('src/components/AuthDialog.tsx')).toContain('{user.isOwner && <OwnerPanel user={user} />}');
   });
 
   it('package.json author + builder copyright name the owner', () => {
@@ -132,9 +136,9 @@ describe('v1.0.26 logo + owner name', () => {
     expect(pkg.build?.copyright).toContain('Muhammad Aamir');
   });
 
-  it('HelpCenter says what is new in v1.0.29', () => {
+  it('HelpCenter says what is new in v1.0.33', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.29');
-    expect(src).toContain('Vexora-Setup-1.0.29.exe');
+    expect(src).toContain('What’s new in v1.0.33');
+    expect(src).toContain('Vexora-Setup-1.0.33.exe');
   });
 });

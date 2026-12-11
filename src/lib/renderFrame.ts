@@ -39,13 +39,19 @@ export function drawCaptionOverlay(
   captionStyleId: string | undefined,
   w: number,
   h: number,
+  /** v1.0.33 (Captions rail — "Bilingual captions"): when set and the
+   * active cue has a translation in this language, a second line is
+   * drawn under the main caption. */
+  bilingualLanguage?: string,
 ): void {
   const cue = cueAt(cues, playhead);
   if (!cue) return;
   const style = captionStyleById(cue.styleId ?? captionStyleId);
   const active = wordAt(cue, playhead);
   ctx.save();
-  ctx.font = `700 ${style.fontSize}px sans-serif`;
+  // v1.0.33 ("Generate AI font"): AI-generated styles carry their own
+  // font family; built-ins keep the default sans.
+  ctx.font = `700 ${style.fontSize}px ${style.fontFamily ?? 'sans-serif'}`;
   const maxWidth = w * 0.8;
   // Wrap words into lines.
   const lines: { index: number; word: import('../schema/project').CaptionWord }[][] = [[]];
@@ -90,6 +96,20 @@ export function drawCaptionOverlay(
     });
     ctx.globalAlpha = 1;
   });
+  // v1.0.33 (Bilingual captions): the translation line, smaller and
+  // dimmer, directly under the main block — only when this cue has
+  // one in the project's second language.
+  const second = bilingualLanguage ? cue.translations?.[bilingualLanguage] : undefined;
+  if (second) {
+    const subSize = Math.round(style.fontSize * 0.75);
+    ctx.font = `400 ${subSize}px ${style.fontFamily ?? 'sans-serif'}`;
+    ctx.textAlign = 'center';
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = style.color;
+    const subY = top + blockHeight + subSize + 6;
+    ctx.fillText(second, w / 2, subY);
+    ctx.globalAlpha = 1;
+  }
   ctx.restore();
 }
 
@@ -595,6 +615,9 @@ export interface RenderFrameOptions {
   maxWidth?: number;
   /** Draw the status badges (preview: true; export: false). */
   showBadges?: boolean;
+  /** v1.0.33 (Settings → Performance): skip the WebGL2 GLSL pass in
+   * the preview when hardware decoding is OFF. Export never sets it. */
+  disableGlsl?: boolean;
 }
 
 export interface RenderFrameReport {
@@ -642,7 +665,7 @@ export async function renderTimelineFrame(
     // v1.0.2 (D2): CapCut's empty preview is a plain dark canvas — no
     // project-name / import-hint text drawn here. Files arrive via
     // drag-drop or Media → Import; the canvas stays empty until then.
-    drawCaptionOverlay(ctx, project.captions ?? [], time, project.captionStyleId, W, H);
+    drawCaptionOverlay(ctx, project.captions ?? [], time, project.captionStyleId, W, H, project.bilingualLanguage);
     return { skippedClips: skipped };
   }
 
@@ -692,6 +715,7 @@ export async function renderTimelineFrame(
       const el = videoElementFor(pool, clip);
       if (!el || el.videoWidth === 0) return null;
       return renderClipFrame(el, el.videoWidth, el.videoHeight, gated, local, frameIndex, W, H, maxWidth, {
+        disableGlsl: opts.disableGlsl,
         personMask: await maskFor(el, el.videoWidth, el.videoHeight),
       });
     }
@@ -708,6 +732,7 @@ export async function renderTimelineFrame(
           const frameCanvas = gifFrameCanvas(gif, index);
           if (frameCanvas) {
             return renderClipFrame(frameCanvas, gif.width, gif.height, gated, local, frameIndex, W, H, maxWidth, {
+              disableGlsl: opts.disableGlsl,
               personMask: await maskFor(frameCanvas, gif.width, gif.height),
             });
           }
@@ -716,6 +741,7 @@ export async function renderTimelineFrame(
       const img = await imageElementFor(pool, clip);
       if (!img) return null;
       return renderClipFrame(img, img.naturalWidth, img.naturalHeight, gated, local, frameIndex, W, H, maxWidth, {
+        disableGlsl: opts.disableGlsl,
         personMask: await maskFor(img, img.naturalWidth, img.naturalHeight),
       });
     }
@@ -736,6 +762,7 @@ export async function renderTimelineFrame(
       const img = await imageElementFor(pool, clip);
       if (!img) return null;
       return renderClipFrame(img, img.naturalWidth, img.naturalHeight, gated, local, frameIndex, W, H, maxWidth, {
+        disableGlsl: opts.disableGlsl,
         personMask: await maskFor(img, img.naturalWidth, img.naturalHeight),
       });
     }
@@ -910,7 +937,7 @@ export async function renderTimelineFrame(
   }
 
   // Caption overlay (word-level highlight) on top of everything.
-  drawCaptionOverlay(ctx, project.captions ?? [], time, project.captionStyleId, W, H);
+  drawCaptionOverlay(ctx, project.captions ?? [], time, project.captionStyleId, W, H, project.bilingualLanguage);
   if (opts.isCurrent && !opts.isCurrent()) return { skippedClips: skipped };
 
   if (showBadges) {

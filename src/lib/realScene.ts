@@ -1485,6 +1485,32 @@ export function drawRealSceneFrame(
   if (alpha > 0.6) grain(ctx, w, h, time);
 }
 
+/**
+ * Camera transform for a shot, mirroring drawRealSceneFrame's
+ * push-in / pull-back / pan + handheld sway (parallax 1.0 — the
+ * caller applies it to a FLATTENED shot). TemplateThumb bakes each
+ * shot once (realSceneCanvas) and moves it with this transform per
+ * frame, so a 60-card grid stays interactive: a full
+ * drawRealSceneFrame is ~130 canvas ops, and 12 visible thumbs x 2
+ * shots x 30 fps of that measured 2 fps on the Templates page
+ * (probe 2026-12-10: rAF 6 ticks/3s, page switch 35.5 s).
+ */
+export function sceneCamera(
+  seed: string, progress: number, time: number, w: number, h: number,
+): { zoom: number; pan: number; swayX: number; swayY: number } {
+  const L = layersFor(seed, w, h);
+  const swayX = Math.sin(time * 0.45) * w * 0.004 + Math.sin(time * 1.13) * w * 0.0016;
+  const swayY = Math.cos(time * 0.38) * h * 0.003;
+  const cam = L.cam;
+  const pan = cam === 'panL' ? (0.5 - progress) * w * 0.09
+    : cam === 'panR' ? (progress - 0.5) * w * 0.09
+      : (progress - 0.5) * w * 0.045;
+  const zoom = cam === 'pull' ? 1.14 - progress * 0.11
+    : cam === 'panL' || cam === 'panR' ? 1.08
+      : 1.03 + progress * 0.09;
+  return { zoom, pan, swayX, swayY };
+}
+
 /** Static realistic scene canvas (tiles, covers). */
 export function realSceneCanvas(seed: string, w = 260, h = 260): HTMLCanvasElement {
   const [c, ctx] = layerCanvas(w, h);

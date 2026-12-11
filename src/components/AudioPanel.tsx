@@ -5,6 +5,7 @@ import {
   ORIGINAL_LOOPS,
   ORIGINAL_SFX,
   detectBeats,
+  enhanceVoiceAudio,
   listMicrophones,
   playPreview,
   renderOriginal,
@@ -126,6 +127,17 @@ export default function AudioPanel() {
   const [voMuteProject, setVoMuteProject] = useState<boolean>(() => {
     try {
       return localStorage.getItem('vidora.voiceover.mute-project.v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+  // v1.0.33 (Enhance voice): CapCut's voice enhancement, as an
+  // on-device chain (high-pass + presence + compression + normalise)
+  // — labelled honestly, no hosted ML model. Persisted like the
+  // volume and mute-project settings above.
+  const [voEnhance, setVoEnhance] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('vidora.voiceover.enhance.v1') === '1';
     } catch {
       return false;
     }
@@ -401,7 +413,17 @@ export default function AudioPanel() {
       return; // too short — nothing saved
     }
     const stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
-    await addVoiceoverClip(blob, `Voiceover ${stamp}`, Math.max(1, seconds));
+    // v1.0.33 (Enhance voice): clean the take up on-device before it
+    // lands on the timeline; on failure keep the raw take and say so.
+    let take = blob;
+    if (voEnhance) {
+      try {
+        take = await enhanceVoiceAudio(blob);
+      } catch {
+        setVoError('Enhance voice failed for this take — added the raw recording instead.');
+      }
+    }
+    await addVoiceoverClip(take, `Voiceover ${stamp}`, Math.max(1, seconds));
   };
 
   const row = (
@@ -627,6 +649,25 @@ export default function AudioPanel() {
               />
               Mute project while recording
             </label>
+            <label className="mt-2 flex items-center gap-2 text-[11px] text-zinc-400">
+              <input
+                type="checkbox"
+                checked={voEnhance}
+                onChange={(e) => {
+                  setVoEnhance(e.target.checked);
+                  try {
+                    localStorage.setItem('vidora.voiceover.enhance.v1', e.target.checked ? '1' : '0');
+                  } catch {
+                    // Private mode: the choice just does not persist.
+                  }
+                }}
+                aria-label="Enhance voice on voiceover recordings"
+              />
+              Enhance voice
+            </label>
+            <p className="mt-1 text-[11px] text-zinc-500">
+              Cleans up the take on your device (removes low rumble, lifts the voice, evens the level) before it goes on the timeline.
+            </p>
             <button type="button" onClick={startRecording} disabled={voState === 'requesting'} className="mt-2 w-full rounded-md border border-zinc-700 px-2 py-1.5 text-xs disabled:opacity-50">
               {voState === 'requesting' ? 'Asking for microphone…' : '● Record voiceover'}
             </button>

@@ -36,6 +36,15 @@ const HAIR = ['#2B2118', '#5B3427', '#92400E', '#171717', '#78350F', '#3B0764'];
 const CLOTHING = ['#FFFFFF', '#FACC15', '#DB2777', '#0F766E', '#1E3A8A', '#DC2626'];
 
 function avatarTileSvg(c1: string, c2: string, index: number): string {
+  return `data:image/svg+xml;utf8,${encodeURIComponent(avatarTileSvgMarkup(c1, c2, index))}`;
+}
+
+/**
+ * v1.0.30: the raw portrait SVG markup (no data-URI wrapper) — a
+ * generated avatar template applies its avatar as a sticker clip, and
+ * the renderer (`stickerElementFor`) expects raw SVG markup.
+ */
+export function avatarTileSvgMarkup(c1: string, c2: string, index: number): string {
   const skin = SKIN[index % SKIN.length];
   const hair = HAIR[index % HAIR.length];
   const clothing = CLOTHING[index % CLOTHING.length];
@@ -63,7 +72,7 @@ function avatarTileSvg(c1: string, c2: string, index: number): string {
     `<ellipse cx="152" cy="268" rx="15" ry="9" fill="#F472B6" opacity="0.4"/><ellipse cx="248" cy="268" rx="15" ry="9" fill="#F472B6" opacity="0.4"/>` +
     `<circle cx="134" cy="262" r="6" fill="#FACC15"/><circle cx="266" cy="262" r="6" fill="#FACC15"/>` +
     `</svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  return svg;
 }
 
 export const AVATAR_TILES: AvatarTile[] = loaded.map((a, i) => ({
@@ -71,3 +80,13 @@ export const AVATAR_TILES: AvatarTile[] = loaded.map((a, i) => ({
   name: a.name,
   src: avatarTileSvg(a.colors[0], a.colors[1], i),
 }));
+
+/** v1.0.30: one avatar tile with its palette + index (for the raw-SVG
+ *  markup a generated avatar template applies as a sticker clip). */
+export function avatarTileById(id: string): { colors: [string, string]; id: string; index: number; name: string; src: string } | undefined {
+  const index = loaded.findIndex((a) => a.id === id);
+  if (index < 0) return undefined;
+  const tile = AVATAR_TILES[index];
+  const colors = loaded[index].colors as [string, string];
+  return { colors, id: tile.id, index, name: tile.name, src: tile.src };
+}

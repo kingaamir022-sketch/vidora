@@ -12,7 +12,7 @@ import pkg from '../../package.json';
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 describe('v1.0.28 realistic template videos', () => {
-  it('realScene keeps the original 7 photorealistic-style environment kinds (v1.0.29 adds 18 more)', () => {
+  it('realScene keeps the original 7 photorealistic-style environment kinds (v1.0.30 adds 18 more)', () => {
     const src = read('lib/realScene.ts');
     for (const kind of ['valley', 'cityNight', 'ocean', 'mist', 'neon', 'desert', 'forest']) {
       expect(src).toContain(`'${kind}'`);
@@ -23,13 +23,21 @@ describe('v1.0.28 realistic template videos', () => {
     }
   });
 
-  it('no cartoon faces or flat sticker/shape marks in the preview path', () => {
+  it('no cartoon faces in the scene; sticker/shape marks only as the featured item', () => {
     const thumb = read('components/TemplateThumb.tsx');
-    expect(thumb).toContain('drawRealSceneFrame');
+    // The scene still comes from drawRealSceneFrame — via
+    // realSceneCanvas, baked once per shot (v1.0.30 perf fix: the
+    // per-frame path must NOT re-render the scene, see below).
+    expect(thumb).toContain('realSceneCanvas');
+    expect(thumb).toContain('bakeShots');
+    expect(thumb).not.toContain('drawRealSceneFrame');
     expect(thumb).toContain('data-realistic-preview="true"');
-    expect(thumb).not.toContain('resolveSticker');
-    expect(thumb).not.toContain('shapeKind');
+    // v1.0.30: a sticker / shape / avatar is drawn ONLY when it is
+    // the template's featured item (def.feature) — never as the
+    // scene itself, and never a cartoon face.
+    expect(thumb).toContain('def.feature');
     expect(thumb).not.toContain('tileSceneCanvas');
+    expect(thumb).not.toContain('function portrait');
     const tile = read('lib/tileScene.ts');
     expect(tile).toContain('realSceneCanvas');
     expect(tile).not.toContain('function portrait');
@@ -45,10 +53,10 @@ describe('v1.0.28 realistic template videos', () => {
     expect(thumb).not.toMatch(/className=\{`relative overflow-hidden/);
   });
 
-  it('version pins agree on 1.0.29', () => {
-    expect(pkg.version).toBe('1.0.29');
-    expect(APP_VERSION).toBe('1.0.29');
-    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.29');
-    expect(read('components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.29.exe');
+  it('version pins agree on 1.0.33', () => {
+    expect(pkg.version).toBe('1.0.33');
+    expect(APP_VERSION).toBe('1.0.33');
+    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.33');
+    expect(read('components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.33.exe');
   });
 });

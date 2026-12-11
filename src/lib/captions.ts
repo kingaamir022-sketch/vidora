@@ -41,12 +41,17 @@ function formatTimecode(t: number, dot: '.' | ',' = ','): string {
 }
 
 /** Split cue text into words with even timing across [start, end). */
-export function retimeWords(text: string, start: number, end: number): CaptionWord[] {
+export function retimeWords(text: string, start: number, end: number, identifyFillers = false): CaptionWord[] {
   const words = text.split(/\s+/).filter((w) => w.length > 0);
   if (words.length === 0) return [];
   const span = Math.max(0, end - start);
   const per = span / words.length;
-  return words.map((w, i) => ({ end: start + per * (i + 1), start: start + per * i, text: w }));
+  return words.map((w, i) => ({
+    end: start + per * (i + 1),
+    ...(identifyFillers && isFillerWord(w) ? { filler: true } : {}),
+    start: start + per * i,
+    text: w,
+  }));
 }
 
 function makeCue(start: number, end: number, text: string): CaptionCue {
@@ -204,7 +209,7 @@ export interface RecognisedWord {
  * `tools/transcribe.py` `words_to_srt`). Word timings are KEPT from the
  * recogniser — unlike `transcriptToCues`, nothing is even-spread.
  */
-export function wordsToCues(words: RecognisedWord[], offset = 0, wordsPerCue = 8): CaptionCue[] {
+export function wordsToCues(words: RecognisedWord[], offset = 0, wordsPerCue = 8, identifyFillers = false): CaptionCue[] {
   const clean = words.filter((w) => w.word.trim().length > 0 && w.end > w.start);
   const cues: CaptionCue[] = [];
   for (let i = 0; i < clean.length; i += wordsPerCue) {
@@ -217,7 +222,12 @@ export function wordsToCues(words: RecognisedWord[], offset = 0, wordsPerCue = 8
       start,
       text: chunk.map((w) => w.word).join(' '),
       translations: {},
-      words: chunk.map((w) => ({ end: w.end + offset, start: w.start + offset, text: w.word })),
+      words: chunk.map((w) => ({
+        end: w.end + offset,
+        ...(identifyFillers && isFillerWord(w.word) ? { filler: true } : {}),
+        start: w.start + offset,
+        text: w.word,
+      })),
     });
   }
   return cues;
@@ -259,7 +269,7 @@ export function serializeVtt(cues: CaptionCue[]): string {
  * engine: it times a transcript you paste — real speech-to-text
  * (Whisper) is Phase 7.
  */
-export function transcriptToCues(transcript: string, start: number, end: number, wordsPerCue = 8): CaptionCue[] {
+export function transcriptToCues(transcript: string, start: number, end: number, wordsPerCue = 8, identifyFillers = false): CaptionCue[] {
   const words = transcript.split(/\s+/).filter((w) => w.length > 0);
   if (words.length === 0 || end <= start) return [];
   const span = end - start;
@@ -270,7 +280,7 @@ export function transcriptToCues(transcript: string, start: number, end: number,
   const flush = (chunkEnd: number) => {
     if (chunk.length === 0) return;
     const text = chunk.join(' ');
-    cues.push({ end: chunkEnd, id: newId('cue'), start: chunkStart, text, translations: {}, words: retimeWords(text, chunkStart, chunkEnd) });
+    cues.push({ end: chunkEnd, id: newId('cue'), start: chunkStart, text, translations: {}, words: retimeWords(text, chunkStart, chunkEnd, identifyFillers) });
     chunk = [];
   };
   words.forEach((word, i) => {
@@ -282,6 +292,131 @@ export function transcriptToCues(transcript: string, start: number, end: number,
     }
   });
   return cues;
+}
+
+/**
+ * v1.0.33 (Captions rail — "Identify filler words", v03 Auto captions).
+ * CapCut's Auto captions panel has an "Identify filler words" toggle;
+ * when it is on, filler words are flagged on the generated cues. The
+ * list is the standard English filler set (plus common Urdu-English
+ * speech fillers the user actually says); matching is case-insensitive
+ * and ignores trailing punctuation.
+ */
+export const FILLER_WORDS = [
+  'um', 'uh', 'umm', 'uhh', 'er', 'ah', 'hmm',
+  'like', 'you know', 'i mean', 'basically', 'actually', 'literally',
+  'sort of', 'kind of', 'right', 'okay', 'so', 'well', 'yeah',
+  'matlab', 'yaani', 'acha', 'haan',
+] as const;
+
+export function isFillerWord(word: string): boolean {
+  const clean = word.toLowerCase().replace(/[.,!?…]+$/g, '').trim();
+  return (FILLER_WORDS as readonly string[]).includes(clean);
+}
+
+/** How many filler words are flagged across these cues. */
+export function countFillerWords(cues: CaptionCue[]): number {
+  return cues.reduce((n, c) => n + c.words.filter((w) => w.filler).length, 0);
+}
+
+/**
+ * Drop every flagged filler word from the cues (rebuilding cue text
+ * and re-timing the surviving words across the cue span). Cues left
+ * with no words are removed. Returns the new cue list.
+ */
+export function removeFillerWords(cues: CaptionCue[]): CaptionCue[] {
+  const out: CaptionCue[] = [];
+  for (const cue of cues) {
+    const kept = cue.words.filter((w) => !w.filler);
+    if (kept.length === 0) continue;
+    out.push({
+      ...cue,
+      text: kept.map((w) => w.text).join(' '),
+      words: retimeWords(kept.map((w) => w.text).join(' '), cue.start, cue.end),
+    });
+  }
+  return out;
+}
+
+/**
+ * v1.0.33 (Captions rail — "Generate AI font", v03). CapCut's rail
+ * item generates a caption font style from a description. Vexora has
+ * no hosted font model, so this is a deterministic local generator:
+ * keywords in the prompt pick a real local font family, size, colours
+ * and position from the open-license catalogue — the result is a real
+ * caption style that renders in the preview and the export, saved
+ * under "My fonts" and applied at once. The panel says plainly that
+ * the style is generated on-device from the prompt words.
+ */
+const AI_FONT_FAMILIES: { family: string; keywords: string[] }[] = [
+  { family: 'Georgia, serif', keywords: ['elegant', 'serif', 'classic', 'fancy', 'formal', 'wedding', 'luxury'] },
+  { family: '"Courier New", monospace', keywords: ['mono', 'terminal', 'code', 'typewriter', 'retro'] },
+  { family: '"Comic Sans MS", cursive', keywords: ['playful', 'fun', 'cartoon', 'kid', 'cute', 'rounded'] },
+  { family: 'Impact, sans-serif', keywords: ['bold', 'big', 'loud', 'poster', 'meme', 'strong'] },
+  { family: '"Trebuchet MS", sans-serif', keywords: ['modern', 'clean', 'simple', 'minimal'] },
+  { family: '"Palatino Linotype", serif', keywords: ['book', 'story', 'poem', 'soft'] },
+];
+
+const AI_FONT_PALETTES: { background: string; color: string; highlightBackground: string; keywords: string[] }[] = [
+  { background: 'rgba(0,0,0,0.65)', color: '#FFFFFF', highlightBackground: '#00D9D9', keywords: ['teal', 'cyan', 'neon', 'glow'] },
+  { background: 'rgba(124,58,237,0.85)', color: '#FFFFFF', highlightBackground: '#FDE68A', keywords: ['violet', 'purple', 'royal'] },
+  { background: 'rgba(0,0,0,0.8)', color: '#FDE68A', highlightBackground: '#FDE68A', keywords: ['gold', 'yellow', 'warm', 'sunset'] },
+  { background: 'rgba(255,255,255,0.92)', color: '#18181B', highlightBackground: '#18181B', keywords: ['paper', 'white', 'light', 'news'] },
+  { background: 'rgba(6,78,59,0.85)', color: '#A7F3D0', highlightBackground: '#34D399', keywords: ['green', 'forest', 'nature'] },
+  { background: 'rgba(0,0,0,0.6)', color: '#F9A8D4', highlightBackground: '#EC4899', keywords: ['pink', 'romantic', 'love'] },
+];
+
+export function generateAiFontStyle(prompt: string): CaptionStylePreset {
+  const lower = prompt.toLowerCase();
+  const family = AI_FONT_FAMILIES.find((f) => f.keywords.some((k) => lower.includes(k)))?.family ?? 'Arial, sans-serif';
+  const palette = AI_FONT_PALETTES.find((p) => p.keywords.some((k) => lower.includes(k))) ?? AI_FONT_PALETTES[0];
+  const big = /\b(big|large|huge|bold)\b/.test(lower);
+  const top = lower.includes('top');
+  const centre = lower.includes('center') || lower.includes('centre') || lower.includes('middle');
+  const slug = prompt.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'custom';
+  // Deterministic id from the prompt words — re-generating the same
+  // prompt reuses (replaces) the same style instead of duplicating it.
+  let hash = 0;
+  for (let i = 0; i < prompt.length; i++) hash = (hash * 31 + prompt.charCodeAt(i)) >>> 0;
+  return {
+    background: palette.background,
+    category: 'Trending',
+    color: palette.color,
+    description: `AI font from “${prompt.trim().slice(0, 40)}” — generated on-device from the prompt words.`,
+    fontFamily: family,
+    fontSize: big ? 40 : 28,
+    highlight: '#FFFFFF',
+    highlightBackground: palette.highlightBackground,
+    id: `ai-font-${slug}-${hash.toString(36)}`,
+    name: `AI · ${prompt.trim().slice(0, 18) || 'Custom'}`,
+    position: top ? 'top' : centre ? 'center' : 'bottom',
+  };
+}
+
+/** Custom caption styles generated in this session / saved earlier. */
+const CUSTOM_STYLES_KEY = 'vidora.caption-ai-fonts.v1';
+const customStyles: CaptionStylePreset[] = (() => {
+  try {
+    const raw = localStorage.getItem(CUSTOM_STYLES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as CaptionStylePreset[]).filter((s) => s && typeof s.id === 'string') : [];
+  } catch {
+    return [];
+  }
+})();
+
+export function registerCustomCaptionStyle(style: CaptionStylePreset): void {
+  if (!customStyles.some((s) => s.id === style.id)) customStyles.push(style);
+  try {
+    localStorage.setItem(CUSTOM_STYLES_KEY, JSON.stringify(customStyles));
+  } catch {
+    /* session-only */
+  }
+}
+
+export function allCaptionStyles(): CaptionStylePreset[] {
+  return [...CAPTION_STYLE_PRESETS, ...customStyles];
 }
 
 /** Split one cue at an absolute time; returns the two halves or null.
@@ -336,6 +471,9 @@ export interface CaptionStylePreset {
   category: 'Trending' | 'Classic' | 'NEW' | 'Hits' | 'Word';
   color: string;
   description: string;
+  /** v1.0.33 ("Generate AI font"): the font family this style draws
+   * in — set by AI-generated styles; built-ins use the default sans. */
+  fontFamily?: string;
   fontSize: number;
   /** Active-word text colour (defaults to white). */
   highlight?: string;
@@ -375,5 +513,5 @@ export const CAPTION_STYLE_PRESETS: CaptionStylePreset[] = [
 ];
 
 export function captionStyleById(id: string | undefined): CaptionStylePreset {
-  return CAPTION_STYLE_PRESETS.find((s) => s.id === id) ?? CAPTION_STYLE_PRESETS[0];
+  return allCaptionStyles().find((s) => s.id === id) ?? CAPTION_STYLE_PRESETS[0];
 }

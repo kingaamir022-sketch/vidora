@@ -139,8 +139,10 @@ export function renderClipFrame(
   maxWidth: number = WORKING_MAX_WIDTH,
   /** Phase 7: the ML person-mask canvas at working size (w×h), or null.
    * Body effects and ML background removal read it; null = whole-frame
-   * fallback (the honest behaviour when segmentation is unavailable). */
-  options?: { personMask?: HTMLCanvasElement | null },
+   * fallback (the honest behaviour when segmentation is unavailable).
+   * v1.0.33 (Settings → Performance): `disableGlsl` skips the WebGL2
+   * GLSL pass (hardware decoding OFF) — the 2D pixel effects still run. */
+  options?: { disableGlsl?: boolean; personMask?: HTMLCanvasElement | null },
 ): HTMLCanvasElement {
   const scale = Math.min(1, maxWidth / Math.max(1, outWidth));
   const w = Math.max(1, Math.round(outWidth * scale));
@@ -239,7 +241,9 @@ export function renderClipFrame(
   // 2b. GLSL effects (WebGL2 chain, after the pixel pass). When WebGL2
   // is unavailable or every shader fails, the frame is kept as-is.
   // Phase 7: the person mask gates body effects (isBody) only.
-  const glsl = glslEffectInstances(clip.effects);
+  // v1.0.33: skipped entirely when the caller disabled hardware
+  // decoding (Settings → Performance) — the frame keeps its 2D pass.
+  const glsl = options?.disableGlsl ? [] : glslEffectInstances(clip.effects);
   if (glsl.length > 0) {
     const out = renderGlslFrame(frame, glsl, localTime, options?.personMask ?? null);
     if (out) {

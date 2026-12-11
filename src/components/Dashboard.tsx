@@ -18,7 +18,8 @@ import AIStudios, {
 import MoreToolsPage, { type MoreToolsTarget } from './home/MoreToolsPage';
 import { InviteDialog, NoteDialog, ScriptDialog, TermsDialog, UpdatesDialog } from './home/HomeDialogs';
 import AuthDialog from './AuthDialog';
-import { currentUser, type CurrentUser } from '../lib/auth';
+import OwnerPanel from './OwnerPanel';
+import { currentUser, hydrateAuthStore, isAuthHydrated, logout, type CurrentUser } from '../lib/auth';
 
 /**
  * Dashboard / home (CapCut v13/v14, Dec 3 2026 — v1.0.14 BUG-CF-077…093).
@@ -44,12 +45,13 @@ type DashboardView =
   | 'video-studio'
   | 'design-studio'
   | 'marketing'
-  | 'create-ai';
+  | 'create-ai'
+  | 'owner';
 
 const TEAL = '#00D9D9';
 
 const STUDIO_INITIAL: Record<
-  Exclude<DashboardView, 'home' | 'templates' | 'library' | 'spaces' | 'more-tools'>,
+  Exclude<DashboardView, 'home' | 'templates' | 'library' | 'spaces' | 'more-tools' | 'owner'>,
   AIStudioView
 > = {
   'design-studio': 'design',
@@ -93,6 +95,22 @@ export default function Dashboard({
   const [note, setNote] = useState<{ body: string; title: string } | null>(null);
   const [authTab, setAuthTab] = useState<'login' | 'signup' | 'plans' | null>(null);
   const [accountUser, setAccountUser] = useState<CurrentUser | null>(() => currentUser());
+  // v1.0.31: the saved login is restored before first paint (main.tsx),
+  // but if hydration was still running, re-read once it finishes — never
+  // show "Sign in" to a user who is actually signed in.
+  const [authReady, setAuthReady] = useState(() => isAuthHydrated());
+  useEffect(() => {
+    if (authReady) return;
+    let live = true;
+    hydrateAuthStore().then(() => {
+      if (!live) return;
+      setAccountUser(currentUser());
+      setAuthReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [authReady]);
   const [showInvite, setShowInvite] = useState(false);
   const [showScript, setShowScript] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -385,8 +403,24 @@ export default function Dashboard({
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2E2E2E] text-lg text-[#A8A8A8]">
               ○
             </span>
-            <span className="text-[15px]">{accountUser ? accountUser.email : 'Sign in'}</span>
+            <span className="min-w-0 flex-1 text-[15px]">
+              <span className="block truncate">{accountUser ? accountUser.email : authReady ? 'Sign in' : 'Signing you in…'}</span>
+              {accountUser?.isOwner && (
+                <span className="mt-0.5 inline-block rounded bg-[#00D9D9] px-1.5 py-0.5 text-[10px] font-bold text-[#062A2A]">
+                  OWNER
+                </span>
+              )}
+            </span>
           </button>
+          {!accountUser?.isOwner && (
+            <button
+              type="button"
+              onClick={() => setAuthTab('login')}
+              className={`mt-2 w-full text-left text-xs text-[#A8A8A8] hover:text-[#F2F2F2] ${FOCUS_RING} rounded`}
+            >
+              Owner? Sign in with the owner account to open Owner tools →
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setAuthTab('plans')}
@@ -395,6 +429,18 @@ export default function Dashboard({
           >
             {accountUser ? `${accountUser.plan.toUpperCase()} plan` : 'Join Pro'}
           </button>
+          {accountUser && (
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                setAccountUser(null);
+              }}
+              className={`mt-2 w-full rounded-lg border border-[#3D3D3D] py-1.5 text-xs text-[#A8A8A8] hover:text-[#F2F2F2] ${FOCUS_RING}`}
+            >
+              Sign out
+            </button>
+          )}
         </div>
 
         <div className="mt-3">
@@ -436,6 +482,25 @@ export default function Dashboard({
 
         <div className="mx-2 my-3 h-px bg-[#2E2E2E]" />
         <p className="px-3 pb-1 text-xs text-[#6E6E6E]">Management</p>
+        {/* v1.0.32: Owner tools are visible now — a sidebar "Owner"
+            entry (owner only) that opens the Owner Panel. Before this
+            the panel lived only inside the login dialog, so the user
+            could not find it. */}
+        {accountUser?.isOwner && (
+          <button
+            key="owner"
+            type="button"
+            onClick={() => setView('owner')}
+            data-testid="sidebar-owner-entry"
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] ${FOCUS_RING} ${
+              view === 'owner' ? 'bg-[#242424] font-medium text-[#F2F2F2]' : 'text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2]'
+            }`}
+          >
+            <span className="w-5 text-center text-base">★</span>
+            Owner
+            <span className="ml-auto rounded bg-[#00D9D9] px-1.5 py-0.5 text-[10px] font-bold text-[#062A2A]">OWNER</span>
+          </button>
+        )}
         {navItem('library', 'Library', '▤')}
         {navItem('spaces', 'Spaces', '☁')}
         {/* v1.0.13 (BUG-CF-076): only when the startup check found an update — click opens Help Center → Updates. */}
@@ -818,6 +883,24 @@ export default function Dashboard({
         )}
 
         {view === 'templates' && <TemplatesPage />}
+        {view === 'owner' &&
+          (accountUser?.isOwner ? (
+            <OwnerPanel user={accountUser} onOpenTemplates={() => setView('templates')} />
+          ) : (
+            <div className="mx-auto max-w-md rounded-xl border border-[#2E2E2E] bg-[#141414] p-6 text-center">
+              <h2 className="text-lg font-bold">Owner tools</h2>
+              <p className="mt-2 text-sm text-[#A8A8A8]">
+                Only the owner account can open this. Sign in with the owner account first.
+              </p>
+              <button
+                type="button"
+                onClick={() => setAuthTab('login')}
+                className={`mt-4 rounded-lg bg-[#00D9D9] px-5 py-2 text-sm font-semibold text-[#062A2A] ${FOCUS_RING}`}
+              >
+                Sign in as owner
+              </button>
+            </div>
+          ))}
         {view === 'library' && <LibraryPage onStartCreating={() => setView('video-studio')} />}
         {view === 'spaces' && (
           <SpacesPage

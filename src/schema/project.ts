@@ -274,6 +274,10 @@ export type Tracking = z.infer<typeof trackingSchema>;
  * highlight during playback. */
 export const captionWordSchema = z.object({
   end: z.number().min(0),
+  /** v1.0.33 (Captions rail, "Identify filler words"): true when the
+   * word is a filler ("um", "uh", "like", …) — flagged at generation
+   * time, highlighted in the transcript, removable in one click. */
+  filler: z.boolean().optional(),
   start: z.number().min(0),
   text: z.string().min(1),
 });
@@ -806,6 +810,11 @@ export const trackSchema = z.object({
 export type Track = z.infer<typeof trackSchema>;
 
 export const markerSchema = z.object({
+  /** v1.0.33 (Markers window): a clip marker — bound to a clip, so it
+   * moves with the clip. `time` stays the absolute timeline time;
+   * `clipTime` is the offset into the clip. Absent = project marker. */
+  clipId: z.string().min(1).optional(),
+  clipTime: z.number().min(0).optional(),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   // v1.0.17 (B-MARKER): a stable id so markers can be renamed /
   // recoloured / deleted. Older markers have no id — the store falls
@@ -833,6 +842,10 @@ export const projectSchema = z.object({
   captions: z.array(captionCueSchema).default([]),
   /** Active caption style preset id (Phase 3, I-CAPTION-STYLE). */
   captionStyleId: z.string().optional(),
+  /** v1.0.33 (Captions rail — "Bilingual captions", v03): second
+   * language shown under the main caption line when a cue has a
+   * translation in it. Absent = captions in one language only. */
+  bilingualLanguage: z.string().optional(),
   /** Phase 8 (L-COLLAB): timecoded review comments. */
   comments: z.array(commentSchema).default([]),
   createdAt: z.string().datetime(),

@@ -60,6 +60,7 @@ import {
   splitAllAtPlayhead as splitAllAtPlayheadOp,
   splitClipAt,
   splitClipAtTimes,
+  syncClipMarkerTimes,
   trimClip,
   trimSegment as trimSegmentOp,
   trimToPlayhead as trimToPlayheadOp,
@@ -78,6 +79,7 @@ import { normalizeGain } from '../lib/audio';
 import { loadLocale, saveLocale, type Locale } from '../lib/i18n';
 import {
   parseCaptionFile,
+  removeFillerWords as removeFillerWordsFromCues,
   retimeWords,
   serializeSrt,
   serializeVtt,
@@ -86,6 +88,7 @@ import {
   wordsToCues,
   type RecognisedWord,
 } from '../lib/captions';
+import { setCacheLimit as applyCacheLimit } from '../lib/mediaCache';
 
 /**
  * Phase 1 store (Zustand). Command pattern is real now: every project
@@ -285,6 +288,25 @@ interface ProjectState {
   showTaskBar: boolean;
   showSidebar: boolean;
   inputPreference: 'default' | 'left-handed';
+  /** v1.0.33 (Settings rebuild — CapCut General/Performance/Project):
+   * every option below is persisted and takes effect (see each
+   * setter). Defaults match CapCut's: Quality preview, proxy off at
+   * 540p, hardware accel on, auto-render on, 3 s autosave, 30 fps,
+   * 1080p, 200-entry cache. */
+  previewQuality: 'quality' | 'performance';
+  proxyEnabled: boolean;
+  proxyResolution: 540 | 720 | 1080;
+  hardwareEncoding: boolean;
+  hardwareDecoding: boolean;
+  autoRender: boolean;
+  autosaveIntervalSec: number;
+  defaultFrameRate: number;
+  defaultResolution: '720p' | '1080p' | '4K';
+  cacheLimit: number;
+  /** v1.0.33 (timeline range — I/O, Shift+X, Alt+X): the in/out range
+   * on the ruler. Null = no point set. Not stored in the project. */
+  inPoint: number | null;
+  outPoint: number | null;
   undoStack: string[];
   view: View;
   zoom: number;
@@ -494,10 +516,10 @@ interface ProjectState {
   setCaptionStyle: (styleId: string) => void;
   importCaptionsFile: (file: File) => Promise<string | null>;
   exportCaptions: (format: 'srt' | 'vtt') => string;
-  generateCaptionsFromTranscript: (transcript: string, language: string) => void;
+  generateCaptionsFromTranscript: (transcript: string, language: string, identifyFillers?: boolean) => void;
   /** Phase 7 (Vosk): add cues from recogniser words (times relative to
    * the transcribed range; `offset` = the clip's timeline start). */
-  generateCaptionsFromWords: (words: RecognisedWord[], offset: number) => void;
+  generateCaptionsFromWords: (words: RecognisedWord[], offset: number, identifyFillers?: boolean) => void;
   translateCaptionCue: (id: string, language: string, text: string) => void;
   addTtsNarration: (text: string, voice: string, rate: number, pitch: number) => void;
   // Phase 4 — audio (Section J)
@@ -541,6 +563,30 @@ interface ProjectState {
   setShowTaskBar: (v: boolean) => void;
   setShowSidebar: (v: boolean) => void;
   setInputPreference: (v: 'default' | 'left-handed') => void;
+  setPreviewQuality: (v: 'quality' | 'performance') => void;
+  setProxyEnabled: (v: boolean) => void;
+  setProxyResolution: (v: 540 | 720 | 1080) => void;
+  setHardwareEncoding: (v: boolean) => void;
+  setHardwareDecoding: (v: boolean) => void;
+  setAutoRender: (v: boolean) => void;
+  setAutosaveIntervalSec: (v: number) => void;
+  setDefaultFrameRate: (v: number) => void;
+  setDefaultResolution: (v: '720p' | '1080p' | '4K') => void;
+  setCacheLimit: (v: number) => void;
+  setInPoint: (v: number | null) => void;
+  setOutPoint: (v: number | null) => void;
+  selectRangeByClip: () => void;
+  clearRange: () => void;
+  /** v1.0.33 (timeline sub-gaps — sync-slip warning): snap a slipped
+   * linked audio clip back onto its video clip's span. */
+  fixSyncSlip: (audioId: string) => void;
+  /** v1.0.33 (Captions rail): the project's second caption language. */
+  setBilingualLanguage: (language: string | null) => void;
+  /** v1.0.33 (Markers window): add a marker bound to the selected
+   * clip at the playhead — it follows the clip on move/trim. */
+  addClipMarker: () => void;
+  /** v1.0.33 (Captions rail): drop flagged filler words from all cues. */
+  removeFillerWordsFromCaptions: () => number;
   resetSettings: () => void;
   dismissRecovery: () => void;
   snapshot: () => void;
@@ -558,6 +604,17 @@ interface PersistedSettings {
   showSidebar?: boolean;
   showTaskBar?: boolean;
   theme?: 'dark' | 'light';
+  /** v1.0.33 (Settings rebuild): every new option is persisted too. */
+  previewQuality?: 'quality' | 'performance';
+  proxyEnabled?: boolean;
+  proxyResolution?: 540 | 720 | 1080;
+  hardwareEncoding?: boolean;
+  hardwareDecoding?: boolean;
+  autoRender?: boolean;
+  autosaveIntervalSec?: number;
+  defaultFrameRate?: number;
+  defaultResolution?: '720p' | '1080p' | '4K';
+  cacheLimit?: number;
 }
 function loadSettings(): PersistedSettings {
   try {
@@ -571,6 +628,10 @@ function loadSettings(): PersistedSettings {
 }
 
 const savedSettings = loadSettings();
+
+/** v1.0.33 (Settings → Cache): the stored cache-size limit applies
+ * to the in-memory thumbnail/probe caches from the first import. */
+applyCacheLimit(savedSettings.cacheLimit ?? 200);
 
 /** v1.0.2 (W4, D15): the topmost video/image clip under the playhead —
  * the clip the compositor draws as the base frame (same "last visible
@@ -594,7 +655,22 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     try {
       localStorage.setItem(
         SETTINGS_KEY,
-        JSON.stringify({ inputPreference: s.inputPreference, showSidebar: s.showSidebar, showTaskBar: s.showTaskBar, theme: s.theme }),
+        JSON.stringify({
+          autoRender: s.autoRender,
+          autosaveIntervalSec: s.autosaveIntervalSec,
+          cacheLimit: s.cacheLimit,
+          defaultFrameRate: s.defaultFrameRate,
+          defaultResolution: s.defaultResolution,
+          hardwareDecoding: s.hardwareDecoding,
+          hardwareEncoding: s.hardwareEncoding,
+          inputPreference: s.inputPreference,
+          previewQuality: s.previewQuality,
+          proxyEnabled: s.proxyEnabled,
+          proxyResolution: s.proxyResolution,
+          showSidebar: s.showSidebar,
+          showTaskBar: s.showTaskBar,
+          theme: s.theme,
+        }),
       );
     } catch {
       /* session-only */
@@ -605,7 +681,11 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
   const applyProject = (next: VidoraProject, pushUndo = true) => {
     const s = get();
     if (!s.project) return;
-    const stamped: VidoraProject = { ...next, updatedAt: new Date().toISOString() };
+    // v1.0.33 (clip markers): keep clip-bound markers on their clip —
+    // a move/trim/ripple that shifts the clip re-times its markers,
+    // and markers of a deleted clip disappear with it.
+    const synced = syncClipMarkerTimes(next);
+    const stamped: VidoraProject = { ...synced, updatedAt: new Date().toISOString() };
     const undoStack = pushUndo ? [...s.undoStack, JSON.stringify(s.project)].slice(-100) : s.undoStack;
     const projects = s.projects.map((p) => (p.id === stamped.id ? stamped : p));
     set({ dirty: true, project: stamped, projects, redoStack: pushUndo ? [] : s.redoStack, undoStack });
@@ -662,6 +742,18 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     showTaskBar: savedSettings.showTaskBar ?? true,
     showSidebar: savedSettings.showSidebar ?? true,
     inputPreference: savedSettings.inputPreference ?? 'default',
+    previewQuality: savedSettings.previewQuality ?? 'quality',
+    proxyEnabled: savedSettings.proxyEnabled ?? false,
+    proxyResolution: savedSettings.proxyResolution ?? 540,
+    hardwareEncoding: savedSettings.hardwareEncoding ?? true,
+    hardwareDecoding: savedSettings.hardwareDecoding ?? true,
+    autoRender: savedSettings.autoRender ?? true,
+    autosaveIntervalSec: savedSettings.autosaveIntervalSec ?? 3,
+    defaultFrameRate: savedSettings.defaultFrameRate ?? 30,
+    defaultResolution: savedSettings.defaultResolution ?? '1080p',
+    cacheLimit: savedSettings.cacheLimit ?? 200,
+    inPoint: null,
+    outPoint: null,
     trackingMode: false,
     undoStack: [],
     view: 'dashboard',
@@ -669,10 +761,20 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
 
     createProject: (name) => {
       const now = new Date().toISOString();
+      // v1.0.33 (Settings → Project): new projects start at the
+      // stored default frame rate / resolution instead of the sample's.
+      const s = get();
+      const defaultResolution = s.defaultResolution === '720p'
+        ? { height: 720, width: 1280 }
+        : s.defaultResolution === '4K'
+          ? { height: 2160, width: 3840 }
+          : { height: 1080, width: 1920 };
       const project: VidoraProject = {
         ...structuredClone(SAMPLE_PROJECT),
         createdAt: now,
         folders: [{ id: 'folder-all', name: 'All media' }],
+        fps: s.defaultFrameRate,
+        resolution: defaultResolution,
         id: newId('project'),
         isDraft: true,
         markers: [],
@@ -2020,21 +2122,21 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!s.project) return '';
       return format === 'srt' ? serializeSrt(s.project.captions) : serializeVtt(s.project.captions);
     },
-    generateCaptionsFromTranscript: (transcript, _language) => {
+    generateCaptionsFromTranscript: (transcript, _language, identifyFillers = false) => {
       const s = get();
       if (!s.project) return;
       void _language; // language is a UI choice for now; cues store text only (Vosk STT is Phase 7)
       const selected = s.selectedClipIds.length > 0 ? findClip(s.project, s.selectedClipIds[0])?.clip : undefined;
       const start = selected ? selected.start : 0;
       const end = selected ? selected.start + selected.duration : Math.max(5, projectDuration(s.project));
-      const cues = transcriptToCues(transcript, start, end);
+      const cues = transcriptToCues(transcript, start, end, 8, identifyFillers);
       if (cues.length === 0) return;
       applyProject({ ...s.project, captions: [...s.project.captions, ...cues].sort((a, b) => a.start - b.start) });
     },
-    generateCaptionsFromWords: (words, offset) => {
+    generateCaptionsFromWords: (words, offset, identifyFillers = false) => {
       const s = get();
       if (!s.project) return;
-      const cues = wordsToCues(words, offset);
+      const cues = wordsToCues(words, offset, 8, identifyFillers);
       if (cues.length === 0) return;
       applyProject({ ...s.project, captions: [...s.project.captions, ...cues].sort((a, b) => a.start - b.start) });
     },
@@ -2339,16 +2441,124 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       set({ inputPreference: v });
       persistSettings();
     },
+    // v1.0.33 (Settings rebuild): every setter persists at once, so a
+    // choice survives a reload. The cache limit also applies live to
+    // the in-memory caches (oldest entries drop first).
+    setPreviewQuality: (v) => {
+      set({ previewQuality: v });
+      persistSettings();
+    },
+    setProxyEnabled: (v) => {
+      set({ proxyEnabled: v });
+      persistSettings();
+    },
+    setProxyResolution: (v) => {
+      set({ proxyResolution: v });
+      persistSettings();
+    },
+    setHardwareEncoding: (v) => {
+      set({ hardwareEncoding: v });
+      persistSettings();
+    },
+    setHardwareDecoding: (v) => {
+      set({ hardwareDecoding: v });
+      persistSettings();
+    },
+    setAutoRender: (v) => {
+      set({ autoRender: v });
+      persistSettings();
+    },
+    setAutosaveIntervalSec: (v) => {
+      set({ autosaveIntervalSec: Math.min(600, Math.max(3, Math.round(v))) });
+      persistSettings();
+    },
+    setDefaultFrameRate: (v) => {
+      set({ defaultFrameRate: [24, 25, 30, 50, 60].includes(v) ? v : 30 });
+      persistSettings();
+    },
+    setDefaultResolution: (v) => {
+      set({ defaultResolution: v });
+      persistSettings();
+    },
+    setCacheLimit: (v) => {
+      const limit = [100, 200, 500].includes(v) ? v : 200;
+      set({ cacheLimit: limit });
+      applyCacheLimit(limit);
+      persistSettings();
+    },
+    setInPoint: (v) => set({ inPoint: v === null ? null : Math.max(0, v) }),
+    setOutPoint: (v) => set({ outPoint: v === null ? null : Math.max(0, v) }),
+    clearRange: () => set({ inPoint: null, outPoint: null }),
+    selectRangeByClip: () => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length === 0) return;
+      const found = findClip(s.project, s.selectedClipIds[0]);
+      if (!found) return;
+      set({ inPoint: found.clip.start, outPoint: found.clip.start + found.clip.duration });
+    },
+    fixSyncSlip: (audioId) => {
+      const s = get();
+      if (!s.project) return;
+      const found = findClip(s.project, audioId);
+      if (!found || found.clip.type !== 'audio' || !found.clip.linkedClipId) return;
+      const video = findClip(s.project, found.clip.linkedClipId)?.clip;
+      if (!video) return;
+      commit((p) => updateClip(p, audioId, { duration: video.duration, start: video.start }));
+    },
+    addClipMarker: () => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length === 0) return;
+      const found = findClip(s.project, s.selectedClipIds[0]);
+      if (!found) return;
+      const clip = found.clip;
+      const local = Math.min(Math.max(0, s.playhead - clip.start), clip.duration);
+      const marker = {
+        clipId: clip.id,
+        clipTime: local,
+        color: '#F59E0B',
+        id: newId('marker'),
+        label: `${clip.name} @ ${local.toFixed(1)}s`,
+        time: clip.start + local,
+      };
+      applyProject({ ...s.project, markers: [...(s.project.markers ?? []), marker] });
+    },
+    setBilingualLanguage: (language) => {
+      const s = get();
+      if (!s.project) return;
+      const next = { ...s.project };
+      if (language) next.bilingualLanguage = language;
+      else delete next.bilingualLanguage;
+      applyProject(next);
+    },
+    removeFillerWordsFromCaptions: () => {
+      const s = get();
+      if (!s.project) return 0;
+      const before = s.project.captions.reduce((n, c) => n + c.words.filter((w) => w.filler).length, 0);
+      if (before === 0) return 0;
+      applyProject({ ...s.project, captions: removeFillerWordsFromCues(s.project.captions) });
+      return before;
+    },
     resetSettings: () => {
       saveLocale('en');
       set({
+        autoRender: true,
+        autosaveIntervalSec: 3,
+        cacheLimit: 200,
+        defaultFrameRate: 30,
+        defaultResolution: '1080p',
+        hardwareDecoding: true,
+        hardwareEncoding: true,
         inputPreference: 'default',
         locale: 'en',
+        previewQuality: 'quality',
+        proxyEnabled: false,
+        proxyResolution: 540,
         settingsOpen: false,
         showSidebar: true,
         showTaskBar: true,
         theme: 'dark',
       });
+      applyCacheLimit(200);
       persistSettings();
     },
     dismissRecovery: () => set({ recoveredNotice: null }),
@@ -2387,23 +2597,32 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
   };
 });
 
-/** Autosave loop: call once from App. Saves every 3 s while dirty.
+/** Autosave loop: call once from App. Saves while dirty, at the
+ * stored interval (Settings → Project; default 3 s).
  * v1.0.4 (BUG-CF-031): also flush on beforeunload/pagehide — without
  * it, a change made less than 3 s before a reload or close was lost
- * (e.g. picking a Ratio then reloading at once came back 16:9). */
+ * (e.g. picking a Ratio then reloading at once came back 16:9).
+ * v1.0.33: the interval is read fresh on every tick, so changing the
+ * setting takes effect without restarting the loop. */
 export function startAutosave(): () => void {
   const flush = () => {
     const s = useProjectStore.getState();
     if (s.dirty && s.project) s.saveNow();
   };
-  const timer = window.setInterval(() => {
+  let timer: number | undefined;
+  let stopped = false;
+  const tick = () => {
+    if (stopped) return;
     const s = useProjectStore.getState();
     if (s.dirty && s.project) s.saveNow();
-  }, 3000);
+    timer = window.setTimeout(tick, Math.max(3000, (s.autosaveIntervalSec ?? 3) * 1000));
+  };
+  timer = window.setTimeout(tick, Math.max(3000, (useProjectStore.getState().autosaveIntervalSec ?? 3) * 1000));
   window.addEventListener('beforeunload', flush);
   window.addEventListener('pagehide', flush);
   return () => {
-    window.clearInterval(timer);
+    stopped = true;
+    if (timer !== undefined) window.clearTimeout(timer);
     window.removeEventListener('beforeunload', flush);
     window.removeEventListener('pagehide', flush);
   };

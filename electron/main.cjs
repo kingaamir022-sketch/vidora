@@ -2,11 +2,13 @@
 // Vexora desktop shell — Electron main process (v1.0.13).
 //
 // The app is a static Vite build (dist/). The main process serves dist/
-// over a tiny localhost HTTP server (127.0.0.1 only, dynamic port) so the
-// app runs exactly as it does in the browser: absolute asset paths,
-// fetch() and media all work, which file:// loading would break. There is
-// no remote server and no network access — the port is picked at startup
-// and never exposed outside this computer.
+// over a tiny localhost HTTP server (127.0.0.1 only, PINNED port —
+// v1.0.31: a random port each launch wiped localStorage, and with it the
+// saved login, on every restart) so the app runs exactly as it does in
+// the browser: absolute asset paths, fetch() and media all work, which
+// file:// loading would break. There is no remote server and no network
+// access — the port is picked at startup and never exposed outside this
+// computer.
 //
 // v1.0.13 (BUG-CF-076): in-app auto-update via electron-updater (GitHub
 // provider, kingaamir022-sketch/vidora). The feed comes from the GitHub
@@ -79,6 +81,49 @@ function serveFile(filePath, res) {
   fs.createReadStream(filePath).pipe(res);
 }
 
+// v1.0.31 (BUG — login lost on every restart): the localhost server used
+// to listen on a RANDOM port (listen(0)), so every launch was a NEW
+// origin (127.0.0.1:<random>) and the browser threw away ALL localStorage
+// — accounts, session, projects, settings — on every restart. That is why
+// the user had to log in / sign up again every time she reopened the app.
+// Fix 1: pin the server to a fixed port (first free of 17843–17845) so the
+// origin — and therefore localStorage — is stable across launches.
+// Fix 2 (belt and braces): accounts + session also live in a JSON file
+// under Electron userData via the vidora:auth-store IPC bridge, so the
+// login survives even if the port ever has to change.
+const LOCAL_PORTS = [17843, 17844, 17845];
+
+const AUTH_STORE_FILE = path.join(app.getPath('userData'), 'auth-store.json');
+
+function readAuthStoreFile() {
+  try {
+    const raw = fs.readFileSync(AUTH_STORE_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeAuthStoreFile(store) {
+  fs.mkdirSync(path.dirname(AUTH_STORE_FILE), { recursive: true });
+  const tmp = `${AUTH_STORE_FILE}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(store));
+  fs.renameSync(tmp, AUTH_STORE_FILE);
+}
+
+function setupAuthStore() {
+  ipcMain.handle('vidora:auth-store-get', () => readAuthStoreFile());
+  ipcMain.handle('vidora:auth-store-set', (_event, key, value) => {
+    if (typeof key !== 'string' || key.length > 80) throw new Error('Bad auth store key.');
+    const store = readAuthStoreFile();
+    if (value === null || value === undefined) delete store[key];
+    else store[key] = String(value);
+    writeAuthStoreFile(store);
+    return true;
+  });
+}
+
 function startServer() {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
@@ -106,8 +151,20 @@ function startServer() {
         res.end();
       }
     });
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
+    server.on('error', (err) => {
+      // v1.0.31: fixed port busy — try the next one, then a random port.
+      if (LOCAL_PORTS.length > 0) {
+        server.close();
+        tryListen();
+      } else {
+        reject(err);
+      }
+    });
+    const tryListen = () => {
+      const port = LOCAL_PORTS.length > 0 ? LOCAL_PORTS.shift() : 0;
+      server.listen(port, '127.0.0.1', () => resolve({ server, port: server.address().port }));
+    };
+    tryListen();
   });
 }
 
@@ -716,6 +773,7 @@ function setupAiEngines() {
 app.whenReady().then(async () => {
   // CapCut-desktop feel: no browser menu bar — Vexora has its own top bar.
   Menu.setApplicationMenu(null);
+  setupAuthStore();
   setupUpdater();
   setupNativeExport();
   setupAiEngines();

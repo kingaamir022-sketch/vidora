@@ -15,10 +15,14 @@
  * a dangling reference throws instead of silently dropping the item.
  */
 
-import { clipSchema, newId, type AspectRatio, type Clip, type VidoraProject } from '../schema/project';
+import { clipSchema, newId, type AspectRatio, type Clip, type TransitionType, type VidoraProject } from '../schema/project';
 import { TEXT_STYLE_PRESETS } from './text';
+import { avatarTileById, avatarTileSvgMarkup } from './avatars';
 import { backgroundDef, BACKGROUND_CATALOG } from './backgrounds';
-import { STICKER_CATALOG, shapeSvg, stickerById, type StickerDef } from './stickers';
+import { builtinLutById } from './lut';
+import { GIPHY_GIFS, STICKER_CATALOG, shapeSvg, stickerById, type StickerDef } from './stickers';
+import { buildGeneratedTemplates } from './templateGenerator';
+import type { CameraMove, FgStyle, RealSceneKind, SceneGrade } from './realScene';
 import templatesJson from '../data/templates.json';
 import { assertTemplateReferences, loadTemplatesCatalog } from './catalog';
 
@@ -57,6 +61,37 @@ export interface TemplateMediaSlot {
   start: number;
 }
 
+/**
+ * v1.0.30 — the feature one generated template showcases. The
+ * `feature` drives both the preview (TemplateThumb shows the real
+ * effect / transition / LUT / animation / sticker / avatar /
+ * background / font) and the applied project (applyTemplateDef bakes
+ * it in) — a generated template is never a title-only relabel.
+ */
+export type GeneratedFeatureKind =
+  | 'effect' | 'transition' | 'lut' | 'filter-tool' | 'text-anim'
+  | 'text-preset' | 'sticker' | 'avatar' | 'background' | 'font';
+export interface TemplateFeature {
+  /** Id inside its source catalog (effect id, transition id, …). */
+  id: string;
+  kind: GeneratedFeatureKind;
+  /** Display name of the featured item. */
+  label: string;
+}
+
+/** v1.0.30 — the deterministic scene spec of one generated template
+ *  (same shape as TemplateScene in templateScenes.ts, stored on the
+ *  def so the preview needs no hash fallback for generated ids). */
+export interface TemplateSceneSpec {
+  cam: CameraMove;
+  fg: FgStyle;
+  grade: SceneGrade;
+  kind: RealSceneKind;
+  kindB: RealSceneKind;
+  sunX: number;
+  sunY: number;
+}
+
 export interface TemplateDef {
   category: TemplateCategory;
   /** v1.0.27: owner-published templates (CapCut-style creator uploads).
@@ -64,12 +99,16 @@ export interface TemplateDef {
   ownerName?: string;
   ownerEmailHash?: string;
   publishedAt?: number;
-  source?: 'builtin-owner' | 'owner-upload' | 'drive' | 'local';
+  source?: 'builtin-owner' | 'owner-upload' | 'drive' | 'local' | 'generated';
   description: string;
   duration: number;
   /** The curated Featured set (v1.0.14, BUG-CF-118) — never the
    *  first N cards in list order. */
   featured: boolean;
+  /** v1.0.30: the feature this generated template showcases. */
+  feature?: TemplateFeature;
+  /** v1.0.30: title font for generated font templates. */
+  fontFamily?: string;
   id: string;
   items: TemplateClipItem[];
   name: string;
@@ -78,6 +117,8 @@ export interface TemplateDef {
   ratio: AspectRatio;
   /** CapCut row assignment. */
   rows: string[];
+  /** v1.0.30: deterministic scene for generated templates. */
+  scene?: TemplateSceneSpec;
   slots: TemplateMediaSlot[];
 }
 
@@ -119,13 +160,37 @@ const runtimeTemplates = new Map<string, TemplateDef>();
 export function registerRuntimeTemplates(defs: TemplateDef[]): void {
   for (const def of defs) runtimeTemplates.set(def.id, def);
 }
+
+/**
+ * v1.0.30 — the generated catalog (templateGenerator.ts: 4,158
+ * deterministic templates, 7 variants per effect/feature). Built
+ * lazily once and cached; the 60 curated built-ins keep their order
+ * first, so the flat grid reads curated → generated. TEMPLATE_CATALOG
+ * stays exactly the 60 built-ins (the suite pins that).
+ */
+let generatedCache: TemplateDef[] | null = null;
+export function generatedTemplates(): TemplateDef[] {
+  if (!generatedCache) generatedCache = buildGeneratedTemplates();
+  return generatedCache;
+}
+const generatedById = (): Map<string, TemplateDef> => {
+  const map = new Map<string, TemplateDef>();
+  for (const def of generatedTemplates()) map.set(def.id, def);
+  return map;
+};
+let generatedIndex: Map<string, TemplateDef> | null = null;
+
 export function allTemplates(): TemplateDef[] {
   const uploaded = [...runtimeTemplates.values()].filter((t) => !TEMPLATE_CATALOG.some((b) => b.id === t.id));
-  return [...uploaded, ...TEMPLATE_CATALOG];
+  return [...uploaded, ...TEMPLATE_CATALOG, ...generatedTemplates()];
 }
 
 export function templateDef(id: string): TemplateDef | undefined {
-  return runtimeTemplates.get(id) ?? TEMPLATE_CATALOG.find((t) => t.id === id);
+  if (runtimeTemplates.has(id)) return runtimeTemplates.get(id);
+  const builtin = TEMPLATE_CATALOG.find((t) => t.id === id);
+  if (builtin) return builtin;
+  if (!generatedIndex) generatedIndex = generatedById();
+  return generatedIndex.get(id);
 }
 
 /**
@@ -231,6 +296,11 @@ export function applyTemplateDef(project: VidoraProject, def: TemplateDef): Vido
   const videoTrackId = newId('track');
   const textTrackId = newId('track');
   const stickerTrackId = newId('track');
+  // v1.0.30: a generated transition template puts ITS transition on
+  // the slot clip, and a generated LUT template attaches ITS LUT —
+  // the applied project carries the featured item, not a random pick.
+  const featureTransition = def.feature?.kind === 'transition' ? (def.feature.id as TransitionType) : undefined;
+  const featureLut = def.feature?.kind === 'lut' ? builtinLutById(def.feature.id) : undefined;
   const videoClips: Clip[] = def.slots.map((s, i) =>
     makeClip({
       animationIn: { duration: 0.6, kind: pick(SLOT_IN, def.id, i) },
@@ -238,10 +308,13 @@ export function applyTemplateDef(project: VidoraProject, def: TemplateDef): Vido
       duration: s.duration,
       id: newId('clip'),
       keyframes: zoomKeyframes(s.duration, 1, 1.08),
+      ...(featureLut
+        ? { lut: { data: featureLut.data, intensity: 1, name: featureLut.name, size: featureLut.size, source: 'builtin' as const } }
+        : {}),
       name: `▶ ${s.label}`,
       start: s.start,
       trackId: videoTrackId,
-      transitionIn: { direction: 'right', duration: 0.5, type: pick(SLOT_TRANSITIONS, def.id, i) },
+      transitionIn: { direction: 'right', duration: 0.5, type: featureTransition ?? pick(SLOT_TRANSITIONS, def.id, i) },
       type: 'video',
     }),
   );
@@ -258,7 +331,10 @@ export function applyTemplateDef(project: VidoraProject, def: TemplateDef): Vido
     };
     if (item.kind === 'text') {
       const preset = TEXT_STYLE_PRESETS.find((p) => p.id === item.presetId);
-      const style = preset ? { ...preset.style, content: item.content ?? preset.style.content } : undefined;
+      // v1.0.30: a generated font template sets ITS font on the title.
+      const style = preset
+        ? { ...preset.style, content: item.content ?? preset.style.content, ...(def.fontFamily ? { fontFamily: def.fontFamily } : {}) }
+        : undefined;
       if (!style) return;
       textClips.push(makeClip({
         ...base,
@@ -271,6 +347,36 @@ export function applyTemplateDef(project: VidoraProject, def: TemplateDef): Vido
         type: 'text',
       }));
     } else if (item.kind === 'sticker') {
+      // v1.0.30: generated gif templates carry the bundled GIF as an
+      // animated sticker clip (gifSrc + src, like addGifClip), and
+      // generated avatar templates carry the avatar portrait as a
+      // sticker clip with its raw SVG markup (like addStickerClip —
+      // the renderer expects SVG markup, not a data URI).
+      const gif = GIPHY_GIFS.find((g) => g.id === item.stickerId);
+      if (gif) {
+        stickerClips.push(makeClip({
+          ...base,
+          gifSrc: gif.src,
+          name: gif.name,
+          src: gif.src,
+          trackId: stickerTrackId,
+          type: 'sticker',
+        }));
+        return;
+      }
+      if (item.stickerId?.startsWith('avatar:')) {
+        const tile = avatarTileById(item.stickerId.slice('avatar:'.length));
+        if (tile) {
+          stickerClips.push(makeClip({
+            ...base,
+            name: tile.name,
+            sticker: { category: 'Avatars', id: `avatar-${tile.id}`, kind: 'sticker', svg: avatarTileSvgMarkup(tile.colors[0], tile.colors[1], tile.index) },
+            trackId: stickerTrackId,
+            type: 'sticker',
+          }));
+        }
+        return;
+      }
       const sticker = resolveSticker(item.stickerId ?? '');
       if (!sticker) return;
       stickerClips.push(makeClip({
@@ -313,14 +419,19 @@ export function applyTemplateDef(project: VidoraProject, def: TemplateDef): Vido
   // v1.0.25: one baked-in GLSL effect segment over the first video
   // clip, like CapCut templates carrying an effect. It renders in
   // preview and export through the shared segment gating.
+  // v1.0.30: a generated effect template bakes ITS effect id, and a
+  // generated filter-tool template bakes ITS tool as a 'tool' segment
+  // — the applied project carries the featured item, not a random pick.
   const effectTrackId = newId('track');
   const firstVideo = videoClips[0];
+  const featureEffectName = def.feature?.kind === 'effect' ? def.feature.id : undefined;
+  const featureToolName = def.feature?.kind === 'filter-tool' ? def.feature.id : undefined;
   const effectSegments = firstVideo
     ? [{
         duration: Math.min(2.5, firstVideo.duration),
-        effect: { id: newId('fx'), intensity: 0.85, name: pick(TEMPLATE_EFFECTS, def.id, 0), params: {} },
+        effect: { id: newId('fx'), intensity: 0.85, name: featureEffectName ?? featureToolName ?? pick(TEMPLATE_EFFECTS, def.id, 0), params: {} },
         id: newId('seg'),
-        kind: 'effect' as const,
+        kind: (featureToolName ? 'tool' : 'effect') as 'effect' | 'tool',
         start: firstVideo.start,
         targetClipId: firstVideo.id,
         trackId: effectTrackId,

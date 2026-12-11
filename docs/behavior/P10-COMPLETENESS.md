@@ -40,29 +40,47 @@ MATCH 84, INTENTIONAL-DIFF 16, ASSUMED 0, DIFF 0 (docs/PARITY.md).
    ready for a future server shift. M-AUTH/M-SUBS.
 3. Multi-stem audio separation (Vocals/Instruments/Drums/…) — only
    Keep/Remove vocal centre-channel built; recorded in K-VOCAL.
-4. Voiceover Enhance voice — no web equivalent; recorded.
-5. Exact per-name CapCut text-animation motion (73 names observed,
+4. Exact per-name CapCut text-animation motion (73 names observed,
    lower bound) — 47 kinds incl. 13 per-letter; particle/handwriting
    names evoked, not 1:1; exact motion unproven without live check.
-6. Per-tile Pro attribution for stickers/text presets — unprovable
+5. Per-tile Pro attribution for stickers/text presets — unprovable
    from evidence (original catalog, no name/art correspondence);
    Vidora-original marking kept, cosmetic.
-7. Unobserved CapCut surfaces (never in screenshots/videos):
+6. Unobserved CapCut surfaces (never in screenshots/videos):
    desktop Export dialog, desktop Audio tab contents, Text font
    list/order, login/subscription screens — placement follows Web +
    observed slots; recorded, not guessed.
-8. GLSL remaining diffs: body-row grade padding, mask clipping
-   outside silhouette, gradient thumbnails, download-↓ PNG, row
-   contents/order. Music section/category order + 8s loops.
-9. Internal rows with no CapCut counterpart: N-ASSETS, K-PROVIDERS,
+7. GLSL remaining diffs: body-row grade padding, mask clipping
+   outside silhouette, gradient thumbnails, row contents/order.
+   Music section/category order + 8s loops.
+8. Internal rows with no CapCut counterpart: N-ASSETS, K-PROVIDERS,
    M-ACCESS, M-CI, M-DOCKER (Docker image never built on this VM).
-10. ffi-napi native rebuild ASSUMED — final proof on user's PC.
+9. ffi-napi native rebuild ASSUMED — final proof on user's PC.
+
+## Closed in v1.0.33 (parity sweep, user order 2026-12-10)
+
+- Settings rebuilt (M-SETTINGS): General / Performance / Project /
+  Shortcuts, every control wired to real state; Performance/Project
+  layout ASSUMED from third-party desktop guides — Settings was
+  never opened in any CapCut evidence.
+- AI stylez inspector tab (Style / AI effects, v09) — K-STYLEZ.
+- Captions rail "Local captions" + "Generate AI font" (v03) —
+  plus Bilingual captions, Identify filler words, Add captions.
+- Timeline sub-gaps: ducking UI, sync-slip warning + fix, Markers
+  window + clip markers, I/O + Shift+X/Alt+X shortcuts.
+- Voiceover Enhance voice — on-device chain, honestly labelled.
+- CF-143: two unidentified desktop toolbar icons — STILL OPEN
+  (functions unidentified, record-only, not implemented).
 
 ## Sweep findings added after child report
 
 Evidence exists but no PARITY row / not matched as a slot:
-- AI stylez inspector tab (Style / AI effects, v09) — jobs covered piecemeal by K-ENHANCE + O-AI-*, tab itself not recorded/matched.
-- Captions rail "Local captions" + "Generate AI font" (v03) — never opened, no Vidora equivalent recorded.
 - Web-only Smart Insights / Share and schedule — no desktop evidence, out of desktop parity claim.
 - CF-143: two unidentified desktop toolbar icons not implemented.
-- Timeline sub-gaps inside MATCH rows: ducking/roles/mic, sync-slip warning, compound tabs, Markers window/clip markers, "/"+"X" shortcuts not built.
+- Compound tabs (B-GROUP): `makeCompound` flattens clips — inner
+  content is discarded, so tabs need a data-model change; open.
+
+Closed in v1.0.33 (moved to the list above): AI stylez inspector
+tab, Captions rail "Local captions" + "Generate AI font", timeline
+sub-gaps (ducking/roles/mic, sync-slip, Markers window, "/"+"X"
+shortcuts), Enhance voice.

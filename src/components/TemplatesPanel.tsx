@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { FEATURED_TEMPLATE_IDS, searchTemplates, type TemplateDef } from '../lib/templates';
+import { FEATURED_TEMPLATE_IDS, TEMPLATE_CATALOG, searchTemplates, type TemplateDef } from '../lib/templates';
+import { GENERATED_TEMPLATE_COUNT, generatedGroups } from '../lib/templateGenerator';
 import TemplateThumb from './TemplateThumb';
 import { fetchDriveOwnerTemplates, registerLocalOwnerTemplates } from '../lib/ownerTemplates';
 import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
@@ -48,6 +49,13 @@ export default function TemplatesPanel() {
   }, []);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [slotMedia, setSlotMedia] = useState<Record<string, Record<string, string>>>({});
+  // v1.0.30: 4,218 templates — only one page of cards mounts at a
+  // time (48), so 1000+ animated canvas previews never mount at once.
+  // The grid is windowed by pagination, not by rendering everything.
+  const PAGE_SIZE = 48;
+  const [page, setPage] = useState(1);
+  const [source, setSource] = useState<'All' | 'Curated' | 'Generated'>('All');
+  useEffect(() => { setPage(1); }, [query, category, orientation, clips, duration, source]);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem('vidora.template-favorites.v1') ?? '[]') as string[];
@@ -86,6 +94,7 @@ export default function TemplatesPanel() {
           : found.filter((t) => t.rows.includes(category));
     return byNav.filter(
       (t) =>
+        (source === 'All' || (source === 'Generated' ? t.source === 'generated' : t.source !== 'generated')) &&
         (orientation === 'All' || t.ratio === orientation) &&
         (clips === 'No limit' ||
           (clips === '1' && t.slots.length <= 1) ||
@@ -96,7 +105,12 @@ export default function TemplatesPanel() {
           (duration === '15–30s' && t.duration >= 15 && t.duration <= 30) ||
           (duration === 'Over 30s' && t.duration > 30)),
     );
-  }, [query, category, orientation, clips, duration, ownerTick]);
+  }, [query, category, orientation, clips, duration, ownerTick, source]);
+
+  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pageItems = results.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const groupCounts = useMemo(() => generatedGroups(), []);
 
   const media = (project?.media ?? []).filter((m) => m.kind === 'video' || m.kind === 'image' || m.kind === 'gif');
 
@@ -146,7 +160,18 @@ export default function TemplatesPanel() {
             ))}
           </select>
         </label>
+        <label className="flex items-center rounded-lg bg-[#242424] px-3 py-1.5 text-xs text-[#F2F2F2]">
+          Source
+          <select value={source} onChange={(e) => setSource(e.target.value as 'All' | 'Curated' | 'Generated')} aria-label="Source filter" className="bg-transparent font-medium text-[#F2F2F2] focus:outline-none">
+            {['All', 'Curated', 'Generated'].map((o) => (
+              <option key={o} value={o}>{o}</option>
+            ))}
+          </select>
+        </label>
       </div>
+      <p className="mt-2 text-[11px] text-zinc-500">
+        {`${(TEMPLATE_CATALOG.length + GENERATED_TEMPLATE_COUNT).toLocaleString()} templates · ${TEMPLATE_CATALOG.length} curated · ${GENERATED_TEMPLATE_COUNT.toLocaleString()} generated — ${groupCounts.map((g) => `${g.templates.toLocaleString()} ${g.label.toLowerCase()}`).join(' · ')}`}
+      </p>
       <input
         ref={fileRef}
         type="file"
@@ -163,7 +188,7 @@ export default function TemplatesPanel() {
         <PanelLoading label="Loading...." />
       ) : (
       <div className="mt-3 space-y-2">
-        {results.map((def) => (
+        {pageItems.map((def) => (
           <TemplateCard
             key={def.id}
             def={def}
@@ -185,6 +210,16 @@ export default function TemplatesPanel() {
         ))}
         {results.length === 0 && <p className="text-[11px] text-zinc-500">{`No templates match “${query}”.`}</p>}
       </div>
+      )}
+      {!loading && results.length > 0 && (
+        <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+          <span>{`Showing ${(safePage - 1) * PAGE_SIZE + 1}–${Math.min(safePage * PAGE_SIZE, results.length)} of ${results.length.toLocaleString()} templates`}</span>
+          <span className="flex items-center gap-1">
+            <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="rounded-md border border-zinc-700 px-2 py-1 disabled:opacity-40">‹ Prev</button>
+            <span>{`Page ${safePage} of ${pageCount}`}</span>
+            <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="rounded-md border border-zinc-700 px-2 py-1 disabled:opacity-40">Next ›</button>
+          </span>
+        </div>
       )}
     </PanelShell>
   );
@@ -233,7 +268,7 @@ function TemplateCard({
           <p className="text-xs font-semibold">{def.name}</p>
           <p className="text-[11px] text-zinc-400">{def.description}</p>
           <p className="mt-0.5 text-[11px] text-zinc-500">
-            {def.ownerName ? `@${def.ownerName}${def.source === 'local' ? ' · Local only' : ''} · ` : ''}{def.ratio} · {def.duration}s
+            {def.ownerName ? `@${def.ownerName}${def.source === 'local' ? ' · Local only' : ''} · ` : ''}{def.source === 'generated' ? 'Generated · ' : ''}{def.ratio} · {def.duration}s
             {def.slots.length > 0 ? ` · ${def.slots.length} media slot${def.slots.length > 1 ? 's' : ''}` : ' · no media needed'}
           </p>
         </div>

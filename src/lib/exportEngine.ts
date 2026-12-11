@@ -58,6 +58,10 @@ export interface ExportOptions {
   format: ExportFormat;
   fps: ExportFps;
   gifWidth?: 160 | 240 | 320;
+  /** v1.0.33 (Settings → Performance): passed to the WebCodecs
+   * encoder as its hardware-acceleration hint. Set from the stored
+   * setting by the Export panel; absent = the encoder default. */
+  hardwareAcceleration?: 'prefer-hardware' | 'prefer-software';
   includeAudio: boolean;
   kind: ExportKind;
   quality: ExportQuality;
@@ -392,6 +396,7 @@ export async function exportVideo(
     const videoSource = new CanvasSource(canvas, {
       bitrate: qualityBitrate(options.quality, options.resolution),
       codec: plan.videoCodec,
+      ...(options.hardwareAcceleration ? { hardwareAcceleration: options.hardwareAcceleration } : {}),
     });
     output.addVideoTrack(videoSource);
     // Build the audio mix first (it can fail fast on undecodable media).

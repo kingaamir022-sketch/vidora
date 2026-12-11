@@ -35,6 +35,8 @@ describe('keyboard shortcuts', () => {
       'fullscreen', 'handTool', 'moveTool', 'zoomToFit', 'addMarker',
       'nextMarker', 'prevMarker', 'clearSelection', 'duplicate',
       'group', 'ungroup', 'insertText', 'toggleTrackLock',
+      // Range-marking actions (added after v1.0.17, same CapCut order).
+      'markIn', 'markOut', 'selectByClip', 'clearRange',
     ]);
   });
 

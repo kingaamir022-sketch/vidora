@@ -75,6 +75,9 @@ export default function ExportPanel() {
   const [copied, setCopied] = useState(false);
 
   const duration = project ? projectDuration(project) : 0;
+  // v1.0.33 (Settings → Performance): the stored hardware-encoding
+  // choice rides along on every video export as the encoder hint.
+  const hardwareEncoding = useProjectStore((s) => s.hardwareEncoding);
 
   useEffect(() => {
     if (!exportOpen) return;
@@ -122,6 +125,11 @@ export default function ExportPanel() {
       setStatus('Project is empty and cannot be exported.');
       return;
     }
+    // v1.0.33 (Settings → Performance): the stored hardware-encoding
+    // choice becomes the WebCodecs hardware-acceleration hint.
+    const effectiveOpts: ExportOptions = kind === 'video'
+      ? { ...opts, hardwareAcceleration: hardwareEncoding ? 'prefer-hardware' : 'prefer-software' }
+      : opts;
     // v1.0.25 subscription gate: Pro content can be previewed free;
     // exporting with it needs Pro/Ultra (CapCut-style upgrade prompt).
     if (kind === 'video' || kind === 'gif') {
@@ -137,7 +145,7 @@ export default function ExportPanel() {
       const ok = window.confirm(`This will download ${framesCount} PNG files, one by one. Continue?`);
       if (!ok) return;
     }
-    const job = newExportJob(project, kind, opts, pickEngine(kind, opts, native));
+    const job = newExportJob(project, kind, effectiveOpts, pickEngine(kind, effectiveOpts, native));
     const all = [job, ...loadJobs()];
     saveJobs(all);
     setJobs(all);

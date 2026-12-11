@@ -10,6 +10,9 @@ export interface LruCache<T> {
   get: (key: string) => T | undefined;
   has: (key: string) => boolean;
   set: (key: string, value: T) => void;
+  /** v1.0.33 (Settings → Cache): shrink the cap live, dropping the
+   * oldest entries first; raising it never drops anything. */
+  setLimit: (maxEntries: number) => void;
   size: () => number;
 }
 
@@ -17,6 +20,14 @@ const MAX_ENTRIES = 200;
 
 export function createLruCache<T>(maxEntries = MAX_ENTRIES): LruCache<T> {
   const map = new Map<string, T>();
+  let limit = maxEntries;
+  const trim = () => {
+    while (map.size > limit) {
+      const oldest = map.keys().next().value;
+      if (oldest === undefined) break;
+      map.delete(oldest);
+    }
+  };
   return {
     clear: () => map.clear(),
     get: (key) => {
@@ -32,11 +43,11 @@ export function createLruCache<T>(maxEntries = MAX_ENTRIES): LruCache<T> {
     set: (key, value) => {
       if (map.has(key)) map.delete(key);
       map.set(key, value);
-      while (map.size > maxEntries) {
-        const oldest = map.keys().next().value;
-        if (oldest === undefined) break;
-        map.delete(oldest);
-      }
+      trim();
+    },
+    setLimit: (next) => {
+      limit = Math.max(0, Math.floor(next));
+      trim();
     },
     size: () => map.size,
   };
@@ -53,6 +64,30 @@ export interface ProbeResult {
   width?: number;
 }
 export const probeCache = createLruCache<ProbeResult>();
+
+/**
+ * v1.0.33 (Settings → Cache): the caches are in-memory only (this
+ * session's thumbnails + probe results — nothing is written to disk),
+ * so "Clear cache" drops both and reports how many entries went.
+ * Returns the number of entries cleared.
+ */
+export function clearAllCaches(): number {
+  const n = thumbnailCache.size() + probeCache.size();
+  thumbnailCache.clear();
+  probeCache.clear();
+  return n;
+}
+
+/** Total cached entries across both caches (for the Settings readout). */
+export function cacheEntryCount(): number {
+  return thumbnailCache.size() + probeCache.size();
+}
+
+/** v1.0.33 (Settings → Cache): apply the stored cache-size limit live. */
+export function setCacheLimit(limit: number): void {
+  thumbnailCache.setLimit(limit);
+  probeCache.setLimit(limit);
+}
 
 /** Backwards-compatible name for the thumbnail cache type. */
 export type ThumbnailCache = LruCache<string>;

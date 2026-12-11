@@ -20,8 +20,8 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
-  it('version is 1.0.29', () => {
-    expect(pkg.version).toBe('1.0.29');
+  it('version is 1.0.33', () => {
+    expect(pkg.version).toBe('1.0.33');
   });
 
   it('electron + electron-builder are devDependencies (house pattern)', () => {
@@ -61,7 +61,10 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(existsSync(path.join(process.cwd(), 'electron', 'main.cjs'))).toBe(true);
     const src = read('electron/main.cjs');
     expect(src).toContain("path.join(__dirname, '..', 'dist')");
-    expect(src).toContain("server.listen(0, '127.0.0.1'");
+    // v1.0.31: the port is PINNED (17843–17845, fallback 0) so the
+    // origin — and localStorage — is stable across launches; the old
+    // listen(0) random port wiped the saved login every restart.
+    expect(src).toContain("server.listen(port, '127.0.0.1'");
     expect(src).toContain('win.loadURL(url)');
     expect(src).not.toContain('loadFile');
   });
@@ -103,10 +106,10 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(pkg.scripts?.['dist:win']).toContain('node scripts/make-icon.mjs');
   });
 
-  it('HelpCenter says what is new in v1.0.29', () => {
+  it('HelpCenter says what is new in v1.0.33', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.29');
-    expect(src).toContain('Vexora-Setup-1.0.29.exe');
+    expect(src).toContain('What’s new in v1.0.33');
+    expect(src).toContain('Vexora-Setup-1.0.33.exe');
   });
 
   it('ffmpeg-static is an optionalDependency (its install download must never fail npm ci)', () => {

@@ -11,6 +11,7 @@ import { formatDb, VOICE_PRESETS } from '../lib/audio';
 import KeyframesPanel from './KeyframesPanel';
 import MaskPanel from './MaskPanel';
 import ColorPanel from './ColorPanel';
+import AIStylezPanel from './AIStylezPanel';
 import {
   IconAdjustment,
   IconAudio,
@@ -20,21 +21,24 @@ import {
   IconFlip,
   IconFreeze,
   IconMedia,
+  IconSparkles,
   IconVolume,
 } from './icons';
 
 /**
  * Right inspector (v1.0.14, BUG-CF-120). CapCut's tab set: Video /
- * Audio / Speed / Animation / Adjust; under Video the sub-tabs
- * Basic / Cutout / Mask / Enhance. Nothing selected → "Details"
- * panel. Clip selected → top tabs with ONE sub-panel at a time.
+ * Audio / Speed / Animation / Adjust, plus "AI stylez" for video and
+ * image clips (v09 — Style / AI effects sub-tabs; v1.0.33). Under
+ * Video the sub-tabs Basic / Cutout / Mask / Enhance. Nothing
+ * selected → "Details" panel. Clip selected → top tabs with ONE
+ * sub-panel at a time.
  * The old Basic / Background / Smart tools rails are re-homed, not
  * deleted: Background lives under Video → Basic, Smart tools under
  * Video → Enhance, the colour sliders under the Adjust tab.
  * Near-black surfaces, teal #00D9D9 accent.
  */
 
-type RailId = 'video' | 'audio' | 'speed' | 'animation' | 'adjust';
+type RailId = 'video' | 'audio' | 'speed' | 'animation' | 'adjust' | 'stylez';
 type VideoSub = 'basic' | 'cutout' | 'mask' | 'enhance';
 
 const TEAL = '#00D9D9';
@@ -114,8 +118,8 @@ function railFor(clip: Clip): RailId[] {
   if (clip.type === 'adjustment') return ['adjust'];
   if (clip.type === 'audio') return ['audio', 'speed'];
   if (clip.type === 'text') return ['video', 'animation', 'speed'];
-  if (clip.type === 'image' || clip.type === 'sticker') return ['video', 'animation', 'speed', 'adjust'];
-  return ['video', 'audio', 'animation', 'speed', 'adjust'];
+  if (clip.type === 'image' || clip.type === 'sticker') return ['video', 'animation', 'speed', 'adjust', 'stylez'];
+  return ['video', 'audio', 'animation', 'speed', 'adjust', 'stylez'];
 }
 
 const RAIL_META: { id: RailId; label: string; icon: (p: { size?: number }) => React.ReactElement }[] = [
@@ -124,6 +128,9 @@ const RAIL_META: { id: RailId; label: string; icon: (p: { size?: number }) => Re
   { id: 'speed', label: 'Speed', icon: IconClock },
   { id: 'animation', label: 'Animation', icon: IconEffects },
   { id: 'adjust', label: 'Adjust', icon: IconAdjustment },
+  // v1.0.33 (AI stylez, v09): the inspector tab CapCut shows for
+  // video/image clips — Style / AI effects.
+  { id: 'stylez', label: 'AI stylez', icon: IconSparkles },
 ];
 
 export default function PropertiesPanel() {
@@ -151,6 +158,7 @@ export default function PropertiesPanel() {
   const clearTrackPoints = useProjectStore((s) => s.clearTrackPoints);
   const detachAudio = useProjectStore((s) => s.detachAudio);
   const normalizeSelectedClip = useProjectStore((s) => s.normalizeSelectedClip);
+  const setMixer = useProjectStore((s) => s.setMixer);
   const applyVoiceToAll = useProjectStore((s) => s.applyVoiceToAll);
   const setAiToolsOverlay = useProjectStore((s) => s.setAiToolsOverlay);
   const setBackground = useProjectStore((s) => s.setBackground);
@@ -1358,6 +1366,36 @@ export default function PropertiesPanel() {
                     {normalizeNote && <p className="text-[11px] text-[#8A8A8A]">{normalizeNote}</p>}
                   </>
                 )}
+                {/* v1.0.33 (timeline sub-gaps — ducking): the mixer
+                    ducking was computed in the gain math but had no UI.
+                    CapCut ducks music under voice; the toggle + amount
+                    live here in Audio → Basic. Project-wide: any
+                    music-role clip dips by this amount while a
+                    voice-role clip is sounding. */}
+                {toggle(
+                  'Duck music under voice',
+                  project?.mixer?.ducking ?? false,
+                  (v) => setMixer({ ducking: v }),
+                  'While a voice clip is playing, music clips drop by the duck amount below.',
+                )}
+                {(project?.mixer?.ducking ?? false) && (
+                  <label className="block text-xs">
+                    <span className="flex items-center justify-between text-[#A8A8A8]">
+                      <span>Duck amount</span>
+                      <span className="font-mono">−{project?.mixer?.duckAmountDb ?? 12} dB</span>
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={24}
+                      step={1}
+                      value={project?.mixer?.duckAmountDb ?? 12}
+                      onChange={(e) => setMixer({ duckAmountDb: Number(e.target.value) })}
+                      aria-label="Duck amount in decibels"
+                      className="mt-1 w-full"
+                    />
+                  </label>
+                )}
                 {isVideoClip && !clip.audioDetached && (
                   <button type="button" onClick={detachAudio} className={`w-full rounded-md border px-2 py-1.5 text-xs ${inactiveCls}`} title="Move this video's audio onto its own track (Ctrl+Shift+S)">
                     Separate audio (Ctrl+Shift+S)
@@ -1587,6 +1625,11 @@ export default function PropertiesPanel() {
               </div>
             )}
           </div>
+        )}
+        {/* v1.0.33 (AI stylez): its own inspector rail tab, not part of
+            Speed — CapCut v09 shows it beside Video/Animation/Adjust. */}
+        {openPanel === 'stylez' && (
+          <AIStylezPanel />
         )}
       </div>
     </aside>

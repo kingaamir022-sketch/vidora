@@ -40,6 +40,14 @@ contextBridge.exposeInMainWorld('vidoraDesktop', {
       return () => ipcRenderer.removeListener('vidora:native-export-progress', handler);
     },
   },
+  // v1.0.31: durable auth store — accounts + session live in a JSON file
+  // under Electron userData, so the login survives app restarts even if
+  // the localhost port ever changes (localStorage is origin-bound).
+  // Only the four vidora.* auth keys travel here; never a password.
+  authStore: {
+    getAll: () => ipcRenderer.invoke('vidora:auth-store-get'),
+    set: (key, value) => ipcRenderer.invoke('vidora:auth-store-set', key, value),
+  },
   // Phase 7 (v1.0.22): offline AI engines — Vosk STT + Piper TTS.
   // The renderer decodes audio to 16 kHz mono PCM and sends the bytes;
   // narration comes back as WAV bytes the renderer imports as a File.

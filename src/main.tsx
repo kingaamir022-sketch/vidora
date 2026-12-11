@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { hydrateAuthStore } from './lib/auth';
 import './index.css';
 
 // CapCut-fix (Y5): telemetry removed — uncaught errors go to the console
@@ -15,8 +16,20 @@ window.addEventListener('unhandledrejection', (event) => {
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element #root not found');
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+
+// v1.0.31: restore the saved login BEFORE the first paint, so a signed-in
+// user goes straight to Home instead of flashing the Sign in screen.
+// The 2 s cap means a stuck store can never block the launch.
+const renderApp = () => {
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+};
+Promise.race([
+  hydrateAuthStore(),
+  new Promise((resolve) => setTimeout(resolve, 2000)),
+])
+  .catch(() => {})
+  .then(renderApp);

@@ -53,7 +53,7 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
 
   it('CF-063/064/065: Captions opens on Templates, star sits bottom-right next to download, footer bar exists', () => {
     const src = read('src/components/CaptionsPanel.tsx');
-    expect(src).toContain("useState<'auto' | 'templates' | 'lyrics'>('templates')");
+    expect(src).toContain("useState<'auto' | 'templates' | 'lyrics' | 'local' | 'aifont' | 'manual'>('templates')");
     expect(src).toContain('absolute bottom-1 right-8');
     expect(src).toContain('Delete current captions');
     expect(src).toContain('Generate captions');
