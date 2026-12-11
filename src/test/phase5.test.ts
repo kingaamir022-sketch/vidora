@@ -194,7 +194,7 @@ describe('text presets + animations (N-TEXTPRESETS, N-TEXTANIM)', () => {
       const s = animationState(kind, 0.5, 0.25, 3, 'in');
       expect(finiteState(s)).toBe(true);
     }
-    expect(animationKindSchema.options.length).toBe(47); // v1.0.25: +3 wipes +13 per-letter kinds
+    expect(animationKindSchema.options.length).toBe(74); // 73 named kinds + 'none' (v1.0.34)
   });
 
   it('every loop kind (including all 28 motion-*) evaluates to finite state', () => {

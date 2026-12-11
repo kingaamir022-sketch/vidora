@@ -10,7 +10,7 @@
  * checked-in file that nobody can review, so the catalog is a
  * deterministic runtime generator instead: for every item in every
  * feature catalog it emits exactly 7 variants. Same code + same
- * catalogs → same 4,158 templates on every install, no network, no
+ * catalogs → same 4,347 templates on every install, no network, no
  * storage. The 60 curated built-ins (src/data/templates.json) stay
  * the curated set alongside; generated templates get
  * `source: 'generated'` and are clearly labelled in the UI.
@@ -27,7 +27,7 @@
  *   backgrounds   30 items                           × 7 =   210
  *   fonts         40 items                           × 7 =   280
  *   ─────────────────────────────────────────────────────────────
- *   generated total 594 items × 7 = 4,158  (+ 60 built-ins = 4,218)
+ *   generated total 621 items × 7 = 4,347  (+ 60 built-ins = 4,407; v1.0.34 text anims 46→73)
  *
  * Every variant really uses its feature (the `feature` field drives
  * both the preview in TemplateThumb and the applied project in

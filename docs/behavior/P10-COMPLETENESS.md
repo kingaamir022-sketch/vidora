@@ -84,3 +84,26 @@ Closed in v1.0.33 (moved to the list above): AI stylez inspector
 tab, Captions rail "Local captions" + "Generate AI font", timeline
 sub-gaps (ducking/roles/mic, sync-slip, Markers window, "/"+"X"
 shortcuts), Enhance voice.
+
+## Closed in v1.0.34 (A-Z completeness, user order 2026-12-11)
+
+See `docs/behavior/P16-AZ-COMPLETENESS.md` and
+`audit/capcut-fix/v134/AUDIT.md` for the full audit.
+
+- Multi-stem separation (item 3): Vocals/Instruments/Drums/Bass/All
+  stems built as on-device approximation, labelled not ML.
+- Text animations (item 4): 73 named kinds, each distinct motion;
+  exact CapCut motion still ASSUMED.
+- Per-tile Pro (item 5): consistent ASSUMED rule applied (stickers
+  row-based; text presets decorative categories Pro) + export gating.
+- GLSL leftovers (item 7): body-row grade padding removed, mask
+  dilation, photo thumbnails (v1.0.26), row order verified.
+- Compound tabs: data-model change done; open/edit/close/break apart.
+- Dead controls wired: duck menu, align right/top/middle/bottom,
+  Color match/correction, Stabilize, speed curves render, Remove
+  flicker renders. Shortcuts J/K/L, A/B, [ ], V, Alt+K + more.
+  Audio buffer size with real AudioContext consumer. HelpCenter
+  accounts copy fixed.
+- Still open: proprietary content (1), server accounts (2),
+  unobserved surfaces (6), internal rows (8), ffi-napi proof (9),
+  CF-143 icons (re-searched 2026-12-11, still unidentified).

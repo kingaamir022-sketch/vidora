@@ -37,7 +37,21 @@ export interface TextStylePreset {
   description: string;
   id: string;
   name: string;
+  /** ◆ Pro diamond on the tile (v1.0.34 per-tile Pro rule, ASSUMED:
+   * CapCut text tiles are image-only with no name/artwork
+   * correspondence to Vexora originals, so the consistent rule is
+   * category-based — the decorative categories 3D / Seasonal /
+   * Textures / Handwritten are Pro, the everyday ones are free.
+   * Same shape as stickers, where Pro = the Vision Board / Pumpkin
+   * Spice row bases. Preview free, export gated like CapCut. */
+  pro: boolean;
   style: TextStyle;
+}
+
+export const TEXT_PRESET_PRO_CATEGORIES: readonly string[] = ['3D', 'Seasonal', 'Textures', 'Handwritten'];
+
+export function isProTextPreset(preset: { category: string }): boolean {
+  return TEXT_PRESET_PRO_CATEGORIES.includes(preset.category);
 }
 
 /** 50 original text style presets (Phase 3 + Phase 5). The loader
@@ -49,6 +63,7 @@ export const TEXT_STYLE_PRESETS: TextStylePreset[] = loadTextPresetsCatalog(text
   description: p.description,
   id: p.id,
   name: p.name,
+  pro: isProTextPreset(p),
   style: p.style as TextStyle,
 }));
 

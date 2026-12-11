@@ -120,6 +120,38 @@ export const animationKindSchema = z.enum([
   'letters-slide',
   'letters-glitter',
   'letters-karaoke',
+  // v1.0.34 (P16 A-Z): 27 more distinct kinds so the named In/Out list
+  // reaches the 73 names observed in CapCut evidence (v09 categories
+  // Trending/Basic/Light/Glitch/Mask/3D/Vibration). Names/motion are
+  // Vexora originals in those slots; exact CapCut motion per name was
+  // never observed (names only), recorded ASSUMED in P16.
+  'fade-zoom',
+  'slide-blur',
+  'glitch-shift',
+  'rgb-split-in',
+  'mask-circle',
+  'mask-diamond',
+  'tilt-in',
+  'swing-drop',
+  'elastic-pop',
+  'blur-zoom',
+  'rotate-flip',
+  'stretch-in',
+  'squash-in',
+  'vibrate',
+  'shake-in',
+  'wave-in',
+  'spiral-in',
+  'fold-in',
+  'curtain-in',
+  'letters-bounce',
+  'letters-swing',
+  'letters-elastic',
+  'letters-blur',
+  'letters-rotate',
+  'letters-stretch',
+  'letters-shake',
+  'letters-spiral',
 ]);
 export type AnimationKind = z.infer<typeof animationKindSchema>;
 
@@ -516,6 +548,11 @@ export const adjustmentSchema = z.object({
    * projects/presets, and removing them would break that file.
    * The five fields below are CapCut's missing Basic sliders. */
   clarity: z.number().min(0).max(1).default(0),
+  /** v1.0.34: CapCut Adjust "Color match" / "Color correction" (Pro
+   * rows) — real on-device passes in lib/color.ts (grey-world white
+   * balance / auto contrast+saturation), not stored-only toggles. */
+  colorMatch: z.boolean().default(false),
+  colorCorrection: z.boolean().default(false),
   contrast: z.number().min(-1).max(1).default(0),
   curves: curvesSchema.default({ b: [{ x: 0, y: 0 }, { x: 1, y: 1 }], g: [{ x: 0, y: 0 }, { x: 1, y: 1 }], r: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }),
   denoise: z.number().min(0).max(1).default(0),
@@ -556,6 +593,8 @@ export function defaultAdjustment(): Adjustment {
     blendMode: 'normal',
     brightness: 0,
     clarity: 0,
+    colorCorrection: false,
+    colorMatch: false,
     contrast: 0,
     curves: { b: [{ x: 0, y: 0 }, { x: 1, y: 1 }], g: [{ x: 0, y: 0 }, { x: 1, y: 1 }], r: [{ x: 0, y: 0 }, { x: 1, y: 1 }] },
     denoise: 0,
@@ -669,6 +708,17 @@ export const clipSchema = z.object({
   beatMarkers: z.array(z.number().min(0)).default([]),
   chromaKey: chromaKeySchema.default({ color: '#00FF00', enabled: false, smoothness: 0.2, tolerance: 0.3 }),
   compoundId: z.string().optional(),
+  /** v1.0.34 (compound tabs, B-GROUP): the compound's inner tracks,
+   * normalised to start at 0. Opening the compound swaps these in as
+   * the timeline (its own tab); closing writes edits back here and
+   * recomputes duration. Stored as plain track records (a recursive
+   * z.lazy here breaks Clip type inference across the app); the
+   * compound helpers in lib/timeline.ts validate them against
+   * trackSchema on open/break-apart. Absent on old compounds. */
+  compoundTracks: z.array(z.record(z.string(), z.unknown())).optional(),
+  /** v1.0.34 (V = Activate/Deactivate clip): a deactivated clip stays
+   * on the timeline but renders/sounds nothing (CapCut behaviour). */
+  disabled: z.boolean().default(false),
   crop: cropSchema.optional(),
   duration: z.number().positive(),
   effects: z.array(effectSchema).default([]),
@@ -733,7 +783,7 @@ export const clipSchema = z.object({
   /** Phase 7 (K-OPTFLOW): render slowed playback with interpolated frames. */
   aiOpticalFlow: z.boolean().default(false),
   /** Phase 7 (K-VOCAL): stem mode for audio clips ('none' | 'voice' | 'music'). */
-  aiVocalMode: z.enum(['none', 'voice', 'music']).default('none'),
+  aiVocalMode: z.enum(['none', 'voice', 'music', 'vocals', 'instruments', 'drums', 'bass']).default('none'),
   positionX: z.number().default(0),
   positionY: z.number().default(0),
   reversed: z.boolean().default(false),
@@ -774,6 +824,10 @@ export const clipSchema = z.object({
   drawing: drawingSchema.optional(),
   sticker: stickerSchema.optional(),
   text: z.object({ content: z.string(), style: textStyleSchema, tts: ttsNarrationSchema.nullable().default(null) }).optional(),
+  /** v1.0.34 (per-tile Pro rule): text style preset this clip was
+   * created/applied from, so Pro preset use is detectable at export
+   * exactly like Pro stickers/effects. Absent = hand-styled text. */
+  textPresetId: z.string().optional(),
   tracking: trackingSchema.optional(),
   transitionIn: transitionSchema.optional(),
   type: clipTypeSchema,
@@ -981,6 +1035,7 @@ export const SAMPLE_PROJECT: VidoraProject = {
           background: { color: '#000000', gradient: 'linear-gradient(135deg, #7C3AED 0%, #06B6D4 100%)', type: 'blur' },
           chromaKey: { color: '#00FF00', enabled: false, smoothness: 0.2, tolerance: 0.3 },
           duration: 10,
+          disabled: false,
           effects: [],
           eq: { high: 0, low: 0, mid: 0 },
           fadeIn: 0,

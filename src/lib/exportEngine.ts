@@ -36,7 +36,8 @@ import {
 import { GIFEncoder, applyPalette, quantize } from 'gifenc';
 import { createRenderPool, disposeRenderPool, renderTimelineFrame } from './renderFrame';
 import { effectiveClipGainForProject, encodeWav } from './audio';
-import { projectDuration } from './timeline';
+import { flattenSoundingClips, projectDuration } from './timeline';
+import { speedCurveMultiplier } from './speedCurve';
 import type { Clip, VidoraProject } from '../schema/project';
 
 export type ExportResolution = 360 | 480 | 720 | 1080 | 1440 | 2160;
@@ -267,9 +268,9 @@ export async function buildAudioMix(
     return curve;
   };
 
-  for (const track of project.tracks) {
-    if (track.hidden) continue;
-    for (const clip of track.clips) {
+  // v1.0.34: compound inner audio flattened in; deactivated skipped.
+  for (const { clip, track } of flattenSoundingClips(project)) {
+    {
       if (!clip.src) continue;
       if (clip.frozen) continue;
       if (clip.reversed) continue; // Silent in preview too — keep parity.
@@ -295,7 +296,18 @@ export async function buildAudioMix(
     src.playbackRate.value = s.speed;
     // Source window: the clip plays sourceStart..sourceStart+duration/speed.
     const offset = Math.min(Math.max(0, s.sourceStart), Math.max(0, s.buffer.duration - 0.01));
-    const playDur = Math.min(s.clip.duration / s.speed, Math.max(0, s.buffer.duration - offset));
+    let playDur = Math.min(s.clip.duration / s.speed, Math.max(0, s.buffer.duration - offset));
+    // v1.0.34 (C-SPEED): curve presets automate the rate; the clip
+    // occupies its full timeline duration and consumes duration×speed
+    // of source (normalised multiplier, mean 1).
+    if (s.clip.speedCurve && s.clip.speedCurve !== 'none') {
+      const rates = new Float32Array(33);
+      for (let i = 0; i < rates.length; i += 1) {
+        rates[i] = Math.max(0.05, s.speed * speedCurveMultiplier(s.clip.speedCurve, i / (rates.length - 1)));
+      }
+      src.playbackRate.setValueCurveAtTime(rates, s.clip.start, Math.max(0.05, s.clip.duration));
+      playDur = Math.min(s.clip.duration, Math.max(0, s.buffer.duration - offset));
+    }
     if (playDur <= 0) continue;
     let node: AudioNode = src;
     // 3-band EQ (same bands as the live engine: 200 Hz shelf, 1 kHz peak, 4 kHz shelf).

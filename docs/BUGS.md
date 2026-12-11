@@ -1303,6 +1303,9 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
   could NOT be identified from the frames. NOT implemented — do not
   guess. Also recorded: NO ">>" overflow chevron is visible in the
   full-res crop — do not add one.
+  v1.0.34 (2026-12-11): public sources re-searched for these two
+  timeline-toolbar icons; still unidentified — record-only stands.
+  Needs a live CapCut hover/tooltip check to identify.
 
 - BUG-CF-144 | CapCut-fix v1.0.14 | AI Studios rail | FIXED
   2026-12-03 — The dark left rail was missing "Drama Studio" and

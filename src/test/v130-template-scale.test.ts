@@ -3,8 +3,8 @@
  * per effect and per feature, even if that means 1000+ templates).
  *
  * The generator (templateGenerator.ts) emits 7 variants per item of
- * every feature catalog: 594 items × 7 = 4,158 generated templates,
- * 4,218 total with the 60 curated built-ins. These tests assert the
+ * every feature catalog: 621 items × 7 = 4,347 generated templates,
+ * 4,407 total (v1.0.34: 73 text animations, was 46) with the 60 curated built-ins. These tests assert the
  * exact counts (not just ">= 1000"), the per-item 7× coverage, the
  * distinctness rules, that every generated def applies cleanly and
  * bakes its featured item into the project, and that search finds
@@ -58,7 +58,7 @@ function applied(def: TemplateDef): VidoraProject {
 }
 
 describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
-  it('exact per-group counts: 594 items × 7 = 4,158 generated, 4,218 total', () => {
+  it('exact per-group counts: 621 items × 7 = 4,347 generated, 4,407 total', () => {
     const expected = [
       { items: EFFECT_CATALOG.length + GLSL_EFFECT_CATALOG.length, key: 'effect', label: 'Effects' },
       { items: TRANSITION_TYPES.length, key: 'transition', label: 'Transitions' },
@@ -75,7 +75,7 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
     expect(TRANSITION_TYPES.length).toBe(95);
     expect(BUILTIN_LUTS.length).toBe(39);
     expect(TOOL_EFFECT_DEFS.length).toBe(7);
-    expect(animationKindSchema.options.filter((k) => k !== 'none').length).toBe(46);
+    expect(animationKindSchema.options.filter((k) => k !== 'none').length).toBe(73);
     expect(TEXT_STYLE_PRESETS.length).toBe(78);
     expect(BASE_DESIGNS.length + GIPHY_GIFS.length + SHAPE_DEFS.length).toBe(83);
     expect(AVATAR_TILES.length).toBe(24);
@@ -86,11 +86,11 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
       expect(g?.items).toBe(e.items);
       expect(g?.templates).toBe(e.items * GENERATED_VARIANTS_PER_ITEM);
     }
-    expect(GENERATED_TEMPLATE_COUNT).toBe(4158);
-    expect(generatedTemplates()).toHaveLength(4158);
+    expect(GENERATED_TEMPLATE_COUNT).toBe(4347);
+    expect(generatedTemplates()).toHaveLength(4347);
     expect(TEMPLATE_CATALOG).toHaveLength(60);
-    expect(allTemplates()).toHaveLength(4218);
-    expect(allTemplates().filter((t) => t.source === 'generated')).toHaveLength(4158);
+    expect(allTemplates()).toHaveLength(4407);
+    expect(allTemplates().filter((t) => t.source === 'generated')).toHaveLength(4347);
   });
 
   it('every catalog item has exactly 7 variants', () => {
@@ -100,7 +100,7 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
       const key = `${def.feature!.kind}:${def.feature!.id}`;
       byFeature.set(key, (byFeature.get(key) ?? 0) + 1);
     }
-    expect(byFeature.size).toBe(594);
+    expect(byFeature.size).toBe(621);
     for (const [key, count] of byFeature) {
       expect(count, `${key} has ${count} variants, want 7`).toBe(7);
     }
@@ -132,7 +132,7 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
       expect(seen.has(tuple), `duplicate tuple for ${def.id}: ${tuple}`).toBe(false);
       seen.add(tuple);
     }
-    expect(seen.size).toBe(4158);
+    expect(seen.size).toBe(4347);
   });
 
   it('no adjacent cards share a scene kind in flat order (window 5)', () => {
@@ -140,7 +140,7 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
       ...TEMPLATE_CATALOG.map((t) => templateScene(t.id).kind),
       ...generatedTemplates().map((t) => t.scene!.kind),
     ];
-    expect(kinds).toHaveLength(4218);
+    expect(kinds).toHaveLength(4407);
     for (let i = 1; i < kinds.length; i += 1) {
       for (let back = 1; back <= 5 && i - back >= 0; back += 1) {
         expect(kinds[i], `cards ${i - back} and ${i} share kind ${kinds[i]}`).not.toBe(kinds[i - back]);
@@ -176,7 +176,7 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
     expect(used.size).toBe(14);
   });
 
-  it('applyTemplateDef succeeds for all 4,158 generated defs', () => {
+  it('applyTemplateDef succeeds for all 4,347 generated defs', () => {
     for (const def of generatedTemplates()) {
       const project = applied(def);
       expect(project.tracks.length, `${def.id} has no tracks`).toBeGreaterThan(0);
@@ -300,12 +300,12 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
     expect(preview.match(/setImgTick\(\(t\) => t \+ 1\)/g)?.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('version pins agree on 1.0.33', () => {
-    expect(pkg.version).toBe('1.0.33');
-    expect(APP_VERSION).toBe('1.0.33');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.33'");
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.33');
-    expect(read('src/components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.33.exe');
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.33');
+  it('version pins agree on 1.0.34', () => {
+    expect(pkg.version).toBe('1.0.34');
+    expect(APP_VERSION).toBe('1.0.34');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.34'");
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.34');
+    expect(read('src/components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.34.exe');
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.34');
   });
 });

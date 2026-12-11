@@ -24,6 +24,15 @@ export const PER_LETTER_KINDS = [
   'letters-slide',
   'letters-glitter',
   'letters-karaoke',
+  // v1.0.34 (P16): eight more per-letter kinds (73 named kinds total).
+  'letters-bounce',
+  'letters-swing',
+  'letters-elastic',
+  'letters-blur',
+  'letters-rotate',
+  'letters-stretch',
+  'letters-shake',
+  'letters-spiral',
 ] as const;
 
 export function isPerLetterKind(kind: string): boolean {
@@ -45,9 +54,12 @@ export interface LetterState {
   highlighted: boolean;
   /** Glitter sparkle strength 0..1 (0 = none). */
   sparkle: number;
+  /** v1.0.34: per-glyph blur radius in px (letters-blur). */
+  blur: number;
 }
 
 const BASE: LetterState = {
+  blur: 0,
   highlighted: false,
   offsetX: 0,
   offsetY: 0,
@@ -146,6 +158,43 @@ export function letterAnimationState(
         opacity: p,
         sparkle: raw > 0 && raw < 1 ? Math.sin(raw * Math.PI) : 0,
       };
+    case 'letters-bounce': {
+      const b = Math.abs(Math.sin(p * Math.PI * 2)) * q * 30;
+      return { ...BASE, offsetY: -b, opacity: Math.min(1, p * 1.7), scaleY: 1 - Math.abs(Math.sin(p * Math.PI * 2)) * q * 0.18 };
+    }
+    case 'letters-swing':
+      return { ...BASE, opacity: p, offsetY: q * 26, rotation: Math.sin(raw * Math.PI * 2.5 - index * 0.5) * 22 * q };
+    case 'letters-elastic': {
+      const e = raw === 1 ? 1 : Math.pow(2, -9 * raw) * Math.sin((raw * 9 - 0.6) * ((2 * Math.PI) / 3)) + 1;
+      const s = 0.25 + 0.75 * e;
+      return { ...BASE, opacity: Math.min(1, p * 1.6), scaleX: s, scaleY: s };
+    }
+    case 'letters-blur':
+      return { ...BASE, blur: q * 14, offsetY: q * 8, opacity: p };
+    case 'letters-rotate':
+      return { ...BASE, opacity: p, rotation: q * 90, offsetY: q * 18 };
+    case 'letters-stretch':
+      return { ...BASE, opacity: p, scaleX: 0.15 + 0.85 * p, scaleY: 1.5 - 0.5 * p };
+    case 'letters-shake':
+      return {
+        ...BASE,
+        offsetX: raw < 1 ? Math.sin(raw * 46 + index * 2.1) * 7 * q : 0,
+        offsetY: raw < 1 ? Math.cos(raw * 39 + index * 1.7) * 5 * q : 0,
+        opacity: Math.min(1, p * 1.8),
+      };
+    case 'letters-spiral': {
+      const angle = q * Math.PI * 2.4 + index * 0.35;
+      const dist = 64 * q;
+      return {
+        ...BASE,
+        offsetX: Math.cos(angle) * dist,
+        offsetY: Math.sin(angle) * dist * 0.7,
+        opacity: p,
+        rotation: q * 160,
+        scaleX: 0.35 + 0.65 * p,
+        scaleY: 0.35 + 0.65 * p,
+      };
+    }
     case 'letters-karaoke':
       // Highlight sweep: text is visible from the start; letters turn
       // highlighted one by one (renderer recolours highlighted glyphs).

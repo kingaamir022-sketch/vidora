@@ -24,20 +24,21 @@ const TOPICS: { body: string; title: string }[] = [
     title: 'Export your video',
   },
   {
-    body: 'Press the keyboard icon at the bottom-left of the editor to see every shortcut. Split is Ctrl+B, Attach is N, Preview axis is S, Zoom to fit is Shift+F.',
+    body: 'Press the keyboard icon at the bottom-left of the editor to see every shortcut. Split is Ctrl+B, Attach is N, Preview axis is S, Zoom to fit is Shift+Z, J/K/L shuttle playback, A is select mode, B is split mode, V activates or deactivates a clip, and Alt+K shows or hides the keyframe panel.',
     title: 'Keyboard shortcuts',
   },
   {
-    body: 'Projects save automatically on this computer (the cloud icon in the top bar). There are no accounts — your projects stay on this computer.',
+    body: 'Projects save automatically on this computer (the cloud icon in the top bar). Vexora accounts are local to this PC: email or phone sign-in works here, and the owner (Muhammad Aamir) has lifetime Ultra and the owner tools. Google/TikTok/Facebook/Apple sign-in and cross-device QR need a server and are not available yet. If the Drive grants registry is used, it only shares a hashed email, plan and expiry — never passwords.',
     title: 'Saving and privacy',
   },
 ];
 
 const WHATS_NEW: string[] = [
-  'Settings now looks like CapCut: General (language, theme, automatic updates, input preferences), Performance (preview quality, proxy, hardware encoding/decoding, auto-render), Project (default frame rate and resolution, autosave interval, cache size with Clear cache), and Shortcuts (view and customise). Every setting actually does something — it is saved and takes effect straight away.',
-  'The Captions rail is complete: Local captions (import SRT/VTT, export SRT/VTT), Generate AI font (describe a style and it is made on your device), Add captions (write cues by hand, split at the playhead, add a second-language line), plus Bilingual captions and Identify filler words in Auto captions.',
-  'AI stylez is now its own inspector tab for image and video clips (Style / AI effects), and the timeline has a Markers window, clip markers, in/out range (I / O, Shift+X, Alt+X), and a warning when a linked audio clip drifts out of sync — with a one-click fix. Voiceover has Enhance voice, and ducking (music quieter under voice) has its own control.',
-  'The Windows installer is now Vexora-Setup-1.0.33.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'A to Z CapCut completeness pass: compound clips now open in their own timeline tab (double-click a compound, edit inside, close — changes reflect back) and Break apart restores the inner clips. Alt+G makes a compound, Alt+Shift+G breaks it apart.',
+  'Separate audio stems: Vocals, Instruments, Drums and Bass (or all four at once) next to Keep vocal / Remove vocal. The separation runs on your device and is an approximation, not ML — some bleed between stems is normal.',
+  'All 73 text animations are in, each with its own motion, and templates grew to 4,407. Speed-curve presets and Remove flicker now really render in preview and export. Color match and Color correction work on-device, Stabilize applies the analysed motion, and Align right/top/middle/bottom all work.',
+  'CapCut shortcuts added: J/K/L shuttle, A select mode, B split mode (click to cut), [ and ] select previous/next clip, V activate/deactivate, Alt+K keyframe panel, Ctrl+R speed, Shift+B curve speed, Ctrl+E export. Settings → Performance gains an Audio buffer size that really sets preview audio latency.',
+  'The Windows installer is now Vexora-Setup-1.0.34.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
 export default function HelpCenter({ onClose }: { onClose: () => void }) {
@@ -51,7 +52,7 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
         </div>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.33</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.34</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

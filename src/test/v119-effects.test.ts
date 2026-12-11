@@ -111,7 +111,7 @@ const NEW_EXPECTED: Record<string, { body: string[]; category: string; video: st
   'mosaic-portrait': { body: ['Trending'], category: 'Stylize', video: [] },
   'dream-warp': { body: ['Trending'], category: 'Distort', video: [] },
   'power-surge': { body: ['Trending'], category: 'Light', video: [] },
-  'mood-shift': { body: ['Trending'], category: 'Colour', video: [] },
+  'mood-shift': { body: [], category: 'Colour', video: ['Trending'] }, // v1.0.34: pure Colour grade moved out of Body rows
   'clone-trail': { body: ['Clone', 'Trending'], category: 'Motion', video: [] },
   'outline-pop': { body: ['Glowing lines', 'Stroke'], category: 'Stylize', video: [] },
 };

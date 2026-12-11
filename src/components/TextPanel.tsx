@@ -48,7 +48,7 @@ export default function TextPanel() {
     if (isText) {
       const preset = TEXT_STYLE_PRESETS.find((p) => p.id === presetId);
       if (!preset || !clip?.text) return;
-      updateSelectedClip({ text: { ...clip.text, style: { ...preset.style, content: clip.text.style.content } } });
+      updateSelectedClip({ text: { ...clip.text, style: { ...preset.style, content: clip.text.style.content } }, textPresetId: preset.id });
     } else {
       addTextClip(presetId);
     }
@@ -106,7 +106,7 @@ export default function TextPanel() {
           <div className="space-y-1">
             {TEXT_STYLE_PRESETS.filter((p) => favorites.includes(p.id)).map((preset) => (
               <button key={preset.id} type="button" onClick={() => applyPreset(preset.id)} title={preset.description} className="block w-full rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-left hover:border-zinc-600">
-                <span className="block text-xs font-semibold" style={{ color: preset.style.fill === 'transparent' ? '#fff' : preset.style.fill }}>{preset.name}</span>
+                <span className="block text-xs font-semibold" style={{ color: preset.style.fill === 'transparent' ? '#fff' : preset.style.fill }}>{preset.name}{preset.pro && <span title="Pro style — preview free, export needs Pro/Ultra" className="ml-1.5 rounded bg-[#7C3AED] px-1 py-0.5 align-middle text-[10px] leading-none text-white">◆ Pro</span>}</span>
                 <span className="block text-[11px] text-zinc-500">{preset.description}</span>
               </button>
             ))}
@@ -147,7 +147,7 @@ export default function TextPanel() {
                       className="block min-w-0 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-left hover:border-zinc-600"
                     >
                       <span className="block text-xs font-semibold" style={{ color: preset.style.fill === 'transparent' ? '#fff' : preset.style.fill }}>
-                        {preset.name}
+                        {preset.name}{preset.pro && <span title="Pro style — preview free, export needs Pro/Ultra" className="ml-1.5 rounded bg-[#7C3AED] px-1 py-0.5 align-middle text-[10px] leading-none text-white">◆ Pro</span>}
                       </span>
                       <span className="block text-[11px] text-zinc-500">{preset.description}</span>
                     </button>

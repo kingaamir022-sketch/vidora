@@ -17,6 +17,7 @@ import {
   type LayoutMode,
   type Lut,
   type MediaItem,
+  type Track,
   type TrackKind,
   type VidoraProject,
 } from '../schema/project';
@@ -49,6 +50,9 @@ import {
   linkedSetFor,
   mainTrack,
   makeCompound,
+  breakApartCompound,
+  compoundInnerDuration,
+  compoundInnerTracks,
   moveClips,
   moveSegment as moveSegmentOp,
   moveTrack as moveTrackOp,
@@ -178,6 +182,7 @@ function baseClip(type: Clip['type'], name: string, duration: number, start: num
     background: { color: '#000000', gradient: 'linear-gradient(135deg, #7C3AED 0%, #06B6D4 100%)', type: 'blur' },
     chromaKey: { color: '#00FF00', enabled: false, smoothness: 0.2, tolerance: 0.3 },
     duration,
+    disabled: false,
     effects: [],
     eq: { high: 0, low: 0, mid: 0 },
     fadeIn: 0,
@@ -307,6 +312,24 @@ interface ProjectState {
    * on the ruler. Null = no point set. Not stored in the project. */
   inPoint: number | null;
   outPoint: number | null;
+  /** v1.0.34 (P16): J/K/L shuttle rate (0 = stopped, ±1/±2/±4). */
+  shuttleRate: number;
+  /** v1.0.34: A select mode / B split mode (CapCut tool modes). */
+  timelineTool: 'select' | 'split';
+  /** v1.0.34: Alt+K show/hide keyframe panel. */
+  keyframesPanelOpen: boolean;
+  /** v1.0.34: Ctrl+R / Shift+B ask the inspector to open a rail. */
+  inspectorRequest: { nonce: number; rail: string } | null;
+  /** v1.0.34 (compound tabs): open compound tabs, innermost last.
+   * While non-empty, project.tracks are the innermost compound's
+   * inner tracks; the parent timeline lives here and autosave
+   * reconstructs the full project (see reconstructProject). */
+  compoundStack: { clipId: string; name: string; parentPlayhead: number; parentSelected: string[]; parentTracks: Track[] }[];
+  /** v1.0.34: Ctrl+Shift+C copied clip attributes. */
+  attributeClipboard: Partial<Clip> | null;
+  /** v1.0.34 (Settings → Performance): audio buffer size in frames;
+   * consumed by the AudioContext latencyHint + voiceover recorder. */
+  audioBufferSize: number;
   undoStack: string[];
   view: View;
   zoom: number;
@@ -395,6 +418,23 @@ interface ProjectState {
   groupSelected: () => void;
   ungroupSelected: () => void;
   makeCompoundSelected: () => void;
+  /** v1.0.34 (compound tabs): open/break/close compounds. */
+  openCompound: (clipId: string) => void;
+  closeCompound: () => void;
+  breakApartSelected: () => void;
+  /** v1.0.34 (P16 shortcuts): shuttle, tool modes, adjacent select,
+   * activate/deactivate, volume step, copy/paste attributes. */
+  shuttle: (dir: -1 | 0 | 1) => void;
+  setTimelineTool: (tool: 'select' | 'split') => void;
+  setKeyframesPanelOpen: (v: boolean) => void;
+  requestInspectorRail: (rail: string) => void;
+  selectAdjacentClip: (dir: -1 | 1) => void;
+  toggleSelectedClipActive: () => void;
+  adjustSelectedVolume: (deltaDb: number) => void;
+  copyAttributes: () => void;
+  pasteAttributes: () => void;
+  addMarkerNewColor: () => void;
+  setAudioBufferSize: (v: number) => void;
   /** v1.0.17 (B-LINK): link an overlay to the clip below it, unlink
    * it, or toggle its link. */
   linkClipToBelow: (clipId: string) => void;
@@ -615,6 +655,7 @@ interface PersistedSettings {
   defaultFrameRate?: number;
   defaultResolution?: '720p' | '1080p' | '4K';
   cacheLimit?: number;
+  audioBufferSize?: number;
 }
 function loadSettings(): PersistedSettings {
   try {
@@ -656,6 +697,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       localStorage.setItem(
         SETTINGS_KEY,
         JSON.stringify({
+          audioBufferSize: s.audioBufferSize,
           autoRender: s.autoRender,
           autosaveIntervalSec: s.autosaveIntervalSec,
           cacheLimit: s.cacheLimit,
@@ -677,6 +719,34 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     }
   };
 
+  /** v1.0.34 (compound tabs): fold the open compound stack back into
+   * a complete project document — inner edits land on the compound
+   * clip (inner tracks + recomputed duration), so the projects list
+   * and autosave always hold the FULL project, never just the inner
+   * timeline. Identity when no compound tab is open. */
+  const reconstructProject = (project: VidoraProject): VidoraProject => {
+    const stack = get().compoundStack;
+    if (stack.length === 0) return project;
+    let tracks = project.tracks;
+    for (let i = stack.length - 1; i >= 0; i -= 1) {
+      const tab = stack[i];
+      const inner = tracks;
+      tracks = tab.parentTracks.map((t) => ({
+        ...t,
+        clips: t.clips.map((c) =>
+          c.id === tab.clipId
+            ? {
+                ...c,
+                compoundTracks: structuredClone(inner) as unknown as Record<string, unknown>[],
+                duration: Math.max(0.1, compoundInnerDuration(inner) || c.duration),
+              }
+            : c,
+        ),
+      }));
+    }
+    return { ...project, tracks };
+  };
+
   /** CapCut-fix (Y3): no accounts, no read-only gate — full access always. */
   const applyProject = (next: VidoraProject, pushUndo = true) => {
     const s = get();
@@ -687,7 +757,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     const synced = syncClipMarkerTimes(next);
     const stamped: VidoraProject = { ...synced, updatedAt: new Date().toISOString() };
     const undoStack = pushUndo ? [...s.undoStack, JSON.stringify(s.project)].slice(-100) : s.undoStack;
-    const projects = s.projects.map((p) => (p.id === stamped.id ? stamped : p));
+    const projects = s.projects.map((p) => (p.id === stamped.id ? reconstructProject(stamped) : p));
     set({ dirty: true, project: stamped, projects, redoStack: pushUndo ? [] : s.redoStack, undoStack });
   };
 
@@ -754,6 +824,13 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     cacheLimit: savedSettings.cacheLimit ?? 200,
     inPoint: null,
     outPoint: null,
+    shuttleRate: 0,
+    timelineTool: 'select',
+    keyframesPanelOpen: true,
+    inspectorRequest: null,
+    compoundStack: [],
+    attributeClipboard: null,
+    audioBufferSize: savedSettings.audioBufferSize ?? 1024,
     trackingMode: false,
     undoStack: [],
     view: 'dashboard',
@@ -788,7 +865,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       };
       const projects = [project, ...get().projects];
       writeProjects(projects);
-      set({ aspectRatio: '16:9', playhead: 0, project, projects, redoStack: [], selectedClipIds: [], selectedSegmentId: null, undoStack: [], view: 'editor' });
+      set({ aspectRatio: '16:9', compoundStack: [], playhead: 0, project, projects, redoStack: [], selectedClipIds: [], selectedSegmentId: null, shuttleRate: 0, undoStack: [], view: 'editor' });
     },
     deleteProject: (id) => {
       const projects = get().projects.filter((p) => p.id !== id);
@@ -813,6 +890,8 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     openProject: (project) => {
       const migrated = migrateProject(project);
       set({
+        compoundStack: [],
+        shuttleRate: 0,
         aspectRatio: migrated.aspectRatio,
         customRatio: migrated.customRatio ?? { height: 1080, width: 1920 },
         playhead: 0,
@@ -899,6 +978,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         background: { color: '#000000', gradient: 'linear-gradient(135deg, #7C3AED 0%, #06B6D4 100%)', type: 'blur' },
         chromaKey: { color: '#00FF00', enabled: false, smoothness: 0.2, tolerance: 0.3 },
         duration,
+        disabled: false,
         effects: [],
         eq: { high: 0, low: 0, mid: 0 },
         fadeIn: 0,
@@ -1271,7 +1351,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     setPreviewAxis: (v) => set({ previewAxis: v }),
     setPreviewTool: (v) => set({ previewTool: v }),
     setPlayhead: (t) => set({ playhead: Math.max(0, t) }),
-    setPlaying: (v) => set({ playing: v }),
+    setPlaying: (v) => set(v ? { playing: true } : { playing: false, shuttleRate: 0 }),
     setVoiceoverMuteProject: (v) => set({ voiceoverMuteProject: v }),
     setRipple: (v) => set({ ripple: v }),
     setTrackProp: (trackId, patch, pushUndo = true) => {
@@ -1354,6 +1434,189 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!s.project || s.selectedClipIds.length < 2) return;
       const next = makeCompound(s.project, s.selectedClipIds, `Compound ${s.selectedClipIds.length} clips`);
       if (next) applyProject(next);
+    },
+    // v1.0.34 (compound tabs, B-GROUP): double-click / Open compound
+    // swaps the inner tracks in as the timeline (its own tab);
+    // closing writes edits back onto the compound clip. Undo history
+    // is per-tab (cleared on open/close) so it can never restore a
+    // parent timeline inside a compound tab.
+    openCompound: (clipId) => {
+      const s = get();
+      if (!s.project) return;
+      const found = findClip(s.project, clipId);
+      if (!found || !found.clip.isCompound) return;
+      const inner = compoundInnerTracks(found.clip);
+      if (inner.length === 0) return;
+      set({
+        compoundStack: [
+          ...s.compoundStack,
+          {
+            clipId,
+            name: found.clip.name,
+            parentPlayhead: s.playhead,
+            parentSelected: [...s.selectedClipIds],
+            parentTracks: structuredClone(s.project.tracks),
+          },
+        ],
+        playhead: 0,
+        playing: false,
+        project: { ...s.project, tracks: structuredClone(inner) },
+        redoStack: [],
+        selectedClipIds: [],
+        selectedSegmentId: null,
+        shuttleRate: 0,
+        undoStack: [],
+      });
+    },
+    closeCompound: () => {
+      const s = get();
+      if (!s.project || s.compoundStack.length === 0) return;
+      const tab = s.compoundStack[s.compoundStack.length - 1];
+      const inner = structuredClone(s.project.tracks);
+      const parentTracks = tab.parentTracks.map((t) => ({
+        ...t,
+        clips: t.clips.map((c) =>
+          c.id === tab.clipId
+            ? {
+                ...c,
+                compoundTracks: inner as unknown as Record<string, unknown>[],
+                duration: Math.max(0.1, compoundInnerDuration(inner) || c.duration),
+              }
+            : c,
+        ),
+      }));
+      const project = { ...s.project, tracks: parentTracks, updatedAt: new Date().toISOString() };
+      const stack = s.compoundStack.slice(0, -1);
+      set({ compoundStack: stack, playhead: tab.parentPlayhead, playing: false, project, redoStack: [], selectedClipIds: tab.parentSelected, shuttleRate: 0, undoStack: [], dirty: true });
+      const full = reconstructProject(project);
+      set({ projects: get().projects.map((p) => (p.id === full.id ? full : p)) });
+    },
+    breakApartSelected: () => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length === 0) return;
+      const target = s.selectedClipIds.find((id) => findClip(s.project!, id)?.clip.isCompound);
+      if (!target) return;
+      const next = breakApartCompound(s.project, target);
+      if (next) applyProject(next);
+    },
+    // v1.0.34 (P16 shortcuts).
+    shuttle: (dir) => {
+      const s = get();
+      if (dir === 0) {
+        set({ playing: false, shuttleRate: 0 });
+        return;
+      }
+      const cur = s.shuttleRate;
+      const next = dir > 0
+        ? (cur <= 0 ? 1 : Math.min(4, cur * 2))
+        : (cur >= 0 ? -1 : Math.max(-4, cur * 2));
+      set({ playing: true, shuttleRate: next });
+    },
+    setTimelineTool: (tool) => set({ timelineTool: tool }),
+    setKeyframesPanelOpen: (v) => set({ keyframesPanelOpen: v }),
+    requestInspectorRail: (rail) => set({ inspectorRequest: { nonce: Date.now(), rail } }),
+    selectAdjacentClip: (dir) => {
+      const s = get();
+      if (!s.project) return;
+      const all = s.project.tracks.flatMap((t) => t.clips.map((c) => ({ clip: c, trackId: t.id })));
+      if (all.length === 0) return;
+      const currentId = s.selectedClipIds[0];
+      const current = all.find((a) => a.clip.id === currentId);
+      const pool = current ? all.filter((a) => a.trackId === current.trackId) : all;
+      const sorted = [...pool].sort((a, b) => a.clip.start - b.clip.start || a.clip.id.localeCompare(b.clip.id));
+      const idx = sorted.findIndex((a) => a.clip.id === currentId);
+      const next = idx === -1
+        ? (dir > 0 ? sorted[0] : sorted[sorted.length - 1])
+        : sorted[Math.min(sorted.length - 1, Math.max(0, idx + dir))];
+      if (next) set({ selectedClipIds: [next.clip.id], selectedSegmentId: null, selectionAnchorId: next.clip.id });
+    },
+    toggleSelectedClipActive: () => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length === 0) return;
+      const ids = new Set(s.selectedClipIds);
+      const anyEnabled = s.project.tracks.some((t) => t.clips.some((c) => ids.has(c.id) && !c.disabled));
+      commit((p) => ({
+        ...p,
+        tracks: p.tracks.map((t) => ({
+          ...t,
+          clips: t.clips.map((c) => (ids.has(c.id) ? { ...c, disabled: anyEnabled } : c)),
+        })),
+      }));
+    },
+    adjustSelectedVolume: (deltaDb) => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length === 0) return;
+      const factor = Math.pow(10, deltaDb / 20);
+      const ids = new Set(s.selectedClipIds);
+      commit((p) => ({
+        ...p,
+        tracks: p.tracks.map((t) => ({
+          ...t,
+          clips: t.clips.map((c) =>
+            ids.has(c.id) ? { ...c, volume: Math.min(2, Math.max(0, c.volume * factor)) } : c,
+          ),
+        })),
+      }));
+    },
+    copyAttributes: () => {
+      const s = get();
+      if (!s.project || s.selectedClipIds.length === 0) return;
+      const clip = findClip(s.project, s.selectedClipIds[0])?.clip;
+      if (!clip) return;
+      set({
+        attributeClipboard: structuredClone({
+          adjustment: clip.adjustment,
+          animationIn: clip.animationIn,
+          animationLoop: clip.animationLoop,
+          animationOut: clip.animationOut,
+          background: clip.background,
+          chromaKey: clip.chromaKey,
+          effects: clip.effects,
+          eq: clip.eq,
+          fadeIn: clip.fadeIn,
+          fadeOut: clip.fadeOut,
+          flipH: clip.flipH,
+          flipV: clip.flipV,
+          lut: clip.lut,
+          mask: clip.mask,
+          opacity: clip.opacity,
+          rotation: clip.rotation,
+          scale: clip.scale,
+          scaleX: clip.scaleX,
+          scaleY: clip.scaleY,
+          speed: clip.speed,
+          transitionIn: clip.transitionIn,
+          volume: clip.volume,
+        }),
+      });
+    },
+    pasteAttributes: () => {
+      const s = get();
+      if (!s.project || !s.attributeClipboard || s.selectedClipIds.length === 0) return;
+      const ids = new Set(s.selectedClipIds);
+      const attrs = structuredClone(s.attributeClipboard);
+      commit((p) => ({
+        ...p,
+        tracks: p.tracks.map((t) => ({
+          ...t,
+          clips: t.clips.map((c) => (ids.has(c.id) ? { ...c, ...structuredClone(attrs) } : c)),
+        })),
+      }));
+    },
+    addMarkerNewColor: () => {
+      const s = get();
+      if (!s.project) return;
+      const colors = ['#00D9D9', '#F59E0B', '#A855F7', '#22C55E', '#EF4444'];
+      const used = new Set(s.project.markers.map((m) => m.color));
+      const color = colors.find((c) => !used.has(c)) ?? colors[s.project.markers.length % colors.length];
+      commit((p) => ({
+        ...p,
+        markers: [...p.markers, { color, id: newId('marker'), label: `Marker ${p.markers.length + 1}`, time: s.playhead }],
+      }));
+    },
+    setAudioBufferSize: (v) => {
+      set({ audioBufferSize: [256, 512, 1024, 2048, 4096].includes(v) ? v : 1024 });
+      persistSettings();
     },
     linkClipToBelow: (clipId) => {
       const s = get();
@@ -1861,7 +2124,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const preset = presetId ? TEXT_STYLE_PRESETS.find((p) => p.id === presetId) : undefined;
       const style = preset ? { ...preset.style, content: preset.style.content } : defaultTextStyle('Heading');
       const base = baseClip('text', preset?.name ?? 'Text', 3, startTime ?? s.playhead);
-      const clip: Clip = { ...base, text: { content: style.content, style, tts: null } };
+      const clip: Clip = { ...base, text: { content: style.content, style, tts: null }, textPresetId: preset?.id };
       commit((p) => addClipToTextTrack(p, clip));
       set({ selectedClipIds: [clip.id] });
     },
@@ -2572,7 +2835,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!s.project) return;
       writeProjects(s.projects);
       try {
-        localStorage.setItem(autosaveKey(s.project.id), JSON.stringify({ project: s.project, savedAt: new Date().toISOString() }));
+        localStorage.setItem(autosaveKey(s.project.id), JSON.stringify({ project: reconstructProject(s.project), savedAt: new Date().toISOString() }));
       } catch {
         /* ignore */
       }
@@ -2583,7 +2846,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (s.undoStack.length === 0 || !s.project) return;
       const prev = s.undoStack[s.undoStack.length - 1];
       const project = parseProject(JSON.parse(prev) as unknown);
-      const projects = s.projects.map((p) => (p.id === project.id ? project : p));
+      const projects = s.projects.map((p) => (p.id === project.id ? reconstructProject(project) : p));
       set({ project, projects, redoStack: [...s.redoStack, JSON.stringify(s.project)], undoStack: s.undoStack.slice(0, -1), dirty: true });
     },
     redo: () => {
@@ -2591,7 +2854,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (s.redoStack.length === 0 || !s.project) return;
       const nextRaw = s.redoStack[s.redoStack.length - 1];
       const project = parseProject(JSON.parse(nextRaw) as unknown);
-      const projects = s.projects.map((p) => (p.id === project.id ? project : p));
+      const projects = s.projects.map((p) => (p.id === project.id ? reconstructProject(project) : p));
       set({ project, projects, redoStack: s.redoStack.slice(0, -1), undoStack: [...s.undoStack, JSON.stringify(s.project)], dirty: true });
     },
   };

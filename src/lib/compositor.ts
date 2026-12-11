@@ -1,5 +1,5 @@
 import type { Clip } from '../schema/project';
-import { cssFilterForAdjustment, applyAdjustmentToPixels, isAdjustmentIdentity, sharpenPixels } from './color';
+import { cssFilterForAdjustment, applyAdjustmentToPixels, deflickerPixels, isAdjustmentIdentity, sharpenPixels } from './color';
 import { cssFilterForEffects, effectParams, glitchSlices, glslEffectInstances, pixelEffects } from './effects';
 import { renderGlslFrame } from './glsl';
 import { combinedAnimationState, valueAtKeyframes } from './keyframes';
@@ -362,6 +362,7 @@ export function renderClipFrame(
     (clip.chromaKey.enabled && clip.chromaKey.tolerance > 0) ||
     Boolean(clip.lut && clip.lut.intensity > 0) ||
     !isAdjustmentIdentity({ ...clip.adjustment, brightness: ev.brightness }) ||
+    clip.removeFlicker ||
     clip.adjustment.sharpen > 0;
   if (needsPixels) {
     const img = ctx.getImageData(0, 0, w, h);
@@ -377,6 +378,8 @@ export function renderClipFrame(
     if (clip.adjustment.sharpen > 0) {
       sharpenPixels(img.data, w, h, clip.adjustment.sharpen);
     }
+    // v1.0.34: Remove flicker renders (mean-luminance normalisation).
+    if (clip.removeFlicker) deflickerPixels(img.data);
     ctx.putImageData(img, 0, 0);
   }
 

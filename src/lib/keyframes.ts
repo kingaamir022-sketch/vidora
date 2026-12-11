@@ -218,6 +218,32 @@ export function animationState(
   }
   if (kind === 'wobble') return { ...base, offsetX: Math.sin(settle * Math.PI * 3) * 12 * (1 - settle), rotation: Math.sin(settle * Math.PI * 3) * 6 * (1 - settle) };
   if (kind === 'sway') return { ...base, offsetX: Math.sin(settle * Math.PI) * 20 * (1 - settle), rotation: Math.sin(settle * Math.PI) * 8 * (1 - settle) };
+  // v1.0.34 (P16): 19 more distinct whole-clip kinds (73 named total).
+  if (kind === 'fade-zoom') return { ...base, opacity: settle, ...uni(0.82 + 0.18 * settle), blur: (1 - settle) * 3 };
+  if (kind === 'slide-blur') return { ...base, offsetX: -(1 - settle) * 90, opacity: settle, blur: (1 - settle) * 9 };
+  if (kind === 'glitch-shift') {
+    const g = settle < 1 ? Math.sin(settle * 52) * 14 * (1 - settle) : 0;
+    return { ...base, offsetX: g, offsetY: settle < 1 ? Math.cos(settle * 43) * 5 * (1 - settle) : 0, opacity: settle < 1 ? 0.55 + 0.45 * settle : 1 };
+  }
+  if (kind === 'rgb-split-in') return { ...base, offsetX: (1 - settle) * 26, opacity: settle, ...uni(1.04 - 0.04 * settle) };
+  if (kind === 'mask-circle') return { ...base, revealX: settle, revealY: settle, ...uni(0.94 + 0.06 * settle) };
+  if (kind === 'mask-diamond') return { ...base, revealX: Math.min(1, settle * 1.25), revealY: settle, rotation: (1 - settle) * 6 };
+  if (kind === 'tilt-in') return { ...base, opacity: settle, rotation: -(1 - settle) * 16, offsetY: (1 - settle) * 34, scaleX: 0.9 + 0.1 * settle };
+  if (kind === 'swing-drop') return { ...base, offsetY: -(1 - settle) * 80, rotation: Math.sin(settle * Math.PI * 2) * 14 * (1 - settle), opacity: Math.min(1, settle * 1.5) };
+  if (kind === 'elastic-pop') {
+    const e = settle === 1 ? 1 : Math.pow(2, -8 * settle) * Math.sin((settle * 8 - 0.5) * ((2 * Math.PI) / 3)) + 1;
+    return { ...base, opacity: settle, ...uni(0.15 + 0.85 * e) };
+  }
+  if (kind === 'blur-zoom') return { ...base, blur: (1 - settle) * 16, opacity: settle, ...uni(1.35 - 0.35 * settle) };
+  if (kind === 'rotate-flip') return { ...base, opacity: settle, rotation: (1 - settle) * 180, scaleX: Math.max(0.08, Math.abs(Math.cos((1 - settle) * Math.PI))) };
+  if (kind === 'stretch-in') return { ...base, opacity: settle, scaleX: 0.08 + 0.92 * settle, scaleY: 1.25 - 0.25 * settle };
+  if (kind === 'squash-in') return { ...base, opacity: settle, scaleX: 1.45 - 0.45 * settle, scaleY: 0.35 + 0.65 * settle, offsetY: (1 - settle) * 22 };
+  if (kind === 'vibrate') return { ...base, offsetX: settle < 1 ? Math.sin(settle * 64) * 3.5 * (1 - settle * 0.6) : 0, offsetY: settle < 1 ? Math.cos(settle * 57) * 2.5 * (1 - settle * 0.6) : 0, opacity: Math.min(1, settle * 2) };
+  if (kind === 'shake-in') return { ...base, offsetX: settle < 1 ? Math.sin(settle * 30) * 18 * (1 - settle) : 0, rotation: settle < 1 ? Math.sin(settle * 30) * 4 * (1 - settle) : 0, opacity: settle };
+  if (kind === 'wave-in') return { ...base, offsetY: Math.sin(settle * Math.PI * 2.5) * 26 * (1 - settle), rotation: Math.sin(settle * Math.PI * 2.5) * 7 * (1 - settle), opacity: settle };
+  if (kind === 'spiral-in') return { ...base, opacity: settle, rotation: (1 - settle) * 270, ...uni(0.25 + 0.75 * settle), offsetX: Math.cos(settle * Math.PI * 2) * 30 * (1 - settle) };
+  if (kind === 'fold-in') return { ...base, opacity: settle, scaleY: Math.max(0.06, Math.abs(Math.cos((1 - settle) * Math.PI * 0.5))), offsetY: -(1 - settle) * 28 };
+  if (kind === 'curtain-in') return { ...base, revealX: settle, scaleX: 0.6 + 0.4 * settle, opacity: 0.35 + 0.65 * settle };
   return { ...base };
 }
 

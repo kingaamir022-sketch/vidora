@@ -16,6 +16,21 @@
 import { voicePreset } from './audio';
 import type { EqSettings } from '../schema/project';
 
+/**
+ * v1.0.34 (Settings → Performance → Audio buffer size): the stored
+ * frame count maps to the AudioContext latencyHint used when the
+ * preview engine creates its context. Smaller buffer = lower latency
+ * ('interactive'); larger = more stable playback ('playback').
+ * Exported pure so tests can pin the mapping.
+ */
+export function latencyHintForBufferSize(frames: number): AudioContextLatencyCategory {
+  if (frames <= 512) return 'interactive';
+  if (frames <= 1024) return 'balanced';
+  return 'playback';
+}
+
+export const AUDIO_BUFFER_SIZES = [256, 512, 1024, 2048, 4096] as const;
+
 export interface ClipAudioState {
   clipId: string;
   /** Media URL (blob: or data:). Undefined = no audio. */
@@ -108,6 +123,10 @@ function buildPitchShifter(ctx: AudioContext, semitones: number): { input: GainN
 }
 
 export class AudioEngine {
+  private bufferSize: number;
+  constructor(bufferSize = 1024) {
+    this.bufferSize = bufferSize;
+  }
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private elementSources = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
@@ -132,7 +151,7 @@ export class AudioEngine {
         this.failed = true;
         return null;
       }
-      this.ctx = new Ctor();
+      this.ctx = new Ctor({ latencyHint: latencyHintForBufferSize(this.bufferSize) });
       this.master = this.ctx.createGain();
       this.master.gain.value = 1;
       this.master.connect(this.ctx.destination);

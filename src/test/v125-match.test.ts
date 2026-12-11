@@ -88,8 +88,9 @@ describe('J-BEAT — stored markers, Beats 1/2 density', () => {
 });
 
 describe('text animations — wipes, per-axis, per-letter', () => {
-  it('schema has 47 kinds incl. 3 wipes and 13 per-letter kinds', () => {
-    expect(animationKindSchema.options.length).toBe(47);
+  it('schema has 74 options (73 kinds + none) incl. 3 wipes and 21 per-letter kinds', () => {
+    expect(animationKindSchema.options.length).toBe(74);
+    expect(PER_LETTER_KINDS).toHaveLength(21);
     for (const k of ['wipe-left', 'wipe-right', 'wipe-up', ...PER_LETTER_KINDS]) {
       expect(animationKindSchema.options).toContain(k);
     }

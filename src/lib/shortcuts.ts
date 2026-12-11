@@ -21,6 +21,18 @@
  * Ctrl+L lock the selected track, Ctrl+Y redo. J/K/L and quote are
  * NOT bound — no desktop source confirmed them (ASSUMED).
  *
+ * v1.0.34 (P16 A-Z): the remaining CapCut 9.9.0 Shortcuts-panel
+ * bindings (inputzen.com/shortcuts/capcut, read from the installed
+ * app) are built: J/K/L shuttle, A select mode, B split mode,
+ * [ ] select leftward/rightward, V activate/deactivate clip,
+ * Alt+K show/hide keyframe panel, Alt+G create compound,
+ * Alt+Shift+G undo compound, Ctrl+R speed panel, Shift+B curve
+ * speed, Alt+M marker with new colour, Shift+Enter play from In,
+ * Ctrl+,/Ctrl+. volume down/up, Ctrl+Shift+C/V copy/paste
+ * attributes, Ctrl+E export. V was Vexora's Move tool; CapCut's V is
+ * Activate/Deactivate, so Move joins A (Select mode) — the preview
+ * move tool and timeline select mode are the same CapCut mode.
+ *
  * v1.0.33 (P10-COMPLETENESS, timeline sub-gaps): the "/"+"X" gap is
  * really Shift+X / Alt+X — CapCut 9.9.0's own Shortcuts panel (read
  * from the installed app, inputzen.com/shortcuts/capcut) lists
@@ -64,7 +76,6 @@ export type ShortcutAction =
   | 'separateAudio'
   | 'fullscreen'
   | 'handTool'
-  | 'moveTool'
   | 'zoomToFit'
   | 'addMarker'
   | 'nextMarker'
@@ -78,7 +89,27 @@ export type ShortcutAction =
   | 'markIn'
   | 'markOut'
   | 'selectByClip'
-  | 'clearRange';
+  | 'clearRange'
+  | 'shuttleLeft'
+  | 'shuttleStop'
+  | 'shuttleRight'
+  | 'selectMode'
+  | 'splitMode'
+  | 'selectLeftward'
+  | 'selectRightward'
+  | 'toggleClipActive'
+  | 'toggleKeyframePanel'
+  | 'makeCompound'
+  | 'breakCompound'
+  | 'showSpeedPanel'
+  | 'curveSpeed'
+  | 'markerNewColor'
+  | 'playFromIn'
+  | 'volumeDown'
+  | 'volumeUp'
+  | 'copyAttributes'
+  | 'pasteAttributes'
+  | 'exportProject';
 
 /** CapCut's order in the shortcuts list. */
 export const SHORTCUT_ORDER: ShortcutAction[] = [
@@ -111,7 +142,6 @@ export const SHORTCUT_ORDER: ShortcutAction[] = [
   'separateAudio',
   'fullscreen',
   'handTool',
-  'moveTool',
   'zoomToFit',
   'addMarker',
   'nextMarker',
@@ -126,6 +156,26 @@ export const SHORTCUT_ORDER: ShortcutAction[] = [
   'markOut',
   'selectByClip',
   'clearRange',
+  'shuttleLeft',
+  'shuttleStop',
+  'shuttleRight',
+  'selectMode',
+  'splitMode',
+  'selectLeftward',
+  'selectRightward',
+  'toggleClipActive',
+  'toggleKeyframePanel',
+  'makeCompound',
+  'breakCompound',
+  'showSpeedPanel',
+  'curveSpeed',
+  'markerNewColor',
+  'playFromIn',
+  'volumeDown',
+  'volumeUp',
+  'copyAttributes',
+  'pasteAttributes',
+  'exportProject',
 ];
 
 export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
@@ -158,7 +208,6 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   separateAudio: 'Separate audio',
   fullscreen: 'Full screen',
   handTool: 'Hand tool',
-  moveTool: 'Move',
   zoomToFit: 'Zoom to fit',
   addMarker: 'Add marker',
   nextMarker: 'Next marker',
@@ -173,6 +222,26 @@ export const SHORTCUT_LABELS: Record<ShortcutAction, string> = {
   markOut: 'Out point',
   selectByClip: 'Select by clip',
   clearRange: 'Deselect range',
+  shuttleLeft: 'Shuttle left',
+  shuttleStop: 'Shuttle stop',
+  shuttleRight: 'Shuttle right',
+  selectMode: 'Select mode',
+  splitMode: 'Split mode',
+  selectLeftward: 'Select leftward',
+  selectRightward: 'Select rightward',
+  toggleClipActive: 'Activate / Deactivate clip',
+  toggleKeyframePanel: 'Show / hide keyframe panel',
+  makeCompound: 'Create compound clip',
+  breakCompound: 'Undo compound clip',
+  showSpeedPanel: 'Show speed panel',
+  curveSpeed: 'Curve speed',
+  markerNewColor: 'Add marker with new color',
+  playFromIn: 'Play from In point',
+  volumeDown: 'Decrease volume',
+  volumeUp: 'Increase volume',
+  copyAttributes: 'Copy attributes',
+  pasteAttributes: 'Paste attributes',
+  exportProject: 'Export',
 };
 
 export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
@@ -205,7 +274,6 @@ export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
   separateAudio: 'ctrl+shift+s',
   fullscreen: 'ctrl+shift+f',
   handTool: 'h',
-  moveTool: 'v',
   zoomToFit: 'shift+z',
   addMarker: 'm',
   nextMarker: 'shift+m',
@@ -220,6 +288,26 @@ export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
   markOut: 'o',
   selectByClip: 'shift+x',
   clearRange: 'alt+x',
+  shuttleLeft: 'j',
+  shuttleStop: 'k',
+  shuttleRight: 'l',
+  selectMode: 'a',
+  splitMode: 'b',
+  selectLeftward: '[',
+  selectRightward: ']',
+  toggleClipActive: 'v',
+  toggleKeyframePanel: 'alt+k',
+  makeCompound: 'alt+g',
+  breakCompound: 'alt+shift+g',
+  showSpeedPanel: 'ctrl+r',
+  curveSpeed: 'shift+b',
+  markerNewColor: 'alt+m',
+  playFromIn: 'shift+enter',
+  volumeDown: 'ctrl+,',
+  volumeUp: 'ctrl+.',
+  copyAttributes: 'ctrl+shift+c',
+  pasteAttributes: 'ctrl+shift+v',
+  exportProject: 'ctrl+e',
 };
 
 export const SHORTCUTS_STORAGE_KEY = 'vidora.shortcuts.v1';
@@ -251,8 +339,8 @@ export function saveShortcuts(map: Record<ShortcutAction, string>): void {
 export function eventToCombo(e: KeyboardEvent): string {
   const parts: string[] = [];
   if (e.ctrlKey || e.metaKey) parts.push('ctrl');
-  if (e.shiftKey) parts.push('shift');
   if (e.altKey) parts.push('alt');
+  if (e.shiftKey) parts.push('shift');
   const key = e.key.toLowerCase();
   if (key !== 'control' && key !== 'shift' && key !== 'alt' && key !== 'meta') parts.push(key === ' ' ? 'space' : key);
   return parts.join('+');

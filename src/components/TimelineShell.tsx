@@ -198,6 +198,13 @@ export default function TimelineShell() {
   const groupSelected = useProjectStore((s) => s.groupSelected);
   const ungroupSelected = useProjectStore((s) => s.ungroupSelected);
   const makeCompoundSelected = useProjectStore((s) => s.makeCompoundSelected);
+  const openCompound = useProjectStore((s) => s.openCompound);
+  const closeCompound = useProjectStore((s) => s.closeCompound);
+  const breakApartSelected = useProjectStore((s) => s.breakApartSelected);
+  const compoundStack = useProjectStore((s) => s.compoundStack);
+  const timelineTool = useProjectStore((s) => s.timelineTool);
+  const setTimelineTool = useProjectStore((s) => s.setTimelineTool);
+  const setMixer = useProjectStore((s) => s.setMixer);
   const linkClipToBelow = useProjectStore((s) => s.linkClipToBelow);
   const unlinkClip = useProjectStore((s) => s.unlinkClip);
   const toggleTrackLink = useProjectStore((s) => s.toggleTrackLink);
@@ -396,6 +403,16 @@ export default function TimelineShell() {
     // destroyed a multi-selection before the menu even opened, so
     // Group/Ungroup could never run from the menu.)
     if (e.button !== 0) return;
+    // v1.0.34 (B split mode): every click cuts the clip at the click
+    // point; A returns to select mode.
+    if (timelineTool === 'split' && !locked) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const at = start + Math.min(clipDuration, Math.max(0, (e.clientX - rect.left) / zoom));
+      selectClip(clipId, false, true);
+      setPlayhead(at);
+      splitAtPlayhead();
+      return;
+    }
     // v1.0.17 (B-SELECT): Alt+click picks this clip alone; Shift+click
     // defers to the click handler (range-select) and must NOT disturb
     // the selection here; Ctrl/Cmd+click toggles (v1.0.16 §B).
@@ -674,6 +691,25 @@ export default function TimelineShell() {
       {/* v1.0.7 (BUG-CF-040, auto-fit): the timeline is fluid — 288px at
           1080px viewport height (exactly CapCut), 200px on short
           screens (720px tall) so the preview column keeps room. */}
+      {/* v1.0.34 (compound tabs): breadcrumb tabs while inside a
+          compound — edits write back on close. */}
+      {compoundStack.length > 0 && (
+        <div className="flex h-8 shrink-0 items-center gap-1 border-b border-[#2E2E2E] bg-[#191919] px-2 text-xs" role="tablist" aria-label="Compound tabs">
+          <span className="rounded px-2 py-1 text-[#A8A8A8]">Main timeline</span>
+          {compoundStack.map((tab, i) => (
+            <span key={`${tab.clipId}-${i}`} className="flex items-center gap-1">
+              <span aria-hidden="true" className="text-[#6E6E6E]">›</span>
+              <span role="tab" aria-selected={i === compoundStack.length - 1} className={`rounded px-2 py-1 ${i === compoundStack.length - 1 ? 'bg-[#00D9D9]/15 font-semibold text-[#00D9D9]' : 'text-[#A8A8A8]'}`}>
+                {tab.name}
+              </span>
+            </span>
+          ))}
+          <button type="button" onClick={closeCompound} className="ml-2 rounded-md border border-[#3D3D3D] px-2 py-0.5 hover:border-[#00D9D9]" title="Close compound tab — edits are kept on the compound clip">
+            Close compound
+          </button>
+          <span className="text-[11px] text-[#6E6E6E]">Editing inside the compound — changes reflect on the main timeline.</span>
+        </div>
+      )}
       {/* Toolbar ~50px, icon-only, CapCut order (R1) */}
       <div className="flex h-[50px] shrink-0 items-center gap-0.5 border-b border-[#2E2E2E] bg-[#1E1E1E] px-2 text-xs">
         {/* Left group */}
@@ -723,6 +759,13 @@ export default function TimelineShell() {
             </>
           )}
         </div>
+        {/* v1.0.34: A select mode / B split mode tool buttons. */}
+        <button type="button" onClick={() => setTimelineTool('select')} aria-pressed={timelineTool === 'select'} className={`${iconBtn} ${timelineTool === 'select' ? iconBtnActive : ''}`} title="Select mode (A)" aria-label="Select mode">
+          <span className="text-sm font-semibold">A</span>
+        </button>
+        <button type="button" onClick={() => setTimelineTool('split')} aria-pressed={timelineTool === 'split'} className={`${iconBtn} ${timelineTool === 'split' ? iconBtnActive : ''}`} title="Split mode (B) — click a clip to cut it there" aria-label="Split mode">
+          <span className="text-sm font-semibold">B</span>
+        </button>
         <button type="button" onClick={undo} disabled={undoCount === 0} className={iconBtn} title="Undo (Ctrl+Z)" aria-label="Undo">
           <IconUndo size={18} />
         </button>
@@ -1267,6 +1310,7 @@ export default function TimelineShell() {
                             setSubMenu(null);
                             setMenu({ x: e.clientX, y: e.clientY, clipId: clip.id });
                           }}
+                          onDoubleClick={() => { if (clip.isCompound) openCompound(clip.id); }}
                           onPointerDown={(e) => onClipPointerDown(e, clip.id, clip.start, clip.duration, track.locked)}
                           onPointerMove={onClipPointerMove}
                           onPointerUp={endDrag}
@@ -1293,9 +1337,10 @@ export default function TimelineShell() {
                           }`}
                           style={{
                             left: clip.start * zoom,
+                            opacity: clip.disabled ? 0.35 : 1,
                             width: Math.max(clip.duration * zoom, 12),
                           }}
-                          title={`${clip.name} · ${clip.duration.toFixed(2)}s · ${clip.speed}×${clip.reversed ? ' · reversed' : ''}${clip.frozen ? ' · frozen' : ''}${clip.groupId ? ' · grouped' : ''}`}
+                          title={`${clip.name} · ${clip.duration.toFixed(2)}s · ${clip.speed}×${clip.reversed ? ' · reversed' : ''}${clip.frozen ? ' · frozen' : ''}${clip.groupId ? ' · grouped' : ''}${clip.isCompound ? ' · compound — double-click to open' : ''}${clip.disabled ? ' · deactivated (V)' : ''}`}
                         >
                           <span className="relative shrink-0 truncate px-1 pt-0.5 text-[11px] font-medium text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]">
                             {isAdjustment ? clip.name : `${clip.name}  ${formatTimecode(clip.duration, fps)}`}
@@ -1473,8 +1518,8 @@ export default function TimelineShell() {
             <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { locked: !menuTrack.locked }); setTrackMenu(null); }}>
               {menuTrack.locked ? 'Unlock track' : 'Lock track'}
             </button>
-            {/* Audio (submenu): Mute / Solo. Duck under voice is not
-                built — it stays an honest disabled entry. */}
+            {/* Audio (submenu): Mute / Solo / Duck under voice
+                (v1.0.34: ducking shipped in v1.0.33 — menu wired). */}
             <div className="relative" onMouseEnter={() => setSubMenu('track-audio')} onMouseLeave={() => setSubMenu(null)}>
               <button type="button" role="menuitem" aria-haspopup="menu" className="flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => setSubMenu(subMenu === 'track-audio' ? null : 'track-audio')}>
                 Audio <span aria-hidden="true">›</span>
@@ -1487,8 +1532,8 @@ export default function TimelineShell() {
                   <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setTrackProp(menuTrack.id, { solo: !menuTrack.solo }); setTrackMenu(null); }}>
                     {menuTrack.solo ? 'Unsolo track' : 'Solo track'}
                   </button>
-                  <button type="button" role="menuitem" disabled title="Duck under voice is not built yet" className="block w-full px-3 py-1.5 text-left opacity-40">
-                    Duck under voice (not built yet)
+                  <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setMixer({ ducking: !(project?.mixer?.ducking ?? false) }); setTrackMenu(null); }}>
+                    {(project?.mixer?.ducking ?? false) ? '✓ Duck under voice' : 'Duck under voice'}
                   </button>
                 </div>
               )}
@@ -1725,11 +1770,25 @@ export default function TimelineShell() {
                   >
                     Make compound clip
                   </button>
-                  <button type="button" role="menuitem" disabled title="Compounds open inline in this build" className="block w-full px-3 py-1.5 text-left opacity-40">
-                    Break apart (not built yet)
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={!selectedClipIds.some((id) => findClip(project!, id)?.clip.isCompound)}
+                    title="Break the compound back into its clips (Alt+Shift+G)"
+                    className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
+                    onClick={() => { breakApartSelected(); closeMenus(); }}
+                  >
+                    Break apart (Alt+Shift+G)
                   </button>
-                  <button type="button" role="menuitem" disabled title="Compounds open inline in this build" className="block w-full px-3 py-1.5 text-left opacity-40">
-                    Open compound (not built yet)
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={!menuClip?.isCompound}
+                    title="Open the compound in its own timeline tab (double-click works too)"
+                    className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
+                    onClick={() => { if (menuClip) openCompound(menuClip.id); closeMenus(); }}
+                  >
+                    Open compound
                   </button>
                 </div>
               )}

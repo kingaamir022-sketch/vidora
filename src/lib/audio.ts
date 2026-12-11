@@ -105,6 +105,7 @@ export function normalizeGain(peakLevel: number | undefined, targetDb = -1): num
  * at the given timeline time. A "voice" clip counts as active only while
  * it is actually under the playhead and audible. */
 export function effectiveClipGainForProject(clip: Clip, track: Track, project: VidoraProject, time: number): number {
+  if (clip.disabled) return 0; // v1.0.34 V deactivate
   const soloActive = project.tracks.some((t) => t.solo);
   const anyVoiceActive = project.tracks.some((t) => {
     if (!isTrackAudible(t, soloActive)) return false;

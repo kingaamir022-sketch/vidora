@@ -26,6 +26,7 @@ import { canvasBlendMode } from './color';
 import { canvasFontFor, evaluateLoopAnimation, wrapLines } from './text';
 import { graphemesOf, isPerLetterKind, letterAnimationState } from './textAnim';
 import { captionStyleById, cueAt, wordAt } from './captions';
+import { speedCurveSourceOffset } from './speedCurve';
 import { decodeGif, gifFrameAt, gifFrameCanvas, type DecodedGif } from './gifDecoder';
 import type { CaptionCue, Clip, TrackPoint, VidoraProject } from '../schema/project';
 
@@ -265,6 +266,7 @@ export function renderTextFrame(clip: Clip, localTime: number, absTime: number, 
           ctx.rotate((st.rotation * Math.PI) / 180);
           ctx.scale(st.scaleX, st.scaleY);
           ctx.textAlign = 'center';
+          if (st.blur > 0) ctx.filter = `blur(${st.blur.toFixed(1)}px)`; // v1.0.34 letters-blur
           if (style.fill !== 'transparent') {
             ctx.fillStyle = st.highlighted ? '#00D9D9' : fillStyle;
             ctx.fillText(g, 0, 0);
@@ -503,10 +505,14 @@ export function disposeRenderPool(pool: RenderPool): void {
 export function sourceTimeFor(clip: Clip, absTime: number): number {
   const local = Math.max(0, absTime - clip.start);
   if (clip.frozen) return clip.sourceStart;
+  // v1.0.34 (C-SPEED): curve presets render — source offset is the
+  // integral of the normalised multiplier (total consumption is
+  // still duration × speed, only the pacing changes).
+  const offset = speedCurveSourceOffset(clip.speedCurve ?? 'none', local, clip.duration, clip.speed);
   if (clip.reversed) {
-    return clip.sourceStart + Math.max(0, (clip.sourceDuration ?? clip.duration) - local * clip.speed);
+    return clip.sourceStart + Math.max(0, (clip.sourceDuration ?? clip.duration) - offset);
   }
-  return clip.sourceStart + local * clip.speed;
+  return clip.sourceStart + offset;
 }
 
 function waitForEvent(el: HTMLVideoElement | HTMLImageElement, event: string, timeoutMs: number): Promise<boolean> {
@@ -609,6 +615,9 @@ export function loadImage(src: string): Promise<HTMLImageElement | null> {
 export interface RenderFrameOptions {
   /** Abort predicate for async draws (preview: a newer playhead wins). */
   isCurrent?: () => boolean;
+  /** v1.0.34 (compound tabs): recursion depth for compound clips
+   * rendering their inner timeline (guard against nested loops). */
+  compoundDepth?: number;
   /** Draw the REVERSED / FREEZE / TRANSITION / MASK badges (preview only). */
   maskEditing?: boolean;
   /** Full-resolution render cap for renderClipFrame (preview: 960). */
@@ -655,6 +664,8 @@ export async function renderTimelineFrame(
   for (const track of project.tracks) {
     if (track.hidden || track.kind === 'audio') continue;
     for (const clip of track.clips) {
+      // v1.0.34 (V activate/deactivate): deactivated clips are invisible.
+      if (clip.disabled) continue;
       if (time >= clip.start && time < clip.start + clip.duration) visibleClips.push(clip);
     }
   }
@@ -711,6 +722,26 @@ export async function renderTimelineFrame(
       const mask = await ensurePersonMask(source, sourceW, sourceH, clip.id, time, w, h);
       return mask ? maskToCanvas(mask) : null;
     };
+    // v1.0.34 (compound tabs): a compound clip renders its INNER
+    // timeline at clip-local time, recursively — preview and export
+    // show the real composite, and inner edits reflect immediately.
+    if (clip.isCompound && clip.compoundTracks && clip.compoundTracks.length > 0 && (opts.compoundDepth ?? 0) < 4) {
+      const innerCanvas = makeFrameCanvas(W, H);
+      const innerCtx = innerCanvas.getContext('2d');
+      if (innerCtx) {
+        const innerProject: VidoraProject = {
+          ...project,
+          captions: [],
+          tracks: clip.compoundTracks as unknown as VidoraProject['tracks'],
+        };
+        await renderTimelineFrame(innerCtx, innerProject, local, W, H, fps, pool, {
+          ...opts,
+          compoundDepth: (opts.compoundDepth ?? 0) + 1,
+          showBadges: false,
+        });
+        return innerCanvas;
+      }
+    }
     if (clip.type === 'video') {
       const el = videoElementFor(pool, clip);
       if (!el || el.videoWidth === 0) return null;

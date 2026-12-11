@@ -57,13 +57,13 @@ const inactiveCls = `border-[${BORDER}]`;
 const ANIM_CATEGORIES = ['Trending', 'Basic', 'Light', 'Glitch', 'Mask', '3D', 'Vibration'] as const;
 type AnimCategory = (typeof ANIM_CATEGORIES)[number];
 export const ANIM_BY_CATEGORY: Record<AnimCategory, AnimationKind[]> = {
-  Trending: ['fade', 'letters-pop', 'letters-type', 'letters-wave', 'pop', 'bounce', 'zoom-in', 'letters-rise', 'rise', 'float-up'],
-  Basic: ['slide-left', 'slide-right', 'slide-up', 'slide-down', 'letters-fade', 'letters-drop', 'letters-slide', 'slide-diagonal', 'zoom-out', 'drop', 'sway'],
-  Light: ['blur', 'letters-glitter', 'letters-karaoke', 'swing', 'elastic', 'rubber', 'scale-x', 'scale-y'],
-  Glitch: ['jitter', 'skew', 'wobble', 'spin'],
-  Mask: ['wipe-right', 'wipe-left', 'wipe-up', 'letters-gather', 'scale-x', 'scale-y', 'zoom-rotate', 'flip-x'],
-  '3D': ['flip-x', 'flip-y', 'letters-flip', 'letters-spin', 'letters-zoom', 'roll', 'rotate', 'zoom-rotate', 'spin', 'heartbeat'],
-  Vibration: ['jitter', 'wobble', 'heartbeat', 'sway', 'swing'],
+  Trending: ['fade', 'letters-pop', 'letters-type', 'letters-wave', 'pop', 'bounce', 'zoom-in', 'letters-rise', 'rise', 'float-up', 'fade-zoom', 'elastic-pop', 'letters-bounce', 'letters-elastic'],
+  Basic: ['slide-left', 'slide-right', 'slide-up', 'slide-down', 'letters-fade', 'letters-drop', 'letters-slide', 'slide-diagonal', 'zoom-out', 'drop', 'sway', 'tilt-in', 'stretch-in', 'squash-in', 'letters-stretch'],
+  Light: ['blur', 'letters-glitter', 'letters-karaoke', 'swing', 'elastic', 'rubber', 'scale-x', 'scale-y', 'blur-zoom', 'slide-blur', 'letters-blur', 'wave-in'],
+  Glitch: ['jitter', 'skew', 'wobble', 'spin', 'glitch-shift', 'rgb-split-in', 'shake-in', 'letters-shake'],
+  Mask: ['wipe-right', 'wipe-left', 'wipe-up', 'letters-gather', 'scale-x', 'scale-y', 'zoom-rotate', 'flip-x', 'mask-circle', 'mask-diamond', 'curtain-in', 'fold-in'],
+  '3D': ['flip-x', 'flip-y', 'letters-flip', 'letters-spin', 'letters-zoom', 'roll', 'rotate', 'zoom-rotate', 'spin', 'heartbeat', 'rotate-flip', 'spiral-in', 'letters-rotate', 'letters-spiral', 'swing-drop'],
+  Vibration: ['jitter', 'wobble', 'heartbeat', 'sway', 'swing', 'vibrate', 'shake-in', 'letters-swing'],
 };
 const animLabel = (k: AnimationKind) =>
   k === 'none' ? 'None' : k.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -162,6 +162,8 @@ export default function PropertiesPanel() {
   const applyVoiceToAll = useProjectStore((s) => s.applyVoiceToAll);
   const setAiToolsOverlay = useProjectStore((s) => s.setAiToolsOverlay);
   const setBackground = useProjectStore((s) => s.setBackground);
+  const inspectorRequest = useProjectStore((s) => s.inspectorRequest);
+  const keyframesPanelOpen = useProjectStore((s) => s.keyframesPanelOpen);
   const applyBackgroundToAll = useProjectStore((s) => s.applyBackgroundToAll);
 
   const [openPanel, setOpenPanel] = useState<RailId>('video');
@@ -191,6 +193,13 @@ export default function PropertiesPanel() {
    * Basic panel (CapCut: selecting a segment shows only Basic). */
   const segment = project && selectedSegmentId ? findSegment(project, selectedSegmentId)?.segment ?? null : null;
   const segmentTarget = segment && project ? findClip(project, segment.targetClipId)?.clip ?? null : null;
+
+  // v1.0.34: Ctrl+R opens Speed, Shift+B opens Speed → Curve.
+  useEffect(() => {
+    if (!inspectorRequest) return;
+    if (inspectorRequest.rail === 'speed') { setOpenPanel('speed'); setSpeedTab('normal'); }
+    if (inspectorRequest.rail === 'curve-speed') { setOpenPanel('speed'); setSpeedTab('curve'); }
+  }, [inspectorRequest]);
 
   // When the selection changes, open the first rail item for that clip type.
   useEffect(() => {
@@ -713,28 +722,6 @@ export default function PropertiesPanel() {
     else updateSelectedClip({ scale: clamped, scaleX: clamped });
   };
 
-  /** Greyed-out toggle that shows its stored state but cannot change
-   * it (BUG-CF-142c): the feature is not rendered in this build. */
-  const deadToggle = (label: string, checked: boolean, note: string) => (
-    <div className="opacity-50">
-      <span className="flex items-center justify-between gap-2 text-xs">
-        <span>{label}</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={checked}
-          disabled
-          aria-label={`${label} — ${note}`}
-          title={`${label} — ${note}`}
-          className={`relative h-5 w-9 shrink-0 rounded-full ${checked ? 'bg-[#00D9D9]' : 'bg-[#3D3D3D]'}`}
-        >
-          <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white ${checked ? 'left-[18px]' : 'left-0.5'}`} />
-        </button>
-      </span>
-      <p className="mt-1 text-[11px] leading-relaxed text-[#8A8A8A]">{note}</p>
-    </div>
-  );
-
   const flipBtnCls = (active: boolean) =>
     `flex h-8 w-8 items-center justify-center rounded-md border ${active ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#2E2E2E] text-[#A8A8A8] hover:text-[#F2F2F2]'}`;
 
@@ -1007,9 +994,9 @@ export default function PropertiesPanel() {
                   </label>
                   {adj && (
                     <>
-                      {deadToggle('Stabilize', adj.stabilization, 'Not rendered in this build.')}
+                      {toggle('Stabilize', clip.aiStabilize, (v) => updateSelectedClip({ aiStabilize: v }), clip.aiStabilization.length > 0 ? 'Motion correction from the analysed trajectory.' : 'Run Smart tools → Stabilize first to analyse motion, then this applies it.')}
                       {toggle('Reduce image noise', adj.denoise > 0, (v) => updateAdjustment({ denoise: v ? 0.5 : 0 }), 'Applies a light spatial soften in the preview.')}
-                      {deadToggle('Remove flicker', clip.removeFlicker, 'Not rendered in this build.')}
+                      {toggle('Remove flicker', clip.removeFlicker, (v) => updateSelectedClip({ removeFlicker: v }), 'Damps frame-to-frame brightness flicker in preview and export.')}
                     </>
                   )}
                 </section>
@@ -1146,11 +1133,17 @@ export default function PropertiesPanel() {
                         <button type="button" onClick={() => updateSelectedClip({ positionX: 0 })} title="Align center" aria-label="Align center" className={flipBtnCls(false)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="12" y1="4" x2="12" y2="20" /><rect x="6" y="7" width="12" height="10" rx="1" /></svg>
                         </button>
-                        <span className="mx-1 h-5 w-px bg-[#2E2E2E]" aria-hidden="true" />
-                        <button type="button" disabled title="Align right — not available in this build" aria-label="Align right — not available in this build" className="flex h-8 w-8 items-center justify-center rounded-md border border-[#2E2E2E] text-[#6E6E6E] opacity-50">
+                        <button type="button" onClick={() => updateSelectedClip({ positionX: 50 })} title="Align right" aria-label="Align right" className={flipBtnCls(false)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="21" y1="4" x2="21" y2="20" /><rect x="5" y="7" width="12" height="10" rx="1" /></svg>
                         </button>
-                        <button type="button" disabled title="Align bottom — not available in this build" aria-label="Align bottom — not available in this build" className="flex h-8 w-8 items-center justify-center rounded-md border border-[#2E2E2E] text-[#6E6E6E] opacity-50">
+                        <span className="mx-1 h-5 w-px bg-[#2E2E2E]" aria-hidden="true" />
+                        <button type="button" onClick={() => updateSelectedClip({ positionY: -50 })} title="Align top" aria-label="Align top" className={flipBtnCls(false)}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="4" y1="3" x2="20" y2="3" /><rect x="7" y="7" width="10" height="12" rx="1" /></svg>
+                        </button>
+                        <button type="button" onClick={() => updateSelectedClip({ positionY: 0 })} title="Align middle" aria-label="Align middle" className={flipBtnCls(false)}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="4" y1="12" x2="20" y2="12" /><rect x="7" y="6" width="10" height="12" rx="1" /></svg>
+                        </button>
+                        <button type="button" onClick={() => updateSelectedClip({ positionY: 50 })} title="Align bottom" aria-label="Align bottom" className={flipBtnCls(false)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><line x1="4" y1="21" x2="20" y2="21" /><rect x="7" y="5" width="10" height="12" rx="1" /></svg>
                         </button>
                       </div>
@@ -1161,7 +1154,7 @@ export default function PropertiesPanel() {
                           {clip.frozen ? 'Unfreeze' : 'Freeze'}
                         </button>
                       </div>
-                      <KeyframesPanel />
+                      {keyframesPanelOpen && <KeyframesPanel />}
                     </>
                   )}
                 </section>
@@ -1614,12 +1607,12 @@ export default function PropertiesPanel() {
                   Smooth slow-mo
                 </label>
                 <p className="text-[11px] leading-relaxed text-[#8A8A8A]">
-                  The speed-curve preset is stored with the clip; the preview and export play the constant speed above — variable-speed playback is not rendered in this build.
+                  Curve presets render in preview and export: pacing changes inside the clip, total length stays the same. Custom plays the Hero shape.
                 </p>
                 {clip.speedCurve === 'custom' && (
                   <div>
                     <p className="mb-2 text-[11px] text-[#8A8A8A]">Curve editing opens the keyframes graph:</p>
-                    <KeyframesPanel />
+                    {keyframesPanelOpen && <KeyframesPanel />}
                   </div>
                 )}
               </div>

@@ -53,10 +53,10 @@ describe('v1.0.28 realistic template videos', () => {
     expect(thumb).not.toMatch(/className=\{`relative overflow-hidden/);
   });
 
-  it('version pins agree on 1.0.33', () => {
-    expect(pkg.version).toBe('1.0.33');
-    expect(APP_VERSION).toBe('1.0.33');
-    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.33');
-    expect(read('components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.33.exe');
+  it('version pins agree on 1.0.34', () => {
+    expect(pkg.version).toBe('1.0.34');
+    expect(APP_VERSION).toBe('1.0.34');
+    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.34');
+    expect(read('components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.34.exe');
   });
 });

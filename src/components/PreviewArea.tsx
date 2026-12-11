@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { findClip, projectDuration } from '../lib/timeline';
+import { findClip, flattenSoundingClips, projectDuration } from '../lib/timeline';
+import { speedCurveMultiplier, speedCurveSourceOffset } from '../lib/speedCurve';
 import {
   IconFit,
   IconFullscreen,
@@ -48,6 +49,7 @@ export default function PreviewArea() {
   const customRatio = useProjectStore((s) => s.customRatio);
   const playhead = useProjectStore((s) => s.playhead);
   const playing = useProjectStore((s) => s.playing);
+  const shuttleRate = useProjectStore((s) => s.shuttleRate);
   // v1.0.25 (J-VOICEOVER): CapCut Mute project during a voiceover take.
   const voiceoverMuteProject = useProjectStore((s) => s.voiceoverMuteProject);
   const setPlaying = useProjectStore((s) => s.setPlaying);
@@ -160,6 +162,7 @@ export default function PreviewArea() {
     for (const track of project.tracks) {
       if (track.hidden || track.kind === 'audio') continue;
       for (const clip of track.clips) {
+        if (clip.disabled) continue; // v1.0.34 V deactivate
         if (playhead >= clip.start && playhead < clip.start + clip.duration) out.push(clip);
       }
     }
@@ -210,8 +213,14 @@ export default function PreviewArea() {
   // pitch-preserving speed all apply in one place. When Web Audio is
   // unavailable the engine falls back to plain element volume.
   const engineRef = useRef<AudioEngine | null>(null);
+  const engineBufferRef = useRef<number>(1024);
   const getEngine = (): AudioEngine => {
-    if (!engineRef.current) engineRef.current = new AudioEngine();
+    const bufferSize = useProjectStore.getState().audioBufferSize;
+    if (!engineRef.current || engineBufferRef.current !== bufferSize) {
+      engineRef.current?.dispose();
+      engineRef.current = new AudioEngine(bufferSize);
+      engineBufferRef.current = bufferSize;
+    }
     return engineRef.current;
   };
 
@@ -219,9 +228,10 @@ export default function PreviewArea() {
    * keyframes, ducking, mute, solo and master volume). */
   const audioStateFor = (clip: Clip, track: Track): ClipAudioState => {
     const local = Math.max(0, playhead - clip.start);
+    const curveOffset = speedCurveSourceOffset(clip.speedCurve ?? 'none', local, clip.duration, clip.speed);
     const seekTo = clip.reversed
-      ? clip.sourceStart + Math.max(0, (clip.sourceDuration ?? clip.duration) - local * clip.speed)
-      : clip.sourceStart + local * clip.speed;
+      ? clip.sourceStart + Math.max(0, (clip.sourceDuration ?? clip.duration) - curveOffset)
+      : clip.sourceStart + curveOffset;
     return {
       chainKey: `${clip.voice}|${clip.noiseReduction}|${clip.eq.low},${clip.eq.mid},${clip.eq.high}`,
       clipId: clip.id,
@@ -232,7 +242,7 @@ export default function PreviewArea() {
       pitchPreserved: clip.pitchPreserved,
       reversed: clip.reversed,
       seekTo,
-      speed: clip.speed,
+      speed: clip.speed * speedCurveMultiplier(clip.speedCurve ?? 'none', clip.duration > 0 ? local / clip.duration : 0),
       src: clip.src,
       voiceId: clip.voice,
     };
@@ -243,13 +253,16 @@ export default function PreviewArea() {
     if (!project) return;
     const engine = getEngine();
     const activeIds = new Set<string>(visibleClips.map((c) => c.id));
-    for (const track of project.tracks) {
-      if (track.kind !== 'audio' || track.hidden) continue;
-      for (const clip of track.clips) {
-        if (playhead < clip.start || playhead >= clip.start + clip.duration) continue;
-        const state = audioStateFor(clip, track);
-        if (engine.syncAudioClip(state, playing)) activeIds.add(clip.id);
-      }
+    // v1.0.34: flattened sounding clips — compound inner audio plays
+    // too; top-level visible video clips keep their element route.
+    for (const { clip, track } of flattenSoundingClips(project)) {
+      const isTopVideo = track.kind === 'video' && visibleClips.some((c) => c.id === clip.id);
+      if (isTopVideo) continue;
+      if (track.kind !== 'audio' && clip.type !== 'video') continue;
+      if (!clip.src) continue;
+      if (playhead < clip.start || playhead >= clip.start + clip.duration) continue;
+      const state = audioStateFor(clip, track);
+      if (engine.syncAudioClip(state, playing)) activeIds.add(clip.id);
     }
     engine.prune(activeIds);
   };
@@ -301,13 +314,14 @@ export default function PreviewArea() {
     const el = getVideoEl(clip);
     if (!el || !project) return;
     const local = Math.max(0, playhead - clip.start);
+    const curveOffset = speedCurveSourceOffset(clip.speedCurve ?? 'none', local, clip.duration, clip.speed);
     const target = clip.frozen
       ? clip.sourceStart
       : clip.reversed
-        ? clip.sourceStart + Math.max(0, (clip.sourceDuration ?? clip.duration) - local * clip.speed)
-        : clip.sourceStart + local * clip.speed;
+        ? clip.sourceStart + Math.max(0, (clip.sourceDuration ?? clip.duration) - curveOffset)
+        : clip.sourceStart + curveOffset;
     if (Math.abs(el.currentTime - target) > 0.3) el.currentTime = target;
-    el.playbackRate = clip.speed;
+    el.playbackRate = clip.speed * speedCurveMultiplier(clip.speedCurve ?? 'none', clip.duration > 0 ? local / clip.duration : 0) * (useProjectStore.getState().shuttleRate ? Math.abs(useProjectStore.getState().shuttleRate) : 1);
     // Route the video's embedded audio through the engine (volume, fades,
     // keyframes, ducking, mute/solo, pitch). Falls back to el.volume.
     const track = project.tracks.find((t) => t.clips.some((c) => c.id === clip.id));
@@ -351,7 +365,14 @@ export default function PreviewArea() {
     const tick = (now: number) => {
       const dt = (now - last) / 1000;
       last = now;
-      const next = useProjectStore.getState().playhead + dt;
+      // v1.0.34 (J/K/L shuttle): rate 0 = normal play; ±1/±2/±4 shuttle.
+      const rate = useProjectStore.getState().shuttleRate || 1;
+      const next = useProjectStore.getState().playhead + dt * rate;
+      if (next <= 0 && rate < 0) {
+        useProjectStore.getState().setPlayhead(0);
+        useProjectStore.getState().shuttle(0);
+        return;
+      }
       if (next >= duration) {
         if (loop && duration > 0) {
           useProjectStore.getState().setPlayhead(0);
@@ -875,6 +896,11 @@ export default function PreviewArea() {
         <button type="button" onClick={() => setPlaying(!playing)} className="shrink-0 rounded-md p-2 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]" aria-label={playing ? 'Pause' : 'Play'} title={playing ? 'Pause (Space)' : 'Play (Space)'}>
           {playing ? <IconPause size={18} /> : <IconPlay size={18} />}
         </button>
+        {shuttleRate !== 0 && (
+          <span className="shrink-0 rounded bg-[#00D9D9]/15 px-1.5 py-0.5 text-[11px] font-semibold text-[#00D9D9]" title="Shuttle (J/K/L)">
+            {shuttleRate > 0 ? `▶▶ ${shuttleRate}×` : `◀◀ ${Math.abs(shuttleRate)}×`}
+          </span>
+        )}
         <div className="flex min-w-0 shrink-0 items-center gap-1 overflow-hidden whitespace-nowrap">
           <button
             type="button"

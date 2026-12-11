@@ -114,6 +114,8 @@ export function isAdjustmentIdentity(a: Adjustment): boolean {
     a.hslSaturation === 0 &&
     a.hslLightness === 0 &&
     a.lightness === 0 &&
+    !a.colorMatch &&
+    !a.colorCorrection &&
     a.clarity === 0 &&
     a.particles === 0 &&
     a.fade === 0 &&
@@ -221,6 +223,10 @@ function hueDistance(h1: number, h2: number): number {
  * position (by index when width is unknown) and always applies.
  */
 export function applyAdjustmentToPixels(pixels: Uint8ClampedArray, a: Adjustment, width = 0): void {
+  // v1.0.34: Color match / Color correction run first (auto passes),
+  // then the manual sliders below grade on top.
+  if (a.colorMatch) applyColorMatchPixels(pixels);
+  if (a.colorCorrection) applyColorCorrectionPixels(pixels);
   const rLut = buildCurveLookup(a.curves.r);
   const gLut = buildCurveLookup(a.curves.g);
   const bLut = buildCurveLookup(a.curves.b);
@@ -371,5 +377,95 @@ export function sharpenPixels(pixels: Uint8ClampedArray, width: number, height: 
         pixels[(y * width + x) * 4 + ch] = clamp255(acc);
       }
     }
+  }
+}
+
+/**
+ * Color match (v1.0.34): grey-world white balance — scale each channel
+ * so the frame's average colour is neutral grey. This is the standard
+ * on-device approximation of CapCut's Pro colour matching (which
+ * matches against a reference clip with a hosted model; Vexora
+ * neutralises the cast, honestly labelled in the panel).
+ */
+export function applyColorMatchPixels(pixels: Uint8ClampedArray): void {
+  let sr = 0; let sg = 0; let sb = 0; let n = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] === 0) continue;
+    sr += pixels[i]; sg += pixels[i + 1]; sb += pixels[i + 2]; n += 1;
+  }
+  if (n === 0) return;
+  const mr = sr / n; const mg = sg / n; const mb = sb / n;
+  const mean = (mr + mg + mb) / 3;
+  if (mean <= 0) return;
+  const clampGain = (g: number) => Math.min(1.6, Math.max(0.62, g));
+  const gr = clampGain(mean / Math.max(1, mr));
+  const gg = clampGain(mean / Math.max(1, mg));
+  const gb = clampGain(mean / Math.max(1, mb));
+  for (let i = 0; i < pixels.length; i += 4) {
+    pixels[i] = clamp255(pixels[i] * gr);
+    pixels[i + 1] = clamp255(pixels[i + 1] * gg);
+    pixels[i + 2] = clamp255(pixels[i + 2] * gb);
+  }
+}
+
+/**
+ * Color correction (v1.0.34): auto levels + gentle saturation —
+ * stretch the 1st–99th percentile luminance range to full scale and
+ * lift saturation 12%. Deterministic, on-device.
+ */
+export function applyColorCorrectionPixels(pixels: Uint8ClampedArray): void {
+  const hist = new Array<number>(256).fill(0);
+  let n = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] === 0) continue;
+    const lum = Math.round(0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]);
+    hist[Math.min(255, Math.max(0, lum))] += 1;
+    n += 1;
+  }
+  if (n === 0) return;
+  const percentile = (q: number) => {
+    let acc = 0;
+    for (let v = 0; v < 256; v += 1) { acc += hist[v]; if (acc >= n * q) return v; }
+    return 255;
+  };
+  const lo = percentile(0.01);
+  const hi = percentile(0.99);
+  const range = Math.max(1, hi - lo);
+  for (let i = 0; i < pixels.length; i += 4) {
+    let r = ((pixels[i] - lo) / range) * 255;
+    let g = ((pixels[i + 1] - lo) / range) * 255;
+    let b = ((pixels[i + 2] - lo) / range) * 255;
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    r = lum + (r - lum) * 1.12;
+    g = lum + (g - lum) * 1.12;
+    b = lum + (b - lum) * 1.12;
+    pixels[i] = clamp255(r);
+    pixels[i + 1] = clamp255(g);
+    pixels[i + 2] = clamp255(b);
+  }
+}
+
+/**
+ * Remove flicker (v1.0.34): normalise the frame's mean luminance
+ * toward mid-grey with a clamped gain, so frame-to-frame brightness
+ * oscillation (mains flicker) is damped. Per-frame and deterministic;
+ * preview and export share it via the compositor.
+ */
+export function deflickerPixels(pixels: Uint8ClampedArray): void {
+  let sum = 0; let n = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] === 0) continue;
+    sum += 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
+    n += 1;
+  }
+  if (n === 0) return;
+  const mean = sum / n;
+  if (mean <= 0) return;
+  const gain = Math.min(1.18, Math.max(0.85, 128 / mean));
+  if (Math.abs(gain - 1) < 0.005) return;
+  for (let i = 0; i < pixels.length; i += 4) {
+    pixels[i] = clamp255(pixels[i] * gain);
+    pixels[i + 1] = clamp255(pixels[i + 1] * gain);
+    pixels[i + 2] = clamp255(pixels[i + 2] * gain);
   }
 }

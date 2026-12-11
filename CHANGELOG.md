@@ -2,6 +2,30 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.34] — 2026-12-11 — A-Z CapCut completeness
+
+Trigger: user order 2026-12-11 — "phir sy check karo orignal capcut ko ur is ko A sy Z tak har ek jo reh gai hy usy bnao kuch bi nhi rehna chahiya har ek chiz ho capcut ki is mein" (re-check original CapCut and Vexora A to Z; build everything that remains; nothing of CapCut's must be left out). Full audit: `audit/capcut-fix/v134/AUDIT.md`; behaviour card: `docs/behavior/P16-AZ-COMPLETENESS.md`.
+
+### Changed
+- Compound tabs (data-model change): `makeCompound` preserves inner clips (`compoundTracks`) instead of flattening/discarding them. Double-click / Arrange ▸ Open compound opens the compound as its own timeline tab (breadcrumb bar, nested stack); edits write back on close, duration recomputes; Break apart (Alt+Shift+G) restores inner clips at the compound offset. Preview renders the inner timeline recursively, export/preview audio flatten inner sounding clips, Pro detection recurses inside, autosave reconstructs the full project. Pre-v1.0.34 compounds have no inner tracks and cannot open (honest UI disable).
+- Multi-stem separation: Vocals / Instruments / Drums / Bass / All stems next to Keep vocal / Remove vocal (`src/lib/stems.ts`, centre-channel + frequency-band + transient-energy, on-device). Labelled in UI as an approximation, not ML, with bleed; mono works for stem modes.
+- 73 text animations: 27 new kinds (19 whole-clip + 8 per-letter), each with distinct motion (pairwise-signature tests), across CapCut categories. Exact CapCut per-name motion unobserved — ASSUMED. Templates grow 4,218 → 4,407 (621 catalog items × 7 + 60 built-ins).
+- Per-tile Pro rule (ASSUMED, consistent): text-preset decorative categories (3D/Seasonal/Textures/Handwritten) are Pro with badges + export gating via `textPresetId`; sticker row rule verified consistent.
+- Shortcuts: J/K/L shuttle (±1/±2/±4), A select mode, B split mode (click cuts; toolbar A/B), `[`/`]` select prev/next, V activate/deactivate (disabled clips dimmed + skipped everywhere), Alt+K keyframe panel, Alt+G/Alt+Shift+G compound, Ctrl+R speed, Shift+B curve speed, Alt+M marker new colour, Shift+Enter play from In, Ctrl+,/Ctrl+. volume, Ctrl+Shift+C/V copy/paste attributes, Ctrl+E export. Fixed Alt+Shift combo normalisation order.
+- GLSL leftovers: 12 pure Colour grades removed from Body rows (reachable via Video Trending; warm-glow kept), body mask dilated so glow/stroke art is not clipped at the silhouette, photo thumbnails (v1.0.26) and Body nav order verified.
+- Dead controls wired: Open compound / Break apart, track-menu Duck under voice, Align right/top/middle/bottom, Color match (grey-world) + Color correction (auto levels/saturation), Stabilize applies analysed motion, speed-curve presets render (integral pacing, length preserved, preview + export; Custom = Hero shape ASSUMED), Remove flicker renders (deflicker). Stale "not rendered/not built" notes removed.
+- Settings → Performance: Audio buffer size 256–4096 frames with a real consumer (AudioContext `latencyHint`; engine recreated on change).
+- HelpCenter: stale "There are no accounts" replaced with honest local-account/owner copy; Shift+F → Shift+Z; What's new in v1.0.34. Version bumped to 1.0.34 everywhere (package.json, updater.ts, HelpCenter, audit pin, EXE workflow artifact `Vexora-Setup-1.0.34`).
+
+### Tests
+- New `src/test/v134-az.test.ts` (26 tests): 73 kinds + distinct motion, stems on synthetic signals, speed-curve math, compound make/open/edit/close/break/flatten, shortcuts + store actions, Pro rule/detection, GLSL rows/mask, colour match/correction/deflicker, buffer mapping, version/template count/help copy.
+- Existing pins aligned with intentional changes: template counts 4,407, animation schema 74 options, GLSL mood-shift row + Body-only count 11, text-preset `pro` boolean.
+- Full suite: 981 passed, 2 skipped (75 files); tsc clean; production build passes; Playwright verify 27/27 checks at 1920×1080 (`audit/capcut-fix/v134/verify.mjs`, screenshots alongside).
+
+### Open (not fixed, recorded)
+- CF-143: two unidentified "✦23" desktop toolbar icons — public sources re-searched 2026-12-11, still unidentified; record-only, needs a live CapCut hover check.
+- Proprietary CapCut content stays originals in the same slots; server accounts/social OAuth/cross-device QR need a server (zero budget); ML stem separation replaced by labelled approximation; exact text-animation motion + per-tile Pro ASSUMED; unobserved desktop Export/Audio/font/login surfaces follow Web + slots; ffi-napi proof only on the user's PC.
+
 ## [1.0.33] — 2026-12-11 — Settings like CapCut + parity sweep
 
 Trigger: user order 2026-12-10 — "setting bi capcut ki trha karo balky abi bi kafi chijin capcut jasi nhi hin sab thek karo" (make Settings like CapCut too; many things are still not like CapCut; fix them all). Full CapCut evidence re-check, panel by panel, then the P10-COMPLETENESS gaps in order. Ships as 1.0.33 because the sibling v1.0.32 round (owner tools + CapCut-style login) landed first.

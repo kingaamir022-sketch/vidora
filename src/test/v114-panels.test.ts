@@ -174,6 +174,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect(trending.map((d) => d.id)).toEqual([
       ...GLSL_EFFECT_CATALOG.slice(0, 12).map((d) => d.id),
       'orbit-rings', 'teal-orange', 'golden-hour',
+      'mood-shift', // v1.0.34: pure Colour grade moved Body → Video Trending
     ]);
     const newest = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('NEW'));
     expect(newest.map((d) => d.id)).toEqual([

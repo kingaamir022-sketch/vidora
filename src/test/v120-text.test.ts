@@ -80,11 +80,11 @@ describe('Phase 5 text presets — 30 spec presets (v1.0.20)', () => {
     }
   });
 
-  it('no new preset carries an animation or pro field', () => {
+  it('no new preset carries an animation field; pro is the v1.0.34 boolean rule', () => {
     for (const id of NEW_PRESET_IDS) {
       const preset = TEXT_STYLE_PRESETS.find((p) => p.id === id)!;
       expect('animation' in preset).toBe(false);
-      expect('pro' in preset).toBe(false);
+      expect(typeof preset.pro).toBe('boolean');
     }
   });
 });

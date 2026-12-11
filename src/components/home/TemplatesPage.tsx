@@ -180,7 +180,7 @@ export default function TemplatesPage() {
   }, []);
   const [favs, setFavs] = useState<string[]>(readFavs);
   const useTemplate = useProjectStore((s) => s.useTemplate);
-  // v1.0.30: 4,218 templates — only one page of cards mounts at a
+  // v1.0.34: 4,407 templates — only one page of cards mounts at a
   // time (60), so 1000+ animated canvas previews never mount at once.
   const PAGE_SIZE = 60;
   const [page, setPage] = useState(1);

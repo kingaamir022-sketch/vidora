@@ -66,7 +66,27 @@ export function assembleGlslShader(body: string): string {
   vec3 c = texture2D(u_tex, v_uv).rgb;
   vec2 uv = v_uv;
   ${body}
-  float maskAmt = u_maskOn > 0.5 ? texture2D(u_mask, v_uv).r : 1.0;
+  // v1.0.34 (mask clipping fix): body effects like glow/stroke draw
+  // OUTSIDE the silhouette — gating by the raw mask clipped that art
+  // at the body edge. The mask is dilated (max of neighbours up to
+  // ~14px) so outside-silhouette art survives while the effect still
+  // stays off the far background.
+  float maskAmt = 1.0;
+  if (u_maskOn > 0.5) {
+    vec2 px = vec2(1.0) / u_res;
+    maskAmt = texture2D(u_mask, v_uv).r;
+    for (int i = 1; i <= 3; i++) {
+      float d = float(i) * 4.0;
+      maskAmt = max(maskAmt, texture2D(u_mask, v_uv + vec2(px.x * d, 0.0)).r);
+      maskAmt = max(maskAmt, texture2D(u_mask, v_uv - vec2(px.x * d, 0.0)).r);
+      maskAmt = max(maskAmt, texture2D(u_mask, v_uv + vec2(0.0, px.y * d)).r);
+      maskAmt = max(maskAmt, texture2D(u_mask, v_uv - vec2(0.0, px.y * d)).r);
+      maskAmt = max(maskAmt, texture2D(u_mask, v_uv + vec2(px.x * d, px.y * d) * 0.7071).r);
+      maskAmt = max(maskAmt, texture2D(u_mask, v_uv - vec2(px.x * d, px.y * d) * 0.7071).r);
+      maskAmt = max(maskAmt, texture2D(u_mask, v_uv + vec2(px.x * d, -px.y * d) * 0.7071).r);
+      maskAmt = max(maskAmt, texture2D(u_mask, v_uv - vec2(px.x * d, -px.y * d) * 0.7071).r);
+    }
+  }
   gl_FragColor = vec4(mix(c, o, u_intensity * maskAmt), 1.0);
 }
 `;

@@ -96,6 +96,8 @@ export default function SettingsDialog() {
   const hardwareDecoding = useProjectStore((s) => s.hardwareDecoding);
   const setHardwareDecoding = useProjectStore((s) => s.setHardwareDecoding);
   const autoRender = useProjectStore((s) => s.autoRender);
+  const audioBufferSize = useProjectStore((s) => s.audioBufferSize);
+  const setAudioBufferSize = useProjectStore((s) => s.setAudioBufferSize);
   const setAutoRender = useProjectStore((s) => s.setAutoRender);
   const autosaveIntervalSec = useProjectStore((s) => s.autosaveIntervalSec);
   const setAutosaveIntervalSec = useProjectStore((s) => s.setAutosaveIntervalSec);
@@ -317,6 +319,24 @@ export default function SettingsDialog() {
                   <input type="checkbox" checked={autoRender} onChange={(e) => setAutoRender(e.target.checked)} aria-label="Auto-render while editing" />
                 </label>
                 <p className={noteCls}>On, effect tiles render their applied look in the background. Off, tiles show the plain photo and no background renders run.</p>
+              </section>
+
+              <section>
+                <h3 className="text-sm font-semibold">Audio</h3>
+                <div className={rowCls}>
+                  <span className={labelCls}>Audio buffer size</span>
+                  <select
+                    value={audioBufferSize}
+                    onChange={(e) => setAudioBufferSize(Number(e.target.value))}
+                    className={selectCls}
+                    aria-label="Audio buffer size"
+                  >
+                    {[256, 512, 1024, 2048, 4096].map((frames) => (
+                      <option key={frames} value={frames}>{frames} frames</option>
+                    ))}
+                  </select>
+                </div>
+                <p className={noteCls}>Sets the preview audio engine&apos;s latency: 256–512 frames respond fastest, 2048–4096 are steadier on slower machines. Applies from the next play; export is unaffected.</p>
               </section>
             </div>
           )}

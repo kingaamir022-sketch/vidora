@@ -6,6 +6,7 @@
 import type { VidoraProject } from '../schema/project';
 import { anyEffectDef } from './effects';
 import { stickerById } from './stickers';
+import { TEXT_STYLE_PRESETS } from './text';
 import { transitionDef } from './transitions';
 
 export function proContentUsed(project: VidoraProject): string[] {
@@ -27,6 +28,16 @@ export function proContentUsed(project: VidoraProject): string[] {
       if (clip.sticker && clip.sticker.category !== 'Backgrounds') {
         const def = stickerById(clip.sticker.id);
         if (def?.pro) found.add(def.name);
+      }
+      // v1.0.34: Pro text presets count too (per-tile Pro rule).
+      if (clip.textPresetId) {
+        const preset = TEXT_STYLE_PRESETS.find((p) => p.id === clip.textPresetId);
+        if (preset?.pro) found.add(preset.name);
+      }
+      // Compound inner clips count as well.
+      if (clip.isCompound && clip.compoundTracks) {
+        const inner = { ...project, tracks: clip.compoundTracks as unknown as VidoraProject['tracks'] };
+        for (const name of proContentUsed(inner)) found.add(name);
       }
     }
   }

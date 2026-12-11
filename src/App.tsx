@@ -129,7 +129,7 @@ export default function App() {
       if (!action) return;
       e.preventDefault();
       const fps = s.project?.fps ?? 30;
-      if (action === 'togglePlay') s.setPlaying(!s.playing);
+      if (action === 'togglePlay') { if (s.shuttleRate !== 0) s.shuttle(0); else s.setPlaying(!s.playing); }
       else if (action === 'split') s.splitAtPlayhead();
       else if (action === 'splitAll') s.splitAllAtPlayhead();
       else if (action === 'trimStartToPlayhead') s.trimToPlayhead('start');
@@ -175,7 +175,27 @@ export default function App() {
       else if (action === 'previewAxis') s.setPreviewAxis(!s.previewAxis);
       else if (action === 'attachToggle') s.setMagnetic(!s.magnetic);
       else if (action === 'handTool') s.setPreviewTool('hand');
-      else if (action === 'moveTool') s.setPreviewTool('move');
+      // v1.0.34 (P16 shortcuts — CapCut 9.9.0 panel bindings).
+      else if (action === 'shuttleLeft') s.shuttle(-1);
+      else if (action === 'shuttleStop') s.shuttle(0);
+      else if (action === 'shuttleRight') s.shuttle(1);
+      else if (action === 'selectMode') { s.setTimelineTool('select'); s.setPreviewTool('move'); }
+      else if (action === 'splitMode') s.setTimelineTool('split');
+      else if (action === 'selectLeftward') s.selectAdjacentClip(-1);
+      else if (action === 'selectRightward') s.selectAdjacentClip(1);
+      else if (action === 'toggleClipActive') s.toggleSelectedClipActive();
+      else if (action === 'toggleKeyframePanel') s.setKeyframesPanelOpen(!s.keyframesPanelOpen);
+      else if (action === 'makeCompound') s.makeCompoundSelected();
+      else if (action === 'breakCompound') s.breakApartSelected();
+      else if (action === 'showSpeedPanel') s.requestInspectorRail('speed');
+      else if (action === 'curveSpeed') s.requestInspectorRail('curve-speed');
+      else if (action === 'markerNewColor') s.addMarkerNewColor();
+      else if (action === 'playFromIn') { s.setPlayhead(s.inPoint ?? 0); s.setPlaying(true); }
+      else if (action === 'volumeDown') s.adjustSelectedVolume(-1);
+      else if (action === 'volumeUp') s.adjustSelectedVolume(1);
+      else if (action === 'copyAttributes') s.copyAttributes();
+      else if (action === 'pasteAttributes') s.pasteAttributes();
+      else if (action === 'exportProject') { s.setExportTab('download'); s.setExportOpen(true); }
       else if (action === 'zoomToFit') window.dispatchEvent(new CustomEvent('vidora:zoom-to-fit'));
       else if (action === 'fullscreen') window.dispatchEvent(new CustomEvent('vidora:preview-fullscreen'));
     };

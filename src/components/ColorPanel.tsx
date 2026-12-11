@@ -89,6 +89,7 @@ export default function ColorPanel() {
   const project = useProjectStore((s) => s.project);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const updateAdjustment = useProjectStore((s) => s.updateAdjustment);
+  const updateSelectedClip = useProjectStore((s) => s.updateSelectedClip);
   const setBuiltinLut = useProjectStore((s) => s.setBuiltinLut);
   const setLut = useProjectStore((s) => s.setLut);
   const addKeyframeAtPlayhead = useProjectStore((s) => s.addKeyframeAtPlayhead);
@@ -348,7 +349,7 @@ export default function ColorPanel() {
             {adjustRow('Vignette', adj.vignette, 0, 1, 0.05, 'vignette', GRADIENTS.vignette, pct(adj.vignette), fromPct)}
             {note && <p className="text-[11px] leading-relaxed text-[#8A8A8A]">{note}</p>}
             <p className="text-[11px] leading-relaxed text-[#6E6E6E]">
-              Lightness, Clarity, Particles, Fade and Vignette are saved with the clip — the preview render for them is not in this build yet.
+              Lightness, Clarity, Particles, Fade and Vignette render live in the preview and in export.
             </p>
           </section>
 
@@ -361,9 +362,10 @@ export default function ColorPanel() {
               </span>
               <input
                 type="checkbox"
-                checked={false}
-                onChange={() => setProNote('Color match is a Pro feature and is not available in this build.')}
+                checked={adj.colorMatch ?? false}
+                onChange={(e) => { updateAdjustment({ colorMatch: e.target.checked }); setProNote(e.target.checked ? 'Color match on: grey-world white balance neutralises the colour cast, on this device.' : null); }}
                 aria-label="Color match"
+                className="accent-[#00D9D9]"
               />
             </label>
             <label className="flex items-center justify-between gap-2 text-xs">
@@ -373,9 +375,10 @@ export default function ColorPanel() {
               </span>
               <input
                 type="checkbox"
-                checked={false}
-                onChange={() => setProNote('Color correction is a Pro feature and is not available in this build.')}
+                checked={adj.colorCorrection ?? false}
+                onChange={(e) => { updateAdjustment({ colorCorrection: e.target.checked }); setProNote(e.target.checked ? 'Color correction on: auto levels + saturation lift, on this device.' : null); }}
                 aria-label="Color correction"
+                className="accent-[#00D9D9]"
               />
             </label>
             {proNote && <p className="text-[11px] leading-relaxed text-[#8A8A8A]">{proNote}</p>}
@@ -437,9 +440,9 @@ export default function ColorPanel() {
               <span className="w-10 text-right font-mono">Reduce image noise {Math.round(adj.denoise * 100)}%</span>
             </label>
             <p className="text-[11px] text-[#6E6E6E]">CapCut calls this “Reduce image noise” (Free). Applies a light spatial soften in the preview.</p>
-            <label className="flex items-center gap-2 text-xs opacity-50" title="Stabilize is not rendered in this build.">
-              <input type="checkbox" checked={false} disabled aria-label="Stabilize (not rendered in this build)" />
-              Stabilize <span className="text-[11px] text-[#8A8A8A]">— not rendered in this build</span>
+            <label className="flex items-center gap-2 text-xs" title="Applies the analysed motion correction">
+              <input type="checkbox" checked={clip.aiStabilize} onChange={(e) => updateSelectedClip({ aiStabilize: e.target.checked })} aria-label="Stabilize" className="accent-[#00D9D9]" />
+              Stabilize <span className="text-[11px] text-[#8A8A8A]">{clip.aiStabilization.length > 0 ? '— motion correction analysed' : '— run Smart tools → Stabilize to analyse first'}</span>
             </label>
             <label className="flex items-center gap-2 text-xs">
               <input type="checkbox" checked={adj.lensCorrection} onChange={(e) => updateAdjustment({ lensCorrection: e.target.checked })} />
@@ -472,6 +475,7 @@ export default function ColorPanel() {
                   curves: { b: [{ x: 0, y: 0 }, { x: 1, y: 1 }], g: [{ x: 0, y: 0 }, { x: 1, y: 1 }], r: [{ x: 0, y: 0 }, { x: 1, y: 1 }] },
                   denoise: 0, exposure: 0, fade: 0, gain: { b: 0, g: 0, r: 0 }, gamma: { b: 0, g: 0, r: 0 },
                   highlights: 0, hslHue: 0, hslLightness: 0, hslSaturation: 0, hslPerColor: {}, hue: 0, lensCorrection: false, lensStrength: 0,
+                  colorCorrection: false, colorMatch: false,
                   lift: { b: 0, g: 0, r: 0 }, lightness: 0, particles: 0, saturation: 0, shadows: 0, sharpen: 0, stabilization: false, temperature: 0, tint: 0,
                   vignette: 0,
                 };

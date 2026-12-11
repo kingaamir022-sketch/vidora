@@ -1,4 +1,4 @@
-import { newId, type Clip, type Effect, type EffectSegment, type Track, type VidoraProject } from '../schema/project';
+import { newId, trackSchema, type Clip, type Effect, type EffectSegment, type Track, type VidoraProject } from '../schema/project';
 
 /** Pure timeline operations (Phase 1, SPEC B + C). All are non-destructive:
  * they return a new project document; source media is never modified. */
@@ -748,28 +748,152 @@ export function ungroupClips(project: VidoraProject, groupId: string): VidoraPro
   };
 }
 
-/** Merge clips into a compound clip (basic: one clip referencing its parts by id). */
+/**
+ * Merge clips into a compound clip (v1.0.34 compound tabs, B-GROUP).
+ * The inner clips are PRESERVED on the compound clip as inner tracks
+ * (normalised to start at 0, keeping their track kind/name/segments),
+ * so the compound can be opened as its own timeline tab, edited, and
+ * broken apart again — nothing is flattened away. The compound clip
+ * itself carries no media src: preview/export render the inner
+ * timeline recursively (renderFrame.ts).
+ */
 export function makeCompound(project: VidoraProject, clipIds: string[], name: string): VidoraProject | null {
-  const clips = clipIds.map((id) => findClip(project, id)?.clip).filter((c): c is Clip => Boolean(c));
-  if (clips.length < 2) return null;
-  const first = clips[0];
-  const compoundId = newId('compound');
+  const found = clipIds
+    .map((id) => findClip(project, id))
+    .filter((f): f is NonNullable<typeof f> => Boolean(f));
+  if (found.length < 2) return null;
+  const clips = found.map((f) => f.clip);
+  const minStart = Math.min(...clips.map((c) => c.start));
+  const maxEnd = Math.max(...clips.map((c) => c.start + c.duration));
+  const earliest = clips.reduce((a, b) => (b.start < a.start ? b : a));
+  const innerTracks: Track[] = [];
+  for (const track of project.tracks) {
+    const inner = track.clips.filter((c) => clipIds.includes(c.id));
+    if (inner.length === 0) continue;
+    innerTracks.push({
+      ...structuredClone(track),
+      clips: inner.map((c) => ({ ...structuredClone(c), start: c.start - minStart })),
+      segments: (track.segments ?? [])
+        .filter((seg) => seg.start + seg.duration > minStart && seg.start < maxEnd)
+        .map((seg) => ({ ...structuredClone(seg), start: Math.max(0, seg.start - minStart) })),
+    });
+  }
+  const hasVisual = clips.some((c) => c.type !== 'audio');
   const compound: Clip = {
-    ...first,
-    compoundId,
-    duration: Math.max(...clips.map((c) => c.start + c.duration)) - first.start,
+    ...structuredClone(earliest),
+    compoundId: newId('compound'),
+    compoundTracks: innerTracks as unknown as Record<string, unknown>[],
+    disabled: false,
+    duration: maxEnd - minStart,
+    groupId: undefined,
     id: newId('clip'),
     isCompound: true,
+    linkedClipId: undefined,
+    linkedToClipId: undefined,
     name,
-    start: first.start,
+    sourceDuration: undefined,
+    sourceStart: 0,
+    speed: 1,
+    speedCurve: 'none',
+    src: undefined,
+    start: minStart,
+    text: undefined,
+    sticker: undefined,
+    type: hasVisual ? 'video' : 'audio',
   };
   return {
     ...project,
     tracks: project.tracks.map((t) => ({
       ...t,
-      clips: [...t.clips.filter((c) => !clipIds.includes(c.id)), ...(t.id === first.trackId ? [compound] : [])],
+      clips: [...t.clips.filter((c) => !clipIds.includes(c.id)), ...(t.id === earliest.trackId ? [compound] : [])],
     })),
   };
+}
+
+/** Validated inner tracks of a compound clip ([] when absent/invalid). */
+export function compoundInnerTracks(clip: Clip): Track[] {
+  if (!clip.compoundTracks) return [];
+  const parsed = trackSchema.array().safeParse(clip.compoundTracks);
+  return parsed.success ? (parsed.data as Track[]) : [];
+}
+
+/** Duration a compound's inner tracks span (0 when empty). */
+export function compoundInnerDuration(tracks: Track[]): number {
+  let end = 0;
+  for (const t of tracks) for (const c of t.clips) end = Math.max(end, c.start + c.duration);
+  return end;
+}
+
+/**
+ * Break a compound apart (Alt+Shift+G / menu): inner clips return to
+ * the timeline at the compound's start, on tracks of the same kind
+ * (created when missing). Returns null for non-compounds and for old
+ * compounds with no preserved inner tracks.
+ */
+export function breakApartCompound(project: VidoraProject, compoundClipId: string): VidoraProject | null {
+  const found = findClip(project, compoundClipId);
+  if (!found || !found.clip.isCompound) return null;
+  const inner = compoundInnerTracks(found.clip);
+  if (inner.length === 0) return null;
+  const offset = found.clip.start;
+  let tracks: Track[] = project.tracks.map((t) => ({
+    ...t,
+    clips: t.clips.filter((c) => c.id !== compoundClipId),
+  }));
+  for (const innerTrack of inner) {
+    let target = tracks.find((t) => t.kind === innerTrack.kind && t.name === innerTrack.name)
+      ?? tracks.find((t) => t.kind === innerTrack.kind && !t.locked);
+    if (!target) {
+      target = { ...structuredClone(innerTrack), clips: [], id: newId('track'), segments: [] };
+      tracks = [...tracks, target];
+    }
+    const targetId = target.id;
+    const restored = innerTrack.clips.map((c) => ({
+      ...structuredClone(c),
+      id: newId('clip'),
+      start: c.start + offset,
+      trackId: targetId,
+    }));
+    const restoredSegments = (innerTrack.segments ?? []).map((seg) => ({
+      ...structuredClone(seg),
+      id: newId('segment'),
+      start: seg.start + offset,
+      trackId: targetId,
+    }));
+    tracks = tracks.map((t) =>
+      t.id === targetId
+        ? { ...t, clips: [...t.clips, ...restored], segments: [...(t.segments ?? []), ...restoredSegments] }
+        : t,
+    );
+  }
+  return { ...project, tracks };
+}
+
+/**
+ * Every sounding clip with compound inner audio flattened in
+ * (offset by the compound's start, deactivated clips skipped).
+ * Used by the export mix and preview audio sync so compound audio
+ * is heard exactly like top-level audio.
+ */
+export function flattenSoundingClips(
+  project: VidoraProject,
+): { clip: Clip; track: Track }[] {
+  const out: { clip: Clip; track: Track }[] = [];
+  const walk = (tracks: Track[], offset: number, depth: number) => {
+    for (const track of tracks) {
+      if (track.hidden) continue;
+      for (const clip of track.clips) {
+        if (clip.disabled) continue;
+        if (clip.isCompound && depth < 4) {
+          walk(compoundInnerTracks(clip), offset + clip.start, depth + 1);
+          continue;
+        }
+        out.push({ clip: offset === 0 ? clip : { ...clip, start: clip.start + offset }, track });
+      }
+    }
+  };
+  walk(project.tracks, 0, 0);
+  return out;
 }
 
 /**

@@ -133,7 +133,7 @@ describe('v1.0.22 wordsToCues (src/lib/captions.ts)', () => {
 });
 
 describe('v1.0.22 body-effect mask gating (src/lib/effects.ts)', () => {
-  it('exactly the 12 Body-only effects are mask-gated', () => {
+  it('exactly the 11 Body-only effects are mask-gated (mood-shift moved to Video in v1.0.34)', () => {
     const bodyOnly = [
       'neon-silhouette',
       'figure-sketch',
@@ -144,7 +144,6 @@ describe('v1.0.22 body-effect mask gating (src/lib/effects.ts)', () => {
       'mosaic-portrait',
       'dream-warp',
       'power-surge',
-      'mood-shift',
       'clone-trail',
       'outline-pop',
     ];

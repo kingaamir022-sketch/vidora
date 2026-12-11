@@ -49,7 +49,7 @@ export default function TemplatesPanel() {
   }, []);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [slotMedia, setSlotMedia] = useState<Record<string, Record<string, string>>>({});
-  // v1.0.30: 4,218 templates — only one page of cards mounts at a
+  // v1.0.34: 4,407 templates — only one page of cards mounts at a
   // time (48), so 1000+ animated canvas previews never mount at once.
   // The grid is windowed by pagination, not by rendering everything.
   const PAGE_SIZE = 48;

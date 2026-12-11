@@ -41,9 +41,7 @@
       },
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -71,9 +69,7 @@
       },
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -87,9 +83,7 @@
       "name": "Sepia Deep",
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -103,9 +97,7 @@
       "name": "Duotone Violet",
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -119,9 +111,7 @@
       "name": "Duotone Ember",
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -142,9 +132,7 @@
       },
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -165,9 +153,7 @@
       },
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -181,9 +167,7 @@
       "name": "Channel Swap",
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -204,9 +188,7 @@
       },
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -227,9 +209,7 @@
       },
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending"
         ]
@@ -250,9 +230,7 @@
       },
       "pro": false,
       "rows": {
-        "body": [
-          "Trending"
-        ],
+        "body": [],
         "video": [
           "Trending",
           "Intro & Outro"
@@ -2216,7 +2194,7 @@
     {
       "body": "vec3 b = vblur4(uv); float e = length(c - b); float glow = smoothstep(0.04, 0.2, e); vec3 o = c + vec3(0.5, 0.9, 1.0) * glow * u_p1;",
       "category": "Stylize",
-      "description": "Approximation: edge glow across the whole frame — does not track the person.",
+      "description": "Approximation: edge glow across the whole frame \u2014 does not track the person.",
       "id": "cutout-glow",
       "name": "Cutout Glow",
       "p1": {
@@ -2237,7 +2215,7 @@
     {
       "body": "vec3 b = vblur4(uv); float e = length(c - b); float line = smoothstep(0.06, 0.15, e); vec3 o = mix(c, vec3(0.05, 0.05, 0.1), line * u_p1);",
       "category": "Stylize",
-      "description": "Approximation: edge outline across the whole frame — does not track the person.",
+      "description": "Approximation: edge outline across the whole frame \u2014 does not track the person.",
       "id": "cutout-outline",
       "name": "Cutout Outline",
       "p1": {
@@ -2641,7 +2619,7 @@
     {
       "body": "vec3 b = vblur4(uv); float e = length(c - b); float glow = smoothstep(0.04, 0.22, e); float flick = 0.85 + 0.3 * vnoise(vec2(uv.y * 30.0, u_time * 6.0)); vec3 flame = mix(vec3(1.0, 0.35, 0.05), vec3(1.0, 0.75, 0.2), glow); vec3 o = c * 0.55 + flame * glow * 1.5 * flick * u_p1;",
       "category": "Light",
-      "description": "Approximation: neon edge glow across the whole frame — does not track the person.",
+      "description": "Approximation: neon edge glow across the whole frame \u2014 does not track the person.",
       "id": "neon-silhouette",
       "name": "Neon Silhouette",
       "p1": {
@@ -2663,7 +2641,7 @@
     {
       "body": "vec3 b = vblur4(uv); float e = length(c - b); float line = smoothstep(0.04, 0.12, e); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 paper = vec3(0.96, 0.94, 0.88); vec3 o = mix(paper * (0.85 + 0.15 * l), vec3(0.1), line * u_p1);",
       "category": "Stylize",
-      "description": "Approximation: pencil-sketch edge outline of the whole frame — does not track the person.",
+      "description": "Approximation: pencil-sketch edge outline of the whole frame \u2014 does not track the person.",
       "id": "figure-sketch",
       "name": "Figure Sketch",
       "p1": {
@@ -2685,7 +2663,7 @@
     {
       "body": "vec2 p = uv - vec2(0.5, 0.3); float w = 1.0 - smoothstep(0.0, 0.45, length(p)); float gl = step(0.85, vhash(vec2(floor(uv.y * 20.0), floor(u_time * 10.0)))) * w * 0.02 * u_p1; vec3 o = vec3(texture2D(u_tex, clamp(uv + vec2(gl, 0.0), 0.0, 1.0)).r, c.g, texture2D(u_tex, clamp(uv - vec2(gl, 0.0), 0.0, 1.0)).b);",
       "category": "Distort",
-      "description": "Approximation: RGB-split glitch weighted to the upper-centre of the frame — does not track the person.",
+      "description": "Approximation: RGB-split glitch weighted to the upper-centre of the frame \u2014 does not track the person.",
       "id": "glitch-visage",
       "name": "Glitch Visage",
       "p1": {
@@ -2706,7 +2684,7 @@
     {
       "body": "vec3 dup = texture2D(u_tex, clamp(uv + vec2(0.06, -0.04) * u_p1, 0.0, 1.0)).rgb; vec3 dup2 = texture2D(u_tex, clamp(uv + vec2(-0.05, 0.05) * u_p1, 0.0, 1.0)).rgb; vec3 o = c * 0.6 + dup * 0.25 + dup2 * 0.15;",
       "category": "Motion",
-      "description": "Approximation: offset duplicates of the whole frame — does not track the person.",
+      "description": "Approximation: offset duplicates of the whole frame \u2014 does not track the person.",
       "id": "echo-clone",
       "name": "Echo Clone",
       "p1": {
@@ -2728,7 +2706,7 @@
     {
       "body": "vec2 muv = vec2(abs(uv.x * 2.0 - 1.0) * 0.5, uv.y); vec3 o = texture2D(u_tex, clamp(muv, 0.0, 1.0)).rgb;",
       "category": "Distort",
-      "description": "Approximation: side-by-side mirrored duplicate of the whole frame — does not track the person.",
+      "description": "Approximation: side-by-side mirrored duplicate of the whole frame \u2014 does not track the person.",
       "id": "twin-frame",
       "name": "Twin Frame",
       "pro": true,
@@ -2742,7 +2720,7 @@
     {
       "body": "vec2 p = uv - vec2(0.5, 0.15); float bolt = 0.0; for (int i = 0; i < 3; i++) { float fi = float(i); float x = (vhash(vec2(fi, floor(u_time * 2.0))) - 0.5) * 0.6; float d = abs(p.x - x + sin(p.y * 20.0 + fi * 3.0) * 0.05); bolt += (1.0 - smoothstep(0.0, 0.02, d)) * step(0.6, vhash(vec2(fi, floor(u_time * 2.0) + 1.0))); } float mask = 1.0 - smoothstep(0.1, 0.4, uv.y); vec3 o = c + vec3(0.7, 0.85, 1.0) * bolt * mask * u_p1;",
       "category": "Light",
-      "description": "Approximation: procedural lightning in the upper frame — does not track the person.",
+      "description": "Approximation: procedural lightning in the upper frame \u2014 does not track the person.",
       "id": "storm-gaze",
       "name": "Storm Gaze",
       "p1": {
@@ -2763,7 +2741,7 @@
     {
       "body": "vec2 p = uv - 0.5; float r = length(p); float cells = mix(4.0, 24.0, smoothstep(0.1, 0.45, r)) * u_p1; vec2 g = floor(uv * cells) + 0.5; vec3 o = texture2D(u_tex, clamp(g / cells, 0.0, 1.0)).rgb;",
       "category": "Stylize",
-      "description": "Approximation: centre-weighted pixelation of the whole frame — does not track the person.",
+      "description": "Approximation: centre-weighted pixelation of the whole frame \u2014 does not track the person.",
       "id": "mosaic-portrait",
       "name": "Mosaic Portrait",
       "p1": {
@@ -2784,7 +2762,7 @@
     {
       "body": "vec2 wuv = clamp(uv + vec2(sin(uv.y * 8.0 + u_time) * 0.02, cos(uv.x * 8.0 + u_time * 0.8) * 0.02) * u_p1, 0.0, 1.0); vec3 cc = texture2D(u_tex, wuv).rgb; float hue = u_time * 0.2; vec3 shift = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + hue * 6.2831); vec3 o = cc * mix(vec3(1.0), shift, 0.4);",
       "category": "Distort",
-      "description": "Approximation: hue-cycling wave warp across the whole frame — does not track the person.",
+      "description": "Approximation: hue-cycling wave warp across the whole frame \u2014 does not track the person.",
       "id": "dream-warp",
       "name": "Dream Warp",
       "p1": {
@@ -2805,7 +2783,7 @@
     {
       "body": "vec2 p = uv - 0.5; p.x *= u_res.x / u_res.y; float r = length(p); float pulse = 0.5 + 0.5 * sin(u_time * 3.0); float burst = (1.0 - smoothstep(0.0, 0.4, r)) * (0.6 + 0.4 * pulse); vec3 o = c + vec3(0.4, 0.8, 1.0) * burst * u_p1;",
       "category": "Light",
-      "description": "Approximation: energy glow burst from the centre of the frame — does not track the person.",
+      "description": "Approximation: energy glow burst from the centre of the frame \u2014 does not track the person.",
       "id": "power-surge",
       "name": "Power Surge",
       "p1": {
@@ -2826,7 +2804,7 @@
     {
       "body": "float t = u_time * 0.15; vec3 tint = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + t * 6.2831); vec3 mood = c * mix(vec3(1.0), tint * 1.4, 0.5); vec3 o = mix(c, mood, u_p1);",
       "category": "Colour",
-      "description": "Approximation: slow colour-mood cycling across the whole frame — does not track the person.",
+      "description": "Approximation: slow colour-mood cycling across the whole frame \u2014 does not track the person.",
       "id": "mood-shift",
       "name": "Mood Shift",
       "p1": {
@@ -2838,16 +2816,16 @@
       },
       "pro": false,
       "rows": {
-        "body": [
+        "body": [],
+        "video": [
           "Trending"
-        ],
-        "video": []
+        ]
       }
     },
     {
       "body": "vec3 o = c * 0.5; for (int i = 1; i < 4; i++) { float fi = float(i); vec3 d = texture2D(u_tex, clamp(uv + vec2(0.04, 0.0) * fi * u_p1, 0.0, 1.0)).rgb; o += d * (0.2 - fi * 0.03); }",
       "category": "Motion",
-      "description": "Approximation: trailing offset duplicates of the whole frame — does not track the person.",
+      "description": "Approximation: trailing offset duplicates of the whole frame \u2014 does not track the person.",
       "id": "clone-trail",
       "name": "Clone Trail",
       "p1": {
@@ -2869,7 +2847,7 @@
     {
       "body": "vec3 b = vblur4(uv); float e = length(c - b); float line = smoothstep(0.08, 0.2, e); vec3 o = mix(c, vec3(1.0, 0.9, 0.2), line * u_p1);",
       "category": "Stylize",
-      "description": "Approximation: bold pop outline on frame edges — does not track the person.",
+      "description": "Approximation: bold pop outline on frame edges \u2014 does not track the person.",
       "id": "outline-pop",
       "name": "Outline Pop",
       "p1": {

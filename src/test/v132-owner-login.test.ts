@@ -258,13 +258,13 @@ describe('v1.0.32 CapCut-style login', () => {
     expect(src).toContain('linkPhoneToAccount');
   });
 
-  it('version pins agree on 1.0.33', () => {
-    expect(pkg.version).toBe('1.0.33');
-    expect(APP_VERSION).toBe('1.0.33');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.33');
-    expect(read('src/components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.33.exe');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.33'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.33');
+  it('version pins agree on 1.0.34', () => {
+    expect(pkg.version).toBe('1.0.34');
+    expect(APP_VERSION).toBe('1.0.34');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.34');
+    expect(read('src/components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.34.exe');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.34'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.34');
     expect(OWNER_EMAIL).toBe('kingaamir022@gmail.com');
   });
 });

@@ -32,11 +32,18 @@ describe('keyboard shortcuts', () => {
       'frameStepPrev', 'frameStepNext', 'prevEdit', 'nextEdit',
       'goToStart', 'goToEnd', 'previewAxis', 'attachToggle',
       'toggleMainTrackMagnet', 'toggleLinkage', 'separateAudio',
-      'fullscreen', 'handTool', 'moveTool', 'zoomToFit', 'addMarker',
+      'fullscreen', 'handTool', 'zoomToFit', 'addMarker',
       'nextMarker', 'prevMarker', 'clearSelection', 'duplicate',
       'group', 'ungroup', 'insertText', 'toggleTrackLock',
       // Range-marking actions (added after v1.0.17, same CapCut order).
       'markIn', 'markOut', 'selectByClip', 'clearRange',
+      // v1.0.34 (P16): shuttle / tool modes / compound / panels.
+      'shuttleLeft', 'shuttleStop', 'shuttleRight', 'selectMode',
+      'splitMode', 'selectLeftward', 'selectRightward',
+      'toggleClipActive', 'toggleKeyframePanel', 'makeCompound',
+      'breakCompound', 'showSpeedPanel', 'curveSpeed',
+      'markerNewColor', 'playFromIn', 'volumeDown', 'volumeUp',
+      'copyAttributes', 'pasteAttributes', 'exportProject',
     ]);
   });
 

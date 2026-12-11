@@ -212,7 +212,7 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     ]);
   });
 
-  it('CF-207: every nav row is non-empty; zero row-less templates (Phase 5 fixed the 12 Outro/Promo ones; the 12 Body-only GLSL effects have no video row)', () => {
+  it('CF-207: every nav row is non-empty; zero row-less templates (Phase 5 fixed the 12 Outro/Promo ones; the 11 Body-only GLSL effects have no video row)', () => {
     // Templates: every row in TEMPLATE_NAV except 'For you' has members.
     for (const row of ['Pro', 'Daily life', 'Selfie', 'Velocity', 'AI', 'Lyrics', 'Meme', 'School life', 'Travel', 'Anniversary', 'Fashion', 'Sports', 'Motivation', 'Outro', 'Promo', 'Gaming', 'Fitness', 'Business', 'Christmas', 'Celebration', 'Intro']) {
       expect(TEMPLATE_CATALOG.some((t) => t.rows.includes(row)), `template row "${row}" is empty`).toBe(true);
@@ -220,12 +220,13 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     // Phase 5: the 12 row-less Outro/Promo templates got rows; none remain.
     const rowless = TEMPLATE_CATALOG.filter((t) => t.rows.length === 0);
     expect(rowless.length).toBe(0);
-    // GLSL: every video nav row has members; the 12 entries with no
+    // GLSL: every video nav row has members; the 11 entries with no
     // video row are the Phase 4 Body-only approximations (Body tab only,
-    // by design) — the old 10 row-less entries got rows in v1.0.19.
+    // by design). v1.0.34: mood-shift (pure Colour grade) moved to
+    // Video Trending, so 12 → 11.
     const rowlessGlsl = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.length === 0).map((d) => d.id).sort();
     expect(rowlessGlsl).toEqual([
-      'clone-trail', 'dream-warp', 'echo-clone', 'figure-sketch', 'glitch-visage', 'mood-shift',
+      'clone-trail', 'dream-warp', 'echo-clone', 'figure-sketch', 'glitch-visage',
       'mosaic-portrait', 'neon-silhouette', 'outline-pop', 'power-surge', 'storm-gaze', 'twin-frame',
     ]);
     // The 3D row holds tilt-shift plus the Phase 4 3D entries.

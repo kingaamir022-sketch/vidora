@@ -5,6 +5,7 @@ import { newId, type Clip } from '../schema/project';
 import { CAPTION_LANGUAGES } from '../lib/captions';
 import { generateImage } from '../lib/aiGenerate';
 import { encodeWav } from '../lib/audio';
+import { STEM_KINDS, STEM_LABELS, separateStems, type StemKind } from '../lib/stems';
 import {
   analyzeReframe,
   CAMERA_MOVES,
@@ -933,7 +934,7 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
       <Section
         id="vocal-isolation"
         title="Vocal isolation"
-        note="Keep vocal or remove vocal, like CapCut's Audio → Basic flow. Vexora's engine is centre-channel separation, not ML: the vocal is the centred content, the rest is the wide content. Works best on centre-panned vocals. Multi-stem separation (drums, bass…) is not in this build."
+        note="Keep vocal / Remove vocal, plus Separate audio stems: Vocals, Instruments, Drums, Bass (or all four). Vexora's engine is on-device centre-channel + frequency-band + transient separation, not ML — stems leak into each other (centred instruments reach Vocals, wide vocals reach Instruments). Works best on centre-panned vocals."
       >
         <label className={labelCls} htmlFor="ai-vocal-mode">
           Mode
@@ -945,6 +946,11 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
         >
           <option value="voice">Keep vocal</option>
           <option value="music">Remove vocal</option>
+          <option value="vocals">Stem: Vocals</option>
+          <option value="instruments">Stem: Instruments</option>
+          <option value="drums">Stem: Drums</option>
+          <option value="bass">Stem: Bass</option>
+          <option value="all-stems">All stems (4 clips)</option>
         </select>
         <button
           type="button"
@@ -955,18 +961,31 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
               if (!clip || !clipSrc) return 'Select an audio clip first.';
               const decoded = await decodeClipAudio(clipSrc);
               if (!decoded) return 'Could not decode this clip’s audio.';
-              if (decoded.numberOfChannels < 2) {
-                return 'This clip is mono — centre separation needs stereo.';
-              }
               const mode = (document.getElementById('ai-vocal-mode') as HTMLSelectElement | null)?.value ?? 'voice';
               const left = decoded.getChannelData(0);
-              const right = decoded.getChannelData(1);
-              const { music, voice } = centerChannelStems(left, right);
-              const samples = mode === 'voice' ? voice : music;
-              const blob = encodeWav(samples, decoded.sampleRate);
-              await addRenderedMedia(blob, `${clip.name} (${mode === 'voice' ? 'vocal' : 'no vocal'})`, decoded.duration);
-              updateSelectedClip({ aiVocalMode: mode as 'voice' | 'music' });
-              return `Separated — “${clip.name} (${mode === 'voice' ? 'vocal' : 'no vocal'})” added as an audio clip.`;
+              const right = decoded.numberOfChannels >= 2 ? decoded.getChannelData(1) : null;
+              if ((mode === 'voice' || mode === 'music') && !right) {
+                return 'This clip is mono — centre separation needs stereo. Stem modes still work on mono.';
+              }
+              if (mode === 'voice' || mode === 'music') {
+                const { music, voice } = centerChannelStems(left, right as Float32Array);
+                const samples = mode === 'voice' ? voice : music;
+                const blob = encodeWav(samples, decoded.sampleRate);
+                await addRenderedMedia(blob, `${clip.name} (${mode === 'voice' ? 'vocal' : 'no vocal'})`, decoded.duration);
+                updateSelectedClip({ aiVocalMode: mode });
+                return `Separated — “${clip.name} (${mode === 'voice' ? 'vocal' : 'no vocal'})” added as an audio clip.`;
+              }
+              const stems = separateStems(left, right, decoded.sampleRate);
+              if (mode === 'all-stems') {
+                for (const kind of STEM_KINDS) {
+                  await addRenderedMedia(encodeWav(stems[kind], decoded.sampleRate), `${clip.name} (${STEM_LABELS[kind]} stem)`, decoded.duration);
+                }
+                return `Separated all stems — Vocals, Instruments, Drums and Bass clips added for “${clip.name}”. Approximation, not ML: expect some bleed between stems.`;
+              }
+              const kind = mode as StemKind;
+              await addRenderedMedia(encodeWav(stems[kind], decoded.sampleRate), `${clip.name} (${STEM_LABELS[kind]} stem)`, decoded.duration);
+              updateSelectedClip({ aiVocalMode: kind });
+              return `Separated — “${clip.name} (${STEM_LABELS[kind]} stem)” added as an audio clip. Approximation, not ML: expect some bleed.`;
             })
           }
         >
