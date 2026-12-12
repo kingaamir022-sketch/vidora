@@ -89,6 +89,7 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
   const [trashNote, setTrashNote] = useState(false);
   const [backupProjectId, setBackupProjectId] = useState('');
   const [backupNotice, setBackupNotice] = useState('');
+  const [openFolder, setOpenFolder] = useState<string | null>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLInputElement>(null);
 
@@ -130,9 +131,20 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
     return showAll ? list : list.slice(0, 8);
   }, [media, filterKind, search, sortAsc, showAll]);
 
-  const usedBytes = usage?.usage ?? 0;
-  const quotaBytes = 5 * 1024 * 1024 * 1024; // 5.0 GB local label, as in CapCut
-  const usedLabel = usage && usage.usage !== undefined ? formatBytes(usedBytes) : '—';
+  // v1.0.35 (B20): storage reflects the projects themselves (media
+  // sizes + project data), not just the browser estimate, which can
+  // read 0 B while projects exist.
+  const projectBytes = useMemo(
+    () =>
+      projects.reduce(
+        (sum, pr) => sum + pr.media.reduce((m, item) => m + (item.size ?? 0), 0) + JSON.stringify(pr).length,
+        0,
+      ),
+    [projects],
+  );
+  const usedBytes = Math.max(usage?.usage ?? 0, projectBytes);
+  const quotaBytes = 5 * 1024 * 1024 * 1024; // 5.0 GB local label
+  const usedLabel = formatBytes(usedBytes);
 
   const saveFolders = (next: string[]) => {
     setFolders(next);
@@ -178,7 +190,10 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
             </button>
           </p>
           <p className="mt-1 text-sm text-[#A8A8A8]">
-            {usedLabel} / 5.0GB <span className="text-[#6E6E6E]">· local storage on this computer</span>
+            {usedLabel} / 5.0GB{' '}
+            <span className="text-[#6E6E6E]">
+              · {projects.length} project{projects.length === 1 ? '' : 's'} ({formatBytes(projectBytes)}) · local storage on this computer
+            </span>
           </p>
         </div>
         <span className="hidden text-xs text-[#6E6E6E] sm:block">
@@ -247,11 +262,11 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
             <button
               type="button"
               onClick={() => setSortAsc((v) => !v)}
-              aria-label="Sort by name"
-              title="Sort by name"
-              className="rounded-lg bg-[#242424] p-2 text-[#F2F2F2] hover:bg-[#2E2E2E]"
+              aria-label={`Sort by name, currently ${sortAsc ? 'A to Z' : 'Z to A'}`}
+              title="Sort media by name"
+              className="flex items-center gap-1 rounded-lg bg-[#242424] px-2 py-1.5 text-sm text-[#F2F2F2] hover:bg-[#2E2E2E]"
             >
-              ⇅
+              ⇅ {sortAsc ? 'A–Z' : 'Z–A'}
             </button>
             <button
               type="button"
@@ -332,16 +347,34 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
             </h2>
             <div className="mt-3 flex flex-wrap gap-4">
               {folders.map((f) => (
-                <div key={f} className="w-28">
-                  <div className="flex h-24 items-center justify-center rounded-xl bg-[#242424]">
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setOpenFolder(openFolder === f ? null : f)}
+                  aria-expanded={openFolder === f}
+                  aria-label={`Open folder ${f}`}
+                  className="w-28 text-left"
+                >
+                  <span className={`flex h-24 items-center justify-center rounded-xl bg-[#242424] ${openFolder === f ? 'ring-2 ring-[#00D9D9]' : ''}`}>
                     <svg width="52" height="52" viewBox="0 0 24 24" fill="#FACC15" aria-hidden="true">
                       <path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
                     </svg>
-                  </div>
-                  <p className="mt-2 truncate text-center text-sm text-[#F2F2F2]">{f}</p>
-                </div>
+                  </span>
+                  <span className="mt-2 block truncate text-center text-sm text-[#F2F2F2]">{f}</span>
+                </button>
               ))}
             </div>
+            {openFolder && (
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-[#2E2E2E] bg-[#1E1E1E] px-4 py-3 text-sm text-[#A8A8A8]" role="status">
+                <span className="min-w-0 flex-1">
+                  {openFolder === 'Auto upload'
+                    ? `Auto upload holds media you add with Upload — ${media.length} item${media.length === 1 ? '' : 's'} from your projects, shown in Media below. Files stay on this computer.`
+                    : `“${openFolder}” is empty. Upload media and it appears in Media below, ready to use in your projects.`}
+                </span>
+                <TealButton onClick={() => uploadRef.current?.click()}>Upload media</TealButton>
+                <GrayButton onClick={() => setOpenFolder(null)}>Close</GrayButton>
+              </div>
+            )}
           </div>
 
           <div className="mt-8">
@@ -417,7 +450,10 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
               <TealButton
                 onClick={() => {
                   const target = projects.find((p) => p.id === backupProjectId);
-                  if (!target) return;
+                  if (!target) {
+                    setBackupNotice('Choose a project first — pick one from the list, then download its .vidora backup.');
+                    return;
+                  }
                   const bundle = buildBundle(target);
                   downloadBlob(new Blob([bundleToText(bundle)], { type: 'application/json' }), bundleFileName(target));
                   setBackupNotice(`Backed up ${target.name} → ${bundleFileName(target)}. Keep the file somewhere safe.`);

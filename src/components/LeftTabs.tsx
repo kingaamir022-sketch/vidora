@@ -230,7 +230,26 @@ export default function LeftTabs({
           <IconChevronLeft size={16} />
         </button>
       )}
-      <div ref={scrollRef} onScroll={updateArrows} className="flex min-w-0 flex-1 snap-x snap-mandatory items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={scrollRef}
+        onScroll={updateArrows}
+        // v1.0.35 (1280 layout): fade the peeking tab at the scroll
+        // edge instead of hard-clipping its label mid-word — the fade
+        // plus the chevron reads as "more tabs this way".
+        style={{
+          maskImage: canRight
+            ? 'linear-gradient(to right, black calc(100% - 28px), transparent)'
+            : canLeft
+              ? 'linear-gradient(to left, black calc(100% - 28px), transparent)'
+              : undefined,
+          WebkitMaskImage: canRight
+            ? 'linear-gradient(to right, black calc(100% - 28px), transparent)'
+            : canLeft
+              ? 'linear-gradient(to left, black calc(100% - 28px), transparent)'
+              : undefined,
+        }}
+        className="flex min-w-0 flex-1 snap-x snap-mandatory items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {LEFT_TABS.map((tab) => {
           const Icon = TAB_ICONS[tab];
           const active = tab === activeTab;
@@ -258,7 +277,7 @@ export default function LeftTabs({
               }`}
             >
               <Icon size={20} />
-              <span className="max-w-full truncate">{tab}</span>
+              <span className="max-w-full whitespace-nowrap">{tab}</span>
             </button>
           );
         })}

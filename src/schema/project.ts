@@ -585,6 +585,12 @@ export const adjustmentSchema = z.object({
   temperature: z.number().min(-1).max(1).default(0),
   tint: z.number().min(-1).max(1).default(0),
   vignette: z.number().min(0).max(1).default(0),
+  /** CapCut Adjust > Basic (v09 order, v1.0.35 G3): Whites / Blacks /
+   * Brilliance join Contrast / Highlight / Shadow at the top of the
+   * Basic list. Rendered in lib/color.ts pixel pass. */
+  whites: z.number().min(-1).max(1).default(0),
+  blacks: z.number().min(-1).max(1).default(0),
+  brilliance: z.number().min(-1).max(1).default(0),
 });
 export type Adjustment = z.infer<typeof adjustmentSchema>;
 
@@ -620,6 +626,9 @@ export function defaultAdjustment(): Adjustment {
     temperature: 0,
     tint: 0,
     vignette: 0,
+    whites: 0,
+    blacks: 0,
+    brilliance: 0,
   };
 }
 

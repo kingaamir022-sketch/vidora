@@ -13,7 +13,7 @@ import {
 import { downloadTextFile, lutPhotoDataUrl, middleTruncate } from '../lib/tileThumbs';
 import { tileSceneCanvas } from '../lib/tileScene';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
-import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGroup, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
 
 /**
  * v1.0.16 (GAP-03): the Tools group is back as a click-to-segment
@@ -101,6 +101,10 @@ export default function FiltersPanel() {
   const setBuiltinLut = useProjectStore((s) => s.setBuiltinLut);
   const setLut = useProjectStore((s) => s.setLut);
   const addEffectSegment = useProjectStore((s) => s.addEffectSegment);
+  const playhead = useProjectStore((s) => s.playhead);
+  const setPlayhead = useProjectStore((s) => s.setPlayhead);
+  const selectedSegmentId = useProjectStore((s) => s.selectedSegmentId);
+  const [filterMode, setFilterMode] = useState<PanelFilter>('all');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('Featured');
   const [lifeOpen, setLifeOpen] = useState(true);
@@ -143,7 +147,17 @@ export default function FiltersPanel() {
     setProNote(LUT_PRO_ROWS.includes(nav) ? PRO_NOTE : null);
   };
 
-  const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
+  const selectedClip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
+  // v1.0.35: when a segment is selected the clip selection is empty —
+  // tiles used to disable themselves. Target the segment's clip so
+  // applying another filter/tool keeps working.
+  const segmentTarget = project && selectedSegmentId
+    ? (() => {
+        const seg = project.tracks.flatMap((t) => t.segments ?? []).find((x) => x.id === selectedSegmentId);
+        return seg ? findClip(project, seg.targetClipId)?.clip ?? null : null;
+      })()
+    : null;
+  const clip = selectedClip ?? segmentTarget;
   const results = useMemo(() => {
     const found = BUILTIN_LUTS.filter((l) => !query || `${l.name} ${l.category}`.toLowerCase().includes(query.toLowerCase()));
     if (category === 'Favorites') return found.filter((l) => favorites.includes(l.id));
@@ -154,9 +168,12 @@ export default function FiltersPanel() {
     // Phase 3: rows come from the data (`rows` on each look).
     return found.filter((l) => l.rows.includes(category));
   }, [query, category, favorites]);
+  const visibleResults = results.filter((l) =>
+    panelFilterMatches(filterMode, { favorite: favorites.includes(l.id), pro: l.pro }),
+  );
 
   const applyFilter = (lutName: string) => {
-    const res = setBuiltinLut(lutName);
+    const res = segmentTarget && !selectedClip ? setBuiltinLut(lutName, segmentTarget.id) : setBuiltinLut(lutName);
     if (res.status === 'redirected') {
       setApplyNote(`“${clip?.name ?? ''}” can't show a filter — applied to the video clip “${res.targetName ?? ''}” under the playhead instead.`);
     } else if (res.status === 'blocked') {
@@ -175,7 +192,16 @@ export default function FiltersPanel() {
   /** v1.0.16 (GAP-03): a Tools tile click creates a SEGMENT at the
    * playhead — the CapCut model. Tools are intensity-only. */
   const applyTool = (toolId: string, toolName: string) => {
-    const res = addEffectSegment(toolId);
+    // v1.0.35: at the clip's end the segment used to shrink to a 0.1s
+    // orphan. Pull the playhead back so a full segment fits inside
+    // the clip, and say so.
+    let clampedNote: string | null = null;
+    if (clip && playhead > clip.start + clip.duration - 0.5) {
+      const back = Math.max(clip.start, clip.start + clip.duration - Math.min(2, clip.duration));
+      setPlayhead(back);
+      clampedNote = `Playhead was at the end of “${clip.name}”, so it moved back to ${back.toFixed(2)}s and the segment fits inside the clip.`;
+    }
+    const res = segmentTarget && !selectedClip ? addEffectSegment(toolId, segmentTarget.id) : addEffectSegment(toolId);
     if (res.status === 'redirected') {
       setApplyNote(`“${clip?.name ?? ''}” can't show a tool — segment added above the video clip “${res.targetName ?? ''}” under the playhead instead.`);
     } else if (res.status === 'blocked') {
@@ -183,7 +209,10 @@ export default function FiltersPanel() {
     } else if (res.status === 'already') {
       setApplyNote(`“${toolName}” already covers this time on this clip — move the playhead to a free spot to add it again.`);
     } else {
-      setApplyNote(null);
+      setApplyNote(clampedNote);
+    }
+    if (clampedNote && res.status !== 'blocked' && res.status !== 'already') {
+      setApplyNote((prev) => (prev && prev !== clampedNote ? `${clampedNote} ${prev}` : clampedNote));
     }
   };
 
@@ -230,7 +259,7 @@ export default function FiltersPanel() {
         </SubNavGroup>
       </>}
     >
-      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching 8k" />
+      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching 8k" filter={filterMode} onFilterChange={setFilterMode} />
       {proNote && (
         <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
           {proNote}
@@ -267,6 +296,11 @@ export default function FiltersPanel() {
           </label>
         </div>
       )}
+      {!clip && (
+        <p role="status" className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]">
+          Select a video or image clip on the timeline to apply a filter — the tiles stay disabled until then.
+        </p>
+      )}
       <SectionHeading>{query ? `Results for "${query}"` : category}</SectionHeading>
       {/* v1.0.16 (GAP-03): Tools — click a tile to add a segment on the
           track above the clip at the playhead. Intensity only; local
@@ -301,7 +335,7 @@ export default function FiltersPanel() {
         <PanelLoading />
       ) : (
         <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-6">
-          {results.map((lut) => {
+          {visibleResults.map((lut) => {
             return (
               <div
                 key={lut.id}
@@ -325,7 +359,13 @@ export default function FiltersPanel() {
               </div>
             );
           })}
-          {results.length === 0 && <p className="col-span-full text-[11px] text-zinc-500">No filters match.</p>}
+          {visibleResults.length === 0 && (
+            <p className="col-span-full text-[11px] leading-relaxed text-zinc-500">
+              {category === 'Favorites' && favorites.length === 0
+                ? 'No favorite filters yet — star a filter to pin it here.'
+                : `No filters match${query ? ` “${query}”` : ''}${filterMode !== 'all' ? ` with the ${filterMode} filter` : ''} in ${category}. Try another category or clear the search.`}
+            </p>
+          )}
         </div>
       )}
       <p className="mt-4 border-t border-zinc-800 pt-3 text-[11px] leading-relaxed text-zinc-500">

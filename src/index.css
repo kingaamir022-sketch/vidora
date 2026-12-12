@@ -130,3 +130,56 @@ body {
 .vidora-ticker-track {
   animation: vidora-ticker 30s linear infinite;
 }
+
+/* v1.0.35 (B6): light theme for Home + Settings. Those surfaces use
+   hardcoded dark hex utilities (bg-[#141414] etc.), which the zinc
+   remap above cannot flip — so under data-theme="light" the dark
+   surface/text/border tokens are remapped inside the Home shell
+   (.vex-home, Dashboard root) and the Settings dialog
+   (.vex-settings). Token-exact class matching ([class~=...]) keeps
+   hover: variants from matching the base rules. Intentionally dark
+   chips (bg-black/60 badges, teal buttons, gradient promo cards)
+   are untouched. */
+[data-theme="light"] .vex-home,
+[data-theme="light"] .vex-settings { color-scheme: light; }
+[data-theme="light"] .vex-home [class~="bg-[#0A0A0A]"],
+[data-theme="light"] .vex-settings [class~="bg-[#0A0A0A]"],
+[data-theme="light"] .vex-home [class~="bg-[#141414]"],
+[data-theme="light"] .vex-settings [class~="bg-[#141414]"] { background-color: #F5F6F7; }
+[data-theme="light"] .vex-home [class~="bg-[#1E1E1E]"],
+[data-theme="light"] .vex-settings [class~="bg-[#1E1E1E]"] { background-color: #FFFFFF; }
+[data-theme="light"] .vex-home [class~="bg-[#242424]"],
+[data-theme="light"] .vex-settings [class~="bg-[#242424]"] { background-color: #ECEEF0; }
+[data-theme="light"] .vex-home [class~="bg-[#2E2E2E]"],
+[data-theme="light"] .vex-settings [class~="bg-[#2E2E2E]"],
+[data-theme="light"] .vex-home [class~="bg-[#3A3A3A]"] { background-color: #E2E5E8; }
+[data-theme="light"] .vex-home [class~="text-[#F2F2F2]"],
+[data-theme="light"] .vex-settings [class~="text-[#F2F2F2]"] { color: #14181A; }
+[data-theme="light"] .vex-home [class~="text-[#A8A8A8]"],
+[data-theme="light"] .vex-settings [class~="text-[#A8A8A8]"] { color: #4B5563; }
+[data-theme="light"] .vex-home [class~="text-[#6E6E6E]"] { color: #6B7280; }
+[data-theme="light"] .vex-home [class~="text-white"]:not([class*="bg-black"]) { color: #14181A; }
+[data-theme="light"] .vex-home [class~="border-[#2E2E2E]"],
+[data-theme="light"] .vex-settings [class~="border-[#2E2E2E]"],
+[data-theme="light"] .vex-home [class~="border-[#3D3D3D]"],
+[data-theme="light"] .vex-settings [class~="border-[#3D3D3D]"],
+[data-theme="light"] .vex-home [class~="border-[#3A3A3A]"] { border-color: #D8DDE1; }
+[data-theme="light"] .vex-home [class~="ring-[#2E2E2E]"] { --tw-ring-color: #D8DDE1; }
+[data-theme="light"] .vex-home [class~="divide-[#2E2E2E]"] > :not([hidden]) ~ :not([hidden]) { border-color: #D8DDE1; }
+[data-theme="light"] .vex-home [class~="hover:bg-[#1E1E1E]"]:hover,
+[data-theme="light"] .vex-settings [class~="hover:bg-[#1E1E1E]"]:hover { background-color: #FFFFFF; }
+[data-theme="light"] .vex-home [class~="hover:bg-[#242424]"]:hover,
+[data-theme="light"] .vex-settings [class~="hover:bg-[#242424]"]:hover { background-color: #ECEEF0; }
+[data-theme="light"] .vex-home [class~="hover:bg-[#2E2E2E]"]:hover,
+[data-theme="light"] .vex-home [class~="hover:bg-[#3A3A3A]"]:hover,
+[data-theme="light"] .vex-home [class~="hover:bg-[#454545]"]:hover { background-color: #E2E5E8; }
+[data-theme="light"] .vex-home [class~="hover:text-[#F2F2F2]"]:hover,
+[data-theme="light"] .vex-settings [class~="hover:text-[#F2F2F2]"]:hover { color: #14181A; }
+[data-theme="light"] .vex-home [class~="text-[#00D9D9]"],
+[data-theme="light"] .vex-settings [class~="text-[#00D9D9]"] { color: #007A7A; }
+[data-theme="light"] .vex-home select option,
+[data-theme="light"] .vex-settings select option { background-color: #FFFFFF; color: #14181A; }
+[data-theme="light"] .vex-home [class~="text-zinc-600"],
+[data-theme="light"] .vex-settings [class~="text-zinc-600"] { color: #6B7280; }
+[data-theme="light"] .vex-home [class~="text-zinc-500"],
+[data-theme="light"] .vex-settings [class~="text-zinc-500"] { color: #5B6470; }

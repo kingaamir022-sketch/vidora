@@ -53,7 +53,15 @@ export const EXPORT_FPS: ExportFps[] = [24, 25, 30, 50, 60];
 export const EXPORT_FORMATS: ExportFormat[] = ['mp4', 'webm', 'mov'];
 
 export interface ExportOptions {
+  /** v1.0.35: audio bitrate (bps) for the video's audio track. */
+  audioBitrate?: number;
   audioFormat?: ExportAudioFormat;
+  /** v1.0.35: custom output size (px, even) — overrides resolution. */
+  customHeight?: number;
+  customWidth?: number;
+  /** v1.0.35 (G11): export only this timeline span (seconds). */
+  rangeEnd?: number;
+  rangeStart?: number;
   coverTime?: number;
   fileName?: string;
   format: ExportFormat;
@@ -70,11 +78,17 @@ export interface ExportOptions {
 }
 
 export function defaultExportOptions(): ExportOptions {
-  return { audioFormat: 'wav', format: 'mp4', fps: 30, gifWidth: 320, includeAudio: true, kind: 'video', quality: 'recommended', resolution: 720 };
+  return { audioBitrate: 128_000, audioFormat: 'wav', format: 'mp4', fps: 30, gifWidth: 320, includeAudio: true, kind: 'video', quality: 'recommended', resolution: 720 };
 }
 
 /** Output size for a resolution, honouring the project's aspect ratio. */
-export function exportSizeFor(project: VidoraProject, resolution: ExportResolution): { height: number; width: number } {
+export function exportSizeFor(
+  project: VidoraProject,
+  resolution: ExportResolution,
+  custom?: { height?: number; width?: number },
+): { height: number; width: number } {
+  const even0 = (n: number) => Math.max(2, Math.min(7680, Math.round(n / 2) * 2));
+  if (custom?.width && custom?.height) return { height: even0(custom.height), width: even0(custom.width) };
   const r = project.resolution;
   const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
   const landscape = r.width >= r.height;
@@ -109,9 +123,24 @@ export const EXPORT_AUDIO_BITRATE = 128_000;
 
 /** Rough file-size estimate (bytes) — labelled "estimate" in the UI. */
 export function estimateFileSizeBytes(duration: number, options: ExportOptions): number {
-  const video = qualityBitrate(options.quality, options.resolution) * duration;
-  const audio = options.includeAudio ? EXPORT_AUDIO_BITRATE * duration : 0;
+  let videoBps = qualityBitrate(options.quality, options.resolution);
+  if (options.customWidth && options.customHeight) {
+    // ~0.1 bits per pixel per frame, scaled by the quality tier.
+    const tier = options.quality === 'high' ? 1.6 : options.quality === 'fast' ? 0.5 : 1;
+    videoBps = Math.max(400_000, Math.round(options.customWidth * options.customHeight * options.fps * 0.1 * tier));
+  }
+  const video = videoBps * duration;
+  const audio = options.includeAudio ? (options.audioBitrate ?? EXPORT_AUDIO_BITRATE) * duration : 0;
   return Math.round((video + audio) / 8);
+}
+
+/** v1.0.35 (G11): the effective export span — the requested range
+ * clamped to the project, or the whole timeline. */
+export function exportRangeFor(project: VidoraProject, options: ExportOptions): { duration: number; end: number; start: number } {
+  const full = projectDuration(project);
+  const start = Math.max(0, Math.min(options.rangeStart ?? 0, full));
+  const end = Math.max(start, Math.min(options.rangeEnd ?? full, full));
+  return { duration: end - start, end, start };
 }
 
 export function exportFileName(projectName: string, ext: string): string {
@@ -236,6 +265,7 @@ export async function buildAudioMix(
   project: VidoraProject,
   duration: number,
   onProgress?: ExportProgressFn,
+  rangeStart = 0,
 ): Promise<AudioBuffer | null> {
   const sampleRate = 48_000;
   const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(duration * sampleRate)), sampleRate);
@@ -272,6 +302,7 @@ export async function buildAudioMix(
   for (const { clip, track } of flattenSoundingClips(project)) {
     {
       if (!clip.src) continue;
+      if (clip.start + clip.duration <= rangeStart || clip.start >= rangeStart + duration) continue;
       if (clip.frozen) continue;
       if (clip.reversed) continue; // Silent in preview too — keep parity.
       if (clip.muted) continue;
@@ -305,7 +336,7 @@ export async function buildAudioMix(
       for (let i = 0; i < rates.length; i += 1) {
         rates[i] = Math.max(0.05, s.speed * speedCurveMultiplier(s.clip.speedCurve, i / (rates.length - 1)));
       }
-      src.playbackRate.setValueCurveAtTime(rates, s.clip.start, Math.max(0.05, s.clip.duration));
+      src.playbackRate.setValueCurveAtTime(rates, Math.max(0, s.clip.start - rangeStart), Math.max(0.05, s.clip.duration));
       playDur = Math.min(s.clip.duration, Math.max(0, s.buffer.duration - offset));
     }
     if (playDur <= 0) continue;
@@ -342,10 +373,11 @@ export async function buildAudioMix(
     }
     const gain = ctx.createGain();
     // 20 Hz gain curve, starting at the clip's timeline start.
-    gain.gain.setValueCurveAtTime(s.gainCurve, s.clip.start, Math.max(0.05, s.gainCurve.length / 20));
+    gain.gain.setValueCurveAtTime(s.gainCurve, Math.max(0, s.clip.start - rangeStart), Math.max(0.05, s.gainCurve.length / 20));
     node.connect(gain);
     gain.connect(ctx.destination);
-    src.start(s.clip.start, offset, playDur);
+    const leadIn = Math.max(0, rangeStart - s.clip.start);
+    src.start(Math.max(0, s.clip.start - rangeStart), offset + leadIn * s.speed, Math.max(0.01, playDur - leadIn));
   }
 
   onProgress?.({ done: sources.length, step: 'audio', total: sources.length });
@@ -390,11 +422,12 @@ export async function exportVideo(
   onProgress?: ExportProgressFn,
   signal?: AbortSignal,
 ): Promise<ExportResult> {
-  const duration = projectDuration(project);
+  const range = exportRangeFor(project, options);
+  const duration = range.duration;
   if (duration <= 0) throw new Error('Project is empty and cannot be exported.');
   const plan = resolveExportPlan(options.format, caps);
   if (!plan.videoCodec) throw new Error(plan.videoNote ?? 'This format cannot be produced in this browser.');
-  const size = exportSizeFor(project, options.resolution);
+  const size = exportSizeFor(project, options.resolution, { height: options.customHeight, width: options.customWidth });
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;
@@ -415,9 +448,9 @@ export async function exportVideo(
     let mix: AudioBuffer | null = null;
     let audioSource: AudioBufferSource | null = null;
     if (options.includeAudio && plan.audioCodec) {
-      mix = await buildAudioMix(project, duration, onProgress);
+      mix = await buildAudioMix(project, duration, onProgress, range.start);
       if (mix) {
-        audioSource = new AudioBufferSource({ bitrate: EXPORT_AUDIO_BITRATE, codec: plan.audioCodec });
+        audioSource = new AudioBufferSource({ bitrate: options.audioBitrate ?? EXPORT_AUDIO_BITRATE, codec: plan.audioCodec });
         output.addAudioTrack(audioSource);
       } else {
         warnings.push('No audio in this project — the file has no audio track.');
@@ -433,10 +466,10 @@ export async function exportVideo(
     const skipped = new Map<string, number>();
     for (let i = 0; i < total; i += 1) {
       throwIfAborted(signal);
-      const t = Math.min(i / options.fps, duration - 0.001);
+      const t = range.start + Math.min(i / options.fps, duration - 0.001);
       const names = await renderExportFrame(canvas, project, t, options.fps, pool);
       for (const n of names) skipped.set(n, (skipped.get(n) ?? 0) + 1);
-      await videoSource.add(t, 1 / options.fps);
+      await videoSource.add(i / options.fps, 1 / options.fps);
       if (i % 5 === 0 || i === total - 1) onProgress?.({ done: i + 1, step: 'frames', total });
     }
     warnings.push(...skipWarnings(skipped, total, ''));
@@ -461,10 +494,12 @@ export async function exportVideo(
 export async function exportAudioWav(
   project: VidoraProject,
   onProgress?: ExportProgressFn,
+  options?: ExportOptions,
 ): Promise<ExportResult> {
-  const duration = projectDuration(project);
+  const range = options ? exportRangeFor(project, options) : { duration: projectDuration(project), end: projectDuration(project), start: 0 };
+  const duration = range.duration;
   if (duration <= 0) throw new Error('Project is empty and cannot be exported.');
-  const mix = await buildAudioMix(project, duration, onProgress);
+  const mix = await buildAudioMix(project, duration, onProgress, range.start);
   if (!mix) throw new Error('This project has no audio to export.');
   const interleaved = new Float32Array(mix.length * 2);
   const left = mix.getChannelData(0);
@@ -484,7 +519,8 @@ export async function exportGif(
   onProgress?: ExportProgressFn,
   signal?: AbortSignal,
 ): Promise<ExportResult> {
-  const duration = projectDuration(project);
+  const range = exportRangeFor(project, options);
+  const duration = range.duration;
   if (duration <= 0) throw new Error('Project is empty and cannot be exported.');
   const gifFps = 10;
   const gifDuration = Math.min(duration, 30);
@@ -501,13 +537,13 @@ export async function exportGif(
   const encoder = GIFEncoder();
   const total = Math.max(1, Math.ceil(gifDuration * gifFps));
   const warnings: string[] = [];
-  if (duration > 30) warnings.push('GIF export is limited to the first 30 seconds.');
+  if (duration > 30) warnings.push('GIF export is limited to the first 30 seconds of the selected span.');
   warnings.push('GIF has no audio and runs at 10 fps.');
   try {
     const skipped = new Map<string, number>();
     for (let i = 0; i < total; i += 1) {
       throwIfAborted(signal);
-      const t = Math.min(i / gifFps, duration - 0.001);
+      const t = range.start + Math.min(i / gifFps, duration - 0.001);
       const names = await renderExportFrame(canvas, project, t, gifFps, pool);
       for (const n of names) skipped.set(n, (skipped.get(n) ?? 0) + 1);
       const data = ctx.getImageData(0, 0, w, h);
@@ -534,9 +570,10 @@ export async function exportFrames(
   onProgress?: ExportProgressFn,
   signal?: AbortSignal,
 ): Promise<{ blobs: Blob[]; fileNames: string[]; warnings: string[] }> {
-  const duration = projectDuration(project);
+  const range = exportRangeFor(project, options);
+  const duration = range.duration;
   if (duration <= 0) throw new Error('Project is empty and cannot be exported.');
-  const size = exportSizeFor(project, options.resolution);
+  const size = exportSizeFor(project, options.resolution, { height: options.customHeight, width: options.customWidth });
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;
@@ -550,7 +587,7 @@ export async function exportFrames(
     const skipped = new Map<string, number>();
     for (let i = 0; i < total; i += 1) {
       throwIfAborted(signal);
-      const t = Math.min(i / options.fps, duration - 0.001);
+      const t = range.start + Math.min(i / options.fps, duration - 0.001);
       const names = await renderExportFrame(canvas, project, t, options.fps, pool);
       for (const n of names) skipped.set(n, (skipped.get(n) ?? 0) + 1);
       blobs.push(await canvasToBlob(canvas, 'image/png'));
@@ -569,7 +606,7 @@ export async function exportCoverFrame(project: VidoraProject, options: ExportOp
   const duration = projectDuration(project);
   if (duration <= 0) throw new Error('Project is empty and cannot be exported.');
   const t = Math.min(Math.max(0, options.coverTime ?? 0), duration - 0.001);
-  const size = exportSizeFor(project, options.resolution);
+  const size = exportSizeFor(project, options.resolution, { height: options.customHeight, width: options.customWidth });
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;

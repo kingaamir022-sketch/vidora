@@ -2,7 +2,7 @@ import type { Clip } from '../schema/project';
 import { cssFilterForAdjustment, applyAdjustmentToPixels, deflickerPixels, isAdjustmentIdentity, sharpenPixels } from './color';
 import { cssFilterForEffects, effectParams, glitchSlices, glslEffectInstances, pixelEffects } from './effects';
 import { renderGlslFrame } from './glsl';
-import { combinedAnimationState, valueAtKeyframes } from './keyframes';
+import { adjustmentAtKeyframes, combinedAnimationState, valueAtKeyframes } from './keyframes';
 import { applyLutToPixels } from './lut';
 import { lensGrid } from './lens';
 import { applyChromaKey, layoutRects, maskPath } from './masks';
@@ -151,11 +151,18 @@ export function renderClipFrame(
   const ctx = frame.getContext('2d');
   if (!ctx) return frame;
   const ev = evaluateClipAt(clip, localTime);
+  // v1.0.35: evaluate EVERY adjustment keyframe field (contrast,
+  // whites, saturation, HSL, …), not only brightness — preview did
+  // this via a PreviewArea project rewrite, export did not, so
+  // keyframed colour silently flattened in exported files. Now both
+  // paths share this one evaluation; brightness inside `adj` is the
+  // same value ev.brightness carries.
+  const adj = adjustmentAtKeyframes(clip.adjustment, clip.keyframes, localTime);
 
   // 1. Draw the source with transforms + CSS filters.
   ctx.save();
   ctx.clearRect(0, 0, w, h);
-  const cssParts = [cssFilterForEffects(clip.effects), cssFilterForAdjustment({ ...clip.adjustment, brightness: ev.brightness })]
+  const cssParts = [cssFilterForEffects(clip.effects), cssFilterForAdjustment(adj)]
     .filter((f) => f !== 'none')
     .join(' ');
   if (cssParts) ctx.filter = cssParts;
@@ -361,9 +368,9 @@ export function renderClipFrame(
   const needsPixels =
     (clip.chromaKey.enabled && clip.chromaKey.tolerance > 0) ||
     Boolean(clip.lut && clip.lut.intensity > 0) ||
-    !isAdjustmentIdentity({ ...clip.adjustment, brightness: ev.brightness }) ||
+    !isAdjustmentIdentity(adj) ||
     clip.removeFlicker ||
-    clip.adjustment.sharpen > 0;
+    adj.sharpen > 0;
   if (needsPixels) {
     const img = ctx.getImageData(0, 0, w, h);
     if (clip.chromaKey.enabled) {
@@ -372,11 +379,11 @@ export function renderClipFrame(
     if (clip.lut && clip.lut.intensity > 0) {
       applyLutToPixels(img.data, clip.lut.data, clip.lut.size, clip.lut.intensity);
     }
-    if (!isAdjustmentIdentity({ ...clip.adjustment, brightness: ev.brightness })) {
-      applyAdjustmentToPixels(img.data, { ...clip.adjustment, brightness: ev.brightness }, w);
+    if (!isAdjustmentIdentity(adj)) {
+      applyAdjustmentToPixels(img.data, adj, w);
     }
-    if (clip.adjustment.sharpen > 0) {
-      sharpenPixels(img.data, w, h, clip.adjustment.sharpen);
+    if (adj.sharpen > 0) {
+      sharpenPixels(img.data, w, h, adj.sharpen);
     }
     // v1.0.34: Remove flicker renders (mean-luminance normalisation).
     if (clip.removeFlicker) deflickerPixels(img.data);

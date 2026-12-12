@@ -218,6 +218,9 @@ export default function App() {
       <div data-theme={theme} dir={dir} lang={locale}>
         <Dashboard updateAvailable={updateAvailable} onShowUpdates={() => setHelpOpen(true)} />
         <SettingsDialog />
+        {/* v1.0.35 (B3): Settings → Shortcuts → Customize must work
+            from Home too, not only in the editor. */}
+        <ShortcutsPanel />
         {helpOpen && <HelpCenter onClose={() => setHelpOpen(false)} />}
       </div>
     );

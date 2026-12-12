@@ -56,6 +56,7 @@ export interface AIStudiosProps {
   initialTab?: string;
   initialPrompt?: string;
   initialView?: AIStudioView;
+  onBack?: () => void;
   onOpenEditor?: () => void;
 }
 
@@ -119,14 +120,56 @@ function SendButton({ disabled, onClick, dark }: { dark?: boolean; disabled?: bo
   );
 }
 
+/** v1.0.35 (B2): the prompt "+" really attaches media — it opens a
+ *  file picker and imports the chosen files into a new project in
+ *  the editor. Used by every prompt bar "+" in the studios + Home. */
+export function AttachMediaButton({ ariaLabel = 'Add media', className = '' }: { ariaLabel?: string; className?: string }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const createProject = useProjectStore((s) => s.createProject);
+  const addMediaFiles = useProjectStore((s) => s.addMediaFiles);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        title="Add media — opens a new project in the editor"
+        onClick={() => inputRef.current?.click()}
+        className={className}
+      >
+        +
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        accept="video/*,image/*,audio/*"
+        className="hidden"
+        aria-label="Choose media files"
+        onChange={(e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) {
+            createProject('Untitled Project');
+            void addMediaFiles(files);
+          }
+          e.target.value = '';
+        }}
+      />
+    </>
+  );
+}
+
 export function FloatingPromptBar({
   onGenerate,
   placeholder,
   busy,
+  sticky = true,
 }: {
   busy?: boolean;
   onGenerate: (prompt: string) => void;
   placeholder: string;
+  /** v1.0.35 (B29): Home passes false so the bar sits after the
+   *  Showroom instead of floating over project cards. */
+  sticky?: boolean;
 }) {
   const [value, setValue] = useState('');
   const submit = () => {
@@ -135,8 +178,8 @@ export function FloatingPromptBar({
     setValue('');
   };
   return (
-    <div className="sticky bottom-4 z-20 mx-auto mt-10 flex w-full max-w-2xl items-center gap-3 rounded-full bg-white px-3 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.18)] ring-1 ring-black/5">
-      <button type="button" aria-label="Add" className="flex h-9 w-9 items-center justify-center rounded-full text-2xl text-gray-800 hover:bg-gray-100">+</button>
+    <div className={`${sticky ? 'sticky bottom-4' : 'relative'} z-20 mx-auto mt-10 flex w-full max-w-[min(42rem,calc(100vw-2rem))] items-center gap-3 rounded-full bg-white px-3 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.18)] ring-1 ring-black/5`}>
+      <AttachMediaButton ariaLabel="Add" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-2xl text-gray-800 hover:bg-gray-100" />
       <input
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -208,59 +251,79 @@ function Chip({ active, children, onClick, dark }: { active?: boolean; children:
 
 /** Light-page top bar: back/forward left, refresh/min/max/close right (decorative). */
 function LightTopBar() {
+  // v1.0.35 (B9): back/forward/refresh do the real browser actions;
+  // window Min/Max/Close only render when the desktop bridge exposes
+  // window controls (it does not yet — electron/preload.cjs has no
+  // window API), so the web build never shows dead buttons.
+  const win = (window as unknown as { vidoraDesktop?: { window?: { minimise?: () => void; maximise?: () => void; close?: () => void } } }).vidoraDesktop?.window;
   return (
     <div className="flex h-12 items-center justify-between border-b border-black/5 bg-[#F2F6F8] px-4">
       <div className="flex items-center gap-5 text-xl text-gray-700">
-        <button type="button" aria-label="Back" className="hover:text-black">‹</button>
-        <button type="button" aria-label="Forward" className="text-gray-300 hover:text-black">›</button>
+        <button type="button" aria-label="Back" onClick={() => window.history.back()} className="hover:text-black">‹</button>
+        <button type="button" aria-label="Forward" onClick={() => window.history.forward()} className="text-gray-300 hover:text-black">›</button>
       </div>
       <div className="flex items-center gap-5 text-lg text-gray-700">
-        <button type="button" aria-label="Refresh" className="hover:text-black">↻</button>
-        <span className="h-4 w-px bg-gray-300" />
-        <button type="button" aria-label="Minimise" className="hover:text-black">–</button>
-        <button type="button" aria-label="Maximise" className="hover:text-black">▢</button>
-        <button type="button" aria-label="Close" className="hover:text-black">✕</button>
+        <button type="button" aria-label="Refresh" onClick={() => window.location.reload()} className="hover:text-black">↻</button>
+        {win && (
+          <>
+            <span className="h-4 w-px bg-gray-300" />
+            <button type="button" aria-label="Minimise" onClick={() => win.minimise?.()} className="hover:text-black">–</button>
+            <button type="button" aria-label="Maximise" onClick={() => win.maximise?.()} className="hover:text-black">▢</button>
+            <button type="button" aria-label="Close" onClick={() => win.close?.()} className="hover:text-black">✕</button>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
 /* Original showroom content (Vexora originals, not CapCut's). */
+// v1.0.35 (B1): every showroom card opens a real template in the
+// editor (templateId = a curated template in the catalog).
 export const SHOWROOM_SHORT = [
-  { clips: 10, creator: 'Mara Ellison', title: 'The Lantern Keeper' },
-  { clips: 8, creator: 'Dev Raman', title: 'Salt & Smoke' },
-  { clips: 6, creator: 'June Park', title: 'The Long Rain' },
-  { clips: 12, creator: 'Theo Lindqvist', title: 'Harbour Lights' },
+  { clips: 10, creator: 'Mara Ellison', templateId: 'sunset-intro', title: 'The Lantern Keeper' },
+  { clips: 8, creator: 'Dev Raman', templateId: 'food-vlog', title: 'Salt & Smoke' },
+  { clips: 6, creator: 'June Park', templateId: 'travel-diary', title: 'The Long Rain' },
+  { clips: 12, creator: 'Theo Lindqvist', templateId: 'sunrise-intro', title: 'Harbour Lights' },
 ];
 export const SHOWROOM_DRAMA = [
-  { clips: 5, creator: 'Vexora Originals', title: 'Neon Hearts' },
-  { clips: 4, creator: 'Vexora Originals', title: 'The Last Broadcast' },
-  { clips: 4, creator: 'Vexora Originals', title: 'Paper Moon' },
-  { clips: 7, creator: 'Vexora Originals', title: 'Second Chances' },
+  { clips: 5, creator: 'Vexora Originals', templateId: 'years-together', title: 'Neon Hearts' },
+  { clips: 4, creator: 'Vexora Originals', templateId: 'ai-story-remix', title: 'The Last Broadcast' },
+  { clips: 4, creator: 'Vexora Originals', templateId: 'memory-slideshow', title: 'Paper Moon' },
+  { clips: 7, creator: 'Vexora Originals', templateId: 'friends-forever', title: 'Second Chances' },
 ];
 
 export function ShowroomRow({ heading, items, posters }: { heading: string; items: typeof SHOWROOM_SHORT; posters: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
+  const useTemplate = useProjectStore((s) => s.useTemplate);
   return (
     <section className="mt-10">
       <h3 className="mb-4 text-lg font-medium text-gray-900">{heading}</h3>
       <div className="relative">
         <div ref={ref} className="flex gap-5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {items.map((it, i) => (
-            <article key={it.title} className="w-[430px] shrink-0">
-              <div className="relative h-[242px] overflow-hidden rounded-2xl bg-gray-200">
-                <img src={posters[i % posters.length]} alt={it.title} className="h-full w-full object-cover" loading="lazy" />
-                <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white">
-                  ▦ {it.clips}
+            <article key={it.title} className="w-[min(430px,80vw)] shrink-0">
+              <button
+                type="button"
+                onClick={() => useTemplate(it.templateId)}
+                aria-label={`Open template ${it.title} in the editor`}
+                title={`Open “${it.title}” in the editor`}
+                className="block w-full text-left"
+              >
+                <span className="relative block h-[242px] overflow-hidden rounded-2xl bg-gray-200">
+                  <img src={posters[i % posters.length]} alt={it.title} className="h-full w-full object-cover" loading="lazy" />
+                  <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white">
+                    ▦ {it.clips}
+                  </span>
                 </span>
-              </div>
-              <p className="mt-3 text-[17px] font-medium text-gray-900">{it.title}</p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-sm text-gray-500">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-300 text-[10px] font-bold text-gray-700">
-                  {it.creator.charAt(0)}
+                <span className="mt-3 block text-[17px] font-medium text-gray-900">{it.title}</span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-sm text-gray-500">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-300 text-[10px] font-bold text-gray-700">
+                    {it.creator.charAt(0)}
+                  </span>
+                  {it.creator}
                 </span>
-                {it.creator}
-              </p>
+              </button>
             </article>
           ))}
         </div>
@@ -385,7 +448,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
             className="w-full resize-none bg-transparent text-[17px] text-gray-900 outline-none placeholder:text-gray-400"
           />
           <div className="mt-4 flex items-center gap-6">
-            <button type="button" aria-label="Attach" className="text-2xl text-gray-800 hover:text-black">+</button>
+            <AttachMediaButton ariaLabel="Attach" className="text-2xl text-gray-800 hover:text-black" />
             <button type="button" className="flex items-center gap-1.5 text-[15px] text-gray-800 hover:text-black">✦ Auto ⌄</button>
             <button
               type="button"
@@ -433,7 +496,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
               </button>
             ))}
           </div>
-          <button type="button" aria-label="More" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xl text-gray-700 shadow-sm">›</button>
+          <button type="button" aria-label="More" title="Scroll more ideas" onClick={(e) => e.currentTarget.parentElement?.querySelector('div')?.scrollBy({ behavior: 'smooth', left: 220 })} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xl text-gray-700 shadow-sm">›</button>
         </div>
 
         <ResultsGrid
@@ -798,9 +861,9 @@ function DesignStudioPage({ onOpenEditor }: { onOpenEditor?: () => void }) {
             className="w-full resize-none bg-transparent text-[17px] text-gray-900 outline-none placeholder:text-gray-400"
           />
           <div className="mt-4 flex items-center gap-6">
-            <button type="button" aria-label="Upload" className="text-2xl text-gray-800 hover:text-black">+</button>
-            <button type="button" aria-label="3D" className="text-xl text-gray-800 hover:text-black">⬡</button>
-            <button type="button" aria-label="Ideas" className="text-xl text-gray-800 hover:text-black">📖</button>
+            <AttachMediaButton ariaLabel="Upload" className="text-2xl text-gray-800 hover:text-black" />
+            <button type="button" aria-label="3D" title="Add a 3D style to the prompt" onClick={() => setPrompt((v) => (v.includes('3D') ? v : `${v ? `${v} ` : ''}3D render style, `))} className="text-xl text-gray-800 hover:text-black">⬡</button>
+            <button type="button" aria-label="Ideas" title="Fill in an idea" onClick={() => setPrompt('A cozy studio desk at golden hour, plants and soft light')} className="text-xl text-gray-800 hover:text-black">📖</button>
             <div className="ml-auto">
               <SendButton disabled={!prompt.trim() || busy} onClick={() => void generate(prompt)} />
             </div>
@@ -819,7 +882,7 @@ function DesignStudioPage({ onOpenEditor }: { onOpenEditor?: () => void }) {
               {m}
             </button>
           ))}
-          <button type="button" aria-label="More models" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xl text-gray-700 shadow-sm">›</button>
+          <button type="button" aria-label="More models" title="Next model" onClick={() => setModel(models[(models.indexOf(model) + 1) % models.length])} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-xl text-gray-700 shadow-sm">›</button>
         </div>
 
         <ResultsGrid
@@ -850,7 +913,7 @@ function DesignStudioPage({ onOpenEditor }: { onOpenEditor?: () => void }) {
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#00D9D9]/15 text-xl text-[#008080]">▦</span>
                 <span>
-                  <span className="block truncate text-[16px] font-medium text-gray-900">{p.name}</span>
+                  <span className="block text-[16px] leading-snug font-medium break-words text-gray-900" title={p.name}>{p.name}</span>
                   <span className="mt-0.5 block text-sm text-gray-500">
                     Edited {new Date(p.updatedAt).toLocaleDateString()}
                   </span>
@@ -969,13 +1032,14 @@ function DarkLeftNav({ active, onNavigate }: DarkNavProps) {
 }
 
 function DarkHeader({ tagline }: { tagline: string }) {
+  const [showNotes, setShowNotes] = useState(false);
   // v1.0.14 (BUG-CF-153): product header row for the dark Create / Explore /
   // Canvas pages — product name + tagline on the left, Upgrade-equivalent
   // pill + local-generation pill + bell + avatar on the right. The pills
   // are informational (title tooltips); Vexora has no sign-in and no paid
   // tier, so nothing here pretends otherwise.
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="relative flex items-center justify-between gap-4">
       <p className="min-w-0 truncate text-[15px] text-[#A8A8A8]">
         <span className="font-bold text-white">✦ Vexora Create</span>
         <span className="mx-2 text-[#3A3A3A]">·</span>
@@ -988,9 +1052,14 @@ function DarkHeader({ tagline }: { tagline: string }) {
         <span className="flex items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-1.5 text-xs font-medium text-[#A8A8A8]" title="Local generation — no credits, nothing to buy">
           <span className="h-2 w-2 rounded-full bg-[#00D9D9]" /> Local · no credits
         </span>
-        <button type="button" aria-label="Notifications" className="flex h-9 w-9 items-center justify-center rounded-full text-lg text-gray-300 hover:bg-[#242424]">🔔</button>
+        <button type="button" aria-label="Notifications" aria-expanded={showNotes} onClick={() => setShowNotes((v) => !v)} className="flex h-9 w-9 items-center justify-center rounded-full text-lg text-gray-300 hover:bg-[#242424]">🔔</button>
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-sm font-bold text-white">V</span>
       </div>
+      {showNotes && (
+        <p className="absolute right-0 top-full z-30 mt-2 w-72 rounded-xl border border-[#2E2E2E] bg-[#1E1E1E] p-3 text-sm text-[#A8A8A8] shadow-2xl" role="status">
+          No notifications. Generation runs locally on this computer — finished clips appear under your generations.
+        </p>
+      )}
     </div>
   );
 }
@@ -1133,7 +1202,7 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
             ))}
           </div>
           <div className="flex gap-4 p-5">
-            <button type="button" aria-label="Add reference" className="flex h-20 w-16 shrink-0 rotate-[-4deg] items-center justify-center rounded-lg bg-[#2E2E2E] text-2xl text-gray-300 hover:bg-[#3A3A3A]">+</button>
+            <AttachMediaButton ariaLabel="Add reference" className="flex h-20 w-16 shrink-0 rotate-[-4deg] items-center justify-center rounded-lg bg-[#2E2E2E] text-2xl text-gray-300 hover:bg-[#3A3A3A]" />
             <textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
@@ -1144,9 +1213,9 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
             />
           </div>
           <div className="flex items-center gap-6 px-5 pb-5">
-            <button type="button" className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">⚙ Auto</button>
-            <button type="button" className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">✦ Skills</button>
-            <button type="button" aria-label="Mention" className="text-[15px] text-gray-200 hover:text-white">@</button>
+            <button type="button" title="Auto picks the model for your prompt" onClick={() => setModel('Vexora Create 1.0')} className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">⚙ Auto</button>
+            <button type="button" title="Jump to skills" onClick={() => document.getElementById('create-skills')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">✦ Skills</button>
+            <button type="button" aria-label="Mention" title="Mention an element in the prompt" onClick={() => setPrompt((v) => `${v}@`)} className="text-[15px] text-gray-200 hover:text-white">@</button>
             <div className="ml-auto flex items-center gap-3">
               <button type="button" onClick={() => setModel(model === 'Vexora Create 1.0' ? 'Vexora Create 1.0 Lite' : 'Vexora Create 1.0')} className="text-[15px] text-gray-200 hover:text-white">
                 {model} ⌄
@@ -1157,7 +1226,7 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
         </div>
 
         {/* Skill chips */}
-        <div className="mx-auto mt-5 flex max-w-4xl flex-wrap items-center justify-center gap-3">
+        <div id="create-skills" className="mx-auto mt-5 flex max-w-4xl flex-wrap items-center justify-center gap-3">
           {skills.map((s) => (
             <button
               key={s.label}
@@ -1831,7 +1900,7 @@ const NAV_ITEMS: { id: AIStudioView; label: string }[] = [
   { id: 'promo', label: 'AI Promo' },
 ];
 
-export default function AIStudios({ initialTab, initialPrompt, initialView = 'video', onOpenEditor }: AIStudiosProps) {
+export default function AIStudios({ initialTab, initialPrompt, initialView = 'video', onBack, onOpenEditor }: AIStudiosProps) {
   const [view, setView] = useState<AIStudioView>(initialView);
   const [createTab, setCreateTab] = useState<string>(initialTab ?? 'agent');
   const [createPrompt, setCreatePrompt] = useState(initialPrompt ?? '');
@@ -1850,9 +1919,15 @@ export default function AIStudios({ initialTab, initialPrompt, initialView = 'vi
 
   return (
     <div className="flex h-full min-h-[600px] flex-col overflow-hidden bg-[#141414]">
-      {/* Wrapper's own nav (so the pages render standalone, unwired). */}
-      <div className={`flex h-11 shrink-0 items-center gap-1 overflow-x-auto px-3 ${dark ? 'border-b border-[#2E2E2E] bg-[#0A0A0A] text-gray-300' : 'border-b border-black/10 bg-white text-gray-700'}`}>
-        <span className="mr-2 shrink-0 text-sm font-bold"><span className="text-[#00D9D9]">✦</span> Vexora <span className="font-normal opacity-60">AI Studios</span></span>
+      {/* v1.0.35 (B24/B25): slim studio bar — back arrow + studio
+          tabs only, no extra branding block, and the local-generation
+          note hides below xl so nothing clips at 1280. */}
+      <div className={`flex h-11 shrink-0 items-center gap-1 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dark ? 'border-b border-[#2E2E2E] bg-[#0A0A0A] text-gray-300' : 'border-b border-black/10 bg-white text-gray-700'}`}>
+        {onBack && (
+          <button type="button" aria-label="Back to Home" title="Back to Home" onClick={onBack} className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xl hover:bg-black/10">
+            ‹
+          </button>
+        )}
         {NAV_ITEMS.map((n) => (
           <button
             key={n.id}
@@ -1871,7 +1946,7 @@ export default function AIStudios({ initialTab, initialPrompt, initialView = 'vi
             {n.label}
           </button>
         ))}
-        <span className="ml-auto hidden shrink-0 pl-3 text-xs opacity-60 lg:block">Local generation · no credits</span>
+        <span className="ml-auto hidden shrink-0 pl-3 text-xs whitespace-nowrap opacity-60 xl:block">Local generation · no credits</span>
       </div>
 
       <div className="min-h-0 flex-1">

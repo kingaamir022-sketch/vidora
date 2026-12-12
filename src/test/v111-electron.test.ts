@@ -20,8 +20,8 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
-  it('version is 1.0.34', () => {
-    expect(pkg.version).toBe('1.0.34');
+  it('version is 1.0.35', () => {
+    expect(pkg.version).toBe('1.0.35');
   });
 
   it('electron + electron-builder are devDependencies (house pattern)', () => {
@@ -91,7 +91,11 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(src).toContain("ipcRenderer.invoke('vidora:update-check')");
     expect(src).toContain("ipcRenderer.on('vidora:update-event'");
     expect(src).toContain("ipcRenderer.send('vidora:ffmpeg-frame'");
-    expect(src.split('ipcRenderer.send(').length - 1).toBe(1);
+    // v1.0.35: +3 window-control sends (minimise/maximise/close).
+    expect(src.split('ipcRenderer.send(').length - 1).toBe(4);
+    expect(src).toContain("ipcRenderer.send('vidora:window-minimise')");
+    expect(src).toContain("ipcRenderer.send('vidora:window-maximise')");
+    expect(src).toContain("ipcRenderer.send('vidora:window-close')");
     expect(src).not.toContain('ipcRenderer:');
     expect(src).not.toContain("require('node:");
     expect(src).not.toContain('nodeIntegration');
@@ -106,10 +110,10 @@ describe('v1.0.11 Windows desktop EXE (Electron wrapper)', () => {
     expect(pkg.scripts?.['dist:win']).toContain('node scripts/make-icon.mjs');
   });
 
-  it('HelpCenter says what is new in v1.0.34', () => {
+  it('HelpCenter says what is new in v1.0.35', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.34');
-    expect(src).toContain('Vexora-Setup-1.0.34.exe');
+    expect(src).toContain('What’s new in v1.0.35');
+    expect(src).toContain('Vexora-Setup-1.0.35.exe');
   });
 
   it('ffmpeg-static is an optionalDependency (its install download must never fail npm ci)', () => {

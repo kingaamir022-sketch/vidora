@@ -15,10 +15,24 @@ import {
  * install. Web: no bridge — the section says updates belong to the
  * desktop app and the button reports that instead of crashing.
  */
-export default function UpdatesPanel() {
+export default function UpdatesPanel({ onClose }: { onClose?: () => void } = {}) {
   const bridge = getUpdaterBridge();
   const [version, setVersion] = useState(APP_VERSION);
   const [state, dispatch] = useReducer(updaterReducer, initialUpdaterState());
+
+  // v1.0.35: Escape closes the Updates dialog (when the host passes
+  // onClose); capture phase so App's global Escape does not also fire.
+  useEffect(() => {
+    if (!onClose) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
 
   useEffect(() => {
     let alive = true;

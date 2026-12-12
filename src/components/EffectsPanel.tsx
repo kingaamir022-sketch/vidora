@@ -127,6 +127,9 @@ export default function EffectsPanel() {
   // still renders (see the thumb components above).
   const autoRender = useProjectStore((s) => s.autoRender);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
+  const selectedSegmentId = useProjectStore((s) => s.selectedSegmentId);
+  const playhead = useProjectStore((s) => s.playhead);
+  const setPlayhead = useProjectStore((s) => s.setPlayhead);
   const addEffectSegment = useProjectStore((s) => s.addEffectSegment);
   const selectSegment = useProjectStore((s) => s.selectSegment);
   const removeEffectSegment = useProjectStore((s) => s.removeEffectSegment);
@@ -165,7 +168,16 @@ export default function EffectsPanel() {
     setProNote(nav.group === 'body' && GLSL_PRO_ROWS.includes(nav.category) ? PRO_NOTE : null);
   };
 
-  const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
+  const selectedClip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
+  // v1.0.35: a selected segment empties the clip selection and used
+  // to disable every tile — target the segment's clip instead.
+  const segmentTarget = project && selectedSegmentId
+    ? (() => {
+        const seg = project.tracks.flatMap((t) => t.segments ?? []).find((x) => x.id === selectedSegmentId);
+        return seg ? findClip(project, seg.targetClipId)?.clip ?? null : null;
+      })()
+    : null;
+  const clip = selectedClip ?? segmentTarget;
   const glslSupported = useMemo(() => isGlslSupported(), []);
   /** ✓ means "applied to the SELECTED clip" — and only a video/image
    * clip can show an effect, so a sticker/text/audio selection never
@@ -175,7 +187,15 @@ export default function EffectsPanel() {
   const applyEffect = (defId: string) => {
     // v1.0.16 (GAP-02): drag / "+" / click creates a SEGMENT at the
     // playhead — never a whole-clip effect (old projects keep theirs).
-    const res = addEffectSegment(defId);
+    // v1.0.35: at the clip's end, pull the playhead back so a full
+    // segment fits inside the clip instead of a 0.1s orphan.
+    let clampedNote: string | null = null;
+    if (clip && playhead > clip.start + clip.duration - 0.5) {
+      const back = Math.max(clip.start, clip.start + clip.duration - Math.min(2, clip.duration));
+      setPlayhead(back);
+      clampedNote = `Playhead was at the end of “${clip.name}”, so it moved back to ${back.toFixed(2)}s and the segment fits inside the clip.`;
+    }
+    const res = segmentTarget && !selectedClip ? addEffectSegment(defId, segmentTarget.id) : addEffectSegment(defId);
     if (res.status === 'redirected') {
       setApplyNote(`“${clip?.name ?? 'Sticker'}” can't show effects — segment added above the video clip “${res.targetName ?? ''}” under the playhead instead.`);
     } else if (res.status === 'blocked') {
@@ -183,7 +203,10 @@ export default function EffectsPanel() {
     } else if (res.status === 'already') {
       setApplyNote('That effect already covers this time on this clip — move the playhead to a free spot to add it again.');
     } else {
-      setApplyNote(null);
+      setApplyNote(clampedNote);
+    }
+    if (clampedNote && res.status !== 'blocked' && res.status !== 'already') {
+      setApplyNote((prev) => (prev && prev !== clampedNote ? `${clampedNote} ${prev}` : clampedNote));
     }
     // D14: the applied card sits above the grid, but make sure it is in
     // view right after applying (it was below the fold before).
@@ -252,6 +275,11 @@ export default function EffectsPanel() {
       </>}
     >
       <PanelSearch value={query} onChange={setQuery} placeholder="People are searching Retro" showFilter={false} />
+      {!clip && (
+        <p role="status" className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]">
+          Select a video or image clip on the timeline to apply an effect — the + buttons stay disabled until then. Dragging a tile onto a clip works too.
+        </p>
+      )}
       {clip && !showsEffects && (
         <p className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]">
           “{clip.name}” is a {clip.type} clip and can’t show effects. Clicking a tile applies it to the video clip under the playhead instead — or drag a tile onto a video clip to put it there.
@@ -281,7 +309,7 @@ export default function EffectsPanel() {
         {clip && (
           <section ref={appliedRef} className="space-y-2" aria-label="Applied effects">
             <h3 className="text-xs font-semibold text-zinc-300">Applied effects</h3>
-            {clip.effects.length === 0 && clipSegments.length === 0 && <p className="text-[11px] text-zinc-500">None yet.</p>}
+            {clip.effects.length === 0 && clipSegments.length === 0 && <p className="text-[11px] text-zinc-500">No effects on this clip yet — click + on a tile below to add one as a segment at the playhead.</p>}
             {/* v1.0.16: segments on this clip — click to select one on
                 the timeline (its Basic panel opens in the right rail). */}
             {clipSegments.map((seg) => {
@@ -405,7 +433,7 @@ export default function EffectsPanel() {
                         {active && ' ✓'}
                       </span>
                     </button>
-                    <button type="button" onClick={() => applyEffect(def.id)} disabled={active || !clip} aria-label={`Apply ${def.name}`} title={`Apply ${def.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
+                    <button type="button" onClick={() => applyEffect(def.id)} disabled={active || !clip} aria-label={`Apply ${def.name}`} title={!clip ? 'Select a video or image clip first' : active ? 'Already applied to this clip' : `Apply ${def.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
                     {def.pro && (
                       <span className="absolute left-1 top-1">
                         <ProDiamond />
@@ -452,7 +480,7 @@ export default function EffectsPanel() {
                         <ProDiamond />
                       </span>
                     )}
-                    <button type="button" onClick={() => applyEffect(def.id)} disabled={active || !glslSupported || !clip} aria-label={`Apply ${def.name}`} title={`Apply ${def.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
+                    <button type="button" onClick={() => applyEffect(def.id)} disabled={active || !glslSupported || !clip} aria-label={`Apply ${def.name}`} title={!clip ? 'Select a video or image clip first' : active ? 'Already applied to this clip' : `Apply ${def.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:opacity-40">+</button>
                     <button type="button" onClick={() => toggleFavorite(def.id)} aria-pressed={favorites.includes(def.id)} aria-label={`Favorite ${def.name}`} className={`absolute right-1 top-1 rounded p-0.5 ${favorites.includes(def.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
                     <button
                       type="button"
@@ -468,7 +496,11 @@ export default function EffectsPanel() {
                 );
               })}
               {results.classic.length === 0 && results.glsl.length === 0 && (
-                <p className="col-span-full text-[11px] text-zinc-500">No effects match{query ? ` “${query}”` : ''}.</p>
+                <p className="col-span-full text-[11px] leading-relaxed text-zinc-500">
+                  {effectNav.group === 'favorites' && favorites.length === 0
+                    ? 'No favorite effects yet — star an effect to pin it here.'
+                    : `No effects match${query ? ` “${query}”` : ''} in this category. Try another category or clear the search.`}
+                </p>
               )}
             </div>
           </section>

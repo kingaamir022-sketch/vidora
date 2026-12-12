@@ -127,10 +127,14 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
     expect(src).toContain("view === 'home'");
     expect(src).toContain("bg-[#141414]");
     expect(src).toContain('+ Create project');
-    expect(src).toContain('Create new project');
+    // v1.0.35 (B16): labels via i18n keys, English pinned in i18n.ts.
+    expect(src).toContain("t(locale, 'home.createNew')");
     expect(src).toContain('border-dashed');
     expect(src).toContain('Vexora Showroom');
-    expect(src).toContain('AI-powered creative suite');
+    expect(src).toContain("t(locale, 'home.suite')");
+    const i18n = read('src/lib/i18n.ts');
+    expect(i18n).toContain("'home.createNew': 'Create new project'");
+    expect(i18n).toContain("'home.suite': 'AI-powered creative suite'");
     expect(src).not.toContain('AI_CARDS');
     expect(src).not.toContain('SUITE_CARDS');
     expect(src).not.toContain('handleAiCard');

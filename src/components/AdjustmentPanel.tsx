@@ -29,6 +29,8 @@ export default function AdjustmentPanel() {
   const [presetName, setPresetName] = useState('');
   const [saving, setSaving] = useState(false);
   const [lutError, setLutError] = useState<string | null>(null);
+  const [lutNote, setLutNote] = useState<string | null>(null);
+  const [adjustSettingsOpen, setAdjustSettingsOpen] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
   const lutFileRef = useRef<HTMLInputElement>(null);
 
@@ -47,8 +49,16 @@ export default function AdjustmentPanel() {
 
   const onImportLut = async (file: File | undefined) => {
     if (!file) return;
+    if (!/\.(cube|3dl)$/i.test(file.name)) {
+      setLutNote(null);
+      setLutError(`“${file.name}” is not a .cube or .3dl LUT file — pick a LUT file to import.`);
+      return;
+    }
     const err = await importLutFile(file);
     setLutError(err);
+    // v1.0.35: import always reports back — success names the file
+    // and where it landed; failure shows the parser's reason.
+    setLutNote(err ? null : `✓ Imported “${file.name}”${clip ? ` and applied it to “${clip.name}”` : ''}. Pick a clip and use the LUT list below to change it.`);
   };
 
   const applyPreset = (id: string) => {
@@ -88,9 +98,25 @@ export default function AdjustmentPanel() {
         <h3 className="truncate text-sm font-semibold" title={spaceName}>{spaceName}</h3>
         <span className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={() => { setPresets(loadAdjustmentPresets()); setRefreshTick((t) => t + 1); }} aria-label="Refresh presets" title="Refresh" className="rounded-md p-1.5 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]">↻</button>
-          <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Settings" title="Settings" className="rounded-md p-1.5 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]">⚙</button>
+          <button type="button" onClick={() => setAdjustSettingsOpen((v) => !v)} aria-expanded={adjustSettingsOpen} aria-label="Adjustment settings" title="Adjustment settings" className="rounded-md p-1.5 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]">⚙</button>
         </span>
       </div>
+
+      {adjustSettingsOpen && (
+        <div className="mt-2 space-y-2 rounded-md border border-[#2E2E2E] bg-[#242424] p-2.5" aria-label="Adjustment settings">
+          <p className="text-[11px] font-semibold text-[#F2F2F2]">Adjustment settings</p>
+          <p className="text-[11px] leading-relaxed text-[#A8A8A8]">
+            Space: {spaceName} · {presets.length} saved preset{presets.length === 1 ? '' : 's'} · {BUILTIN_LUTS.length} built-in looks.
+            Colour sliders live in the inspector: select a clip → Adjust.
+          </p>
+          <div className="flex flex-wrap gap-1">
+            <button type="button" onClick={() => { setSection('yours'); setAdjustSettingsOpen(false); }} className="rounded-md border border-[#3D3D3D] px-2 py-1 text-[11px]">Brand presets</button>
+            <button type="button" onClick={() => { setSection('lut'); setAdjustSettingsOpen(false); }} className="rounded-md border border-[#3D3D3D] px-2 py-1 text-[11px]">LUT import</button>
+            <button type="button" onClick={() => { setPresets(loadAdjustmentPresets()); setRefreshTick((t) => t + 1); }} className="rounded-md border border-[#3D3D3D] px-2 py-1 text-[11px]">Refresh presets</button>
+            <button type="button" onClick={() => setSettingsOpen(true)} className="rounded-md border border-[#3D3D3D] px-2 py-1 text-[11px]">App settings…</button>
+          </div>
+        </div>
+      )}
 
       {/* BUG-CF-121: the "Custom adjustment" tile is the FIRST content
           tile — a grey tile with a teal + that opens the Adjust panel
@@ -181,7 +207,8 @@ export default function AdjustmentPanel() {
             <span className="text-xs font-semibold">Import</span>
             <span className="text-[11px]">Supports .cube/.3dl</span>
           </button>
-          {lutError && <p className="mt-2 text-[11px] text-red-400">{lutError}</p>}
+          {lutError && <p role="alert" className="mt-2 text-[11px] text-red-400">{lutError}</p>}
+          {lutNote && <p role="status" className="mt-2 text-[11px] text-emerald-400">{lutNote}</p>}
           <div className="mt-2 grid grid-cols-2 gap-2">
             {BUILTIN_LUTS.map((lut) => {
               const thumb = lutThumbnail(lut);

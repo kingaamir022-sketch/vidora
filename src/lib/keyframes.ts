@@ -1,4 +1,4 @@
-import { newId, type Easing, type Keyframe } from '../schema/project';
+import { newId, type Adjustment, type Easing, type Keyframe } from '../schema/project';
 
 /** Keyframe engine (Phase 2, SPEC D). Pure functions — no DOM. */
 
@@ -269,4 +269,39 @@ export function combinedAnimationState(
     scaleX: sIn.scaleX * sOut.scaleX,
     scaleY: sIn.scaleY * sOut.scaleY,
   };
+}
+
+/** Adjustment fields that can carry keyframes (v1.0.35 G14): every
+ * numeric Adjust > Basic row. The diamond in ColorPanel stores a
+ * keyframe whose `property` is the adjustment field name; the preview
+ * evaluates them through `adjustmentAtKeyframes` below. */
+export const ADJUSTMENT_KEYFRAME_FIELDS = [
+  'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'brilliance',
+  'temperature', 'hue', 'saturation', 'lightness', 'brightness',
+  'sharpen', 'clarity', 'particles', 'fade', 'vignette',
+  'hslHue', 'hslSaturation', 'hslLightness',
+] as const;
+export type AdjustmentKeyframeField = (typeof ADJUSTMENT_KEYFRAME_FIELDS)[number];
+
+export function isAdjustmentKeyframeField(property: string): property is AdjustmentKeyframeField {
+  return (ADJUSTMENT_KEYFRAME_FIELDS as readonly string[]).includes(property);
+}
+
+/** The clip's adjustment with every keyframed field evaluated at a
+ * clip-local time. Returns the SAME object when nothing is keyframed,
+ * so callers can skip work cheaply. */
+export function adjustmentAtKeyframes(
+  adjustment: Adjustment,
+  keyframes: Keyframe[],
+  localTime: number,
+): Adjustment {
+  let out: Adjustment | null = null;
+  for (const field of ADJUSTMENT_KEYFRAME_FIELDS) {
+    if (!keyframes.some((k) => k.property === field)) continue;
+    const base = (adjustment[field] as number | undefined) ?? 0;
+    const value = valueAtKeyframes(keyframes, field, localTime, base);
+    if (!out) out = { ...adjustment };
+    (out as Record<string, unknown>)[field] = value;
+  }
+  return out ?? adjustment;
 }

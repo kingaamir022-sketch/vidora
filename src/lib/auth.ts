@@ -297,6 +297,18 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+/** v1.0.35 (B4): one email rule for signup + owner grants. */
+export function isValidEmail(email: string): boolean {
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalizeEmail(email));
+}
+
+function assertValidGrant(email: string, days: number | null): void {
+  if (!isValidEmail(email)) throw new Error('Enter a valid email address for the grant.');
+  if (days !== null && (!Number.isInteger(days) || days < 1)) {
+    throw new Error('Days must be a whole number of 1 or more, or empty for lifetime.');
+  }
+}
+
 export function isOwnerEmail(email: string): boolean {
   return normalizeEmail(email) === OWNER_EMAIL;
 }
@@ -334,7 +346,7 @@ export async function signup(
   phone?: string,
 ): Promise<CurrentUser> {
   const normalized = normalizeEmail(email);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalized)) throw new Error('Enter a valid email address.');
+  if (!isValidEmail(normalized)) throw new Error('Enter a valid email address.');
   if (password.length < 6) throw new Error('Password must be at least 6 characters.');
   if (store.get(normalized)) throw new Error('Account already exists on this PC. Log in instead.');
   const salt = randomHex(16);
@@ -435,6 +447,7 @@ export async function generateAccessKey(
   days: number | null,
 ): Promise<string> {
   if (!isOwnerEmail(actorEmail)) throw new Error('Only the owner can generate access keys.');
+  assertValidGrant(email, days);
   const payload: KeyPayload = { d: days, e: normalizeEmail(email), iat: Date.now(), p: plan };
   const body = base64UrlEncode(JSON.stringify(payload));
   const sig = (await hmacHex(body)).slice(0, 32);
@@ -501,7 +514,19 @@ export function registryUrl(): string {
 }
 
 export function setRegistryUrl(url: string): void {
-  writeKey(REGISTRY_URL_KEY, url.trim() ? url.trim() : null);
+  const trimmed = url.trim();
+  if (trimmed) {
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      throw new Error('Enter a valid registry URL (starting with https://), or leave it empty to clear it.');
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      throw new Error('Registry URL must start with https:// (or http://).');
+    }
+  }
+  writeKey(REGISTRY_URL_KEY, trimmed ? trimmed : null);
 }
 
 /** Registry row the owner pastes into the Drive JSON file. */
@@ -510,6 +535,7 @@ export async function registryEntryFor(
   plan: Exclude<Plan, 'free'>,
   days: number | null,
 ): Promise<RegistryEntry> {
+  assertValidGrant(email, days);
   return {
     emailHash: await emailHash(email),
     expiresAt: days === null ? null : Date.now() + days * 24 * 60 * 60 * 1000,

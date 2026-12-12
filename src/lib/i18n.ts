@@ -85,7 +85,45 @@ export type StringKey =
   | 'auth.signIn'
   | 'auth.signUp'
   | 'auth.signOut'
-  | 'auth.readOnly';
+  | 'auth.readOnly'
+  | 'nav.home'
+  | 'nav.templates'
+  | 'nav.library'
+  | 'nav.spaces'
+  | 'nav.moreTools'
+  | 'nav.createAI'
+  | 'nav.videoStudio'
+  | 'nav.designStudio'
+  | 'nav.marketing'
+  | 'nav.invite'
+  | 'nav.joinPro'
+  | 'nav.owner'
+  | 'home.createProject'
+  | 'home.myProjects'
+  | 'home.createNew'
+  | 'home.searchProjects'
+  | 'home.suite'
+  | 'home.showroom'
+  | 'settings.general'
+  | 'settings.performance'
+  | 'settings.project'
+  | 'settings.shortcuts'
+  | 'settings.updates'
+  | 'settings.autoUpdates'
+  | 'settings.input'
+  | 'settings.previewQuality'
+  | 'settings.previewMode'
+  | 'settings.proxy'
+  | 'settings.acceleration'
+  | 'settings.rendering'
+  | 'settings.audio'
+  | 'settings.defaults'
+  | 'settings.autosave'
+  | 'settings.cache'
+  | 'settings.done'
+  | 'settings.resetAll'
+  | 'settings.customize'
+  | 'settings.clearCache';
 
 const STRINGS: Record<Locale, Record<StringKey, string>> = {
   en: {
@@ -132,6 +170,44 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'auth.signUp': 'Create account',
     'auth.signOut': 'Sign out',
     'auth.readOnly': 'You are signed in as Customer — read-only. Ask the Owner to make changes.',
+    'nav.home': 'Home',
+    'nav.templates': 'Templates',
+    'nav.library': 'Library',
+    'nav.spaces': 'Spaces',
+    'nav.moreTools': 'More tools',
+    'nav.createAI': 'Create with AI',
+    'nav.videoStudio': 'Video Studio',
+    'nav.designStudio': 'Design Studio',
+    'nav.marketing': 'Marketing tools',
+    'nav.invite': 'Invite friends',
+    'nav.joinPro': 'Join Pro',
+    'nav.owner': 'Owner',
+    'home.createProject': 'Create project',
+    'home.myProjects': 'My projects',
+    'home.createNew': 'Create new project',
+    'home.searchProjects': 'Search projects',
+    'home.suite': 'AI-powered creative suite',
+    'home.showroom': 'Vexora Showroom',
+    'settings.general': 'General',
+    'settings.performance': 'Performance',
+    'settings.project': 'Project',
+    'settings.shortcuts': 'Shortcuts',
+    'settings.updates': 'Updates',
+    'settings.autoUpdates': 'Automatic updates',
+    'settings.input': 'Input preferences',
+    'settings.previewQuality': 'Preview quality',
+    'settings.previewMode': 'Preview mode',
+    'settings.proxy': 'Proxy',
+    'settings.acceleration': 'Acceleration',
+    'settings.rendering': 'Rendering',
+    'settings.audio': 'Audio',
+    'settings.defaults': 'New project defaults',
+    'settings.autosave': 'Autosave',
+    'settings.cache': 'Cache',
+    'settings.done': 'Done',
+    'settings.resetAll': 'Reset all settings',
+    'settings.customize': 'Customize shortcuts…',
+    'settings.clearCache': 'Clear cache',
   },
   ur: {
     'dashboard.title': 'آپ کے پروجیکٹس',
@@ -177,6 +253,44 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'auth.signUp': 'اکاؤنٹ بنائیں',
     'auth.signOut': 'سائن آؤٹ',
     'auth.readOnly': 'آپ کسٹمر کے طور پر سائن ان ہیں — صرف دیکھ سکتے ہیں۔ تبدیلی کے لیے مالک سے کہیں۔',
+    'nav.home': 'ہوم',
+    'nav.templates': 'ٹیمپلیٹس',
+    'nav.library': 'لائبریری',
+    'nav.spaces': 'اسپیسز',
+    'nav.moreTools': 'مزید ٹولز',
+    'nav.createAI': 'AI سے بنائیں',
+    'nav.videoStudio': 'ویڈیو اسٹوڈیو',
+    'nav.designStudio': 'ڈیزائن اسٹوڈیو',
+    'nav.marketing': 'مارکیٹنگ ٹولز',
+    'nav.invite': 'دوستوں کو بلائیں',
+    'nav.joinPro': 'پرو شامل ہوں',
+    'nav.owner': 'مالک',
+    'home.createProject': 'پروجیکٹ بنائیں',
+    'home.myProjects': 'میرے پروجیکٹس',
+    'home.createNew': 'نیا پروجیکٹ بنائیں',
+    'home.searchProjects': 'پروجیکٹس تلاش کریں',
+    'home.suite': 'AI تخلیقی سوئٹ',
+    'home.showroom': 'ویکسورا شوروم',
+    'settings.general': 'عمومی',
+    'settings.performance': 'کارکردگی',
+    'settings.project': 'پروجیکٹ',
+    'settings.shortcuts': 'شارٹ کٹس',
+    'settings.updates': 'اپڈیٹس',
+    'settings.autoUpdates': 'خودکار اپڈیٹس',
+    'settings.input': 'ان پٹ ترجیحات',
+    'settings.previewQuality': 'پیش نظارہ کوالٹی',
+    'settings.previewMode': 'پیش نظارہ موڈ',
+    'settings.proxy': 'پراکسی',
+    'settings.acceleration': 'تیزی',
+    'settings.rendering': 'رینڈرنگ',
+    'settings.audio': 'آڈیو',
+    'settings.defaults': 'نئے پروجیکٹ کی ڈیفالٹ',
+    'settings.autosave': 'خودکار محفوظ',
+    'settings.cache': 'کیش',
+    'settings.done': 'ہو گیا',
+    'settings.resetAll': 'تمام سیٹنگز بحال کریں',
+    'settings.customize': 'شارٹ کٹس بدلیں…',
+    'settings.clearCache': 'کیش صاف کریں',
   },
   hi: {
     'dashboard.title': 'आपके प्रोजेक्ट',
@@ -222,6 +336,44 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'auth.signUp': 'खाता बनाएं',
     'auth.signOut': 'साइन आउट',
     'auth.readOnly': 'आप ग्राहक के रूप में साइन इन हैं — केवल देख सकते हैं। बदलाव के लिए मालिक से कहें।',
+    'nav.home': 'होम',
+    'nav.templates': 'टेम्पलेट',
+    'nav.library': 'लाइब्रेरी',
+    'nav.spaces': 'स्पेस',
+    'nav.moreTools': 'और टूल',
+    'nav.createAI': 'AI से बनाएं',
+    'nav.videoStudio': 'वीडियो स्टूडियो',
+    'nav.designStudio': 'डिज़ाइन स्टूडियो',
+    'nav.marketing': 'मार्केटिंग टूल',
+    'nav.invite': 'दोस्तों को बुलाएं',
+    'nav.joinPro': 'प्रो जॉइन करें',
+    'nav.owner': 'मालिक',
+    'home.createProject': 'प्रोजेक्ट बनाएं',
+    'home.myProjects': 'मेरे प्रोजेक्ट',
+    'home.createNew': 'नया प्रोजेक्ट बनाएं',
+    'home.searchProjects': 'प्रोजेक्ट खोजें',
+    'home.suite': 'AI क्रिएटिव सूट',
+    'home.showroom': 'वेक्सोरा शोरूम',
+    'settings.general': 'सामान्य',
+    'settings.performance': 'प्रदर्शन',
+    'settings.project': 'प्रोजेक्ट',
+    'settings.shortcuts': 'शॉर्टकट',
+    'settings.updates': 'अपडेट',
+    'settings.autoUpdates': 'स्वचालित अपडेट',
+    'settings.input': 'इनपुट प्राथमिकताएं',
+    'settings.previewQuality': 'पूर्वावलोकन गुणवत्ता',
+    'settings.previewMode': 'पूर्वावलोकन मोड',
+    'settings.proxy': 'प्रॉक्सी',
+    'settings.acceleration': 'त्वरण',
+    'settings.rendering': 'रेंडरिंग',
+    'settings.audio': 'ऑडियो',
+    'settings.defaults': 'नए प्रोजेक्ट की डिफ़ॉल्ट',
+    'settings.autosave': 'ऑटोसेव',
+    'settings.cache': 'कैश',
+    'settings.done': 'हो गया',
+    'settings.resetAll': 'सभी सेटिंग्स रीसेट करें',
+    'settings.customize': 'शॉर्टकट बदलें…',
+    'settings.clearCache': 'कैश साफ़ करें',
   },
   ar: {
     'dashboard.title': 'مشاريعك',
@@ -267,6 +419,44 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'auth.signUp': 'إنشاء حساب',
     'auth.signOut': 'تسجيل الخروج',
     'auth.readOnly': 'أنت مسجّل كعميل — للعرض فقط. اطلب من المالك إجراء التغييرات.',
+    'nav.home': 'الرئيسية',
+    'nav.templates': 'القوالب',
+    'nav.library': 'المكتبة',
+    'nav.spaces': 'المساحات',
+    'nav.moreTools': 'المزيد من الأدوات',
+    'nav.createAI': 'الإنشاء بالذكاء الاصطناعي',
+    'nav.videoStudio': 'استوديو الفيديو',
+    'nav.designStudio': 'استوديو التصميم',
+    'nav.marketing': 'أدوات التسويق',
+    'nav.invite': 'ادعُ الأصدقاء',
+    'nav.joinPro': 'انضم إلى برو',
+    'nav.owner': 'المالك',
+    'home.createProject': 'إنشاء مشروع',
+    'home.myProjects': 'مشاريعي',
+    'home.createNew': 'إنشاء مشروع جديد',
+    'home.searchProjects': 'ابحث في المشاريع',
+    'home.suite': 'مجموعة إبداعية بالذكاء الاصطناعي',
+    'home.showroom': 'معرض Vexora',
+    'settings.general': 'عام',
+    'settings.performance': 'الأداء',
+    'settings.project': 'المشروع',
+    'settings.shortcuts': 'الاختصارات',
+    'settings.updates': 'التحديثات',
+    'settings.autoUpdates': 'التحديثات التلقائية',
+    'settings.input': 'تفضيلات الإدخال',
+    'settings.previewQuality': 'جودة المعاينة',
+    'settings.previewMode': 'وضع المعاينة',
+    'settings.proxy': 'البروكسي',
+    'settings.acceleration': 'التسريع',
+    'settings.rendering': 'العرض',
+    'settings.audio': 'الصوت',
+    'settings.defaults': 'افتراضيات المشروع الجديد',
+    'settings.autosave': 'الحفظ التلقائي',
+    'settings.cache': 'ذاكرة التخزين',
+    'settings.done': 'تم',
+    'settings.resetAll': 'إعادة تعيين كل الإعدادات',
+    'settings.customize': 'تخصيص الاختصارات…',
+    'settings.clearCache': 'مسح ذاكرة التخزين',
   },
 };
 

@@ -5,14 +5,18 @@ import { dialogueSceneFor, generateClip, generateImage } from '../lib/aiGenerate
 import {
   AI_CLIPS,
   AI_IMAGES,
+  AI_MUSIC_TRACKS,
+  AI_SFX,
   aiClipToMediaItem,
   aiImageToMediaItem,
   aiLibraryInstalled,
   aiMatches,
+  aiMusicToMediaItem,
+  aiSfxToMediaItem,
 } from '../lib/aiLibrary';
 import { BACKGROUND_CATALOG, BACKGROUND_CATEGORIES, backgroundThumbnail } from '../lib/backgrounds';
 import { newId, type MediaItem } from '../schema/project';
-import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShell';
+import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
 import { IconChevronDown, IconChevronRight, IconPlus, IconStar } from './icons';
 
 type MediaSection =
@@ -25,7 +29,9 @@ type MediaSection =
   | 'yours-brand'
   | 'generate-image'
   | 'generate-video'
-  | 'generate-dialogue';
+  | 'generate-dialogue'
+  | 'spaces'
+  | 'library';
 
 const FAVORITES_KEY = 'vidora.favorites.v1';
 
@@ -67,6 +73,9 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   const addTtsNarration = useProjectStore((s) => s.addTtsNarration);
   const addFolder = useProjectStore((s) => s.addFolder);
   const addBackgroundClip = useProjectStore((s) => s.addBackgroundClip);
+  const projects = useProjectStore((s) => s.projects);
+  const openCompound = useProjectStore((s) => s.openCompound);
+  const addAudioClip = useProjectStore((s) => s.addAudioClip);
   const [section, setSection] = useState<MediaSection>('import');
   const [yoursOpen, setYoursOpen] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
@@ -81,6 +90,8 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState<{ id: string; src: string; kind: 'image' | 'video'; blob?: Blob }[]>([]);
   const [genNote, setGenNote] = useState('');
+  const [importNote, setImportNote] = useState<string | null>(null);
+  const [mediaFilter, setMediaFilter] = useState<PanelFilter>('all');
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -96,8 +107,8 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   }, [project]);
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return media.filter((m) => (folderId === 'folder-all' || m.folderId === folderId) && (!q || m.name.toLowerCase().includes(q)));
-  }, [media, folderId, search]);
+    return media.filter((m) => (folderId === 'folder-all' || m.folderId === folderId) && (!q || m.name.toLowerCase().includes(q)) && panelFilterMatches(mediaFilter, { favorite: favorites.includes(m.id), pro: false }));
+  }, [media, folderId, search, mediaFilter, favorites]);
   const usedMedia = media.filter((m) => usedMediaIds.has(m.id));
   const favoriteMedia = media.filter((m) => favorites.includes(m.id));
 
@@ -139,12 +150,61 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
 
   const handleFiles = async (files: FileList | File[]) => {
     setImporting(true);
+    const before = useProjectStore.getState().project?.media.length ?? 0;
     try {
       await addMediaFiles(files, folderId);
+      // v1.0.35: after import, land on the Media view with a count —
+      // staying on Import made a successful import look failed.
+      const added = (useProjectStore.getState().project?.media.length ?? 0) - before;
+      if (added > 0) {
+        setImportNote(`Imported ${added} file${added === 1 ? '' : 's'} — click one to add it to the timeline.`);
+        setSection('media');
+      } else {
+        setImportNote('Nothing was imported — those files could not be read as video, image or audio.');
+      }
     } finally {
       setImporting(false);
     }
   };
+
+  // v1.0.35 (G10): Spaces / Library as in-editor sections. Spaces =
+  // media across all saved projects (+ space folders); Library = the
+  // generated-asset catalog. Clicking an item adds it to THIS
+  // timeline without leaving the editor; the home pages stay as a
+  // secondary deep-link.
+  const spaceMedia = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const all: { item: MediaItem; projectName: string }[] = [];
+    for (const proj of projects) {
+      for (const m of proj.media) {
+        if (q && !m.name.toLowerCase().includes(q)) continue;
+        all.push({ item: m, projectName: proj.name });
+      }
+    }
+    return all;
+  }, [projects, search]);
+  const spaceFolders = useMemo<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('vidora.spaceFolders.v1');
+      const parsed = raw ? (JSON.parse(raw) as string[]) : [];
+      return parsed.length > 0 ? parsed : ['Auto upload'];
+    } catch {
+      return ['Auto upload'];
+    }
+  }, []);
+  const addSpaceMedia = (m: MediaItem) => {
+    if (media.some((x) => x.id === m.id)) {
+      addMediaToTimeline(m.id);
+      return;
+    }
+    const copy: MediaItem = { ...m, folderId: 'folder-all', id: newId('media') };
+    addMediaItem(copy);
+    addMediaToTimeline(copy.id);
+  };
+  const compoundClips = useMemo(
+    () => (project?.tracks ?? []).flatMap((t) => t.clips).filter((c) => c.isCompound),
+    [project],
+  );
 
   const toggleFavorite = (id: string) =>
     setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
@@ -284,8 +344,8 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
               <SubNavItem active={section === 'generate-dialogue'} onClick={() => setSection('generate-dialogue')}>AI dialogue scene</SubNavItem>
             </div>
           )}
-          <SubNavItem onClick={openDashboard}>Spaces ⌄</SubNavItem>
-          <SubNavItem onClick={openDashboard}>Library ⌄</SubNavItem>
+          <SubNavItem active={section === 'spaces'} onClick={() => setSection(section === 'spaces' ? 'media' : 'spaces')}>Spaces ⌄</SubNavItem>
+          <SubNavItem active={section === 'library'} onClick={() => setSection(section === 'library' ? 'media' : 'library')}>Library ⌄</SubNavItem>
         </>
       }
     >
@@ -329,7 +389,13 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
             {[
               { desc: 'Make an image, video or dialogue scene from a prompt', label: 'Generate', run: () => { setGenerateOpen(true); setSection('generate-image'); } },
               { desc: 'Pick an avatar and give it a voice', label: 'AI avatars', run: () => onSelectTab('AI avatar') },
-              { desc: 'Record a voiceover for this project', label: 'Record', run: () => onSelectTab('Audio') },
+              { desc: 'Record a voiceover for this project', label: 'Record', run: () => {
+                // v1.0.35: AudioPanel scrolls the recorder into view
+                // and highlights it (flag survives the tab switch).
+                try { sessionStorage.setItem('vidora.focusRecorder', '1'); } catch { /* private mode */ }
+                window.dispatchEvent(new CustomEvent('vidora:focus-recorder'));
+                onSelectTab('Audio');
+              } },
             ].map((tool) => (
               <button key={tool.label} type="button" onClick={tool.run} className="block w-full rounded-lg border border-[#2E2E2E] bg-[#242424] p-3 text-left hover:border-[#3D3D3D]">
                 <span className="block text-xs font-semibold">{tool.label}</span>
@@ -342,7 +408,10 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
 
       {section === 'media' && (
         <>
-          <PanelSearch value={search} onChange={setSearch} placeholder="People are searching videos" />
+          <PanelSearch value={search} onChange={setSearch} placeholder="People are searching videos" filter={mediaFilter} onFilterChange={setMediaFilter} />
+          {importNote && (
+            <p role="status" className="mt-2 rounded-md border border-[#00D9D9]/40 bg-[#00D9D9]/10 px-2.5 py-2 text-[11px] text-[#F2F2F2]">{importNote}</p>
+          )}
           <div className="mt-2 flex gap-1">
             <select value={folderId} onChange={(e) => setFolderId(e.target.value)} aria-label="Media folder" className="min-w-0 flex-1 rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs">
               {folders.map((f) => (
@@ -441,10 +510,135 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
       )}
 
       {section === 'subprojects' && (
-        <div className="mt-6 text-center">
-          <p className="text-sm font-semibold">Subprojects</p>
-          <p className="mt-2 text-xs leading-relaxed text-[#A8A8A8]">Subprojects are not supported in this build. Each project stands on its own.</p>
-        </div>
+        <>
+          <SectionHeading>Subprojects</SectionHeading>
+          <p className="mt-1 text-[11px] leading-relaxed text-[#6E6E6E]">
+            Compound clips in this project act as subprojects — click one to open it in its own tab and edit inside it. Edits reflect on the main timeline.
+          </p>
+          {compoundClips.length === 0 ? (
+            <p className="mt-3 text-xs leading-relaxed text-[#A8A8A8]">
+              No compound clips yet. Select 2 or more clips on the timeline, right-click and choose “Make compound clip” — it will appear here as a subproject.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-2">
+              {compoundClips.map((c) => {
+                const inner = Array.isArray(c.compoundTracks)
+                  ? (c.compoundTracks as { clips?: unknown[] }[]).reduce((n, t) => n + (t.clips?.length ?? 0), 0)
+                  : 0;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => openCompound(c.id)}
+                    title={`Open “${c.name}” in a compound tab`}
+                    className="block w-full rounded-lg border border-[#2E2E2E] bg-[#242424] p-3 text-left hover:border-[#00D9D9]"
+                  >
+                    <span className="block text-xs font-semibold">{c.name}</span>
+                    <span className="mt-0.5 block text-[11px] text-[#A8A8A8]">
+                      {formatDuration(c.duration)} · {inner} inner clip{inner === 1 ? '' : 's'} · starts {formatDuration(c.start)} — click to open
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {section === 'spaces' && (
+        <>
+          <SectionHeading>Spaces</SectionHeading>
+          <p className="mt-1 text-[11px] leading-relaxed text-[#6E6E6E]">
+            Media from all your saved projects, right here in the editor. Click an item to add it to this timeline.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1">
+            {spaceFolders.map((f) => (
+              <span key={f} className="rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-[11px] text-[#A8A8A8]">▸ {f}</span>
+            ))}
+          </div>
+          <PanelSearch value={search} onChange={setSearch} placeholder="Search your space" showFilter={false} />
+          {spaceMedia.length === 0 ? (
+            <p className="mt-3 text-xs text-[#6E6E6E]">No media in your space yet — import files in any project and they appear here.</p>
+          ) : (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {spaceMedia.slice(0, 60).map(({ item: m, projectName }) => (
+                <button
+                  key={`${projectName}-${m.id}`}
+                  type="button"
+                  onClick={() => addSpaceMedia(m)}
+                  title={`${m.name} (${projectName}) — click to add to timeline`}
+                  className="relative overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#00D9D9]"
+                >
+                  {m.thumbnail ? (
+                    <img src={m.thumbnail} alt={m.name} className="h-16 w-full object-cover" />
+                  ) : (
+                    <span className="flex h-16 w-full items-center justify-center bg-[#2E2E2E] text-xs uppercase text-[#A8A8A8]">{m.kind}</span>
+                  )}
+                  <span className="block truncate px-2 pt-1 text-[11px]">{m.name}</span>
+                  <span className="block truncate px-2 pb-1.5 text-[10px] text-[#6E6E6E]">{projectName}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {spaceMedia.length > 60 && <p className="mt-2 text-[11px] text-[#6E6E6E]">Showing 60 of {spaceMedia.length} — search to narrow down.</p>}
+          <button type="button" onClick={openDashboard} className="mt-3 text-xs font-semibold text-[#00D9D9]">Open the Spaces page ↗</button>
+        </>
+      )}
+
+      {section === 'library' && (
+        <>
+          <SectionHeading>Library</SectionHeading>
+          <p className="mt-1 text-[11px] leading-relaxed text-[#6E6E6E]">
+            Generated assets, right here in the editor. Click an item to add it to this timeline.
+          </p>
+          <PanelSearch value={search} onChange={setSearch} placeholder="Search the library" showFilter={false} />
+          <SectionHeading>AI clips</SectionHeading>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {filteredAiClips.slice(0, 24).map((c) => (
+              <button key={c.id} type="button" onClick={() => addAiClip(c.id)} title={`${c.name} — click to add to timeline`} className="relative overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#00D9D9]">
+                <img src={c.poster} alt={c.name} loading="lazy" className="h-14 w-full object-cover" />
+                <span className="block truncate px-2 py-1 text-[11px]">{c.name}</span>
+              </button>
+            ))}
+          </div>
+          {filteredAiClips.length === 0 && <p className="mt-2 text-xs text-[#6E6E6E]">No AI clips match this search.</p>}
+          <SectionHeading>AI images</SectionHeading>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {filteredAiImages.slice(0, 24).map((i) => (
+              <button key={i.id} type="button" onClick={() => addAiImage(i.id)} title={`${i.name} — click to add to timeline`} className="overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#00D9D9]">
+                <img src={i.file} alt={i.name} loading="lazy" className="h-14 w-full object-cover" />
+                <span className="block truncate px-2 py-1 text-[11px]">{i.name}</span>
+              </button>
+            ))}
+          </div>
+          {filteredAiImages.length === 0 && <p className="mt-2 text-xs text-[#6E6E6E]">No AI images match this search.</p>}
+          <SectionHeading>Music &amp; sound effects</SectionHeading>
+          <div className="mt-2 space-y-1">
+            {AI_MUSIC_TRACKS.filter((t) => aiMatches([t.name, t.style, t.mood, ...t.tags], search)).slice(0, 12).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => { const item = aiMusicToMediaItem(t, newId('media')); addMediaItem(item); addAudioClip(item.id); }}
+                title={`${t.name} — click to add to timeline`}
+                className="block w-full truncate rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-left text-[11px] hover:border-[#00D9D9]"
+              >
+                ♪ {t.name} · {t.style} · {formatDuration(t.duration)}
+              </button>
+            ))}
+            {AI_SFX.filter((x) => aiMatches([x.name, x.family, ...x.tags], search)).slice(0, 12).map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                onClick={() => { const item = aiSfxToMediaItem(x, newId('media')); addMediaItem(item); addAudioClip(item.id); }}
+                title={`${x.name} — click to add to timeline`}
+                className="block w-full truncate rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-left text-[11px] hover:border-[#00D9D9]"
+              >
+                ♪ {x.name} · {x.family} · {formatDuration(x.duration)}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={openDashboard} className="mt-3 text-xs font-semibold text-[#00D9D9]">Open the Library page ↗</button>
+        </>
       )}
 
       {section === 'yours-favorites' && (

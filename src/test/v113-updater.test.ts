@@ -21,9 +21,9 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
-  it('version is 1.0.34', () => {
-    expect(pkg.version).toBe('1.0.34');
-    expect(APP_VERSION).toBe('1.0.34');
+  it('version is 1.0.35', () => {
+    expect(pkg.version).toBe('1.0.35');
+    expect(APP_VERSION).toBe('1.0.35');
   });
 
   it('electron-updater is a runtime dependency (the main process requires it)', () => {
@@ -75,15 +75,19 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     // fire-and-forget frame stream ('vidora:ffmpeg-frame'). Everything
     // else is invoke/on, and the raw ipcRenderer is never exposed.
     expect(src).toContain("ipcRenderer.send('vidora:ffmpeg-frame'");
-    expect(src.split('ipcRenderer.send(').length - 1).toBe(1);
+    // v1.0.35: +3 window-control sends (minimise/maximise/close).
+    expect(src.split('ipcRenderer.send(').length - 1).toBe(4);
+    expect(src).toContain("ipcRenderer.send('vidora:window-minimise')");
+    expect(src).toContain("ipcRenderer.send('vidora:window-maximise')");
+    expect(src).toContain("ipcRenderer.send('vidora:window-close')");
     expect(src).not.toContain('ipcRenderer:');
   });
 
   it('HelpCenter has the Updates section and says what is new in v1.0.32', () => {
     const src = read('src/components/HelpCenter.tsx');
     expect(src).toContain('UpdatesPanel');
-    expect(src).toContain('What’s new in v1.0.34');
-    expect(src).toContain('Vexora-Setup-1.0.34.exe');
+    expect(src).toContain('What’s new in v1.0.35');
+    expect(src).toContain('Vexora-Setup-1.0.35.exe');
   });
 
   it('Updates panel shows version, status, progress and the Update Now / Restart buttons', () => {
@@ -127,9 +131,9 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     expect(src).toContain('Vidora-Setup-1.0.13.exe');
   });
 
-  it('audit version expectation is 1.0.34', () => {
+  it('audit version expectation is 1.0.35', () => {
     const src = read('audit/run-audit-phase9.mjs');
-    expect(src).toContain("pkg.version === '1.0.34'");
+    expect(src).toContain("pkg.version === '1.0.35'");
   });
 });
 

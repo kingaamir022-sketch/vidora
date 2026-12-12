@@ -2,6 +2,28 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.35] — 2026-12-11 — Overnight A-Z round
+
+Trigger: user order 2026-12-11 (overnight deep round: "sari raat hy, thek sy har ek chize check kar ky A to Z add karna" — check everything properly all night, add A to Z). Four read-only audits first (A evidence inventory: 764 controls, 28 gaps; B Home walk: 38 findings; C editor: 1,411 checks; D timeline/export: ~170 checks), then three fix waves + a finishing wave. Full record: `docs/behavior/P17-OVERNIGHT-AZ.md`, `audit/capcut-fix/v135/AUDIT.md` + screenshots.
+
+### Fixed
+- **Preview black during playback** (C critical): frame now renders while playing (smoke: canvas avg 147.6 while playing, was 0.0).
+- Dead controls wired everywhere: Showroom cards, floating-prompt "+", Settings→Shortcuts from Home, panel Filter funnel (All/Free/Pro/Favorites menu), Home AI tiles + More-tools translator/dialogue route to real editor tools, Media Subprojects (compound-backed), Text AI text FX (on-device variants from the selected text), desktop window Min/Max/Close via Electron preload bridge + IPC (web shows no dead buttons).
+- Home: owner grant/registry validation (empty/invalid email, bad days, non-URL rejected, no stale key); every template chip distinct + non-empty (Relationship/Friendship/Family/Velocity; Friendship de-duplicated from Selfie); light theme applies to Home/Settings; pagination scroll-to-top; fake "Loading… N%" overlay and Templates loading pill removed; top-bar upload/feedback/settings-gear; More-tools chevron separate; Esc closes dialogs consistently; AuthDialog stale errors cleared + Plans honest price line; user-visible rival-brand strings removed; first-run dialogs strictly sequential (desktop env check first); suite cards photo-style + corrected subtitle; sidebar i18n labels + project search; owner hint line removed.
+- Editor: Adjust Contrast/Highlights/Shadows/Whites/Blacks/Brilliance (schema+render+rows); every adjustment row keyframe-able and the compositor evaluates ALL adjustment keyframe fields in preview AND export (export was brightness-only); Text rail desktop order (Add text/Yours/Text effects/Text template/Trending/Black Friday/Christmas/Classic/Auto captions); Record scrolls recorder into view; Media Spaces/Library in-editor sections; import lands on Media with count; preview menus Esc/outside-close + floating pill; inspector labels (Remove BG/Retouch, rail named by clip type); Details ref rows (Path/Resolution/Imported media) with real Free-layer/Proxy switches; transition/filter empty + end-of-clip guards; captions generate confirmation + cues as a timeline lane (click seek/edit; drag/trim not yet); LUT import reports back.
+- Timeline/export: context menu clamped in viewport (1280+1920); empty tracks visible + Effects/Adjustment kinds; TopBar/Export menus outside-click+Esc; in/out range + seek clamp to project; clip ops type-gated; Freeze inserts a real 3 s freeze-frame clip (video only); Transcript/Create-from-reference/Voiceover real surfaces; track Cover works for procedural clips; Shortcuts Esc cancels capture only; export selected-range (timeline/in-out/clip/track) + custom size + audio bitrate, honoured by video/GIF/frames/WAV/native paths (queue + native pass options through). PlaceholderPanel dead code deleted.
+- PARITY certainty corrected: 102 rows (86 MATCH / 16 INTENTIONAL-DIFF) but ASSUMED unobserved surfaces (desktop Export/Settings/login/font/Audio, animation motion, per-tile Pro) are now explicitly recorded as ASSUMED inside MATCH rows, not overstated. Version 1.0.35 everywhere (package.json, updater, HelpCenter What's new, audit pin, workflow artifact `Vexora-Setup-1.0.35`).
+
+### Tests
+- New `src/test/v135-overnight-az.test.ts` (22 tests): grant validation, chip categories, whites/blacks/brilliance render, all-field adjustment keyframes, freeze insert, range clamp, export range/bitrate, text rail/AI text FX, filter-menu logic, window controls, captions lane, version.
+- 15 stale pins updated to intentional behaviour (i18n labels, tiles→tools, subtitle, loading removed, owner hint removed, Details rows/toggles, template owner label, preload send count) — kept/strengthened, never weakened.
+- Full suite: **1003 passed, 2 skipped (76 files)**; `npx tsc -b` clean; production build passes (244 modules); Playwright smoke 15/15 at 1920×1080 + 1280×720 (home, settings from Home, editor playing preview non-black, no overflow, 0 page errors; `audit/capcut-fix/v135/smoke.mjs`).
+
+### Open (not fixed, recorded)
+- CF-143: two unidentified `✦23` toolbar icons — still unidentified after frame-by-frame + web re-check; needs one user hover screenshot in real CapCut, then implement. Not guessed.
+- Server/OAuth: social sign-in, cross-device QR, phone SMS, Free Schedule, direct social posting (zero budget; Drive is the shared store).
+- ASSUMED unobserved: desktop Export/Settings/login/font-list/Audio-tab layouts, animation Out/Combo + exact motion, per-tile Pro. Proprietary content stays originals; ML engines are labelled on-device approximations; captions-lane drag/trim; ffi-napi/Docker proof on user hardware.
+
 ## [1.0.34] — 2026-12-11 — A-Z CapCut completeness
 
 Trigger: user order 2026-12-11 — "phir sy check karo orignal capcut ko ur is ko A sy Z tak har ek jo reh gai hy usy bnao kuch bi nhi rehna chahiya har ek chiz ho capcut ki is mein" (re-check original CapCut and Vexora A to Z; build everything that remains; nothing of CapCut's must be left out). Full audit: `audit/capcut-fix/v134/AUDIT.md`; behaviour card: `docs/behavior/P16-AZ-COMPLETENESS.md`.

@@ -392,11 +392,11 @@ describe('v1.0.34 audio buffer size has a real consumer', () => {
 });
 
 describe('v1.0.34 version, templates, help copy', () => {
-  it('version pins agree on 1.0.34', () => {
-    expect(pkg.version).toBe('1.0.34');
-    expect(APP_VERSION).toBe('1.0.34');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.34'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.34');
+  it('version pins agree on 1.0.35', () => {
+    expect(pkg.version).toBe('1.0.35');
+    expect(APP_VERSION).toBe('1.0.35');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.35'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.35');
   });
 
   it('templates total 4,407 (73 text anims × 7 grew the generator)', () => {
@@ -405,8 +405,8 @@ describe('v1.0.34 version, templates, help copy', () => {
 
   it('HelpCenter: accounts described honestly, stale copy gone', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.34');
-    expect(src).toContain('Vexora-Setup-1.0.34.exe');
+    expect(src).toContain('What’s new in v1.0.35');
+    expect(src).toContain('Vexora-Setup-1.0.35.exe');
     expect(src).not.toContain('There are no accounts');
     expect(src).toContain('accounts are local to this PC');
     expect(src).toContain('Muhammad Aamir');

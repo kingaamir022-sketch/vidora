@@ -61,6 +61,8 @@ export default function ExportPanel() {
   const addComment = useProjectStore((s) => s.addComment);
   const setCommentResolved = useProjectStore((s) => s.setCommentResolved);
   const shareWith = useProjectStore((s) => s.shareWith);
+  const exportRange = useProjectStore((s) => s.exportRange);
+  const setExportRange = useProjectStore((s) => s.setExportRange);
 
   const [options, setOptions] = useState<ExportOptions>(defaultExportOptions());
   const [caps, setCaps] = useState<ExportCapabilities | null>(null);
@@ -73,11 +75,26 @@ export default function ExportPanel() {
   const [shareName, setShareName] = useState('');
   const [caption, setCaption] = useState('');
   const [copied, setCopied] = useState(false);
+  const [customRes, setCustomRes] = useState(false);
 
   const duration = project ? projectDuration(project) : 0;
   // v1.0.33 (Settings → Performance): the stored hardware-encoding
   // choice rides along on every video export as the encoder hint.
   const hardwareEncoding = useProjectStore((s) => s.hardwareEncoding);
+
+  // v1.0.35: Escape closes the panel even while a field is focused
+  // (App's global handler ignores inputs).
+  useEffect(() => {
+    if (!exportOpen) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setExportOpen(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [exportOpen, setExportOpen]);
 
   useEffect(() => {
     if (!exportOpen) return;
@@ -102,8 +119,14 @@ export default function ExportPanel() {
   }, [exportOpen]);
 
   const plan = useMemo(() => (caps ? resolveExportPlan(options.format, caps) : null), [caps, options.format]);
-  const size = project ? exportSizeFor(project, options.resolution) : { height: 720, width: 1280 };
-  const estimate = estimateFileSizeBytes(duration, options);
+  const rangeDuration = exportRange ? Math.max(0, exportRange.end - exportRange.start) : duration;
+  const effectiveOptions: ExportOptions = {
+    ...options,
+    ...(customRes && options.customWidth && options.customHeight ? {} : { customHeight: undefined, customWidth: undefined }),
+    ...(exportRange ? { rangeEnd: exportRange.end, rangeStart: exportRange.start } : { rangeEnd: undefined, rangeStart: undefined }),
+  };
+  const size = project ? exportSizeFor(project, options.resolution, customRes ? { height: options.customHeight, width: options.customWidth } : undefined) : { height: 720, width: 1280 };
+  const estimate = estimateFileSizeBytes(rangeDuration, effectiveOptions);
   // Desktop FFmpeg handles MP4/MOV itself (H.264 + AAC always available),
   // so the browser's codec limits do not apply to those formats there.
   const willUseNative = Boolean(native?.available) && (options.format === 'mp4' || options.format === 'mov');
@@ -116,7 +139,7 @@ export default function ExportPanel() {
         : plan && !plan.videoCodec
           ? plan.videoNote
           : null;
-  const framesCount = Math.ceil(duration * options.fps);
+  const framesCount = Math.ceil(rangeDuration * options.fps);
 
   if (!exportOpen || !project) return null;
 
@@ -127,9 +150,14 @@ export default function ExportPanel() {
     }
     // v1.0.33 (Settings → Performance): the stored hardware-encoding
     // choice becomes the WebCodecs hardware-acceleration hint.
+    const merged: ExportOptions = {
+      ...opts,
+      ...(customRes && opts.customWidth && opts.customHeight ? {} : { customHeight: undefined, customWidth: undefined }),
+      ...(exportRange ? { rangeEnd: exportRange.end, rangeStart: exportRange.start } : { rangeEnd: undefined, rangeStart: undefined }),
+    };
     const effectiveOpts: ExportOptions = kind === 'video'
-      ? { ...opts, hardwareAcceleration: hardwareEncoding ? 'prefer-hardware' : 'prefer-software' }
-      : opts;
+      ? { ...merged, hardwareAcceleration: hardwareEncoding ? 'prefer-hardware' : 'prefer-software' }
+      : merged;
     // v1.0.25 subscription gate: Pro content can be previewed free;
     // exporting with it needs Pro/Ultra (CapCut-style upgrade prompt).
     if (kind === 'video' || kind === 'gif') {
@@ -145,7 +173,10 @@ export default function ExportPanel() {
       const ok = window.confirm(`This will download ${framesCount} PNG files, one by one. Continue?`);
       if (!ok) return;
     }
-    const job = newExportJob(project, kind, effectiveOpts, pickEngine(kind, effectiveOpts, native));
+    // Native FFmpeg export ignores range/custom-size/audio-bitrate, so
+    // those exports run on the web engine, which honours all three.
+    const needsWeb = Boolean(exportRange) || (customRes && Boolean(options.customWidth)) || (options.audioBitrate ?? 128_000) !== 128_000;
+    const job = newExportJob(project, kind, effectiveOpts, needsWeb ? 'web' : pickEngine(kind, effectiveOpts, native));
     const all = [job, ...loadJobs()];
     saveJobs(all);
     setJobs(all);
@@ -221,18 +252,19 @@ export default function ExportPanel() {
           : 'Download';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Export and share">
-      <div className="w-full max-w-lg rounded-xl border border-[#3D3D3D] bg-[#0A0A0A] p-5 text-zinc-100">
-        <div className="flex items-start justify-between gap-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Export and share">
+      <div className="flex max-h-[calc(100vh-32px)] w-full max-w-lg flex-col rounded-xl border border-[#3D3D3D] bg-[#0A0A0A] p-5 text-zinc-100">
+        <div className="flex shrink-0 items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">{sectionTitle}</h2>
-            <p className="mt-0.5 text-xs text-zinc-400">Duration {duration.toFixed(1)}s · offline render with the audio mix (not realtime).</p>
+            <p className="mt-0.5 text-xs text-zinc-400">Duration {exportRange ? `${rangeDuration.toFixed(1)}s (range of ${duration.toFixed(1)}s)` : `${duration.toFixed(1)}s`} · offline render with the audio mix (not realtime).</p>
           </div>
           <button type="button" onClick={() => setExportOpen(false)} className="rounded-md border border-zinc-700 px-3 py-1 text-sm" aria-label="Close export">
             ✕
           </button>
         </div>
 
+        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
         {exportTab === 'download' && (
           <div className="mt-4">
             <div className="flex gap-3">
@@ -252,6 +284,12 @@ export default function ExportPanel() {
                 </p>
               </div>
             </div>
+            {exportRange && (
+              <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-[#00D9D9]/40 bg-[#00D9D9]/10 px-2 py-1.5 text-[11px] text-[#7FE8E8]">
+                <span>Range export: {exportRange.label} · {exportRange.start.toFixed(2)}s–{exportRange.end.toFixed(2)}s ({rangeDuration.toFixed(1)}s of {duration.toFixed(1)}s)</span>
+                <button type="button" onClick={() => setExportRange(null)} className="shrink-0 rounded border border-[#00D9D9]/50 px-1.5 py-0.5">Whole timeline</button>
+              </div>
+            )}
             <div className="mt-4 space-y-3 text-sm">
               <label className="flex items-center justify-between gap-3">
                 Resolution
@@ -308,6 +346,45 @@ export default function ExportPanel() {
                 <input type="checkbox" checked={options.includeAudio} onChange={(e) => setOptions({ ...options, includeAudio: e.target.checked })} />
                 Include audio mix (volume, fades, ducking, EQ)
               </label>
+              <label className="flex items-center justify-between gap-3">
+                Audio bitrate
+                <select
+                  value={options.audioBitrate ?? 128_000}
+                  disabled={!options.includeAudio}
+                  onChange={(e) => setOptions({ ...options, audioBitrate: Number(e.target.value) })}
+                  aria-label="Audio bitrate"
+                  className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 disabled:opacity-40"
+                >
+                  {[64, 96, 128, 192, 256, 320].map((kbps) => (
+                    <option key={kbps} value={kbps * 1000}>{kbps} kbps</option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={customRes}
+                  onChange={(e) => {
+                    setCustomRes(e.target.checked);
+                    if (e.target.checked && !options.customWidth) setOptions({ ...options, customHeight: size.height, customWidth: size.width });
+                  }}
+                />
+                Custom resolution
+              </label>
+              {customRes && (
+                <div className="flex items-center gap-2 text-sm">
+                  <label className="flex items-center gap-1">
+                    Width
+                    <input type="number" min={16} max={7680} step={2} value={options.customWidth ?? size.width} aria-label="Custom export width" onChange={(e) => setOptions({ ...options, customWidth: Math.max(16, Math.min(7680, Math.round((Number(e.target.value) || 16) / 2) * 2)) })} className="w-24 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5" />
+                  </label>
+                  <span aria-hidden="true">×</span>
+                  <label className="flex items-center gap-1">
+                    Height
+                    <input type="number" min={16} max={7680} step={2} value={options.customHeight ?? size.height} aria-label="Custom export height" onChange={(e) => setOptions({ ...options, customHeight: Math.max(16, Math.min(7680, Math.round((Number(e.target.value) || 16) / 2) * 2)) })} className="w-24 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5" />
+                  </label>
+                  <span className="text-[11px] text-zinc-500">px (even numbers)</span>
+                </div>
+              )}
             </div>
             {options.resolution === 2160 && <p className="mt-2 text-[11px] text-amber-300">4K renders a 3840×2160 canvas — slow on long projects. Use 1080p for a quick check.</p>}
             {willUseNative && (
@@ -325,19 +402,6 @@ export default function ExportPanel() {
             <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
               H.265 is not offered — no browser can encode it. Voice-changer presets are preview-only; a voice clip exports with its base audio. Reversed clips are silent in the export, as in the preview.
             </p>
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                disabled={duration <= 0 || Boolean(videoBlocked)}
-                onClick={() => enqueue('video', options)}
-                className="flex-1 rounded-lg bg-[#00D9D9] px-4 py-2 text-sm font-semibold text-[#062A2A] disabled:opacity-40"
-              >
-                {duration <= 0 ? 'Project is empty and cannot be exported' : 'Export'}
-              </button>
-              <button type="button" onClick={() => setExportOpen(false)} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm">
-                Close
-              </button>
-            </div>
             {videoBlocked && <p className="mt-2 text-xs text-amber-300">{videoBlocked}</p>}
 
             <div className="mt-5 border-t border-zinc-800 pt-3">
@@ -350,13 +414,13 @@ export default function ExportPanel() {
                 {native?.available ? (
                   <button type="button" onClick={() => enqueue('audio', { ...options, audioFormat: 'mp3', kind: 'audio' })} className="rounded-lg border border-zinc-700 px-3 py-2 text-left hover:bg-zinc-900">
                     <span className="font-semibold">Audio only (MP3)</span>
-                    <span className="block text-zinc-500">192 kbps MP3 of the same mix (desktop FFmpeg).</span>
+                    <span className="block text-zinc-500">{Math.round((options.audioBitrate ?? 128_000) / 1000)} kbps MP3 of the same mix (desktop FFmpeg).</span>
                   </button>
                 ) : (
-                  <div className="rounded-lg border border-zinc-700 px-3 py-2">
+                  <button type="button" disabled title="MP3 needs the desktop app with FFmpeg — on the web, WAV only." className="cursor-not-allowed rounded-lg border border-zinc-700 px-3 py-2 text-left opacity-60">
                     <span className="font-semibold">Audio only (MP3)</span>
                     <span className="block text-zinc-500">MP3 needs the desktop app with FFmpeg — on the web, WAV only.</span>
-                  </div>
+                  </button>
                 )}
                 <button type="button" onClick={() => enqueue('gif', { ...options, kind: 'gif' })} className="rounded-lg border border-zinc-700 px-3 py-2 text-left hover:bg-zinc-900">
                   <span className="font-semibold">Animated GIF</span>
@@ -608,6 +672,22 @@ export default function ExportPanel() {
         )}
 
         {status && <p className="mt-4 text-xs text-zinc-300">{status}</p>}
+        </div>
+        {exportTab === 'download' && (
+          <div className="sticky bottom-0 mt-4 flex shrink-0 gap-2 border-t border-zinc-800 bg-[#0A0A0A] pt-3">
+            <button
+              type="button"
+              disabled={duration <= 0 || Boolean(videoBlocked)}
+              onClick={() => enqueue('video', options)}
+              className="flex-1 rounded-lg bg-[#00D9D9] px-4 py-2 text-sm font-semibold text-[#062A2A] disabled:opacity-40"
+            >
+              {duration <= 0 ? 'Project is empty and cannot be exported' : exportRange ? `Export ${exportRange.label} (${rangeDuration.toFixed(1)}s)` : 'Export'}
+            </button>
+            <button type="button" onClick={() => setExportOpen(false)} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm">
+              Close
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

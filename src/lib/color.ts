@@ -120,6 +120,9 @@ export function isAdjustmentIdentity(a: Adjustment): boolean {
     a.particles === 0 &&
     a.fade === 0 &&
     a.vignette === 0 &&
+    (a.whites ?? 0) === 0 &&
+    (a.blacks ?? 0) === 0 &&
+    (a.brilliance ?? 0) === 0 &&
     hslPerColorIdentity &&
     a.curves.r.length === 2 &&
     a.curves.g.length === 2 &&
@@ -293,6 +296,40 @@ export function applyAdjustmentToPixels(pixels: Uint8ClampedArray, a: Adjustment
       r = clamp01(r + f);
       g = clamp01(g + f);
       b = clamp01(b + f);
+    }
+    // Whites / Blacks (v1.0.35 G3): endpoint levels — Whites stretches
+    // the bright end (only near-white pixels move much), Blacks the
+    // dark end. Positive Whites brightens whites toward clipping;
+    // positive Blacks lifts blacks, negative crushes them.
+    const whites = a.whites ?? 0;
+    if (whites !== 0) {
+      const wgt = Math.pow(lum, 3) * whites * 0.45;
+      r = clamp01(r + wgt);
+      g = clamp01(g + wgt);
+      b = clamp01(b + wgt);
+    }
+    const blacks = a.blacks ?? 0;
+    if (blacks !== 0) {
+      const wgt = Math.pow(1 - lum, 3) * blacks * 0.45;
+      r = clamp01(r + wgt);
+      g = clamp01(g + wgt);
+      b = clamp01(b + wgt);
+    }
+    // Brilliance (v1.0.35 G3): CapCut's combined lift — brightness +
+    // midtone contrast + saturation in one slider, shadows protected
+    // by weighting the lift toward midtones/highlights.
+    const brilliance = a.brilliance ?? 0;
+    if (brilliance !== 0) {
+      const lift = brilliance * 0.18 * (0.35 + 0.65 * lum);
+      const f = 1 + brilliance * 0.25;
+      r = clamp01((r + lift - 0.5) * f + 0.5);
+      g = clamp01((g + lift - 0.5) * f + 0.5);
+      b = clamp01((b + lift - 0.5) * f + 0.5);
+      const lum2 = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const sat = 1 + brilliance * 0.35;
+      r = clamp01(lum2 + (r - lum2) * sat);
+      g = clamp01(lum2 + (g - lum2) * sat);
+      b = clamp01(lum2 + (b - lum2) * sat);
     }
     // HSL shift (legacy global fields — still applied for old projects
     // and for the colour ColorPanel mirrors the selection into).

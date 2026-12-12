@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 
 /**
@@ -13,6 +13,16 @@ import { useProjectStore } from '../store/projectStore';
 export default function FeatureUsageDialog({ onClose }: { onClose: () => void }) {
   const project = useProjectStore((s) => s.project);
   const [tab, setTab] = useState<'pro' | 'commercial'>('pro');
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
 
   const usage = useMemo(() => {
     const clips = (project?.tracks ?? []).flatMap((t) => t.clips);

@@ -23,6 +23,7 @@ import {
   type RenderPool,
 } from '../lib/renderFrame';
 import { clipFrameRect, hitTestPreview, type SourceSizeFor } from '../lib/previewHitTest';
+import { adjustmentAtKeyframes } from '../lib/keyframes';
 import { decodePanelDrag } from '../lib/panelDrag';
 
 /** Center preview (Phase 2): canvas compositor with keyframes, effects,
@@ -88,6 +89,11 @@ export default function PreviewArea() {
     };
   })();
   const addPenPoint = useProjectStore((s) => s.addPenPoint);
+  const setAiToolsOverlay = useProjectStore((s) => s.setAiToolsOverlay);
+  const updateSelectedClip = useProjectStore((s) => s.updateSelectedClip);
+  const setLayout = useProjectStore((s) => s.setLayout);
+  const duplicateSelected = useProjectStore((s) => s.duplicateSelected);
+  const addMediaToTimeline = useProjectStore((s) => s.addMediaToTimeline);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const selectClip = useProjectStore((s) => s.selectClip);
   const selectTrack = useProjectStore((s) => s.selectTrack);
@@ -117,6 +123,9 @@ export default function PreviewArea() {
   const [fitSize, setFitSize] = useState<{ w: number; h: number } | null>(null);
   // CapCut-fix (P1–P4): ≡ menu, Ratio menu, clip "…" menu, pan/zoom.
   const [topMenuOpen, setTopMenuOpen] = useState(false);
+  const [overlayMenuOpen, setOverlayMenuOpen] = useState(false);
+  const topMenuRef = useRef<HTMLDivElement>(null);
+  const overlayInputRef = useRef<HTMLInputElement>(null);
   const [ratioOpen, setRatioOpen] = useState(false);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [viewZoom, setViewZoom] = useState(1);
@@ -410,54 +419,143 @@ export default function PreviewArea() {
   }, [primaryClip?.background.type, primaryClip?.background.imageSrc]);
 
   // Main compositor draw — shared with the offline export (Phase 8,
-  // src/lib/renderFrame.ts). Draws are async (video seeks); a newer
-  // playhead aborts a stale draw via the sequence token.
+  // src/lib/renderFrame.ts).
+  //
+  // v1.0.35 CRITICAL FIX (black preview during playback): the old draw
+  // effect ran on EVERY render and renderTimelineFrame clears the
+  // canvas to black synchronously, then awaits a video seek. During
+  // playback the playhead advances ~60x/s, so each new draw aborted
+  // the previous one (sequence token) AFTER it had cleared the canvas
+  // but BEFORE it painted — the canvas stayed pure black while
+  // playing and only a paused/seeked frame ever completed. Three
+  // fixes together:
+  //  1. Coalescing scheduler: at most one draw in flight; renders
+  //     during a draw only replace the pending request (latest wins).
+  //  2. Double-buffer: frames render into an offscreen canvas and are
+  //     blitted to the visible canvas only when complete, so the
+  //     visible canvas is never cleared to black mid-seek.
+  //  3. The render pool's video elements PLAY during playback (muted,
+  //     rate-matched), so their currentTime tracks the playhead and
+  //     seekVideoForFrame rarely needs a seek at all.
+  const drawInFlightRef = useRef(false);
+  const drawPendingRef = useRef<(() => void) | null>(null);
+  const offscreenRef = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !project) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const seq = ++drawSeqRef.current;
-    const pool = getRenderPool();
-    pool.bgImage = bgImageRef.current;
-    void renderTimelineFrame(ctx, project, playhead, canvas.width, canvas.height, fps, pool, {
-      disableGlsl: !hardwareDecoding,
-      isCurrent: () => drawSeqRef.current === seq,
-      maskEditing,
-      showBadges: true,
-    }).then(() => {
-      // v1.0.2 (W4, D-b): a freshly applied template shows a BLACK
-      // preview while paused until the next state change — the first
-      // draw runs before a procedural sticker SVG finishes loading
-      // (stickerElementFor returns null until complete) and nothing
-      // re-triggers the draw. When a visible sticker's image was not
-      // ready for this frame, redraw once it loads (once per SVG, so
-      // this can never loop).
-      if (drawSeqRef.current !== seq) return;
+    const runDraw = () => {
+      drawInFlightRef.current = true;
+      const seq = ++drawSeqRef.current;
+      const pool = getRenderPool();
+      pool.bgImage = bgImageRef.current;
+      // (3) keep pool videos playing/paused with the transport.
       for (const track of project.tracks) {
         if (track.hidden || track.kind === 'audio') continue;
         for (const clip of track.clips) {
-          if (!clip.sticker || playhead < clip.start || playhead >= clip.start + clip.duration) continue;
-          const svg = clip.sticker.svg;
-          if (stickerRedrawRef.current.has(svg)) continue;
-          // v1.0.30: stickerElementFor returns null while the SVG is
-          // still loading — but it already cached the Image in the
-          // pool. Use the cached element: the old code `continue`d on
-          // null and never attached the load listener, so a freshly
-          // applied template (e.g. Bold Opening's Violet Dusk
-          // background sticker) stayed BLACK while paused — verified
-          // 2026-12-10, player mean [0,0,0] at rest and the same black
-          // frame in v129's verify screenshot.
-          const img = pool.stickers.get(svg) ?? stickerElementFor(pool, svg);
-          if (!img) continue;
-          stickerRedrawRef.current.add(svg);
-          if (img.complete && img.naturalWidth > 0) setImgTick((t) => t + 1);
-          else img.addEventListener('load', () => setImgTick((t) => t + 1), { once: true });
+          if (clip.type !== 'video' || !clip.src) continue;
+          const el = pool.videos.get(clip.id);
+          if (!el) continue;
+          const visible = !clip.disabled && playhead >= clip.start && playhead < clip.start + clip.duration;
+          if (playing && visible && !clip.frozen) {
+            el.muted = true;
+            el.playbackRate = Math.max(0.05, clip.speed * (shuttleRate ? Math.abs(shuttleRate) : 1));
+            if (el.paused) void el.play().catch(() => undefined);
+          } else if (!el.paused) {
+            el.pause();
+          }
         }
       }
-    });
+      // G14: evaluate adjustment keyframes for this frame (preview;
+      // the stored keyframes are the same ones ColorPanel writes).
+      let frameProject = project;
+      const needsKeyframed = project.tracks.some((t) =>
+        t.clips.some((c) => c.keyframes.some((k) => k.property !== 'brightness')),
+      );
+      if (needsKeyframed) {
+        frameProject = {
+          ...project,
+          tracks: project.tracks.map((t) => ({
+            ...t,
+            clips: t.clips.map((c) => {
+              const local = Math.max(0, Math.min(c.duration, playhead - c.start));
+              const adj = adjustmentAtKeyframes(c.adjustment, c.keyframes, local);
+              return adj === c.adjustment ? c : { ...c, adjustment: adj };
+            }),
+          })),
+        };
+      }
+      // (2) offscreen buffer, blit when complete.
+      if (!offscreenRef.current) offscreenRef.current = document.createElement('canvas');
+      const off = offscreenRef.current;
+      if (off.width !== canvas.width || off.height !== canvas.height) {
+        off.width = canvas.width;
+        off.height = canvas.height;
+      }
+      const offCtx = off.getContext('2d');
+      if (!offCtx) {
+        drawInFlightRef.current = false;
+        return;
+      }
+      void renderTimelineFrame(offCtx, frameProject, playhead, off.width, off.height, fps, pool, {
+        disableGlsl: !hardwareDecoding,
+        isCurrent: () => drawSeqRef.current === seq,
+        maskEditing,
+        showBadges: true,
+      }).then(() => {
+        drawInFlightRef.current = false;
+        if (drawSeqRef.current === seq) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) ctx.drawImage(off, 0, 0);
+          // v1.0.2 (W4, D-b): redraw once a visible sticker SVG that
+          // was still loading finishes (once per SVG, never loops).
+          for (const track of project.tracks) {
+            if (track.hidden || track.kind === 'audio') continue;
+            for (const clip of track.clips) {
+              if (!clip.sticker || playhead < clip.start || playhead >= clip.start + clip.duration) continue;
+              const svg = clip.sticker.svg;
+              if (stickerRedrawRef.current.has(svg)) continue;
+              const img = pool.stickers.get(svg) ?? stickerElementFor(pool, svg);
+              if (!img) continue;
+              stickerRedrawRef.current.add(svg);
+              if (img.complete && img.naturalWidth > 0) setImgTick((t) => t + 1);
+              else img.addEventListener('load', () => setImgTick((t) => t + 1), { once: true });
+            }
+          }
+        }
+        // (1) run the coalesced latest request, if any.
+        const pending = drawPendingRef.current;
+        drawPendingRef.current = null;
+        if (pending) pending();
+      });
+    };
+    if (drawInFlightRef.current) {
+      drawPendingRef.current = runDraw;
+    } else {
+      runDraw();
+    }
     void videoReady;
   });
+
+  // v1.0.35: Preview options / Ratio / Overlay menus close on Escape
+  // and outside click (they used to stay open across rail changes).
+  useEffect(() => {
+    if (!topMenuOpen && !ratioOpen && !overlayMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setTopMenuOpen(false); setRatioOpen(false); setOverlayMenuOpen(false); }
+    };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement;
+      if (topMenuOpen && topMenuRef.current && !topMenuRef.current.contains(t)) setTopMenuOpen(false);
+      if (ratioOpen && !t.closest('[data-ratio-menu]') && !t.closest('[data-ratio-button]')) setRatioOpen(false);
+      if (overlayMenuOpen && !t.closest('[data-overlay-menu]')) setOverlayMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onDown);
+    };
+  }, [topMenuOpen, ratioOpen, overlayMenuOpen]);
 
   const canvasPoint = (e: React.PointerEvent<HTMLCanvasElement>): { x: number; y: number } => {
     const rect = (e.target as HTMLCanvasElement).getBoundingClientRect();
@@ -790,9 +888,10 @@ export default function PreviewArea() {
       {/* CapCut-fix (P1): preview title top-left, ≡ menu top-right. */}
       <div className="flex h-10 shrink-0 items-center justify-between px-3">
         <span className="truncate text-[13px] font-medium text-[#F2F2F2]">Player-Timeline 01</span>
-        <div className="relative">
+        <div className="relative" ref={topMenuRef}>
           <button
             type="button"
+            aria-haspopup="menu"
             onClick={() => setTopMenuOpen((v) => !v)}
             aria-label="Preview options"
             aria-expanded={topMenuOpen}
@@ -801,17 +900,17 @@ export default function PreviewArea() {
             <IconMenu size={18} />
           </button>
           {topMenuOpen && (
-            <div className="absolute right-0 top-9 z-40 w-48 rounded-lg border border-[#3D3D3D] bg-[#1E1E1E] py-1 text-sm shadow-xl">
-              <button type="button" onClick={() => { setLoop(!loop); }} aria-pressed={loop} className="block w-full px-3 py-1.5 text-left hover:bg-[#242424]">
+            <div role="menu" aria-label="Preview options" className="absolute right-0 top-9 z-40 w-48 rounded-lg border border-[#3D3D3D] bg-[#1E1E1E] py-1 text-sm shadow-xl">
+              <button type="button" onClick={() => { setLoop(!loop); setTopMenuOpen(false); }} aria-pressed={loop} role="menuitemcheckbox" className="block w-full px-3 py-1.5 text-left hover:bg-[#242424]">
                 Loop {loop ? '✓' : ''}
               </button>
-              <button type="button" onClick={() => { setShowSafe(!showSafe); }} aria-pressed={showSafe} className="block w-full px-3 py-1.5 text-left hover:bg-[#242424]">
+              <button type="button" onClick={() => { setShowSafe(!showSafe); setTopMenuOpen(false); }} aria-pressed={showSafe} role="menuitemcheckbox" className="block w-full px-3 py-1.5 text-left hover:bg-[#242424]">
                 Safe zones {showSafe ? '✓' : ''}
               </button>
-              <button type="button" onClick={() => { setShowGrid(!showGrid); }} aria-pressed={showGrid} aria-label="Thirds grid" className="block w-full px-3 py-1.5 text-left hover:bg-[#242424]">
+              <button type="button" onClick={() => { setShowGrid(!showGrid); setTopMenuOpen(false); }} aria-pressed={showGrid} aria-label="Thirds grid" role="menuitemcheckbox" className="block w-full px-3 py-1.5 text-left hover:bg-[#242424]">
                 Thirds grid {showGrid ? '✓' : ''}
               </button>
-              <button type="button" onClick={() => { setTopMenuOpen(false); toggleFullscreen(); }} className="block w-full px-3 py-1.5 text-left hover:bg-[#242424]">
+              <button type="button" onClick={() => { setTopMenuOpen(false); toggleFullscreen(); }} role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#242424]">
                 Fullscreen
               </button>
             </div>
@@ -884,6 +983,89 @@ export default function PreviewArea() {
         </div>
       </div>
 
+      {/* v1.0.35 (G12): CapCut Web floating pill when a clip is
+          selected — Edit with AI / Add overlay / Fill / Crop /
+          Overlay menu, wired to the existing AI-tools overlay, media
+          import, fit toggle, inspector Basic (crop) and layout modes. */}
+      {selectedClip && (
+        <div
+          data-overlay-menu
+          className="absolute bottom-16 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#3D3D3D] bg-[#1E1E1E]/95 px-2 py-1 text-[11px] shadow-xl"
+          role="toolbar"
+          aria-label="Clip quick actions"
+        >
+          <button type="button" onClick={() => setAiToolsOverlay('auto-reframe')} className="rounded-full px-2 py-1 text-[#F2F2F2] hover:bg-[#242424]">✦ Edit with AI</button>
+          <button type="button" onClick={() => overlayInputRef.current?.click()} className="rounded-full px-2 py-1 text-[#F2F2F2] hover:bg-[#242424]">Add overlay</button>
+          <button
+            type="button"
+            aria-pressed={selectedClip.fit === 'fill'}
+            onClick={() => updateSelectedClip({ fit: selectedClip.fit === 'fill' ? 'fit' : 'fill' })}
+            className={`rounded-full px-2 py-1 hover:bg-[#242424] ${selectedClip.fit === 'fill' ? 'text-[#00D9D9]' : 'text-[#F2F2F2]'}`}
+          >
+            Fill
+          </button>
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('vidora:open-inspector-basic'))} className="rounded-full px-2 py-1 text-[#F2F2F2] hover:bg-[#242424]">Crop</button>
+          <span className="relative">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={overlayMenuOpen}
+              onClick={() => setOverlayMenuOpen((v) => !v)}
+              className="rounded-full px-2 py-1 text-[#F2F2F2] hover:bg-[#242424]"
+            >
+              Overlay ▾
+            </button>
+            {overlayMenuOpen && (
+              <span role="menu" aria-label="Overlay layout" className="absolute bottom-full right-0 z-40 mb-1 block w-40 rounded-lg border border-[#3D3D3D] bg-[#1E1E1E] py-1 text-xs shadow-xl">
+                {([
+                  ['full', 'Full frame'],
+                  ['pip', 'Picture in picture'],
+                  ['split2', 'Split · 2'],
+                  ['split3', 'Split · 3'],
+                  ['split4', 'Split · 4'],
+                ] as const).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={selectedClip.layoutMode === mode}
+                    onClick={() => { setLayout(mode); setOverlayMenuOpen(false); }}
+                    className={`block w-full px-3 py-1.5 text-left hover:bg-[#242424] ${selectedClip.layoutMode === mode ? 'text-[#00D9D9]' : 'text-[#F2F2F2]'}`}
+                  >
+                    {label}{selectedClip.layoutMode === mode ? ' ✓' : ''}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { duplicateSelected(); setOverlayMenuOpen(false); }}
+                  className="block w-full border-t border-[#2E2E2E] px-3 py-1.5 text-left text-[#F2F2F2] hover:bg-[#242424]"
+                >
+                  Duplicate as overlay
+                </button>
+              </span>
+            )}
+          </span>
+          <input
+            ref={overlayInputRef}
+            type="file"
+            accept="video/*,image/*"
+            className="hidden"
+            aria-label="Add overlay media"
+            onChange={(e) => {
+              const files = e.target.files;
+              e.target.value = '';
+              if (!files || files.length === 0) return;
+              const before = new Set((useProjectStore.getState().project?.media ?? []).map((m) => m.id));
+              void addMediaFiles(files).then(() => {
+                const added = (useProjectStore.getState().project?.media ?? []).filter((m) => !before.has(m.id));
+                for (const m of added) addMediaToTimeline(m.id);
+              });
+            }}
+          />
+        </div>
+      )}
+
       {/* CapCut-fix (P2): bottom bar — timecode left, play center, Full / fit / Ratio / fullscreen right. Seek stays on the timeline ruler.
           v1.0.2 D2: min-w-0 + overflow-hidden + whitespace-nowrap guards
           so the bar can NEVER overflow into the Details panel (D6 root
@@ -923,6 +1105,8 @@ export default function PreviewArea() {
           <button
             type="button"
             onClick={() => setRatioOpen((v) => !v)}
+            data-ratio-button
+            aria-haspopup="menu"
             aria-expanded={ratioOpen}
             className="rounded-md px-2 py-1 text-[11px] text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]"
             title="Aspect ratio"
@@ -940,8 +1124,8 @@ export default function PreviewArea() {
           no ratio option could ever be clicked. Anchored above the
           bottom bar (bottom-14), right-aligned with the bar's padding. */}
       {ratioOpen && (
-        <div className="absolute right-3 bottom-14 z-40 w-36 rounded-lg border border-[#3D3D3D] bg-[#1E1E1E] py-1 text-sm shadow-xl">
-          {(['Original', '16:9', '4:3', '2:1', '9:16', '1:1', '3:4'] as const).map((r) => (
+        <div data-ratio-menu role="menu" aria-label="Aspect ratio" className="absolute right-3 bottom-14 z-40 w-36 rounded-lg border border-[#3D3D3D] bg-[#1E1E1E] py-1 text-sm shadow-xl">
+          {(['Original', '16:9', '4:3', '2:1', '9:16', '1:1', '3:4', '4:5', '21:9'] as const).map((r) => (
             <button
               key={r}
               type="button"

@@ -1,28 +1,81 @@
 import { useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
-import { LOOP_ANIMATION_LABELS, TEXT_PRESET_CATEGORIES, TEXT_STYLE_PRESETS } from '../lib/text';
+import { LOOP_ANIMATION_LABELS, TEXT_STYLE_PRESETS, aiTextFxVariants, type TextStylePreset } from '../lib/text';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import { animationKindSchema, type LoopAnimationKind } from '../schema/project';
-import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShell';
+import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
 
 /**
- * Text panel (Phase 3, SPEC H — H-TEXT, H-TEXTSTYLE, H-TEXTANIM).
- * Reference: WEB-CHECK-2026-11-23 §2 (no desktop screenshot of the Text
- * tab exists) + FULL-WALKTHROUGH-2026-11-23 (third sub-tab "AI text FX":
- * no items until a text clip is selected) — Templates/Effects/AI text FX
- * sub-tabs, "Add heading" + "Add body text", template rows by category,
- * inspector Presets/Basic/TTS/AI avatars/Animation (In/Out/Loop). All
- * style and animation names here are ORIGINAL Vexora names.
+ * Text panel — CapCut DESKTOP rail shape (v1.0.35 G6, v03 evidence):
+ * Add text / Yours / Text effects / Text template / Trending /
+ * Black Friday / Christmas / Classic / Auto captions. Existing Vexora
+ * preset categories map into those slots (Titles+Minimal → Add text,
+ * Effects+3D+Textures → Text effects, Seasonal → Black Friday /
+ * Christmas, Titles+Subtitles+Retro+Minimal → Classic, Social+Titles
+ * → Trending). Auto captions jumps to the Captions tab. AI text FX
+ * (G5) lives at the top of Text effects: variants generated on-device
+ * from the selected text's own words, click to apply. All style names
+ * are ORIGINAL Vexora names.
  */
+type TextSection =
+  | 'add-text'
+  | 'yours'
+  | 'text-effects'
+  | 'text-template'
+  | 'trending'
+  | 'black-friday'
+  | 'christmas'
+  | 'classic';
+
+const RAIL: { id: TextSection; label: string }[] = [
+  { id: 'add-text', label: 'Add text' },
+  { id: 'yours', label: 'Yours' },
+  { id: 'text-effects', label: 'Text effects' },
+  { id: 'text-template', label: 'Text template' },
+  { id: 'trending', label: 'Trending' },
+  { id: 'black-friday', label: 'Black Friday' },
+  { id: 'christmas', label: 'Christmas' },
+  { id: 'classic', label: 'Classic' },
+];
+
+function presetsFor(section: TextSection): TextStylePreset[] {
+  const byCat = (...cats: string[]) => TEXT_STYLE_PRESETS.filter((p) => cats.includes(p.category));
+  switch (section) {
+    case 'add-text':
+      return byCat('Titles', 'Minimal');
+    case 'text-effects':
+      return byCat('Effects', '3D', 'Textures');
+    case 'text-template':
+      return TEXT_STYLE_PRESETS;
+    case 'trending':
+      return [...byCat('Social'), ...byCat('Titles').slice(0, 8)];
+    case 'black-friday':
+      return TEXT_STYLE_PRESETS.filter(
+        (p) => p.category === 'Seasonal' && /friday|deal|sale|gold/i.test(`${p.id} ${p.name}`),
+      ).concat(byCat('Social').slice(0, 4));
+    case 'christmas':
+      return TEXT_STYLE_PRESETS.filter(
+        (p) => p.category === 'Seasonal' && /christmas|new-year|winter|snow/i.test(`${p.id} ${p.name}`),
+      ).concat(byCat('Handwritten'));
+    case 'classic':
+      return byCat('Titles', 'Subtitles', 'Retro', 'Minimal');
+    default:
+      return [];
+  }
+}
+
 export default function TextPanel() {
   const project = useProjectStore((s) => s.project);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
   const addTextClip = useProjectStore((s) => s.addTextClip);
   const setAnimation = useProjectStore((s) => s.setAnimation);
   const updateSelectedClip = useProjectStore((s) => s.updateSelectedClip);
-  const [subTab, setSubTab] = useState<'templates' | 'effects' | 'ai-text-fx'>('templates');
+  const setActiveTab = useProjectStore((s) => s.setActiveTab);
+  const playhead = useProjectStore((s) => s.playhead);
+  const [section, setSection] = useState<TextSection>('add-text');
   const [query, setQuery] = useState('');
+  const [textFilter, setTextFilter] = useState<PanelFilter>('all');
   const [commercial, setCommercial] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -31,7 +84,7 @@ export default function TextPanel() {
       return [];
     }
   });
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [fxNote, setFxNote] = useState<string | null>(null);
 
   const toggleFavorite = (id: string) => {
     setFavorites((f) => {
@@ -50,115 +103,154 @@ export default function TextPanel() {
       if (!preset || !clip?.text) return;
       updateSelectedClip({ text: { ...clip.text, style: { ...preset.style, content: clip.text.style.content } }, textPresetId: preset.id });
     } else {
-      addTextClip(presetId);
+      // Explicit playhead: new text lands AT the playhead, not at the
+      // end of the timeline (v1.0.35).
+      addTextClip(presetId, playhead);
     }
   };
 
   const loopKind = (clip?.animationLoop?.kind ?? 'none') as LoopAnimationKind;
 
+  const q = query.trim().toLowerCase();
+  const sectionPresets = (section === 'yours'
+    ? TEXT_STYLE_PRESETS.filter((p) => favorites.includes(p.id))
+    : presetsFor(section)
+  ).filter(
+    (p) =>
+      (!q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)) &&
+      panelFilterMatches(textFilter, { favorite: favorites.includes(p.id), pro: p.pro }),
+  );
+
+  const presetRow = (preset: TextStylePreset) => (
+    <div
+      key={preset.id}
+      draggable
+      onDragStart={(e) => {
+        const payload = encodePanelDrag({ id: preset.id, kind: 'text' });
+        e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
+        e.dataTransfer.setData('text/plain', payload);
+        e.dataTransfer.effectAllowed = 'copy';
+      }}
+      className="flex items-stretch gap-1"
+    >
+      <button
+        type="button"
+        onClick={() => applyPreset(preset.id)}
+        title={preset.description}
+        className="block min-w-0 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-left hover:border-zinc-600"
+      >
+        <span className="block text-xs font-semibold" style={{ color: preset.style.fill === 'transparent' ? '#fff' : preset.style.fill }}>
+          {preset.name}
+          {preset.pro && (
+            <span title="Pro style — included in this build, nothing is charged" className="ml-1.5 rounded bg-[#7C3AED] px-1 py-0.5 align-middle text-[10px] leading-none text-white">◆ Pro</span>
+          )}
+        </span>
+        <span className="block text-[11px] text-zinc-500">{preset.description}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => toggleFavorite(preset.id)}
+        aria-pressed={favorites.includes(preset.id)}
+        aria-label={`Favorite ${preset.name}`}
+        className={`shrink-0 rounded-md border border-zinc-800 px-1.5 ${favorites.includes(preset.id) ? 'text-[#FFD34D]' : 'text-zinc-500'}`}
+      >
+        ★
+      </button>
+    </div>
+  );
+
+  const fxVariants = isText && clip?.text ? aiTextFxVariants(clip.text.content, clip.textPresetId) : [];
+
   return (
     <PanelShell
-      subNav={<>
-        <SubNavItem active={subTab === 'templates'} onClick={() => setSubTab('templates')}>Templates</SubNavItem>
-        <SubNavItem active={subTab === 'effects'} onClick={() => setSubTab('effects')}>Effects</SubNavItem>
-        <SubNavItem active={subTab === 'ai-text-fx'} onClick={() => setSubTab('ai-text-fx')}>AI text FX</SubNavItem>
-      </>}
-    >
-      {subTab === 'ai-text-fx' ? (
-        <section className="mt-3 space-y-2">
-          <h3 className="text-xs font-semibold text-zinc-300">AI text FX</h3>
-          <p className="text-[11px] leading-relaxed text-zinc-500">
-            {isText
-              ? 'AI text effects are generated from the selected text clip — Phase 7. The reference generates effects here; Vexora does not fake them yet.'
-              : 'Select a text clip to generate AI text effects. AI-generated text effects are Phase 7 work — nothing is generated in this build.'}
-          </p>
-        </section>
-      ) : (
+      subNav={
         <>
-      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching text styles" />
+          {RAIL.map((item) => (
+            <SubNavItem key={item.id} active={section === item.id} onClick={() => setSection(item.id)}>
+              {item.label}
+            </SubNavItem>
+          ))}
+          <SubNavItem onClick={() => setActiveTab('Captions')}>Auto captions</SubNavItem>
+        </>
+      }
+    >
+      <PanelSearch value={query} onChange={setQuery} placeholder="People are searching text styles" filter={textFilter} onFilterChange={setTextFilter} />
       <div className="mt-2 flex gap-1">
         <button type="button" onClick={() => setCommercial(false)} aria-pressed={!commercial} className={`rounded-full border px-2.5 py-0.5 text-[11px] ${!commercial ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8]'}`}>All</button>
         <button type="button" onClick={() => setCommercial(true)} aria-pressed={commercial} className={`rounded-full border px-2.5 py-0.5 text-[11px] ${commercial ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8]'}`}>Commercial</button>
       </div>
       {commercial && <p className="mt-1 text-[11px] text-zinc-500">All Vexora styles are original designs, safe for commercial use.</p>}
-      <section className="mt-3 space-y-2">
-        <h3 className="text-xs font-semibold text-zinc-300">Basic</h3>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => addTextClip('bold-title')} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs hover:border-zinc-500">
-            Add heading
-          </button>
-          <button type="button" onClick={() => addTextClip('clean-subtitle')} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs hover:border-zinc-500">
-            Add body text
-          </button>
-        </div>
-        <p className="text-[11px] leading-relaxed text-zinc-500">
-          Adds a 3-second text clip at the playhead, centred on the preview. Select it to edit the text in the right panel.
-        </p>
-      </section>
 
-      <section className="mt-4 space-y-3 border-t border-zinc-800 pt-3">
-        <SectionHeading action={<button type="button" onClick={() => setExpanded((e) => ({ ...e, __fav: !e.__fav }))} className="text-[11px] text-[#00D9D9]">View all</button>}>
-          Favorites
-        </SectionHeading>
-        {favorites.length === 0 ? (
-          <p className="text-[11px] text-zinc-500">No favorites yet — star a style to pin it here.</p>
-        ) : (
-          <div className="space-y-1">
-            {TEXT_STYLE_PRESETS.filter((p) => favorites.includes(p.id)).map((preset) => (
-              <button key={preset.id} type="button" onClick={() => applyPreset(preset.id)} title={preset.description} className="block w-full rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-left hover:border-zinc-600">
-                <span className="block text-xs font-semibold" style={{ color: preset.style.fill === 'transparent' ? '#fff' : preset.style.fill }}>{preset.name}{preset.pro && <span title="Pro style — preview free, export needs Pro/Ultra" className="ml-1.5 rounded bg-[#7C3AED] px-1 py-0.5 align-middle text-[10px] leading-none text-white">◆ Pro</span>}</span>
-                <span className="block text-[11px] text-zinc-500">{preset.description}</span>
-              </button>
-            ))}
+      {section === 'add-text' && (
+        <section className="mt-3 space-y-2">
+          <h3 className="text-xs font-semibold text-zinc-300">Basic</h3>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => addTextClip('bold-title', playhead)} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs hover:border-zinc-500">
+              Add heading
+            </button>
+            <button type="button" onClick={() => addTextClip('clean-subtitle', playhead)} className="flex-1 rounded-md border border-zinc-700 px-2 py-1.5 text-xs hover:border-zinc-500">
+              Add body text
+            </button>
           </div>
-        )}
-        <h3 className="text-xs font-semibold text-zinc-300">{subTab === 'templates' ? 'Text templates' : 'Text styles'}</h3>
-        {TEXT_PRESET_CATEGORIES.map((category) => {
-          const presets = TEXT_STYLE_PRESETS.filter((p) => p.category === category && (!query || p.name.toLowerCase().includes(query.toLowerCase()) || p.description.toLowerCase().includes(query.toLowerCase())));
-          if (presets.length === 0) return null;
-          const shown = expanded[category] ? presets : presets.slice(0, 4);
-          return (
-            <div key={category}>
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold text-zinc-400">{category}</p>
-                {presets.length > 4 && (
-                  <button type="button" onClick={() => setExpanded((e) => ({ ...e, [category]: !e[category] }))} className="text-[11px] text-[#00D9D9]">
-                    {expanded[category] ? 'Show less' : 'View all'}
-                  </button>
-                )}
-              </div>
-              <div className="mt-1 space-y-1">
-                {shown.map((preset) => (
-                  <div
-                    key={preset.id}
-                    draggable
-                    onDragStart={(e) => {
-                      const payload = encodePanelDrag({ id: preset.id, kind: 'text' });
-                      e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
-                      e.dataTransfer.setData('text/plain', payload);
-                      e.dataTransfer.effectAllowed = 'copy';
+          <p className="text-[11px] leading-relaxed text-zinc-500">
+            Adds a 3-second text clip at the playhead ({playhead.toFixed(2)}s), centred on the preview. Select it to edit the text in the right panel.
+          </p>
+        </section>
+      )}
+
+      {section === 'text-effects' && (
+        <section className="mt-3 space-y-2 border-t border-zinc-800 pt-3" aria-label="AI text FX">
+          <h3 className="text-xs font-semibold text-zinc-300">AI text FX</h3>
+          {isText && clip?.text ? (
+            <>
+              <p className="text-[11px] leading-relaxed text-zinc-500">
+                Style variants generated on this device from your text “{clip.text.content.slice(0, 40)}” — click one to apply it to the selected clip. No hosted AI model; the looks come from Vexora&apos;s own style engine.
+              </p>
+              <div className="space-y-1">
+                {fxVariants.map((variant) => (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => {
+                      updateSelectedClip({
+                        text: { ...clip.text!, style: { ...variant.style, content: clip.text!.style.content } },
+                        textPresetId: variant.id.replace('ai-fx-', ''),
+                      });
+                      setFxNote(`Applied “${variant.name}” to the selected text.`);
                     }}
-                    className="flex items-stretch gap-1"
+                    title={variant.description}
+                    className="block w-full rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-left hover:border-[#00D9D9]"
                   >
-                    <button
-                      type="button"
-                      onClick={() => applyPreset(preset.id)}
-                      title={preset.description}
-                      className="block min-w-0 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-left hover:border-zinc-600"
-                    >
-                      <span className="block text-xs font-semibold" style={{ color: preset.style.fill === 'transparent' ? '#fff' : preset.style.fill }}>
-                        {preset.name}{preset.pro && <span title="Pro style — preview free, export needs Pro/Ultra" className="ml-1.5 rounded bg-[#7C3AED] px-1 py-0.5 align-middle text-[10px] leading-none text-white">◆ Pro</span>}
-                      </span>
-                      <span className="block text-[11px] text-zinc-500">{preset.description}</span>
-                    </button>
-                    <button type="button" onClick={() => toggleFavorite(preset.id)} aria-pressed={favorites.includes(preset.id)} aria-label={`Favorite ${preset.name}`} className={`shrink-0 rounded-md border border-zinc-800 px-1.5 ${favorites.includes(preset.id) ? 'text-[#FFD34D]' : 'text-zinc-500'}`}>★</button>
-                  </div>
+                    <span className="block truncate text-xs font-semibold" style={{ color: variant.style.fill === 'transparent' ? '#fff' : variant.style.fill }}>
+                      {variant.style.content}
+                    </span>
+                    <span className="block text-[11px] text-zinc-500">{variant.name} · {variant.description}</span>
+                  </button>
                 ))}
               </div>
-            </div>
-          );
-        })}
-        <p className="text-[11px] text-zinc-500">Click a style to apply it to the selected text clip — or to add a new text clip with that style when nothing is selected. Drag a style onto the preview or the timeline to add it there. All styles are original Vexora designs.</p>
+              {fxNote && <p role="status" className="text-[11px] text-emerald-400">{fxNote}</p>}
+            </>
+          ) : (
+            <p className="text-[11px] leading-relaxed text-zinc-500">
+              Select a text clip on the timeline and AI text FX generates style variants from its own words here — click a variant to apply it.
+            </p>
+          )}
+        </section>
+      )}
+
+      <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
+        <SectionHeading>{RAIL.find((r) => r.id === section)?.label}</SectionHeading>
+        {section === 'yours' && favorites.length === 0 ? (
+          <p className="text-[11px] text-zinc-500">No favorites yet — star a style in any section to pin it here under Yours.</p>
+        ) : sectionPresets.length === 0 ? (
+          <p className="text-[11px] text-zinc-500">
+            No text styles match{q ? ` “${query}”` : ''}{textFilter !== 'all' ? ` with the ${textFilter} filter` : ''}.{' '}
+            <button type="button" className="text-[#00D9D9]" onClick={() => { setQuery(''); setTextFilter('all'); }}>Clear</button>
+          </p>
+        ) : (
+          <div className="space-y-1">{sectionPresets.map(presetRow)}</div>
+        )}
+        <p className="text-[11px] text-zinc-500">Click a style to apply it to the selected text clip — or to add a new text clip at the playhead when nothing is selected. Drag a style onto the preview or the timeline to add it there. All styles are original Vexora designs.</p>
       </section>
 
       {isText && clip && (
@@ -222,8 +314,6 @@ export default function TextPanel() {
           )}
           <p className="text-[11px] leading-relaxed text-zinc-500">Loop animations run for the whole clip and are evaluated per frame in the preview.</p>
         </section>
-      )}
-        </>
       )}
     </PanelShell>
   );

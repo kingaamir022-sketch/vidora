@@ -8,6 +8,14 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('vidoraDesktop', {
   platform: process.platform,
   isDesktop: true,
+  // v1.0.35: window controls for the Home top bar (Dashboard.tsx
+  // renders Min/Max/Close only when this bridge exists, so the web
+  // build never shows dead buttons). Fire-and-forget sends.
+  window: {
+    minimise: () => ipcRenderer.send('vidora:window-minimise'),
+    maximise: () => ipcRenderer.send('vidora:window-maximise'),
+    close: () => ipcRenderer.send('vidora:window-close'),
+  },
   getVersion: () => ipcRenderer.invoke('vidora:get-version'),
   updates: {
     check: () => ipcRenderer.invoke('vidora:update-check'),

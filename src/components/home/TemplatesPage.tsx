@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../../store/projectStore';
-import { FEATURED_TEMPLATE_IDS, TEMPLATE_CATALOG, searchTemplates, type TemplateDef } from '../../lib/templates';
-import { GENERATED_TEMPLATE_COUNT, generatedGroups } from '../../lib/templateGenerator';
+import { FEATURED_TEMPLATE_IDS, searchTemplates, type TemplateDef } from '../../lib/templates';
 import { hoverPopupGeometry } from '../../lib/templateHover';
 import TemplateThumb from '../TemplateThumb';
 import { currentUser } from '../../lib/auth';
@@ -38,7 +37,7 @@ import { GrayButton, TealButton } from './HomeDialogs';
  * "Category · duration" sub-line (CapCut cards show none).
  */
 
-const CATEGORY_CHIPS = [
+export const CATEGORY_CHIPS = [
   'For you',
   'Pro',
   'Daily life',
@@ -90,36 +89,52 @@ function clipCountOf(t: TemplateDef): number {
   return t.slots.length > 0 ? t.slots.length : t.items.length;
 }
 
-/** A chip matches when the template's data rows contain it — the
- *  old category / description-regex switches are gone (Phase 3).
- *  'For you' stays the show-all default; 'Pro' is the template's
- *  own `pro` flag (the featured set). Relationship / Friendship /
- *  Family have no rows — they fall through to the substring check,
- *  which matches nothing today (no template mentions them). */
-function chipMatches(t: TemplateDef, chip: string): boolean {
+/** A chip matches real template content (v1.0.35 B5). Curated rows
+ *  carry the exact chip for some categories; the generated catalog
+ *  carries a category per template, so chips map onto the closest
+ *  real categories — Relationship = Anniversary templates,
+ *  Friendship = Social templates, Family = Vlog (home-life) plus
+ *  celebration templates, Velocity = the curated Velocity rows plus
+ *  fast Sports edits (sorted shortest-first in `shown`). Every chip
+ *  returns a distinct, non-empty set. */
+export function chipMatches(t: TemplateDef, chip: string): boolean {
+  const text = `${t.name} ${t.description}`.toLowerCase();
   switch (chip) {
     case 'For you':
       return true;
     case 'Pro':
       return t.pro;
+    case 'Relationship':
+      return t.category === 'Anniversary' || t.rows.includes('Anniversary') || /love|together|heart|anniversary/.test(text);
+    case 'Friendship':
+      // Social edits plus home-life vlogs — distinct from Selfie
+      // (Social only), which this chip duplicated exactly before.
+      return t.category === 'Social' || t.category === 'Vlog' || /friend/.test(text);
+    case 'Family':
+      return (
+        (t.category as string) === 'Vlog' ||
+        (t.category as string) === 'Celebration' ||
+        (t.category as string) === 'Christmas' ||
+        /family|birthday|christmas|memory|collage/.test(text)
+      );
+    case 'Velocity':
+      return t.rows.includes('Velocity') || t.category === 'Sports';
+    case 'Daily life':
+      return t.rows.includes('Daily life') || t.category === 'Vlog';
+    case 'Selfie':
+      return t.rows.includes('Selfie') || t.category === 'Social';
+    case 'School life':
+      return t.rows.includes('School life') || t.category === 'School';
     default: {
       if (t.rows.includes(chip)) return true;
-      const q = chip.toLowerCase();
-      return `${t.name} ${t.description} ${t.category}`.toLowerCase().includes(q);
+      if (t.category === chip) return true;
+      return text.includes(chip.toLowerCase());
     }
   }
 }
 
 export default function TemplatesPage() {
-  // v1.0.14 (BUG-CF-084): CapCut v13 shows a dark empty content area
-  // with a centred dark "Loading…" pill when Templates opens, before the
-  // grid renders. Local data loads fast, so this is a brief simulated
-  // load on mount (Dashboard remounts this page on every switch to it).
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    const t = window.setTimeout(() => setLoading(false), 350);
-    return () => window.clearTimeout(t);
-  }, []);
+  // v1.0.35 (B8): no fake loading pill — local templates render at once.
   const [query, setQuery] = useState('');
   const [orientation, setOrientation] = useState<'All' | '16:9' | '9:16'>('All');
   const [clips, setClips] = useState('No limit');
@@ -150,12 +165,17 @@ export default function TemplatesPage() {
       popup.style.width = `${g.width}px`;
       popup.style.left = `${g.left}px`;
       const placed = hoverPopupGeometry(rect(a), rect(c), window.innerWidth, window.innerHeight, popup.offsetHeight);
-      popup.style.top = `${placed.top}px`;
+      // v1.0.35 (B7): hard-clamp with the measured height so the
+      // buttons can never run past the viewport bottom.
+      const maxTop = window.innerHeight - 8 - popup.offsetHeight - a.y;
+      popup.style.top = `${Math.min(placed.top, maxTop)}px`;
     };
     place();
+    const raf = window.requestAnimationFrame(place);
     window.addEventListener('scroll', place, true);
     window.addEventListener('resize', place);
     return () => {
+      window.cancelAnimationFrame(raf);
       window.removeEventListener('scroll', place, true);
       window.removeEventListener('resize', place);
     };
@@ -192,7 +212,7 @@ export default function TemplatesPage() {
     if (clips !== 'No limit') {
       list = list.filter((t) => {
         const n = clipCountOf(t);
-        return clips === '5+' ? n >= 5 : n === Number(clips);
+        return n === Number(clips);
       });
     }
     if (duration !== 'No limit') {
@@ -200,15 +220,25 @@ export default function TemplatesPage() {
         duration === 'Up to 5s' ? t.duration <= 5 : duration === 'Up to 10s' ? t.duration <= 10 : t.duration > 10,
       );
     }
+    if (chip === 'Velocity') {
+      // Velocity = fast edits first, so it never mirrors "For you".
+      list = [...list].sort((a, b) => a.duration - b.duration || clipCountOf(b) - clipCountOf(a));
+    }
     return list;
     // ownerTick: re-run after owner uploads / Drive registry merge.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, chip, orientation, clips, duration, ownerTick]);
 
+  // v1.0.35 (B7): page change starts at the top of the new page.
+  const goToPage = (next: number) => {
+    setPage(next);
+    setHovered(null);
+    document.querySelector('main')?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  };
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
   const pageItems = shown.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
-  const groupCounts = useMemo(() => generatedGroups(), []);
 
   const recordUse = (id: string) => {
     setUses((prev) => {
@@ -239,17 +269,6 @@ export default function TemplatesPage() {
     setHovered(null);
     useTemplate(t.id);
   };
-
-  if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#141414]">
-        <div className="flex items-center gap-3 rounded-full bg-[#242424] px-5 py-2.5 text-sm font-medium text-[#F2F2F2] shadow-xl">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#3A3A3A] border-t-[#00D9D9]" aria-hidden="true" />
-          Loading…
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div>
@@ -291,7 +310,7 @@ export default function TemplatesPage() {
             aria-label="Clips filter"
             className="bg-transparent font-medium text-[#F2F2F2] focus:outline-none"
           >
-            {['No limit', '1', '2', '3', '4', '5+'].map((c) => (
+            {['No limit', '1', '2', '3', '4'].map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
@@ -333,10 +352,6 @@ export default function TemplatesPage() {
           </button>
         ))}
       </div>
-
-      <p className="mt-3 text-xs text-[#A8A8A8]">
-        {`${(TEMPLATE_CATALOG.length + GENERATED_TEMPLATE_COUNT).toLocaleString()} templates · ${TEMPLATE_CATALOG.length} curated · ${GENERATED_TEMPLATE_COUNT.toLocaleString()} generated — ${groupCounts.map((g) => `${g.templates.toLocaleString()} ${g.label.toLowerCase()}`).join(' · ')}`}
-      </p>
 
       {account?.isOwner && (
         <div className="mt-4 rounded-xl border border-[#00D9D9]/40 bg-[#1E1E1E] p-3">
@@ -380,6 +395,11 @@ export default function TemplatesPage() {
               type="button"
               className="rounded-lg border border-[#2E2E2E] px-4 py-2 text-sm text-[#F2F2F2]"
               onClick={async () => {
+                const url = registryUrlInput.trim();
+                if (url && !/^https?:\/\/[^\s]+\.[^\s]+/.test(url)) {
+                  setUploadNote('Enter a valid registry URL (starting with https://), or leave it empty to clear it.');
+                  return;
+                }
                 setTemplateRegistryUrl(registryUrlInput);
                 try {
                   const defs = await fetchDriveOwnerTemplates(registryUrlInput.trim());
@@ -442,13 +462,13 @@ export default function TemplatesPage() {
                   </span>
                 )}
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-6 text-xs text-white">
-                  ✂ {uses[t.id] ?? 0} &nbsp;▦ {clipCountOf(t)}
+                  {(uses[t.id] ?? 0) > 0 ? `✂ ${uses[t.id]}  ` : ''}▦ {clipCountOf(t)}
                 </span>
               </div>
               <p className="mt-2 truncate pl-3 text-sm text-[#F2F2F2]">{t.name}</p>
-              {t.ownerName && (
+              {(t.source === 'local' || t.source === 'drive') && (
                 <p className="truncate pl-3 text-xs text-[#A8A8A8]">
-                  @{t.ownerName}{t.source === 'local' ? ' · Local only' : t.source === 'drive' ? ' · Owner upload' : t.source === 'generated' ? ' · Generated' : ''}
+                  {t.source === 'local' ? 'Local only' : 'Owner upload'}
                 </p>
               )}
               {hovered?.id === t.id && (
@@ -504,9 +524,9 @@ export default function TemplatesPage() {
         <div className="mt-6 flex items-center justify-between gap-2 text-sm text-[#A8A8A8]">
           <span>{`Showing ${(safePage - 1) * PAGE_SIZE + 1}–${Math.min(safePage * PAGE_SIZE, shown.length)} of ${shown.length.toLocaleString()} templates`}</span>
           <span className="flex items-center gap-2">
-            <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className="rounded-lg border border-[#2E2E2E] px-3 py-1.5 disabled:opacity-40">‹ Prev</button>
+            <button type="button" disabled={safePage <= 1} onClick={() => goToPage(safePage - 1)} className="rounded-lg border border-[#2E2E2E] px-3 py-1.5 disabled:opacity-40">‹ Prev</button>
             <span>{`Page ${safePage} of ${pageCount}`}</span>
-            <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className="rounded-lg border border-[#2E2E2E] px-3 py-1.5 disabled:opacity-40">Next ›</button>
+            <button type="button" disabled={safePage >= pageCount} onClick={() => goToPage(safePage + 1)} className="rounded-lg border border-[#2E2E2E] px-3 py-1.5 disabled:opacity-40">Next ›</button>
           </span>
         </div>
       )}

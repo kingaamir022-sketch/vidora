@@ -250,7 +250,8 @@ export default function AIStylezPanel() {
                       type="button"
                       onClick={() => applyTile(tile)}
                       disabled={!canStyle}
-                      title={`${tile.name} — ${tile.apply === 'lut' ? 'colour look' : tile.apply === 'effect' ? 'effect segment' : 'in-animation'} on the selected clip`}
+                      aria-label={`Apply style ${tile.name}`}
+                      title={!canStyle ? 'Select a video or image clip first' : `${tile.name} — ${tile.apply === 'lut' ? 'colour look' : tile.apply === 'effect' ? 'effect segment' : 'in-animation'} on the selected clip`}
                       className="overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#00D9D9] disabled:opacity-40"
                     >
                       {thumb ? (
@@ -280,6 +281,8 @@ export default function AIStylezPanel() {
                   type="button"
                   onClick={() => applyAiEffect(thumb)}
                   disabled={!canStyle}
+                  aria-label={`Apply AI effect ${thumb.name}`}
+                  title={!canStyle ? 'Select a video or image clip first' : thumb.name}
                   className="overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#00D9D9] disabled:opacity-40"
                 >
                   {img ? <img src={img} alt="" className="aspect-[16/9] w-full object-cover" /> : <span className="flex aspect-[16/9] w-full items-center justify-center bg-[#1A1A1A] text-lg text-zinc-500">✦</span>}
@@ -307,6 +310,9 @@ export default function AIStylezPanel() {
           >
             Generate
           </button>
+          {!prompt.trim() && canStyle && (
+            <p className="text-[11px] text-amber-300">Describe the look first — Generate stays disabled while the prompt is empty.</p>
+          )}
           <p className="text-[11px] leading-relaxed text-[#8A8A8A]">
             The look is picked on-device from the words in your prompt — there is no hosted AI model in this build.
           </p>

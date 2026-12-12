@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { tileSceneDataUrl } from '../lib/tileScene';
 import { useProjectStore } from '../store/projectStore';
-import { formatDate } from '../lib/i18n';
+import { formatDate, t } from '../lib/i18n';
 import { getAppVersion } from '../lib/updater';
 import { AI_CLIPS, withBase } from '../lib/aiLibrary';
 import type { VidoraProject } from '../schema/project';
@@ -16,7 +16,8 @@ import AIStudios, {
   type AIStudioView,
 } from './home/AIStudios';
 import MoreToolsPage, { type MoreToolsTarget } from './home/MoreToolsPage';
-import { InviteDialog, NoteDialog, ScriptDialog, TermsDialog, UpdatesDialog } from './home/HomeDialogs';
+import { EnvCheckDialog, InviteDialog, NoteDialog, ScriptDialog, TermsDialog, UpdatesDialog } from './home/HomeDialogs';
+import HelpCenter from './HelpCenter';
 import AuthDialog from './AuthDialog';
 import OwnerPanel from './OwnerPanel';
 import { currentUser, hydrateAuthStore, isAuthHydrated, logout, type CurrentUser } from '../lib/auth';
@@ -125,37 +126,14 @@ export default function Dashboard({
   const [aiNavNonce, setAiNavNonce] = useState(0);
   // v1.0.14 (BUG-CF-087): rotating bottom-sidebar promo slot.
   const [promoIndex, setPromoIndex] = useState(0);
+  const [promoPaused, setPromoPaused] = useState(false);
   useEffect(() => {
-    // v1.0.14 (BUG-CF-165): three cards now rotate (Video Studio /
-    // Vexora Voice / Marketing Studio).
-    const t = window.setInterval(() => setPromoIndex((i) => (i + 1) % 3), 6000);
-    return () => window.clearInterval(t);
-  }, []);
-  // v1.0.14 (BUG-CF-166): brief app-level loading screen on navigation
-  // (CapCut shows "Loading... N%" while a page loads). The percentage
-  // climbs in the effect body only — never inside a state updater
-  // (StrictMode double-invokes updaters).
-  const [loadingPct, setLoadingPct] = useState<number | null>(null);
-  const loadingTimer = useRef<number | null>(null);
-  useEffect(() => {
-    let pct = 0;
-    setLoadingPct(0);
-    const id = window.setInterval(() => {
-      pct += 9;
-      if (pct >= 100) {
-        window.clearInterval(id);
-        setLoadingPct(100);
-        if (loadingTimer.current !== null) window.clearTimeout(loadingTimer.current);
-        loadingTimer.current = window.setTimeout(() => setLoadingPct(null), 120);
-      } else {
-        setLoadingPct(pct);
-      }
-    }, 60);
-    return () => {
-      window.clearInterval(id);
-      if (loadingTimer.current !== null) window.clearTimeout(loadingTimer.current);
-    };
-  }, [view]);
+    // v1.0.35 (B26): rotation pauses while the cursor is on the card.
+    if (promoPaused) return undefined;
+    const timer = window.setInterval(() => setPromoIndex((i) => (i + 1) % 3), 6000);
+    return () => window.clearInterval(timer);
+  }, [promoPaused]);
+  // v1.0.35 (B8): no fake loading overlay — navigation is instant.
   // v1.0.14 (BUG-CF-089): Home top-bar version, from the updater bridge
   // (never hardcoded) — the web build falls back to the bundled version.
   const [appVersion, setAppVersion] = useState('');
@@ -177,6 +155,17 @@ export default function Dashboard({
     }
   });
   const suiteRef = useRef<HTMLDivElement>(null);
+  const uploadRef = useRef<HTMLInputElement>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [projectQuery, setProjectQuery] = useState('');
+  // v1.0.35 (G18/B18): desktop-only environment check runs first,
+  // once, before Terms — dialogs are strictly sequential.
+  const [envChecked, setEnvChecked] = useState(() => {
+    try {
+      if (localStorage.getItem('vidora.envcheck.v1') === '1') return true;
+    } catch { /* fall through */ }
+    return !(window as unknown as { vidoraDesktop?: unknown }).vidoraDesktop;
+  });
 
   const projects = useProjectStore((s) => s.projects);
   const openProject = useProjectStore((s) => s.openProject);
@@ -186,13 +175,19 @@ export default function Dashboard({
   const deleteProject = useProjectStore((s) => s.deleteProject);
   const setSettingsOpen = useProjectStore((s) => s.setSettingsOpen);
   const buildScriptProject = useProjectStore((s) => s.buildScriptProject);
+  const setAiToolsOverlay = useProjectStore((s) => s.setAiToolsOverlay);
+  const setActiveTab = useProjectStore((s) => s.setActiveTab);
+  const addMediaFiles = useProjectStore((s) => s.addMediaFiles);
+  const settingsOpen = useProjectStore((s) => s.settingsOpen);
+  const locale = useProjectStore((s) => s.locale);
   const recoveredNotice = useProjectStore((s) => s.recoveredNotice);
   const dismissRecovery = useProjectStore((s) => s.dismissRecovery);
 
-  const sorted = useMemo(
-    () => [...projects].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()),
-    [projects],
-  );
+  const sorted = useMemo(() => {
+    const all = [...projects].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+    const q = projectQuery.trim().toLowerCase();
+    return q ? all.filter((pr) => pr.name.toLowerCase().includes(q)) : all;
+  }, [projects, projectQuery]);
   const showroomPosters = useMemo(() => AI_CLIPS.slice(0, 12).map((c) => withBase(c.poster)), []);
 
   const openCreate = (tab: string, prompt?: string) => {
@@ -214,10 +209,36 @@ export default function Dashboard({
     setView(id);
   };
 
+  // v1.0.35 (B11/G2/G9): Home AI tiles + More-tools translator/
+  // dialogue route to the REAL editor tools. A project is opened
+  // (the most recent, or a new one) and the matching AI-tools
+  // section / AI avatar section is opened on top of it.
+  const openInEditor = () => {
+    const recent = [...projects].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())[0];
+    if (recent) openProject(recent);
+    else createProject('Untitled Project');
+  };
+  const openEditorAiTool = (section: string) => {
+    openInEditor();
+    setAiToolsOverlay(section);
+  };
+  const openEditorAvatarSection = (label: string) => {
+    openInEditor();
+    setActiveTab('AI avatar');
+    // The avatar panel keeps its section in local state; click its
+    // sub-nav entry once it mounts so the user lands on the tool.
+    window.setTimeout(() => {
+      const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes(label));
+      btn?.click();
+    }, 350);
+  };
+
   const openMoreToolsTarget = (target: MoreToolsTarget) => {
     if (target === 'video-studio' || target === 'design-studio' || target === 'marketing') setView(target);
     else if (target === 'create-video') openCreate('video');
     else if (target === 'create-audio') openCreate('audio');
+    else if (target === 'editor-translator') openEditorAvatarSection('Video translator');
+    else if (target === 'editor-dialogue') openEditorAvatarSection('AI dialogue');
     else openCreate('agent');
   };
 
@@ -250,12 +271,8 @@ export default function Dashboard({
     }
     setSplashSeen(true);
   };
-  const showSplash = !splashSeen && termsState === 'done' && !showUpdates;
-
-  const notAvailableNote = (title: string) => ({
-    body: `${title} isn’t available in this build yet. Your projects stay on this computer — nothing is uploaded.`,
-    title,
-  });
+  const modalOpen = Boolean(note) || showInvite || showScript || authTab !== null || showFeedback;
+  const showSplash = !splashSeen && termsState === 'done' && !showUpdates && !settingsOpen && !modalOpen;
 
   const navItem = (id: DashboardView, label: string, icon: string, onClick?: () => void) => (
     <button
@@ -275,7 +292,7 @@ export default function Dashboard({
   // AI image's orange pill carries an ORIGINAL label ("Vexora Image"),
   // never CapCut's model name. Extend / Enhance / AI remove have no
   // engine in this build, so they open the honest NoteDialog stand-in.
-  const aiTiles: { badge?: string; icon: string; onClick: () => void; sub: string; title: string }[] = [
+  const aiTiles: { badge?: string; highlight?: boolean; icon: string; onClick: () => void; sub: string; title: string }[] = [
     {
       badge: 'Vexora Image',
       icon: '🖼',
@@ -285,7 +302,9 @@ export default function Dashboard({
     },
     {
       icon: '↔',
-      onClick: () => setNote(notAvailableNote('Extend video')),
+      // Closest real flow: optical-flow slow motion extends a clip's
+      // duration in the editor AI tools (no generative extend engine).
+      onClick: () => openEditorAiTool('optical-flow'),
       sub: 'Seamlessly extend any clip',
       title: 'Extend video',
     },
@@ -296,14 +315,15 @@ export default function Dashboard({
       title: 'AI edit',
     },
     {
+      highlight: true,
       icon: '✧',
-      onClick: () => setNote(notAvailableNote('Enhance quality')),
+      onClick: () => openEditorAiTool('enhance'),
       sub: 'Get sharper results instantly',
       title: 'Enhance quality',
     },
     {
-      icon: '⌫',
-      onClick: () => setNote(notAvailableNote('AI remove')),
+      icon: '✦',
+      onClick: () => openEditorAiTool('background-removal'),
       sub: 'Remove anything unwanted',
       title: 'AI remove',
     },
@@ -312,12 +332,13 @@ export default function Dashboard({
   // v1.0.14 (BUG-CF-081/082): "AI-powered creative suite" carousel.
   // Original art only (gradients + icons); the 4th card is partially
   // cut off at the viewport edge and ">" scrolls the row.
-  const suiteCards: { grad: string; icon: string; onClick: () => void; sub: string; title: string }[] = [
+  const suiteCards: { grad: string; icon: string; onClick: () => void; seed: string; sub: string; title: string }[] = [
     {
       grad: 'linear-gradient(135deg,#0E7490,#164E63)',
       icon: '▶',
       onClick: () => setView('video-studio'),
-      sub: 'Create sounds, voiceovers, dubbing, and more',
+      seed: 'suite-video-studio',
+      sub: 'Make 30-second videos with AI, from a prompt',
       title: 'Video Studio',
     },
     {
@@ -325,6 +346,7 @@ export default function Dashboard({
       icon: '🖼',
       onClick: () => setView('design-studio'),
       sub: 'Bring your imagination to life in the easiest way',
+      seed: 'suite-design',
       title: 'Design Studio',
     },
     {
@@ -332,6 +354,7 @@ export default function Dashboard({
       icon: '📣',
       onClick: () => setView('marketing'),
       sub: 'Create winning ads, scale fast with variants',
+      seed: 'suite-ads',
       title: 'AI ad maker',
     },
     {
@@ -339,6 +362,7 @@ export default function Dashboard({
       icon: '✂',
       onClick: () => openCreate('video'),
       sub: 'Turn a long video into short clips',
+      seed: 'suite-shorts',
       title: 'Long video to shorts…',
     },
     {
@@ -346,6 +370,7 @@ export default function Dashboard({
       icon: '🔊',
       onClick: () => openCreate('audio'),
       sub: 'Turn text into natural speech',
+      seed: 'suite-tts',
       title: 'Text to speech',
     },
   ];
@@ -383,7 +408,7 @@ export default function Dashboard({
     : `You're up to date\nYour current version: ${appVersion}`;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#0A0A0A] text-[#F2F2F2]">
+    <div className="vex-home flex h-screen overflow-hidden bg-[#0A0A0A] text-[#F2F2F2]">
       {/* ---- Left sidebar: v1.0.7 (BUG-CF-042, auto-fit) fluid —
           clamp(232px,22vw,290px): exactly 290px at 1920, 232px at 1024. ---- */}
       <aside className="flex w-[clamp(232px,22vw,290px)] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[#2E2E2E] bg-[#141414] px-3 py-4">
@@ -400,11 +425,18 @@ export default function Dashboard({
             onClick={() => setAuthTab(accountUser ? 'plans' : 'login')}
             className={`flex w-full items-center gap-3 text-left ${FOCUS_RING} rounded-lg`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2E2E2E] text-lg text-[#A8A8A8]">
-              ○
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-white" aria-hidden="true">
+              {accountUser ? (
+                <span className="text-sm font-bold">{accountUser.email.charAt(0).toUpperCase()}</span>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+                </svg>
+              )}
             </span>
             <span className="min-w-0 flex-1 text-[15px]">
-              <span className="block truncate">{accountUser ? accountUser.email : authReady ? 'Sign in' : 'Signing you in…'}</span>
+              <span className="block truncate">{accountUser ? accountUser.email : authReady ? t(locale, 'auth.signIn') : 'Signing you in…'}</span>
               {accountUser?.isOwner && (
                 <span className="mt-0.5 inline-block rounded bg-[#00D9D9] px-1.5 py-0.5 text-[10px] font-bold text-[#062A2A]">
                   OWNER
@@ -412,22 +444,13 @@ export default function Dashboard({
               )}
             </span>
           </button>
-          {!accountUser?.isOwner && (
-            <button
-              type="button"
-              onClick={() => setAuthTab('login')}
-              className={`mt-2 w-full text-left text-xs text-[#A8A8A8] hover:text-[#F2F2F2] ${FOCUS_RING} rounded`}
-            >
-              Owner? Sign in with the owner account to open Owner tools →
-            </button>
-          )}
           <button
             type="button"
             onClick={() => setAuthTab('plans')}
             className={`mt-3 w-full rounded-lg py-2 text-sm font-semibold text-[#062A2A] ${FOCUS_RING}`}
             style={{ background: 'linear-gradient(90deg,#F9A8D4 0%,#67E8F9 100%)' }}
           >
-            {accountUser ? `${accountUser.plan.toUpperCase()} plan` : 'Join Pro'}
+            {accountUser ? `${accountUser.plan.toUpperCase()} plan` : t(locale, 'nav.joinPro')}
           </button>
           {accountUser && (
             <button
@@ -438,45 +461,53 @@ export default function Dashboard({
               }}
               className={`mt-2 w-full rounded-lg border border-[#3D3D3D] py-1.5 text-xs text-[#A8A8A8] hover:text-[#F2F2F2] ${FOCUS_RING}`}
             >
-              Sign out
+              {t(locale, 'auth.signOut')}
             </button>
           )}
         </div>
 
         <div className="mt-3">
-          {navItem('home', 'Home', '⌂')}
-          {navItem('templates', 'Templates', '▦')}
+          {navItem('home', t(locale, 'nav.home'), '⌂')}
+          {navItem('templates', t(locale, 'nav.templates'), '▦')}
         </div>
 
         <div className="mx-2 my-3 h-px bg-[#2E2E2E]" />
-        <p className="px-3 pb-1 text-xs text-[#6E6E6E]">Create with AI</p>
-        {navItem('video-studio', 'Video Studio', '▶', () => openStudio('video-studio'))}
-        {navItem('design-studio', 'Design Studio', '✦', () => openStudio('design-studio'))}
-        <button
-          type="button"
-          onClick={() => {
-            // v1.0.14 (BUG-CF-092): the header opens the More tools page;
-            // the chevron still expands/collapses the children.
-            setView('more-tools');
-            setMoreToolsOpen((v) => !v);
-          }}
-          aria-expanded={moreToolsOpen}
-          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2] ${FOCUS_RING} ${
+        <p className="px-3 pb-1 text-xs text-[#6E6E6E]">{t(locale, 'nav.createAI')}</p>
+        {navItem('video-studio', t(locale, 'nav.videoStudio'), '▶', () => openStudio('video-studio'))}
+        {navItem('design-studio', t(locale, 'nav.designStudio'), '✦', () => openStudio('design-studio'))}
+        {/* v1.0.35 (B12): header click navigates only; the chevron is
+            its own toggle for the children. */}
+        <div
+          className={`flex w-full items-center rounded-lg text-[15px] text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2] ${
             view === 'more-tools' ? 'bg-[#242424] font-medium text-[#F2F2F2]' : ''
           }`}
         >
-          <span className="w-5 text-center text-base">⊞</span>
-          More tools
-          <span className="ml-auto text-xs">{moreToolsOpen ? '▴' : '▾'}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setView('more-tools')}
+            className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-left ${FOCUS_RING}`}
+          >
+            <span className="w-5 text-center text-base">⊞</span>
+            {t(locale, 'nav.moreTools')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMoreToolsOpen((v) => !v)}
+            aria-expanded={moreToolsOpen}
+            aria-label={moreToolsOpen ? 'Collapse More tools' : 'Expand More tools'}
+            className={`mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs hover:bg-[#242424] ${FOCUS_RING}`}
+          >
+            {moreToolsOpen ? '▴' : '▾'}
+          </button>
+        </div>
         {moreToolsOpen && (
           <div className="ml-5 border-l border-[#2E2E2E] pl-2">
             {/* v1.0.14 (BUG-CF-083): "Create with AI" had its own view —
                 it reused 'video-studio', so both items highlighted and it
                 opened Video Studio. It now opens Create ("Create anything
                 you imagine"). */}
-            {navItem('create-ai', 'Create with AI', '✦', () => openStudio('create-ai'))}
-            {navItem('marketing', 'Marketing tools', '◈', () => openStudio('marketing'))}
+            {navItem('create-ai', t(locale, 'nav.createAI'), '✦', () => openStudio('create-ai'))}
+            {navItem('marketing', t(locale, 'nav.marketing'), '◈', () => openStudio('marketing'))}
           </div>
         )}
 
@@ -497,12 +528,12 @@ export default function Dashboard({
             }`}
           >
             <span className="w-5 text-center text-base">★</span>
-            Owner
+            {t(locale, 'nav.owner')}
             <span className="ml-auto rounded bg-[#00D9D9] px-1.5 py-0.5 text-[10px] font-bold text-[#062A2A]">OWNER</span>
           </button>
         )}
-        {navItem('library', 'Library', '▤')}
-        {navItem('spaces', 'Spaces', '☁')}
+        {navItem('library', t(locale, 'nav.library'), '▤')}
+        {navItem('spaces', t(locale, 'nav.spaces'), '☁')}
         {/* v1.0.13 (BUG-CF-076): only when the startup check found an update — click opens Help Center → Updates. */}
         {updateAvailable && onShowUpdates && (
           <button
@@ -523,7 +554,7 @@ export default function Dashboard({
           className={`mt-3 flex w-full items-center gap-3 rounded-lg border border-[#2E2E2E] px-3 py-2.5 text-left text-[15px] text-[#F2F2F2] hover:bg-[#1E1E1E] ${FOCUS_RING}`}
         >
           <span className="w-5 text-center text-base">➤</span>
-          Invite friends
+          {t(locale, 'nav.invite')}
           <span className="ml-auto rounded bg-[#FACC15] px-1.5 py-0.5 text-[10px] font-bold text-[#422006]">New</span>
         </button>
 
@@ -531,7 +562,7 @@ export default function Dashboard({
             card), not a bare button. Card 1 is the #08 "Try Video
             Studio" slot; card 2 is an original "Seed Audio"-equivalent
             ("Vexora Voice"). Rotates every 6 s. */}
-        <div className="mt-auto pt-3">
+        <div className="mt-auto pt-3" onMouseEnter={() => setPromoPaused(true)} onMouseLeave={() => setPromoPaused(false)} onFocus={() => setPromoPaused(true)} onBlur={() => setPromoPaused(false)}>
           {promoIndex === 0 ? (
             <button
               type="button"
@@ -613,16 +644,65 @@ export default function Dashboard({
               >
                 ↻
               </button>
+              {/* v1.0.35 (B22/B9): upload / feedback / settings-gear
+                  top-right like the reference; window Min/Max/Close
+                  only when the desktop bridge exposes them (preload
+                  `window` bridge, v1.0.35 — no dead buttons on web). */}
               <div className="flex items-center gap-1 text-lg text-[#A8A8A8]">
-                <button type="button" aria-label="Minimise" title="Minimise" className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#242424] hover:text-[#F2F2F2]">
-                  –
+                <button
+                  type="button"
+                  aria-label="Upload media"
+                  title="Upload media — new project in the editor"
+                  onClick={() => uploadRef.current?.click()}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#242424] hover:text-[#F2F2F2] ${FOCUS_RING}`}
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4" /><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
                 </button>
-                <button type="button" aria-label="Maximise" title="Maximise" className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#242424] hover:text-[#F2F2F2]">
-                  ▢
+                <input
+                  ref={uploadRef}
+                  type="file"
+                  multiple
+                  accept="video/*,image/*,audio/*"
+                  className="hidden"
+                  aria-label="Choose media files to upload"
+                  onChange={(e) => {
+                    const files = e.target.files;
+                    if (files && files.length > 0) {
+                      createProject('Untitled Project');
+                      void addMediaFiles(files);
+                    }
+                    e.target.value = '';
+                  }}
+                />
+                <button
+                  type="button"
+                  aria-label="Send feedback"
+                  title="Send feedback"
+                  onClick={() => setShowFeedback(true)}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#242424] hover:text-[#F2F2F2] ${FOCUS_RING}`}
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z" /></svg>
                 </button>
-                <button type="button" aria-label="Close" title="Close" className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#242424] hover:text-[#F2F2F2]">
-                  ✕
+                <button
+                  type="button"
+                  aria-label="Settings"
+                  title="Settings"
+                  onClick={() => setSettingsOpen(true)}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#242424] hover:text-[#F2F2F2] ${FOCUS_RING}`}
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.07-.4.1-.8.1-1.2z" /></svg>
                 </button>
+                {(() => {
+                  const win = (window as unknown as { vidoraDesktop?: { window?: { minimise?: () => void; maximise?: () => void; close?: () => void } } }).vidoraDesktop?.window;
+                  if (!win) return null;
+                  return (
+                    <>
+                      <button type="button" aria-label="Minimise" title="Minimise" onClick={() => win.minimise?.()} className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#242424] hover:text-[#F2F2F2]">–</button>
+                      <button type="button" aria-label="Maximise" title="Maximise" onClick={() => win.maximise?.()} className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#242424] hover:text-[#F2F2F2]">▢</button>
+                      <button type="button" aria-label="Close" title="Close" onClick={() => win.close?.()} className="flex h-8 w-8 items-center justify-center rounded-md hover:bg-[#242424] hover:text-[#F2F2F2]">✕</button>
+                    </>
+                  );
+                })()}
               </div>
             </div>
 
@@ -669,7 +749,7 @@ export default function Dashboard({
                 >
                   <span style={{ color: '#39CBCD', fontSize: 'calc(21.4vh * 0.19)', fontWeight: 700, lineHeight: 1 }}>+</span>
                 </span>
-                <span style={{ color: '#01626D', fontSize: 'calc(21.4vh * 0.21)', fontWeight: 800, lineHeight: 1.1 }}>Create project</span>
+                <span style={{ color: '#01626D', fontSize: 'calc(21.4vh * 0.21)', fontWeight: 800, lineHeight: 1.1 }}>{t(locale, 'home.createProject')}</span>
               </button>
 
               {/* v1.0.14 (BUG-CF-079/080): five AI tiles, v13 order. */}
@@ -679,10 +759,12 @@ export default function Dashboard({
                     key={t.title}
                     type="button"
                     onClick={t.onClick}
-                    className={`relative rounded-2xl bg-[#1E1E1E] p-4 text-left ring-1 ring-[#2E2E2E] transition hover:bg-[#242424] hover:ring-[#00D9D9] ${FOCUS_RING}`}
+                    className={`relative rounded-2xl p-4 text-left ring-1 transition hover:ring-[#00D9D9] ${FOCUS_RING} ${
+                      t.highlight ? 'bg-[#00D9D9]/10 ring-[#00D9D9]' : 'bg-[#1E1E1E] ring-[#2E2E2E] hover:bg-[#242424]'
+                    }`}
                   >
                     {t.badge && (
-                      <span className="absolute top-3 right-3 rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                      <span className="absolute top-3 right-3 rounded-full border border-orange-400 px-2 py-0.5 text-[10px] font-bold text-orange-400">
                         {t.badge}
                       </span>
                     )}
@@ -696,7 +778,7 @@ export default function Dashboard({
               </div>
 
               {/* v1.0.14 (BUG-CF-081/082): creative suite carousel. */}
-              <h2 className="mt-8 text-xl font-bold">AI-powered creative suite</h2>
+              <h2 className="mt-8 text-xl font-bold">{t(locale, 'home.suite')}</h2>
               <div className="relative mt-4">
                 <div
                   ref={suiteRef}
@@ -707,12 +789,18 @@ export default function Dashboard({
                       key={c.title}
                       type="button"
                       onClick={c.onClick}
-                      className={`w-64 shrink-0 rounded-2xl p-5 text-left text-white shadow-lg transition hover:brightness-110 sm:w-72 ${FOCUS_RING}`}
-                      style={{ background: c.grad }}
+                      className={`w-64 shrink-0 overflow-hidden rounded-2xl bg-[#1E1E1E] text-left shadow-lg ring-1 ring-[#2E2E2E] transition hover:ring-[#00D9D9] sm:w-72 ${FOCUS_RING}`}
                     >
-                      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-black/25 text-2xl">{c.icon}</span>
-                      <span className="mt-4 block text-lg font-bold">{c.title}</span>
-                      <span className="mt-1 block min-h-10 text-sm leading-snug text-white/85">{c.sub}</span>
+                      {/* v1.0.35 (B23): photo-style scene thumb, title
+                          and subtitle below the image. */}
+                      <span className="relative block aspect-[16/10] w-full overflow-hidden" style={{ background: c.grad }}>
+                        <img src={tileSceneDataUrl(c.seed, 576, 360)} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+                        <span className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-xl bg-black/45 text-xl text-white">{c.icon}</span>
+                      </span>
+                      <span className="block p-4">
+                        <span className="block text-lg font-bold text-[#F2F2F2]">{c.title}</span>
+                        <span className="mt-1 block min-h-10 text-sm leading-snug text-[#A8A8A8]">{c.sub}</span>
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -728,8 +816,23 @@ export default function Dashboard({
             </div>
 
             {/* ---- Light below the fold: My projects + Showroom (#08) ---- */}
-            <div className="bg-white px-4 py-6 text-[#111111] xl:px-8">
-              <h2 className="text-xl font-bold">My projects</h2>
+            <div className="bg-white px-4 py-6 text-[#111111] pb-28 xl:px-8">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-xl font-bold">{t(locale, 'home.myProjects')}</h2>
+                <span className="relative ml-auto w-full max-w-xs">
+                  <input
+                    value={projectQuery}
+                    onChange={(e) => setProjectQuery(e.target.value)}
+                    placeholder={t(locale, 'home.searchProjects')}
+                    aria-label={t(locale, 'home.searchProjects')}
+                    className="w-full rounded-full border border-[#E5E5E5] bg-[#F5F6F7] py-2 pr-4 pl-10 text-sm text-[#111111] outline-none placeholder:text-[#6E6E6E] focus:border-[#00D9D9]"
+                  />
+                  <svg className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#6E6E6E]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                </span>
+              </div>
+              {projectQuery.trim() && sorted.length === 0 && (
+                <p className="mt-4 text-sm text-[#6E6E6E]">No projects match “{projectQuery.trim()}”.</p>
+              )}
 
               {pendingDelete && (
                 <div className="mt-4 flex items-center gap-3 rounded-lg border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm" role="alert">
@@ -763,7 +866,7 @@ export default function Dashboard({
                   className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#BDBDBD] text-[#111111] hover:border-[#00D9D9]"
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111111] text-xl text-white">+</span>
-                  <span className="text-sm font-medium">Create new project</span>
+                  <span className="text-sm font-medium">{t(locale, 'home.createNew')}</span>
                 </button>
                 {sorted.map((p) => (
                   <article key={p.id} className="relative">
@@ -866,11 +969,12 @@ export default function Dashboard({
                   AI drama), 16:9 cards, creator under title, clip-count
                   badge, ">" chevron — reusing AIStudios' ShowroomRow —
                   plus the floating prompt bar. */}
-              <h2 className="mt-10 text-xl font-bold">Vexora Showroom</h2>
+              <h2 className="mt-10 text-xl font-bold">{t(locale, 'home.showroom')}</h2>
               <p className="mt-1 text-sm text-[#6E6E6E]">Original Vexora templates — open one to start editing.</p>
               <ShowroomRow heading="Short films" items={SHOWROOM_SHORT} posters={showroomPosters} />
               <ShowroomRow heading="AI drama" items={SHOWROOM_DRAMA} posters={showroomPosters.slice(4)} />
               <FloatingPromptBar
+                sticky={false}
                 placeholder="Describe a video to create…"
                 onGenerate={(prompt) => openCreate('video', prompt)}
               />
@@ -919,6 +1023,7 @@ export default function Dashboard({
           <div className="h-screen">
             <AIStudios
               key={`${view}:${aiCreateTab}:${aiNavNonce}`}
+              onBack={() => setView('home')}
               initialView={studio}
               initialTab={aiCreateTab}
               initialPrompt={pendingPrompt}
@@ -930,9 +1035,22 @@ export default function Dashboard({
       {authTab && (
         <AuthDialog initialTab={authTab} onClose={() => setAuthTab(null)} onUserChange={setAccountUser} />
       )}
-      {/* ---- First-run dialogs ---- */}
-      {termsState === 'pending' && <TermsDialog onAgree={agreeTerms} onDisagree={() => setTermsState('declined')} />}
-      {termsState === 'done' && showUpdates && (
+      {/* ---- First-run dialogs: strictly sequential (B18) —
+          environment check (desktop) → Terms → updates → splash.
+          The updates popup waits while any modal is open so its OK
+          is never trapped behind one. ---- */}
+      {!envChecked && (
+        <EnvCheckDialog
+          onDone={() => {
+            try {
+              localStorage.setItem('vidora.envcheck.v1', '1');
+            } catch { /* session-only */ }
+            setEnvChecked(true);
+          }}
+        />
+      )}
+      {envChecked && termsState === 'pending' && <TermsDialog onAgree={agreeTerms} onDisagree={() => setTermsState('declined')} />}
+      {termsState === 'done' && showUpdates && !modalOpen && !settingsOpen && (
         <UpdatesDialog
           onOk={dismissUpdates}
           onGoToSettings={() => {
@@ -977,6 +1095,7 @@ export default function Dashboard({
         </div>
       )}
       {note && <NoteDialog title={note.title} body={note.body} onClose={() => setNote(null)} />}
+      {showFeedback && <HelpCenter feedback onClose={() => setShowFeedback(false)} />}
       {showInvite && <InviteDialog onClose={() => setShowInvite(false)} />}
       {showScript && (
         <ScriptDialog
@@ -986,33 +1105,6 @@ export default function Dashboard({
             buildScriptProject('Untitled Project', lines.map((line) => ({ duration: 3, imageDataUrl: null, line })), false);
           }}
         />
-      )}
-      {/* v1.0.14 (BUG-CF-166, CF-173): app-level loading screen on navigation.
-          The sidebar stays visible (left offset = sidebar width); the
-          overlay sits below the first-run splash (z-40) and modals.
-          CF-173 (CapCut v17 f016): the overlay matches the destination —
-          CapCut shows a WHITE loading screen for its light pages (Video
-          Studio) and dark for its dark AI pages. Vexora's light
-          Dashboard views are Video Studio and Design Studio (Inspiration
-          is reached inside the studio shell, where the view stays
-          video-studio, so it is light too). */}
-      {loadingPct !== null && (
-        <div
-          className={`fixed inset-y-0 right-0 z-30 flex flex-col items-center justify-center gap-4 ${
-            view === 'video-studio' || view === 'design-studio' ? 'bg-[#F5F7F8]' : 'bg-[#0A0A0A]'
-          }`}
-          style={{ left: 'clamp(232px, 22vw, 290px)' }}
-          aria-hidden="true"
-        >
-          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="h-16 w-16" />
-          <span
-            className={`text-sm ${
-              view === 'video-studio' || view === 'design-studio' ? 'text-[#6E6E6E]' : 'text-[#A8A8A8]'
-            }`}
-          >
-            Loading... {loadingPct}%
-          </span>
-        </div>
       )}
     </div>
   );

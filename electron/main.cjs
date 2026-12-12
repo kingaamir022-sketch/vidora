@@ -168,6 +168,27 @@ function startServer() {
   });
 }
 
+// v1.0.35: Home top-bar window controls (preload `window` bridge).
+// Acts on the sender's own window, falling back to the main window;
+// maximise toggles maximise/restore like the native title bar.
+function setupWindowControls() {
+  const target = (event) => BrowserWindow.fromWebContents(event.sender) || mainWin;
+  ipcMain.on('vidora:window-minimise', (event) => {
+    const win = target(event);
+    if (win && !win.isDestroyed()) win.minimize();
+  });
+  ipcMain.on('vidora:window-maximise', (event) => {
+    const win = target(event);
+    if (!win || win.isDestroyed()) return;
+    if (win.isMaximized()) win.unmaximize();
+    else win.maximize();
+  });
+  ipcMain.on('vidora:window-close', (event) => {
+    const win = target(event);
+    if (win && !win.isDestroyed()) win.close();
+  });
+}
+
 function createWindow(url) {
   const win = new BrowserWindow({
     width: 1440,
@@ -774,6 +795,7 @@ app.whenReady().then(async () => {
   // CapCut-desktop feel: no browser menu bar — Vexora has its own top bar.
   Menu.setApplicationMenu(null);
   setupAuthStore();
+  setupWindowControls();
   setupUpdater();
   setupNativeExport();
   setupAiEngines();

@@ -67,6 +67,22 @@ export default function AuthDialog({
   const [pairingNote, setPairingNote] = useState('');
   const [approveCode, setApproveCode] = useState('');
   const [linkPhone, setLinkPhone] = useState('');
+  const [redeemEmail, setRedeemEmail] = useState('');
+  // v1.0.35 (B13/B14): Esc closes; switching tab/method clears any
+  // stale error or note from the previous screen.
+  const clearMessages = () => {
+    setError('');
+    setNotice('');
+    setDemoCode('');
+    setPairingNote('');
+  };
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onClose]);
   const pairingPoll = useRef<number | null>(null);
 
   useEffect(() => {
@@ -155,7 +171,7 @@ export default function AuthDialog({
             <p className="text-xs text-[#A8A8A8]">
               {user
                 ? 'Accounts stay on this PC for now (Google Drive is used in place of a server). No password is ever sent anywhere.'
-                : 'Pick how to sign in — just like CapCut. Your account stays on this PC.'}
+                : 'Pick how to sign in. Your account stays on this PC.'}
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close account dialog" className={ghostClass}>
@@ -174,6 +190,7 @@ export default function AuthDialog({
                   key={t}
                   type="button"
                   onClick={() => {
+                    clearMessages();
                     setTab(t);
                     setMethod(null);
                   }}
@@ -184,7 +201,43 @@ export default function AuthDialog({
               ))}
             </div>
             {tab === 'plans' ? (
-              <PlanCards current="free" />
+              <div className="space-y-4">
+                <PlanCards current={null} />
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold">Have an access key?</h3>
+                  <p className="text-xs text-[#A8A8A8]">
+                    Enter the email the key was made for. If that account is on this PC, the plan activates now —
+                    then log in. No account yet? Sign up first with the same email.
+                  </p>
+                  <input aria-label="Redeem email" type="email" value={redeemEmail} onChange={(e) => setRedeemEmail(e.target.value)} placeholder="Email" className={inputClass} />
+                  <input aria-label="Access key" value={keyInput} onChange={(e) => setKeyInput(e.target.value)} placeholder="VIDORA-…" className={inputClass} />
+                  <button
+                    type="button"
+                    className={primaryClass}
+                    onClick={() =>
+                      run(async () => {
+                        await activateAccessKey(redeemEmail, keyInput);
+                        setNotice('Plan activated for that email on this PC. Log in to use it.');
+                        setTab('login');
+                        setMethod('email');
+                        setEmail(redeemEmail);
+                      })
+                    }
+                  >
+                    Activate key
+                  </button>
+                  <button
+                    type="button"
+                    className={`${ghostClass} w-full`}
+                    onClick={() => {
+                      clearMessages();
+                      setTab('signup');
+                    }}
+                  >
+                    Sign up free
+                  </button>
+                </div>
+              </div>
             ) : tab === 'signup' ? (
               <div className="space-y-3">
                 <input aria-label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className={inputClass} />
@@ -209,15 +262,15 @@ export default function AuthDialog({
                     <span className="ml-auto rounded bg-[#2E2E2E] px-1.5 py-0.5 text-[10px] font-semibold text-[#A8A8A8]">Coming soon</span>
                   </button>
                 ))}
-                <button type="button" className={methodClass} onClick={() => setMethod('email')}>
+                <button type="button" className={methodClass} onClick={() => { clearMessages(); setMethod('email'); }}>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">✉</span>
                   Continue with email
                 </button>
-                <button type="button" className={methodClass} onClick={() => setMethod('phone')}>
+                <button type="button" className={methodClass} onClick={() => { clearMessages(); setMethod('phone'); }}>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">☎</span>
                   Continue with phone
                 </button>
-                <button type="button" className={methodClass} onClick={() => setMethod('qr')}>
+                <button type="button" className={methodClass} onClick={() => { clearMessages(); setMethod('qr'); }}>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">▦</span>
                   Sign in with QR code
                 </button>
@@ -227,7 +280,7 @@ export default function AuthDialog({
               </div>
             ) : method === 'email' ? (
               <div className="space-y-3">
-                <button type="button" className={backClass} onClick={() => setMethod(null)}>
+                <button type="button" className={backClass} onClick={() => { clearMessages(); setMethod(null); }}>
                   ← All sign-in methods
                 </button>
                 <input aria-label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className={inputClass} />
@@ -245,7 +298,7 @@ export default function AuthDialog({
               </div>
             ) : method === 'phone' ? (
               <div className="space-y-3">
-                <button type="button" className={backClass} onClick={() => setMethod(null)}>
+                <button type="button" className={backClass} onClick={() => { clearMessages(); setMethod(null); }}>
                   ← All sign-in methods
                 </button>
                 <input aria-label="Phone number" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number" className={inputClass} />
@@ -427,20 +480,39 @@ export default function AuthDialog({
   );
 }
 
-function PlanCards({ current }: { current: Plan }) {
-  const plans: { id: Plan; name: string; lines: string[] }[] = [
-    { id: 'free', name: 'Free', lines: ['All basic editing', 'Preview Pro content', 'Export without Pro content'] },
-    { id: 'pro', name: 'Pro', lines: ['Export with Pro effects, stickers and transitions', 'Pro templates'] },
-    { id: 'ultra', name: 'Ultra', lines: ['Everything in Pro', 'Highest plan, lifetime for the owner'] },
+function PlanCards({ current }: { current: Plan | null }) {
+  // v1.0.35 (B15): feature lists + honest price line. There is no
+  // payment server in this build, so Pro/Ultra say so instead of
+  // inventing a price; they unlock with an access key.
+  const plans: { id: Plan; name: string; price: string; lines: string[] }[] = [
+    {
+      id: 'free',
+      name: 'Free',
+      price: 'Free forever',
+      lines: ['All basic editing tools', 'Templates, effects and captions', 'Preview Pro content', 'Export without Pro content'],
+    },
+    {
+      id: 'pro',
+      name: 'Pro',
+      price: 'Included in this build · access key',
+      lines: ['Everything in Free', 'Export with Pro effects, stickers and transitions', 'Pro templates without limits'],
+    },
+    {
+      id: 'ultra',
+      name: 'Ultra',
+      price: 'Included in this build · access key',
+      lines: ['Everything in Pro', 'Highest plan on this PC', 'Lifetime for the owner account'],
+    },
   ];
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
       {plans.map((plan) => (
         <div key={plan.id} className={`rounded-xl border p-3 ${current === plan.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E]'}`}>
           <p className="text-sm font-bold">{plan.name}</p>
+          <p className="mt-0.5 text-[11px] font-semibold text-[#00D9D9]">{plan.price}</p>
           {plan.lines.map((line) => (
             <p key={line} className="mt-1 text-[11px] leading-snug text-[#A8A8A8]">
-              {line}
+              ✓ {line}
             </p>
           ))}
           {current === plan.id && <p className="mt-2 text-[11px] font-semibold text-[#00D9D9]">Current plan</p>}

@@ -46,6 +46,10 @@ export default function OwnerPanel({
     try {
       await fn();
     } catch (err) {
+      // v1.0.35 (B4): a rejected grant/URL never leaves a stale key
+      // or a false "saved" note on screen.
+      setGeneratedKey('');
+      setRegistryEntry('');
       setError(err instanceof Error ? err.message : 'Something went wrong.');
     }
   };
@@ -74,7 +78,7 @@ export default function OwnerPanel({
         <p className="-mt-2 text-xs text-[#A8A8A8]">
           The key only works for that email address. Lifetime when the days field is empty.
         </p>
-        <input aria-label="Grant email" type="email" value={grantEmail} onChange={(e) => setGrantEmail(e.target.value)} placeholder="Email to grant" className={inputClass} />
+        <input aria-label="Grant email" type="email" required value={grantEmail} onChange={(e) => setGrantEmail(e.target.value)} placeholder="Email to grant" className={inputClass} />
         <div className="flex gap-2">
           <select aria-label="Grant plan" value={grantPlan} onChange={(e) => setGrantPlan(e.target.value as Exclude<Plan, 'free'>)} className={inputClass}>
             <option value="ultra">Ultra</option>
@@ -117,10 +121,12 @@ export default function OwnerPanel({
         <button
           type="button"
           className={`${ghostClass} w-full`}
-          onClick={() => {
-            setRegistryUrl(urlInput);
-            setNotice('Registry URL saved on this PC.');
-          }}
+          onClick={() =>
+            run(async () => {
+              setRegistryUrl(urlInput);
+              setNotice(urlInput.trim() ? 'Registry URL saved on this PC.' : 'Registry URL cleared.');
+            })
+          }
         >
           Save registry URL
         </button>

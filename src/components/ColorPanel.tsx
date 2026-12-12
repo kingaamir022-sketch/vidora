@@ -8,6 +8,7 @@ import type { Adjustment, BlendMode, ColorWheel, CurvePoint, HslColor } from '..
 import { newId } from '../schema/project';
 import ScopesPanel from './ScopesPanel';
 import MaskPanel from './MaskPanel';
+import { addKeyframe, isAdjustmentKeyframeField, removeKeyframe } from '../lib/keyframes';
 
 const CURVE_PRESET_LABELS: Record<string, string> = {
   contrast: 'Contrast',
@@ -93,6 +94,8 @@ export default function ColorPanel() {
   const setBuiltinLut = useProjectStore((s) => s.setBuiltinLut);
   const setLut = useProjectStore((s) => s.setLut);
   const addKeyframeAtPlayhead = useProjectStore((s) => s.addKeyframeAtPlayhead);
+  const playhead = useProjectStore((s) => s.playhead);
+  void addKeyframeAtPlayhead;
   const [tab, setTab] = useState<AdjustTab>('basic');
   // BUG-CF-125: CapCut shows "Loading..." spinners briefly when
   // switching Adjust tabs — mirror the beat (300 ms) so the switch
@@ -108,7 +111,7 @@ export default function ColorPanel() {
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [hslColor, setHslColor] = useState('red');
   const [hslBasic, setHslBasic] = useState(true);
-  const [lutEnabled, setLutEnabled] = useState(true);
+  const [lutPickerOpen, setLutPickerOpen] = useState(false);
   const [proNote, setProNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -180,10 +183,23 @@ export default function ColorPanel() {
     onValue?: (v: number) => void,
   ) => {
     const clamp = (v: number) => Math.min(max, Math.max(min, v));
-    const keyframeable = key === 'brightness';
+    // v1.0.35 (G14): every Basic row is keyframe-able. The diamond
+    // stores a keyframe named after the adjustment field; the preview
+    // evaluates it per frame (adjustmentAtKeyframes). HSL rows write
+    // through onValue but keyframe the mirrored global field.
+    const keyframeable = isAdjustmentKeyframeField(String(key));
+    const localTime = clip ? Math.max(0, Math.min(clip.duration, playhead - clip.start)) : 0;
+    const kfAtPlayhead = clip?.keyframes.find(
+      (k) => k.property === String(key) && Math.abs(k.time - localTime) < 0.05,
+    );
     const write = (v: number) => {
       if (onValue) onValue(v);
       else if (adj) updateAdjustment({ [key]: v } as Partial<Adjustment>);
+      // Dragging a slider with a keyframe at the playhead moves that
+      // keyframe's value too (CapCut behaviour).
+      if (clip && kfAtPlayhead) {
+        updateSelectedClip({ keyframes: addKeyframe(clip.keyframes, String(key), kfAtPlayhead.time, v) });
+      }
     };
     return (
       <div className="flex items-center gap-1.5 text-xs" key={String(key)}>
@@ -240,17 +256,20 @@ export default function ColorPanel() {
         </button>
         <button
           type="button"
+          aria-pressed={Boolean(kfAtPlayhead)}
           onClick={() => {
-            if (keyframeable) {
-              addKeyframeAtPlayhead('brightness');
-              setNote('Keyframe added for Brightness at the playhead.');
+            if (!clip || !keyframeable) return;
+            if (kfAtPlayhead) {
+              updateSelectedClip({ keyframes: removeKeyframe(clip.keyframes, kfAtPlayhead.id) });
+              setNote(`Removed the ${label} keyframe at the playhead.`);
             } else {
-              setNote(`Keyframes are not available for ${label} in this build — only Brightness is keyframe-able here.`);
+              updateSelectedClip({ keyframes: addKeyframe(clip.keyframes, String(key), localTime, value) });
+              setNote(`Keyframe added for ${label} at the playhead (${localTime.toFixed(2)}s into the clip). Move the playhead, change ${label}, and add another to animate it.`);
             }
           }}
-          title={keyframeable ? `Add a Brightness keyframe at the playhead` : `Keyframe ${label}`}
+          title={kfAtPlayhead ? `Remove the ${label} keyframe at the playhead` : `Add a ${label} keyframe at the playhead`}
           aria-label={`Keyframe ${label}`}
-          className="shrink-0 rounded-md p-1 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#00D9D9]"
+          className={`shrink-0 rounded-md p-1 hover:bg-[#242424] ${kfAtPlayhead ? 'text-[#00D9D9]' : 'text-[#A8A8A8] hover:text-[#00D9D9]'}`}
         >
           ◆
         </button>
@@ -337,6 +356,12 @@ export default function ColorPanel() {
         <div className="space-y-3">
           <section className="space-y-1.5">
             <h3 className="text-xs font-semibold text-[#D8D8D8]">Color</h3>
+            {adjustRow('Contrast', adj.contrast, -1, 1, 0.05, 'contrast', GRADIENTS.brightness, pct(adj.contrast), fromPct)}
+            {adjustRow('Highlight', adj.highlights, -1, 1, 0.05, 'highlights', GRADIENTS.brightness, pct(adj.highlights), fromPct)}
+            {adjustRow('Shadow', adj.shadows, -1, 1, 0.05, 'shadows', GRADIENTS.brightness, pct(adj.shadows), fromPct)}
+            {adjustRow('Whites', adj.whites ?? 0, -1, 1, 0.05, 'whites', GRADIENTS.brightness, pct(adj.whites ?? 0), fromPct)}
+            {adjustRow('Blacks', adj.blacks ?? 0, -1, 1, 0.05, 'blacks', GRADIENTS.brightness, pct(adj.blacks ?? 0), fromPct)}
+            {adjustRow('Brilliance', adj.brilliance ?? 0, -1, 1, 0.05, 'brilliance', GRADIENTS.saturation, pct(adj.brilliance ?? 0), fromPct)}
             {adjustRow('Temp', adj.temperature, -1, 1, 0.05, 'temperature', GRADIENTS.temp, pct(adj.temperature), fromPct)}
             {adjustRow('Hue', adj.hue, -180, 180, 1, 'hue', GRADIENTS.hue, deg(adj.hue), (n) => n)}
             {adjustRow('Saturation', adj.saturation, -1, 1, 0.05, 'saturation', GRADIENTS.saturation, pct(adj.saturation), fromPct)}
@@ -387,9 +412,12 @@ export default function ColorPanel() {
                 <span>LUT</span>
                 <input
                   type="checkbox"
-                  checked={lutEnabled}
+                  checked={Boolean(clip.lut) || lutPickerOpen}
                   onChange={(e) => {
-                    setLutEnabled(e.target.checked);
+                    // Honest state: checked means a LUT is applied (or
+                    // the picker is open to choose one); unchecking
+                    // clears the applied LUT.
+                    setLutPickerOpen(e.target.checked);
                     if (!e.target.checked) setLut(null);
                   }}
                   aria-label="LUT"
@@ -400,7 +428,7 @@ export default function ColorPanel() {
                 Name
                 <select
                   value={clip.lut?.name ?? 'None'}
-                  disabled={!lutEnabled}
+                  disabled={!clip.lut && !lutPickerOpen}
                   onChange={(e) => {
                     if (e.target.value === 'None') setLut(null);
                     else setBuiltinLut(e.target.value);
@@ -422,7 +450,7 @@ export default function ColorPanel() {
                   max={1}
                   step={0.05}
                   value={clip.lut?.intensity ?? 1}
-                  disabled={!lutEnabled || !clip.lut}
+                  disabled={!clip.lut}
                   onChange={(e) => clip.lut && setLut({ ...clip.lut, intensity: Number(e.target.value) })}
                   className="v114-adjust-range min-w-0 flex-1"
                   style={{ background: GRADIENTS.neutral }}
@@ -435,9 +463,12 @@ export default function ColorPanel() {
 
           <section className="space-y-1.5 border-t border-[#2E2E2E] pt-3">
             <h3 className="text-xs font-semibold text-[#D8D8D8]">Cleanup</h3>
-            <label className="flex items-center gap-2 text-xs">
-              <input type="range" min={0} max={1} step={0.05} value={adj.denoise} onChange={(e) => updateAdjustment({ denoise: Number(e.target.value) })} className="flex-1" aria-label="Reduce image noise" />
-              <span className="w-10 text-right font-mono">Reduce image noise {Math.round(adj.denoise * 100)}%</span>
+            <label className="block text-xs">
+              <span className="flex items-center justify-between gap-2">
+                <span>Reduce image noise</span>
+                <span className="font-mono">{Math.round(adj.denoise * 100)}%</span>
+              </span>
+              <input type="range" min={0} max={1} step={0.05} value={adj.denoise} onChange={(e) => updateAdjustment({ denoise: Number(e.target.value) })} className="mt-1 w-full" aria-label="Reduce image noise" />
             </label>
             <p className="text-[11px] text-[#6E6E6E]">CapCut calls this “Reduce image noise” (Free). Applies a light spatial soften in the preview.</p>
             <label className="flex items-center gap-2 text-xs" title="Applies the analysed motion correction">
@@ -477,7 +508,7 @@ export default function ColorPanel() {
                   highlights: 0, hslHue: 0, hslLightness: 0, hslSaturation: 0, hslPerColor: {}, hue: 0, lensCorrection: false, lensStrength: 0,
                   colorCorrection: false, colorMatch: false,
                   lift: { b: 0, g: 0, r: 0 }, lightness: 0, particles: 0, saturation: 0, shadows: 0, sharpen: 0, stabilization: false, temperature: 0, tint: 0,
-                  vignette: 0,
+                  vignette: 0, whites: 0, blacks: 0, brilliance: 0,
                 };
                 updateAdjustment(clean);
               }}

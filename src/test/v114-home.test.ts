@@ -34,7 +34,12 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).toContain("background: '#0A1C21'");
     expect(src).toContain("color: '#39CBCD'");
     expect(src).toContain("color: '#01626D'");
-    expect(src).toContain('Create new project');
+    // v1.0.35 (B16): banner + create-new labels come from i18n.
+    expect(src).toContain("t(locale, 'home.createProject')");
+    expect(src).toContain("t(locale, 'home.createNew')");
+    const i18n = read('src/lib/i18n.ts');
+    expect(i18n).toContain("'home.createProject': 'Create project'");
+    expect(i18n).toContain("'home.createNew': 'Create new project'");
   });
 
   it('CF-079: five AI tiles in v13 order with the exact subtitles; original badge label, never "GPT Image"', () => {
@@ -54,20 +59,28 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).not.toContain('GPT');
   });
 
-  it('CF-080: every AI tile is wired — image → Create image tab, edit → ScriptDialog, others → honest NoteDialog', () => {
+  it('CF-080: every AI tile is wired — image → Create image tab, edit → ScriptDialog, others → real editor AI tools (v1.0.35, G2/B11)', () => {
     const src = dash();
     expect(src).toContain("openCreate('image')");
     expect(src).toContain('setShowScript(true)');
-    expect(src).toContain("notAvailableNote('Extend video')");
-    expect(src).toContain("notAvailableNote('Enhance quality')");
-    expect(src).toContain("notAvailableNote('AI remove')");
+    // v1.0.35: Extend/Enhance/AI-remove open the closest real editor
+    // tool instead of the old "not available" note.
+    expect(src).toContain("openEditorAiTool('optical-flow')");
+    expect(src).toContain("openEditorAiTool('enhance')");
+    expect(src).toContain("openEditorAiTool('background-removal')");
+    expect(src).not.toContain("notAvailableNote('Extend video')");
+    expect(src).not.toContain("notAvailableNote('Enhance quality')");
+    expect(src).not.toContain("notAvailableNote('AI remove')");
   });
 
   it('CF-081/082: "AI-powered creative suite" carousel with the v13 cards, ">" chevron that scrolls, each card wired to an AIStudios view', () => {
     const src = dash();
-    expect(src).toContain('AI-powered creative suite');
+    // v1.0.35 (B16/B23): heading via i18n; Video Studio subtitle
+    // corrected to the reference wording.
+    expect(src).toContain("t(locale, 'home.suite')");
+    expect(read('src/lib/i18n.ts')).toContain("'home.suite': 'AI-powered creative suite'");
     for (const [title, sub] of [
-      ['Video Studio', 'Create sounds, voiceovers, dubbing, and more'],
+      ['Video Studio', 'Make 30-second videos with AI, from a prompt'],
       ['Design Studio', 'Bring your imagination to life in the easiest way'],
       ['AI ad maker', 'Create winning ads, scale fast with variants'],
       ['Long video to shorts…', 'Turn a long video into short clips'],
@@ -88,19 +101,21 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
   it('CF-083: sidebar "Create with AI" has its own view id (no duplicate video-studio nav item)', () => {
     const src = dash();
     expect(src).toContain("'create-ai'");
-    expect(src).toContain("navItem('create-ai', 'Create with AI'");
+    expect(src).toContain("navItem('create-ai', t(locale, 'nav.createAI')");
+    expect(read('src/lib/i18n.ts')).toContain("'nav.createAI': 'Create with AI'");
     // Only one navItem call may target video-studio.
     expect(src.match(/navItem\('video-studio'/g)?.length).toBe(1);
     expect(src).toContain("'create-ai': 'create'");
   });
 
-  it('CF-084: Templates shows a dark empty area with a centred dark "Loading…" pill first', () => {
+  it('CF-084 SUPERSEDED v1.0.35 (B8): Templates renders at once — no fake "Loading…" pill or artificial delay', () => {
     const src = read('src/components/home/TemplatesPage.tsx');
-    expect(src).toContain('Loading…');
+    expect(src).not.toContain('Loading…');
+    expect(src).not.toContain('setLoading');
+    expect(src).not.toContain('animate-spin');
+    expect(src).toContain('no fake loading pill');
     expect(src).toContain('bg-[#141414]');
     expect(src).toContain('bg-[#242424]');
-    expect(src).toContain('animate-spin');
-    expect(src).toContain('setTimeout(() => setLoading(false), 350)');
   });
 
   it('CF-085: no My projects filter pills and no Grid/List toggle', () => {
@@ -218,11 +233,18 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
   it('Record-only items are untouched: logo row, Sign in / Pro notes, Library under Management, Invite "New" badge, update pill, project "…" menu', () => {
     const src = dash();
     expect(src).toContain('Vexora');
-    expect(src).toContain('Sign in');
-    expect(src).toContain('Join Pro');
+    // v1.0.35 (B16): sidebar labels come from i18n; English strings
+    // are pinned in the dictionary instead.
+    expect(src).toContain("t(locale, 'auth.signIn')");
+    expect(src).toContain("t(locale, 'nav.joinPro')");
     expect(src).toContain('Management');
-    expect(src).toContain("navItem('library', 'Library'");
-    expect(src).toContain('Invite friends');
+    expect(src).toContain("navItem('library', t(locale, 'nav.library')");
+    expect(src).toContain("t(locale, 'nav.invite')");
+    const i18n = read('src/lib/i18n.ts');
+    expect(i18n).toContain("'auth.signIn': 'Sign in'");
+    expect(i18n).toContain("'nav.joinPro': 'Join Pro'");
+    expect(i18n).toContain("'nav.library': 'Library'");
+    expect(i18n).toContain("'nav.invite': 'Invite friends'");
     expect(src).toContain('>New<');
     expect(src).toContain('data-testid="update-available-pill"');
     expect(src).toContain('More options for');

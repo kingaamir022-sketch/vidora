@@ -70,10 +70,10 @@ describe('v1.0.26 tiles (CapCut-style picture previews)', () => {
 });
 
 describe('v1.0.26 logo + owner name', () => {
-  it('version pins agree on 1.0.34', () => {
-    expect(pkg.version).toBe('1.0.34');
-    expect(APP_VERSION).toBe('1.0.34');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.34'");
+  it('version pins agree on 1.0.35', () => {
+    expect(pkg.version).toBe('1.0.35');
+    expect(APP_VERSION).toBe('1.0.35');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.35'");
   });
 
   it('every logo slot embeds the owner-supplied Vexora artwork', () => {
@@ -136,9 +136,9 @@ describe('v1.0.26 logo + owner name', () => {
     expect(pkg.build?.copyright).toContain('Muhammad Aamir');
   });
 
-  it('HelpCenter says what is new in v1.0.34', () => {
+  it('HelpCenter says what is new in v1.0.35', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.34');
-    expect(src).toContain('Vexora-Setup-1.0.34.exe');
+    expect(src).toContain('What’s new in v1.0.35');
+    expect(src).toContain('Vexora-Setup-1.0.35.exe');
   });
 });

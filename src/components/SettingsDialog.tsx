@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { LOCALES, t, type Locale } from '../lib/i18n';
+import { isRtl, LOCALES, t, type Locale, type StringKey } from '../lib/i18n';
 import { cacheEntryCount, clearAllCaches } from '../lib/mediaCache';
 import { formatCombo, SHORTCUT_LABELS, SHORTCUT_ORDER } from '../lib/shortcuts';
 
@@ -8,11 +8,11 @@ const AUTO_UPDATES_KEY = 'vidora.autoUpdates.v1';
 
 type SettingsTab = 'general' | 'performance' | 'project' | 'shortcuts';
 
-const TABS: { id: SettingsTab; label: string }[] = [
-  { id: 'general', label: 'General' },
-  { id: 'performance', label: 'Performance' },
-  { id: 'project', label: 'Project' },
-  { id: 'shortcuts', label: 'Shortcuts' },
+const TABS: { id: SettingsTab; labelKey: StringKey }[] = [
+  { id: 'general', labelKey: 'settings.general' },
+  { id: 'performance', labelKey: 'settings.performance' },
+  { id: 'project', labelKey: 'settings.project' },
+  { id: 'shortcuts', labelKey: 'settings.shortcuts' },
 ];
 
 const AUTOSAVE_OPTIONS: { label: string; seconds: number }[] = [
@@ -122,6 +122,7 @@ export default function SettingsDialog() {
   });
   const [cacheCount, setCacheCount] = useState<number>(() => cacheEntryCount());
   const [cacheNote, setCacheNote] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -139,6 +140,7 @@ export default function SettingsDialog() {
       setTab('general');
       setCacheCount(cacheEntryCount());
       setCacheNote(null);
+      setConfirmReset(false);
     }
   }, [open ]);
 
@@ -165,14 +167,14 @@ export default function SettingsDialog() {
   const selectCls = 'rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-sm';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="settings-heading" onClick={() => setOpen(false)}>
+    <div className="vex-settings fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" dir={locale === 'ur' || isRtl(locale) ? 'rtl' : 'ltr'} lang={locale} role="dialog" aria-modal="true" aria-labelledby="settings-heading" onClick={() => setOpen(false)}>
       <div
         className="flex max-h-[85vh] w-full max-w-2xl overflow-hidden rounded-xl border border-[#3D3D3D] bg-[#0A0A0A] text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Left nav — CapCut's settings window has a section rail. */}
         <nav className="w-40 shrink-0 border-r border-[#2E2E2E] bg-[#141414] p-3" aria-label="Settings sections">
-          <h2 id="settings-heading" className="px-2 pb-2 text-lg font-semibold">{t(locale, 'settings.title')}</h2>
+          <h2 id="settings-heading" className="px-2 pt-1 pb-2 text-lg leading-relaxed font-semibold">{t(locale, 'settings.title')}</h2>
           {TABS.map((tb) => (
             <button
               key={tb.id}
@@ -182,11 +184,11 @@ export default function SettingsDialog() {
               onClick={() => setTab(tb.id)}
               className={`mb-1 block w-full rounded-md px-2 py-2 text-left text-sm ${tab === tb.id ? 'bg-[#00D9D9]/15 font-semibold text-[#00D9D9]' : 'text-zinc-300 hover:bg-[#242424]'}`}
             >
-              {tb.label}
+              {t(locale, tb.labelKey)}
             </button>
           ))}
           <p className="mt-4 px-2 text-[11px] leading-relaxed text-zinc-600">
-            Language, theme and updates are CapCut&apos;s General section. Performance and Project follow CapCut&apos;s documented settings routes.
+            Language, theme and updates live in General. Performance and Project hold preview, proxy and project defaults.
           </p>
         </nav>
 
@@ -194,7 +196,7 @@ export default function SettingsDialog() {
           {tab === 'general' && (
             <div className="space-y-4">
               <section>
-                <h3 className="text-sm font-semibold">Language</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.language')}</h3>
                 <div className={rowCls}>
                   <span className={labelCls}>{t(locale, 'settings.language')}</span>
                   <select
@@ -230,18 +232,18 @@ export default function SettingsDialog() {
               </section>
 
               <section>
-                <h3 className="text-sm font-semibold">Updates</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.updates')}</h3>
                 <label className={rowCls}>
-                  <span className={labelCls}>Automatic updates</span>
+                  <span className={labelCls}>{t(locale, 'settings.autoUpdates')}</span>
                   <input type="checkbox" checked={autoUpdates} onChange={(e) => toggleAutoUpdates(e.target.checked)} aria-label="Automatic updates" />
                 </label>
                 <p className={noteCls}>Automatic updates are on, giving you early access to the latest features. The web app updates on reload.</p>
               </section>
 
               <section>
-                <h3 className="text-sm font-semibold">Input preferences</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.input')}</h3>
                 <div className={rowCls}>
-                  <span className={labelCls}>Input preferences</span>
+                  <span className={labelCls}>{t(locale, 'settings.input')}</span>
                   <select
                     value={inputPreference}
                     onChange={(e) => setInputPreference(e.target.value as 'default' | 'left-handed')}
@@ -260,9 +262,9 @@ export default function SettingsDialog() {
           {tab === 'performance' && (
             <div className="space-y-4">
               <section>
-                <h3 className="text-sm font-semibold">Preview quality</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.previewQuality')}</h3>
                 <div className={rowCls}>
-                  <span className={labelCls}>Preview mode</span>
+                  <span className={labelCls}>{t(locale, 'settings.previewMode')}</span>
                   <select
                     value={previewQuality}
                     onChange={(e) => setPreviewQuality(e.target.value as 'quality' | 'performance')}
@@ -277,7 +279,7 @@ export default function SettingsDialog() {
               </section>
 
               <section>
-                <h3 className="text-sm font-semibold">Proxy</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.proxy')}</h3>
                 <label className={rowCls}>
                   <span className={labelCls}>Use proxy files while editing</span>
                   <input type="checkbox" checked={proxyEnabled} onChange={(e) => setProxyEnabled(e.target.checked)} aria-label="Use proxy files while editing" />
@@ -296,11 +298,11 @@ export default function SettingsDialog() {
                     <option value={1080}>1080p</option>
                   </select>
                 </div>
-                <p className={noteCls}>With proxy on, the preview renders at the proxy resolution and the full-quality file is used at export — the same swap CapCut does.</p>
+                <p className={noteCls}>With proxy on, the preview renders at the proxy resolution and the full-quality file is used at export — the same swap professional editors do.</p>
               </section>
 
               <section>
-                <h3 className="text-sm font-semibold">Acceleration</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.acceleration')}</h3>
                 <label className={rowCls}>
                   <span className={labelCls}>Speed up hardware encoding</span>
                   <input type="checkbox" checked={hardwareEncoding} onChange={(e) => setHardwareEncoding(e.target.checked)} aria-label="Speed up hardware encoding" />
@@ -313,7 +315,7 @@ export default function SettingsDialog() {
               </section>
 
               <section>
-                <h3 className="text-sm font-semibold">Rendering</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.rendering')}</h3>
                 <label className={rowCls}>
                   <span className={labelCls}>Auto-render while editing</span>
                   <input type="checkbox" checked={autoRender} onChange={(e) => setAutoRender(e.target.checked)} aria-label="Auto-render while editing" />
@@ -322,7 +324,7 @@ export default function SettingsDialog() {
               </section>
 
               <section>
-                <h3 className="text-sm font-semibold">Audio</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.audio')}</h3>
                 <div className={rowCls}>
                   <span className={labelCls}>Audio buffer size</span>
                   <select
@@ -344,7 +346,7 @@ export default function SettingsDialog() {
           {tab === 'project' && (
             <div className="space-y-4">
               <section>
-                <h3 className="text-sm font-semibold">New project defaults</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.defaults')}</h3>
                 <div className={rowCls}>
                   <span className={labelCls}>Default frame rate</span>
                   <select
@@ -375,7 +377,7 @@ export default function SettingsDialog() {
               </section>
 
               <section>
-                <h3 className="text-sm font-semibold">Autosave</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.autosave')}</h3>
                 <div className={rowCls}>
                   <span className={labelCls}>Autosave interval</span>
                   <select
@@ -393,7 +395,7 @@ export default function SettingsDialog() {
               </section>
 
               <section>
-                <h3 className="text-sm font-semibold">Cache</h3>
+                <h3 className="text-sm font-semibold">{t(locale, 'settings.cache')}</h3>
                 <div className={rowCls}>
                   <span className={labelCls}>Cache size (entries)</span>
                   <select
@@ -410,7 +412,7 @@ export default function SettingsDialog() {
                 <div className={rowCls}>
                   <span className={labelCls}>Cached thumbnails &amp; probes: {cacheCount}</span>
                   <button type="button" onClick={clearCache} className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:border-[#00D9D9]">
-                    Clear cache
+                    {t(locale, 'settings.clearCache')}
                   </button>
                 </div>
                 {cacheNote && <p className="text-xs text-emerald-400">{cacheNote}</p>}
@@ -422,7 +424,7 @@ export default function SettingsDialog() {
           {tab === 'shortcuts' && (
             <div className="space-y-3">
               <p className="text-xs leading-relaxed text-zinc-400">
-                CapCut&apos;s shortcut list, in CapCut&apos;s order. Click “Customize shortcuts” to rebind a key, or reset them all to CapCut&apos;s defaults.
+                Every editor shortcut, in order. Click “Customize shortcuts” to rebind a key, or reset them all to the defaults.
               </p>
               <ul className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
                 {SHORTCUT_ORDER.map((action) => (
@@ -438,7 +440,7 @@ export default function SettingsDialog() {
                   onClick={() => { setShortcutsOpen(true); }}
                   className="rounded-lg bg-[#00D9D9] px-4 py-2 text-sm font-semibold text-[#062A2A]"
                 >
-                  Customize shortcuts…
+                  {t(locale, 'settings.customize')}
                 </button>
                 <button type="button" onClick={resetShortcuts} className="rounded-lg border border-zinc-700 px-4 py-2 text-sm">
                   Reset to defaults
@@ -447,16 +449,38 @@ export default function SettingsDialog() {
             </div>
           )}
 
-          <div className="mt-6 flex items-center justify-between border-t border-[#2E2E2E] pt-4">
-            <button
-              type="button"
-              onClick={() => { resetSettings(); setTab('general'); }}
-              className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300"
-            >
-              Reset all settings
-            </button>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#2E2E2E] pt-4">
+            {confirmReset ? (
+              <span className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-zinc-300">Reset every setting to its default?</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetSettings();
+                    // v1.0.35 (B36): resetting must not close Settings.
+                    setOpen(true);
+                    setTab('general');
+                    setConfirmReset(false);
+                  }}
+                  className="rounded-lg bg-red-500 px-3 py-2 text-sm font-semibold text-white"
+                >
+                  Yes, reset all
+                </button>
+                <button type="button" onClick={() => setConfirmReset(false)} className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300">
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300"
+              >
+                {t(locale, 'settings.resetAll')}
+              </button>
+            )}
             <button type="button" onClick={() => setOpen(false)} className="rounded-lg bg-[#00D9D9] px-4 py-2 text-sm font-semibold text-[#062A2A]">
-              Done
+              {t(locale, 'settings.done')}
             </button>
           </div>
         </div>

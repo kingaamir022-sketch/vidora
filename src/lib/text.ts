@@ -191,3 +191,42 @@ export function canvasFontFor(style: TextStyle): string {
   const slant = style.italic ? 'italic ' : '';
   return `${slant}${weight} ${style.fontSize}px ${style.fontFamily}`;
 }
+
+/** AI text FX variants (v1.0.35 G5): style variants generated FROM the
+ * selected text — deterministic on-device derivations of the existing
+ * preset catalogue (no hosted model, labelled as such in the panel).
+ * Each variant keeps the clip's words and re-skins them; clicking one
+ * applies it to the selected text clip. Variants are picked by hashing
+ * the content so the same text always offers the same set, and the
+ * current preset (if any) is excluded. */
+export interface AiTextFxVariant {
+  id: string;
+  name: string;
+  description: string;
+  style: TextStyle;
+}
+
+export function aiTextFxVariants(content: string, currentPresetId?: string | null, count = 8): AiTextFxVariant[] {
+  const text = content.trim() || 'Your text';
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  // Prefer the decorative categories for FX looks, then fill from the rest.
+  const fxFirst = TEXT_STYLE_PRESETS.filter((p) => ['Effects', '3D', 'Textures', 'Seasonal'].includes(p.category));
+  const rest = TEXT_STYLE_PRESETS.filter((p) => !fxFirst.includes(p));
+  const pool = [...fxFirst, ...rest].filter((p) => p.id !== currentPresetId);
+  if (pool.length === 0) return [];
+  const out: AiTextFxVariant[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; out.length < Math.min(count, pool.length); i += 1) {
+    const preset = pool[(hash + i * 7) % pool.length];
+    if (seen.has(preset.id)) continue;
+    seen.add(preset.id);
+    out.push({
+      description: `${preset.category} look generated for “${text.slice(0, 24)}”`,
+      id: `ai-fx-${preset.id}`,
+      name: preset.name,
+      style: { ...preset.style, content: text },
+    });
+  }
+  return out;
+}

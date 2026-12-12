@@ -30,7 +30,7 @@ import {
 } from '../lib/aiLibrary';
 import { newId } from '../schema/project';
 import type { MediaItem } from '../schema/project';
-import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShell';
+import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
 import { tileSceneDataUrl } from '../lib/tileScene';
 
 /**
@@ -71,6 +71,9 @@ export default function AudioPanel() {
   const [category, setCategory] = useState<string>('All');
   const [showCategories, setShowCategories] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
+  const [audioFilter, setAudioFilter] = useState<PanelFilter>('all');
+  const recorderRef = useRef<HTMLElement>(null);
+  const [recorderHighlight, setRecorderHighlight] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem('vidora.audio-favorites.v1') ?? '[]') as string[];
@@ -164,6 +167,26 @@ export default function AudioPanel() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // v1.0.35: Media → Record (and the focus event) scrolls the
+  // recorder into view and highlights it — it used to be buried at
+  // the bottom of the panel with no signpost.
+  useEffect(() => {
+    const focusRecorder = () => {
+      requestAnimationFrame(() => {
+        recorderRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setRecorderHighlight(true);
+        window.setTimeout(() => setRecorderHighlight(false), 2600);
+      });
+    };
+    try {
+      if (sessionStorage.getItem('vidora.focusRecorder') === '1') {
+        sessionStorage.removeItem('vidora.focusRecorder');
+        focusRecorder();
+      }
+    } catch { /* private mode */ }
+    window.addEventListener('vidora:focus-recorder', focusRecorder);
+    return () => window.removeEventListener('vidora:focus-recorder', focusRecorder);
+  }, []);
   const [voRecorder, setVoRecorder] = useState<VoiceoverRecorder | null>(null);
   const [voTimer, setVoTimer] = useState<number | null>(null);
 
@@ -181,8 +204,8 @@ export default function AudioPanel() {
     if (!q) return true;
     return name.toLowerCase().includes(q) || tags.some((t) => t.toLowerCase().includes(q));
   };
-  const filteredOriginals = originals.filter((o) => matches(o.name, o.tags, o.category) && (!showFavorites || favorites.includes(o.id)));
-  const filteredImported = importedAudio.filter((m) => matches(m.name, [], 'All') && (!showFavorites || favorites.includes(m.id)));
+  const filteredOriginals = originals.filter((o) => matches(o.name, o.tags, o.category) && (!showFavorites || favorites.includes(o.id)) && panelFilterMatches(audioFilter, { favorite: favorites.includes(o.id), pro: false }));
+  const filteredImported = importedAudio.filter((m) => matches(m.name, [], 'All') && (!showFavorites || favorites.includes(m.id)) && panelFilterMatches(audioFilter, { favorite: favorites.includes(m.id), pro: false }));
 
   // AI library catalog (CapCut-fix 2026-11-25, O3 redistribution): the
   // deleted AI Library panel's music/SFX now live here, with the same
@@ -198,12 +221,12 @@ export default function AudioPanel() {
     };
   }, []);
   const filteredAiMusic = useMemo(
-    () => AI_MUSIC_TRACKS.filter((t) => aiMatches([t.name, t.style, t.mood, ...t.tags], query) && (!showFavorites || favorites.includes(t.id))),
-    [query, showFavorites, favorites],
+    () => AI_MUSIC_TRACKS.filter((t) => aiMatches([t.name, t.style, t.mood, ...t.tags], query) && (!showFavorites || favorites.includes(t.id)) && panelFilterMatches(audioFilter, { favorite: favorites.includes(t.id), pro: false })),
+    [query, showFavorites, favorites, audioFilter],
   );
   const filteredAiSfx = useMemo(
-    () => AI_SFX.filter((s) => aiMatches([s.name, s.family, ...s.tags], query) && (!showFavorites || favorites.includes(s.id))),
-    [query, showFavorites, favorites],
+    () => AI_SFX.filter((s) => aiMatches([s.name, s.family, ...s.tags], query) && (!showFavorites || favorites.includes(s.id)) && panelFilterMatches(audioFilter, { favorite: favorites.includes(s.id), pro: false })),
+    [query, showFavorites, favorites, audioFilter],
   );
 
   const selectedClip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
@@ -464,7 +487,13 @@ export default function AudioPanel() {
         <SubNavItem active={!showFavorites && subTab === 'sfx'} onClick={() => { setSubTab('sfx'); setShowFavorites(false); }}>Sound effects</SubNavItem>
       </>}
     >
-      <PanelSearch value={query} onChange={setQuery} placeholder={subTab === 'music' ? 'Search music' : 'Search sound effects'} />
+      <PanelSearch value={query} onChange={setQuery} placeholder={subTab === 'music' ? 'Search music' : 'Search sound effects'} filter={audioFilter} onFilterChange={setAudioFilter} />
+      {audioFilter === 'pro' && (
+        <p role="status" className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] text-[#A8A8A8]">No Pro audio in this build — every track here is included free, so the Pro filter shows nothing. Choose All or Free to see them.</p>
+      )}
+      {audioFilter === 'favorites' && favorites.length === 0 && (
+        <p role="status" className="mt-2 rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] text-[#A8A8A8]">No favorite tracks yet — star a track to pin it here.</p>
+      )}
 
       <div className="mt-2 flex flex-wrap gap-1">
         {chips.map((c) => (
@@ -568,7 +597,7 @@ export default function AudioPanel() {
         )}
       </section>
 
-      <section className="mt-4 border-t border-zinc-800 pt-3">
+      <section ref={recorderRef} aria-label="Voiceover recorder" className={`mt-4 scroll-mt-4 rounded-lg border-t border-zinc-800 pt-3 transition-shadow ${recorderHighlight ? 'shadow-[0_0_0_2px_#00D9D9] bg-[#00D9D9]/5 px-2 pb-2' : ''}`}>
         <h3 className="text-xs font-semibold text-zinc-300">Voiceover</h3>
         {voState === 'recording' ? (
           <div className="mt-2 space-y-2">

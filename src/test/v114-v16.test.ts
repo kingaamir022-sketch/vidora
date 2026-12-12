@@ -162,12 +162,10 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(d).toContain("setView('marketing')");
   });
 
-  it('CF-166: app-level loading screen on navigation — logo + Loading... N%, sidebar-width offset, below the splash', () => {
+  it('CF-166 SUPERSEDED v1.0.35 (B8): no fake app-level "Loading... N%" screen blocking navigation', () => {
     const d = dash();
-    expect(d).toContain('loadingPct');
-    expect(d).toContain('Loading... {loadingPct}%');
-    expect(d).toContain("left: 'clamp(232px, 22vw, 290px)'");
-    expect(d).toContain('fixed inset-y-0 right-0 z-30');
+    expect(d).not.toContain('loadingPct');
+    expect(d).not.toContain('Loading... {');
   });
 
   it('CF-167: studio sidebar items RESET the studio when clicked while already there (Marketing Studio has no rail, so a plain setView was a no-op)', () => {
@@ -177,10 +175,11 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(d).toContain('setAiNavNonce((n) => n + 1)');
     expect(d).toContain("openCreate('agent')");
     // All four studio sidebar items route through openStudio, not plain setView.
-    expect(d).toContain("navItem('video-studio', 'Video Studio', '▶', () => openStudio('video-studio'))");
-    expect(d).toContain("navItem('design-studio', 'Design Studio', '✦', () => openStudio('design-studio'))");
-    expect(d).toContain("navItem('create-ai', 'Create with AI', '✦', () => openStudio('create-ai'))");
-    expect(d).toContain("navItem('marketing', 'Marketing tools', '◈', () => openStudio('marketing'))");
+    // v1.0.35 (B16): labels via i18n, routing unchanged.
+    expect(d).toContain("navItem('video-studio', t(locale, 'nav.videoStudio'), '▶', () => openStudio('video-studio'))");
+    expect(d).toContain("navItem('design-studio', t(locale, 'nav.designStudio'), '✦', () => openStudio('design-studio'))");
+    expect(d).toContain("navItem('create-ai', t(locale, 'nav.createAI'), '✦', () => openStudio('create-ai'))");
+    expect(d).toContain("navItem('marketing', t(locale, 'nav.marketing'), '◈', () => openStudio('marketing'))");
     // navItem honours an explicit onClick override.
     expect(d).toContain('onClick?: () => void');
     expect(d).toContain('onClick ? onClick() : setView(id)');

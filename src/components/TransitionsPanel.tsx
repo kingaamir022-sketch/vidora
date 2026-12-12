@@ -113,6 +113,17 @@ export default function TransitionsPanel() {
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
   const tr = clip?.transitionIn ?? null;
+  const mediaClipCount = (project?.tracks ?? [])
+    .flatMap((t) => t.clips)
+    .filter((c) => c.type === 'video' || c.type === 'image').length;
+  const canApply = Boolean(clip && project && canApplyTransitionAt(project, clip.id));
+  const applyHint = mediaClipCount < 2
+    ? 'Add at least two clips side by side on the timeline first — a transition goes between two clips.'
+    : !clip
+      ? 'Select the second of two side-by-side clips, then click a transition to apply it between them.'
+      : !canApply
+        ? `“${clip.name}” is the first clip on its track, so there is no clip before it — select a clip that follows another clip.`
+        : null;
 
   /** v1.0.14 (CF-097): CapCut shows a Loading... spinner when the
    *  Transitions tab is opened (v15/f020) — brief simulated load on a
@@ -144,8 +155,9 @@ export default function TransitionsPanel() {
       setTransitionNote(`“${clip.name}” is the first clip on its track, so there is no clip before it — a transition goes between two clips side by side. Pick a clip that follows another clip.`);
       return;
     }
-    setTransitionNote(null);
     setTransition({ direction: tr?.direction ?? 'right', duration: tr?.duration ?? 0.5, type: id as TransitionType });
+    const appliedName = results.find((t) => t.id === id)?.name ?? id;
+    setTransitionNote(`✓ “${appliedName}” transition applied at the start of “${clip.name}” — look for the transition marker on the timeline clip, and adjust Duration / Direction below.`);
   };
 
   return (
@@ -161,6 +173,11 @@ export default function TransitionsPanel() {
     >
       <div className="mt-3 space-y-3">
         <PanelSearch value={query} onChange={setQuery} placeholder="People are searching terrible zoom" showFilter={false} />
+        {applyHint && !transitionNote && (
+          <p className="rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
+            {applyHint}
+          </p>
+        )}
         {transitionNote && (
           <p className="rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
             {transitionNote}
@@ -190,9 +207,9 @@ export default function TransitionsPanel() {
                 className="block w-full text-left"
               >
                 <TransitionThumb type={t.id as TransitionType} onStill={(url) => setStills((prev) => (prev[t.id] === url ? prev : { ...prev, [t.id]: url }))} />
-                <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={t.name}>{middleTruncate(t.name)}</span>
+                <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={t.name}>{middleTruncate(t.name)}{tr?.type === t.id ? ' ✓ Applied' : ''}</span>
               </button>
-              <button type="button" onClick={() => applyTransition(t.id)} aria-label={`Apply transition ${t.name}`} title={`Apply transition ${t.name}`} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5]">+</button>
+              <button type="button" onClick={() => applyTransition(t.id)} disabled={!canApply} aria-label={`Apply transition ${t.name}`} title={canApply ? `Apply transition ${t.name}` : (applyHint ?? `Apply transition ${t.name}`)} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:cursor-not-allowed disabled:opacity-40">+</button>
               {t.pro && (
                 <span className="absolute left-1 top-1">
                   <ProDiamond />

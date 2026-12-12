@@ -107,3 +107,34 @@ See `docs/behavior/P16-AZ-COMPLETENESS.md` and
 - Still open: proprietary content (1), server accounts (2),
   unobserved surfaces (6), internal rows (8), ffi-napi proof (9),
   CF-143 icons (re-searched 2026-12-11, still unidentified).
+
+## Closed in v1.0.35 (overnight A-Z round)
+
+See `docs/behavior/P17-OVERNIGHT-AZ.md` and
+`audit/capcut-fix/v135/AUDIT.md` (764 controls inventoried;
+audits A 28 gaps, B 38 findings, C 1,411 checks, D ~170 checks).
+
+- Dead controls found by clicking everything: Showroom cards,
+  prompt "+", Settings→Shortcuts from Home, panel Filter funnel,
+  window Min/Max/Close (Electron bridge), Home AI tiles,
+  Subprojects, AI text FX — all wired to real flows.
+- Critical preview-black-during-playback fixed; context menu
+  viewport clamp; empty tracks visible; range/seek clamp;
+  freeze-frame insert; type-gated clip ops.
+- Adjust Contrast/Highlights/Shadows/Whites/Blacks/Brilliance +
+  all-row adjustment keyframes rendering in preview AND export.
+- Text rail desktop order; Details ref rows + real Free-layer/
+  Proxy switches; captions timeline lane (click seek/edit).
+- Export range (timeline/in-out/clip/track), custom size, audio
+  bitrate; WAV/native range honoured.
+- Owner grant/registry validation; template chips all distinct
+  non-empty; light theme on Home/Settings; fake loading removed;
+  Home i18n labels; user-visible rival-brand strings removed.
+- PlaceholderPanel dead code deleted (push cannot delete files —
+  deletion rides the zip/full tree; note for the pusher).
+
+Still open: proprietary content (1), server accounts/OAuth (2),
+unobserved surfaces (6) — Export/Settings/login/font/Audio
+ASSUMED, internal rows (8), ffi-napi/Docker proof (9), CF-143
+icons (needs one user hover screenshot in real CapCut),
+captions-lane drag/trim, ML approximations labelled not-ML.

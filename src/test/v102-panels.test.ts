@@ -34,26 +34,32 @@ describe('v1.0.2 D5 — Details panel rules (CapCut v05/v06, #19/#04)', () => {
     expect(detailsAspectLabel('custom')).toBe('Custom');
   });
 
-  it('Arrange layers is plain text, not a toggle switch', () => {
+  it('Free layer (arrange layers) is a real toggle switch (v1.0.35, G15 — was static text)', () => {
     const src = readSrc('PropertiesPanel.tsx');
     expect(src).toContain("arrangeLayers ? 'Turned on' : 'Turned off'");
-    expect(src).not.toContain('aria-label="Arrange layers"');
-    expect(src).not.toContain('setArrangeLayers');
+    expect(src).toContain('aria-label="Free layer"');
+    expect(src).toContain('aria-checked={arrangeLayers}');
+    expect(src).toContain('onClick={() => setArrangeLayers(!arrangeLayers)}');
+    // Proxy is a real switch too, reflecting Settings state.
+    expect(src).toContain('aria-label="Proxy"');
+    expect(src).toContain('onClick={() => setProxyEnabled(!proxyEnabled)}');
   });
 
   it('has no Proxy note line', () => {
     expect(readSrc('PropertiesPanel.tsx')).not.toContain('Proxy files are not created in this build.');
   });
 
-  it('Details has NO Resolution row (removed in v1.0.14, CF-137 — Dec 3 frames show no Resolution row; it existed only in Nov 22 shot 04)', () => {
+  it('Details matches ref 19/28 rows incl. Path/Resolution/Imported media (v1.0.35, C-editor mismatch list)', () => {
     const src = readSrc('PropertiesPanel.tsx');
-    // The Details <dl> itself must not mention Resolution at all …
     const dl = src.slice(src.indexOf('<dl'), src.indexOf('</dl>'));
-    expect(dl).not.toContain('Resolution');
-    // …and the old 'Adapted' value is gone with it. (Resolution width/
-    // height still live in the Modify dialog, outside the <dl>.)
+    for (const row of ['Name', 'Path', 'Resolution', 'Imported media', 'Import material', 'Free layer', 'Proxy', 'Aspect ratio']) {
+      expect(dl).toContain(row);
+    }
+    // Real values, not placeholders: resolution from the project,
+    // imported-media count from project.media.
+    expect(dl).toContain('project.resolution.width');
+    expect(dl).toContain('project.media.length');
     expect(src).not.toContain('<dd>Adapted</dd>');
-    expect(src).not.toContain('Adapted ({project');
   });
 
   it('Modify button is gray, not teal', () => {

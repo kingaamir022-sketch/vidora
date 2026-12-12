@@ -342,6 +342,10 @@ interface ProjectState {
   aiToolsOverlay: string | null;
   /** CapCut-fix (V1): which Export panel section the Export menu opened (download / review / present / social). */
   exportTab: 'download' | 'review' | 'present' | 'social';
+  /** v1.0.35 (G11): single-clip / track range export — when set, the
+   * Download panel exports only this span of the timeline. */
+  exportRange: { end: number; label: string; start: number } | null;
+  setExportRange: (range: { end: number; label: string; start: number } | null) => void;
   // dashboard / projects
   createProject: (name?: string) => void;
   deleteProject: (id: string) => void;
@@ -806,6 +810,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     shortcutsOpen: false,
     aiToolsOverlay: null,
     exportTab: 'download',
+    exportRange: null,
     theme: savedSettings.theme ?? 'dark',
     locale: loadLocale(),
     settingsOpen: false,
@@ -1077,8 +1082,10 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const s = get();
       if (!s.project) return;
       const count = s.project.tracks.filter((t) => t.kind === kind).length + 1;
-      const track = { clips: [], hidden: false, id: newId('track'), kind, locked: false, muted: false, name: `${kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : kind === 'sticker' ? 'Stickers' : 'Text'} ${count}`, segments: [], solo: false, volume: 1 };
+      const label = kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : kind === 'sticker' ? 'Stickers' : kind === 'effect' ? 'Effects' : kind === 'adjustment' ? 'Adjustment' : 'Text';
+      const track = { clips: [], hidden: false, id: newId('track'), kind, locked: false, muted: false, name: `${label} ${count}`, segments: [], solo: false, volume: 1 };
       applyProject({ ...s.project, tracks: [...s.project.tracks, track] });
+      set({ selectedTrackId: track.id });
     },
     copySelected: () => {
       const s = get();
@@ -1166,11 +1173,65 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       applyProject(next);
     },
     freezeSelected: () => {
+      // v1.0.35: CapCut Freeze inserts a freeze-frame clip (3 s still
+      // of the frame at the playhead) and pushes the rest of the track
+      // later — it is not a flag toggle on the whole clip. Video only.
       const s = get();
       if (!s.project || s.selectedClipIds.length === 0) return;
       const id = s.selectedClipIds[0];
-      const clip = findClip(s.project, id)?.clip;
-      if (clip) commit((p) => updateClip(p, id, { frozen: !clip.frozen }));
+      const found = findClip(s.project, id);
+      if (!found || found.clip.type !== 'video') return;
+      const clip = found.clip;
+      const FREEZE = 3;
+      const at = s.playhead > clip.start + 0.05 && s.playhead < clip.start + clip.duration - 0.05 ? s.playhead : clip.start + clip.duration;
+      const local = Math.max(0, Math.min(clip.duration, at - clip.start));
+      const sourceAt = clip.reversed
+        ? Math.max(0, (clip.sourceStart ?? 0) + Math.max(0, clip.duration - local) * (clip.speed || 1))
+        : (clip.sourceStart ?? 0) + local * (clip.speed || 1);
+      const freezeClip: Clip = {
+        ...clip,
+        beatMarkers: [],
+        duration: FREEZE,
+        frozen: true,
+        id: newId('clip'),
+        keyframes: [],
+        linkedClipId: undefined,
+        linkedToClipId: undefined,
+        muted: true,
+        name: `${clip.name} (freeze frame)`,
+        reversed: false,
+        sourceStart: sourceAt,
+        start: at,
+      };
+      const tracks = s.project.tracks.map((t) => {
+        if (t.id !== clip.trackId) return t;
+        const clips: Clip[] = [];
+        for (const c of [...t.clips].sort((a, b) => a.start - b.start)) {
+          if (c.id === clip.id && at < clip.start + clip.duration - 0.05) {
+            // Split the original around the freeze frame.
+            clips.push({ ...c, duration: local });
+            clips.push(freezeClip);
+            clips.push({
+              ...c,
+              beatMarkers: (c.beatMarkers ?? []).filter((b) => b > local).map((b) => b - local),
+              duration: clip.duration - local,
+              id: newId('clip'),
+              keyframes: (c.keyframes ?? []).filter((k) => k.time > local).map((k) => ({ ...k, time: k.time - local })),
+              sourceStart: sourceAt,
+              start: at + FREEZE,
+            });
+          } else if (c.id === clip.id) {
+            clips.push(c, freezeClip);
+          } else if (c.start >= at - 0.001) {
+            clips.push({ ...c, start: c.start + FREEZE });
+          } else {
+            clips.push(c);
+          }
+        }
+        return { ...t, clips };
+      });
+      applyProject({ ...s.project, tracks });
+      set({ playhead: at, selectedClipIds: [freezeClip.id], selectedSegmentId: null });
     },
     moveSelected: (newStart, trackId) => {
       const s = get();
@@ -1233,7 +1294,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!s.project || s.selectedClipIds.length === 0) return;
       const id = s.selectedClipIds[0];
       const clip = findClip(s.project, id)?.clip;
-      if (clip) commit((p) => updateClip(p, id, { reversed: !clip.reversed }));
+      if (clip && clip.type === 'video') commit((p) => updateClip(p, id, { reversed: !clip.reversed }));
     },
     selectClip: (clipId, additive, alone) => {
       if (!clipId) return set({ selectedClipIds: [], selectedSegmentId: null, selectedGap: null, selectionAnchorId: null });
@@ -1350,7 +1411,10 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     setMagnetic: (v) => set({ magnetic: v }),
     setPreviewAxis: (v) => set({ previewAxis: v }),
     setPreviewTool: (v) => set({ previewTool: v }),
-    setPlayhead: (t) => set({ playhead: Math.max(0, t) }),
+    setPlayhead: (t) => {
+      const dur = get().project ? projectDuration(get().project!) : 0;
+      set({ playhead: dur > 0 ? Math.max(0, Math.min(t, dur)) : Math.max(0, t) });
+    },
     setPlaying: (v) => set(v ? { playing: true } : { playing: false, shuttleRate: 0 }),
     setVoiceoverMuteProject: (v) => set({ voiceoverMuteProject: v }),
     setRipple: (v) => set({ ripple: v }),
@@ -1766,13 +1830,14 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         kind,
         locked: false,
         muted: false,
-        name: `${kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : kind === 'sticker' ? 'Stickers' : 'Text'} ${count}`,
+        name: `${kind === 'video' ? 'Video' : kind === 'audio' ? 'Audio' : kind === 'sticker' ? 'Stickers' : kind === 'effect' ? 'Effects' : kind === 'adjustment' ? 'Adjustment' : 'Text'} ${count}`,
         segments: [],
         solo: false,
         volume: 1,
       };
       const at = position === 'above' ? idx : idx + 1;
       applyProject({ ...s.project, tracks: [...s.project.tracks.slice(0, at), track, ...s.project.tracks.slice(at)] });
+      set({ selectedTrackId: track.id });
     },
     toggleSelectedTrackLock: () => {
       const s = get();
@@ -2123,7 +2188,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!s.project) return;
       const preset = presetId ? TEXT_STYLE_PRESETS.find((p) => p.id === presetId) : undefined;
       const style = preset ? { ...preset.style, content: preset.style.content } : defaultTextStyle('Heading');
-      const base = baseClip('text', preset?.name ?? 'Text', 3, startTime ?? s.playhead);
+      const base = baseClip('text', preset?.name ?? 'Text', 3, startTime ?? Math.min(s.playhead, projectDuration(s.project)));
       const clip: Clip = { ...base, text: { content: style.content, style, tts: null }, textPresetId: preset?.id };
       commit((p) => addClipToTextTrack(p, clip));
       set({ selectedClipIds: [clip.id] });
@@ -2159,7 +2224,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!s.project) return;
       const def = stickerById(stickerId);
       if (!def) return;
-      const base = baseClip('sticker', def.name, 3, startTime ?? s.playhead);
+      const base = baseClip('sticker', def.name, 3, startTime ?? Math.min(s.playhead, projectDuration(s.project)));
       const clip: Clip = { ...base, sticker: { category: def.category, id: def.id, kind: 'sticker', svg: def.svg } };
       // v1.0.2 (W4, D15): stickers land on a "Stickers N" track, never on
       // a text track (templates already did this; manual adds did not).
@@ -2176,7 +2241,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!s.project) return;
       const def = GIPHY_GIFS.find((g) => g.id === gifId);
       if (!def) return;
-      const base = baseClip('sticker', def.name, 3, startTime ?? s.playhead);
+      const base = baseClip('sticker', def.name, 3, startTime ?? Math.min(s.playhead, projectDuration(s.project)));
       const clip: Clip = { ...base, gifSrc: def.src, src: def.src };
       commit((p) => addClipToStickerTrack(p, clip));
       set({ selectedClipIds: [clip.id] });
@@ -2184,7 +2249,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     addShapeClip: (shapeId, fill, startTime) => {
       const s = get();
       if (!s.project) return;
-      const base = baseClip('sticker', shapeId, 3, startTime ?? s.playhead);
+      const base = baseClip('sticker', shapeId, 3, startTime ?? Math.min(s.playhead, projectDuration(s.project)));
       const clip: Clip = { ...base, sticker: { category: 'Shapes', id: `shape-${shapeId}`, kind: 'shape', svg: shapeSvg(shapeId, fill) } };
       commit((p) => addClipToStickerTrack(p, clip));
       set({ selectedClipIds: [clip.id] });
@@ -2195,7 +2260,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!s.project) return;
       const def = backgroundDef(backgroundId);
       if (!def) return;
-      const base = baseClip('sticker', def.name, 5, startTime ?? s.playhead);
+      const base = baseClip('sticker', def.name, 5, startTime ?? Math.min(s.playhead, projectDuration(s.project)));
       const clip: Clip = { ...base, sticker: { category: 'Backgrounds', id: `bg-${def.id}`, kind: 'sticker', svg: def.svg } };
       commit((p) => addClipToStickerTrack(p, clip));
       set({ selectedClipIds: [clip.id] });
@@ -2270,7 +2335,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         commit((p) => updateClip(p, id, { drawing: { strokes: [...selected.drawing!.strokes, stroke] } }));
         return;
       }
-      const base = baseClip('sticker', 'Drawing', 5, s.playhead);
+      const base = baseClip('sticker', 'Drawing', 5, Math.min(s.playhead, projectDuration(s.project)));
       const clip: Clip = { ...base, drawing: { strokes: [stroke] } };
       commit((p) => addClipToStickerTrack(p, clip));
       set({ selectedClipIds: [clip.id] });
@@ -2417,7 +2482,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const words = text.trim().split(/\s+/).length;
       const duration = Math.min(30, Math.max(3, Math.round(words * 0.45)));
       const style = defaultTextStyle(text.trim());
-      const base = baseClip('text', 'Narration', duration, s.playhead);
+      const base = baseClip('text', 'Narration', duration, Math.min(s.playhead, projectDuration(s.project)));
       const clip: Clip = {
         ...base,
         text: { content: text.trim(), style: { ...style, fontSize: 20 }, tts: { pitch, rate, voice } },
@@ -2482,7 +2547,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const timedItem = { ...item, duration };
       const state = get();
       if (!state.project) return;
-      const base = baseClip('audio', timedItem.name, timedItem.duration, state.playhead);
+      const base = baseClip('audio', timedItem.name, timedItem.duration, Math.min(state.playhead, projectDuration(state.project)));
       const clip: Clip = { ...base, mediaId: timedItem.id, src: timedItem.src, sourceDuration: timedItem.duration };
       commit((p) => addClipToAudioTrack({ ...p, media: [...p.media, timedItem] }, clip));
       set({ selectedClipIds: [clip.id] });
@@ -2493,7 +2558,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const media = s.project.media.find((m) => m.id === mediaId);
       if (!media || media.kind !== 'audio') return;
       const duration = media.duration && media.duration > 0 ? media.duration : 5;
-      const base = baseClip('audio', media.name, duration, start ?? s.playhead);
+      const base = baseClip('audio', media.name, duration, start ?? Math.min(s.playhead, projectDuration(s.project)));
       const clip: Clip = { ...base, mediaId: media.id, src: media.src, sourceDuration: duration };
       commit((p) => addClipToAudioTrack(p, clip));
       set({ selectedClipIds: [clip.id] });
@@ -2505,7 +2570,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!media || media.kind === 'audio') return;
       const duration = media.kind === 'image' || media.kind === 'gif' ? 5 : media.duration && media.duration > 0 ? media.duration : 5;
       const type = media.kind === 'image' || media.kind === 'gif' ? 'image' : 'video';
-      const base = baseClip(type, media.name, duration, s.playhead);
+      const base = baseClip(type, media.name, duration, Math.min(s.playhead, projectDuration(s.project)));
       // BUG-CF-169: still images get no source length (they stretch
       // freely); real video keeps its true media duration as the cap.
       const clip: Clip = {
@@ -2533,7 +2598,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const state = get();
       if (!state.project) return;
       const kind = timedItem.kind === 'audio' ? 'audio' : 'video';
-      const base = baseClip(kind, timedItem.name, timedItem.duration, state.playhead);
+      const base = baseClip(kind, timedItem.name, timedItem.duration, Math.min(state.playhead, projectDuration(state.project)));
       const clip: Clip = { ...base, mediaId: timedItem.id, src: timedItem.src, sourceDuration: timedItem.duration };
       const add = kind === 'audio' ? addClipToAudioTrack : addClipToVideoTrack;
       commit((p) => add({ ...p, media: [...p.media, timedItem] }, clip));
@@ -2671,6 +2736,13 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     },
     setExportOpen: (v) => set({ exportOpen: v }),
     setExportTab: (tab) => set({ exportTab: tab }),
+    setExportRange: (range) => {
+      if (!range) return set({ exportRange: null });
+      const dur = get().project ? projectDuration(get().project!) : 0;
+      const start = Math.max(0, Math.min(range.start, dur > 0 ? dur : range.start));
+      const end = Math.max(start, dur > 0 ? Math.min(range.end, dur) : range.end);
+      set({ exportRange: { end, label: range.label, start } });
+    },
     setShortcutsOpen: (v) => set({ shortcutsOpen: v }),
     setAiToolsOverlay: (tool) => set({ aiToolsOverlay: tool }),
     setShortcut: (action, combo) => {
@@ -2749,8 +2821,14 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       applyCacheLimit(limit);
       persistSettings();
     },
-    setInPoint: (v) => set({ inPoint: v === null ? null : Math.max(0, v) }),
-    setOutPoint: (v) => set({ outPoint: v === null ? null : Math.max(0, v) }),
+    setInPoint: (v) => {
+      const dur = get().project ? projectDuration(get().project!) : 0;
+      set({ inPoint: v === null ? null : dur > 0 ? Math.max(0, Math.min(v, dur)) : Math.max(0, v) });
+    },
+    setOutPoint: (v) => {
+      const dur = get().project ? projectDuration(get().project!) : 0;
+      set({ outPoint: v === null ? null : dur > 0 ? Math.max(0, Math.min(v, dur)) : Math.max(0, v) });
+    },
     clearRange: () => set({ inPoint: null, outPoint: null }),
     selectRangeByClip: () => {
       const s = get();

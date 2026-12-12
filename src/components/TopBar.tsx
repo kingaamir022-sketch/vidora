@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import UpdatesPanel from './UpdatesPanel';
 import { IconChevronDown, IconExport, IconLayout, IconPro, IconShare } from './icons';
@@ -58,6 +58,30 @@ export default function TopBar({
   const [proOpen, setProOpen] = useState(false);
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const [editingName, setEditingName] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  // v1.0.35: Menu closes on outside click and Escape (it used to stay
+  // open and swallow the next Menu click). Escape is capture-phase so
+  // App's global Escape (clear selection) does not also fire.
+  useEffect(() => {
+    if (!menuOpen && !proOpen && !updatesOpen) return undefined;
+    const onDown = (e: MouseEvent) => {
+      if (menuOpen && menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (updatesOpen) setUpdatesOpen(false);
+      else if (proOpen) setProOpen(false);
+      else setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [menuOpen, proOpen, updatesOpen]);
   const [nameDraft, setNameDraft] = useState('');
 
   if (!showTaskBar) {
@@ -82,7 +106,7 @@ export default function TopBar({
         <span className="bg-gradient-to-r from-violet-600 to-cyan-500 bg-clip-text text-lg font-bold text-transparent">Vexora</span>
       </button>
 
-      <div className="relative shrink-0">
+      <div className="relative shrink-0" ref={menuRef}>
         <button
           type="button"
           onClick={() => { setMenuOpen((v) => !v); }}
@@ -107,6 +131,7 @@ export default function TopBar({
               // toggles, here as check-marked items in the Menu.
               { label: `${showTaskBar ? '✓ ' : ''}Task bar`, run: () => { setMenuOpen(false); setShowTaskBar(!showTaskBar); } },
               { label: `${sidebarVisible ? '✓ ' : ''}Sidebar`, run: () => { setMenuOpen(false); onToggleSidebar(); } },
+              { label: `${timelineVisible ? '✓ ' : ''}Timeline`, run: () => { setMenuOpen(false); onToggleTimeline(); } },
             ].map((item) => (
               <button key={item.label} type="button" role="menuitem" onClick={item.run} className="block w-full px-3 py-2 text-left hover:bg-[#242424]">
                 {item.label}
@@ -206,7 +231,7 @@ export default function TopBar({
               <button type="button" onClick={() => setUpdatesOpen(false)} aria-label="Close updates" className="rounded-md border border-[#3D3D3D] px-2 py-0.5 text-[#A8A8A8] hover:text-[#F2F2F2]">×</button>
             </div>
             <div className="mt-3">
-              <UpdatesPanel />
+              <UpdatesPanel onClose={() => setUpdatesOpen(false)} />
             </div>
           </div>
         </div>

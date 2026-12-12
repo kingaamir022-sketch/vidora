@@ -4,7 +4,7 @@
  * Each tile opens a real Vexora tool or the honest NoteDialog stand-in —
  * never a dead click.
  */
-export type MoreToolsTarget = 'video-studio' | 'design-studio' | 'marketing' | 'create-video' | 'create-audio' | 'create-agent';
+export type MoreToolsTarget = 'video-studio' | 'design-studio' | 'marketing' | 'create-video' | 'create-audio' | 'create-agent' | 'editor-translator' | 'editor-dialogue';
 
 export interface MoreToolsTile {
   icon: string;
@@ -14,20 +14,12 @@ export interface MoreToolsTile {
 }
 
 export const MORE_TOOLS_TILES: MoreToolsTile[] = [
-  {
-    icon: '🌐',
-    label: 'Video translator',
-    target: 'note',
-    noteBody: 'Video translation isn’t available in this build yet. Your projects stay on this computer — nothing is uploaded.',
-  },
+  // v1.0.35 (B11/G9): translator + dialogue exist in the editor's
+  // AI avatar tab — route there instead of a "not available" note.
+  { icon: '🌐', label: 'Video translator', target: 'editor-translator' },
   { icon: '✂', label: 'Long video to shorts', target: 'create-video' },
   { icon: '📣', label: 'AI ad maker', target: 'marketing' },
-  {
-    icon: '💬',
-    label: 'AI dialogue scene',
-    target: 'note',
-    noteBody: 'AI dialogue scenes aren’t available in this build yet. Try Create with AI to generate a clip from a script instead.',
-  },
+  { icon: '💬', label: 'AI dialogue scene', target: 'editor-dialogue' },
   { icon: '🔊', label: 'Text to speech', target: 'create-audio' },
   { icon: '👗', label: 'AI fashion model', target: 'design-studio' },
   { icon: '🎬', label: 'AI video', target: 'create-video' },

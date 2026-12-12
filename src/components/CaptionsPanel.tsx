@@ -4,7 +4,7 @@ import { CAPTION_LANGUAGES, allCaptionStyles, countFillerWords, generateAiFontSt
 import { clampTtsRatePitch, pickVoice, voiceInfos, type TtsVoiceInfo } from '../lib/tts';
 import { findClip } from '../lib/timeline';
 import { probeAi, transcribeAudio, type AiProbe } from '../lib/aiEngines';
-import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
 
 /**
  * Captions panel (Phase 3, SPEC I — I-CAPTION-AUTO/MANUAL/STYLE, I-SRT,
@@ -51,6 +51,8 @@ export default function CaptionsPanel() {
   const [capSection, setCapSection] = useState<'auto' | 'templates' | 'lyrics' | 'local' | 'aifont' | 'manual'>('templates');
   const [templateCategory, setTemplateCategory] = useState<string>('Trending');
   const [query, setQuery] = useState('');
+  const [captionFilter, setCaptionFilter] = useState<PanelFilter>('all');
+  const [generateNote, setGenerateNote] = useState<string | null>(null);
   const [language, setLanguage] = useState('en');
   const [transcript, setTranscript] = useState('');
   const [lyrics, setLyrics] = useState('');
@@ -146,6 +148,7 @@ export default function CaptionsPanel() {
 
   const templateStyles = allCaptionStyles().filter((s) => {
     if (query && !`${s.name} ${s.description}`.toLowerCase().includes(query.toLowerCase())) return false;
+    if (!panelFilterMatches(captionFilter, { favorite: favorites.includes(s.id), pro: false })) return false;
     if (templateCategory === 'Favorites') return favorites.includes(s.id);
     return s.category === templateCategory;
   });
@@ -200,7 +203,17 @@ export default function CaptionsPanel() {
 
   const generateFrom = (text: string) => {
     if (!text.trim()) return;
+    const before = useProjectStore.getState().project?.captions.length ?? 0;
     generateCaptionsFromTranscript(text, language, identifyFillers);
+    const after = useProjectStore.getState().project?.captions.length ?? 0;
+    const added = after - before;
+    // v1.0.35: clear confirmation + where the cues live (this build
+    // keeps cues in the caption list, not as timeline clips).
+    setGenerateNote(
+      added > 0
+        ? `✓ Generated ${added} caption cue${added === 1 ? '' : 's'}. They show on the preview at their times and live in the Transcript below and in Add captions, where you can edit each cue.`
+        : 'No cues were generated — check the text and try again.',
+    );
     setTranscript('');
     setLyrics('');
   };
@@ -225,7 +238,7 @@ export default function CaptionsPanel() {
     >
       {capSection === 'templates' && (
         <>
-          <PanelSearch value={query} onChange={setQuery} placeholder="People are searching Basic" />
+          <PanelSearch value={query} onChange={setQuery} placeholder="People are searching Basic" filter={captionFilter} onFilterChange={setCaptionFilter} />
           <SectionHeading>{query ? `Results for "${query}"` : templateCategory}</SectionHeading>
           <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
             {templateStyles.map((style) => (
@@ -344,6 +357,10 @@ export default function CaptionsPanel() {
             >
               Generate captions
             </button>
+            {!transcript.trim() && (
+              <p className="text-[11px] text-amber-300">Paste or type a transcript first — Generate stays disabled while the box is empty.</p>
+            )}
+            {generateNote && <p role="status" className="text-[11px] leading-relaxed text-emerald-400">{generateNote}</p>}
             <p className="text-[11px] leading-relaxed text-zinc-500">
               This build times a transcript you paste: it spreads the words evenly across the selected clip (or the whole project) with word-level timing. No monthly limit — generation is local.
             </p>
@@ -438,6 +455,10 @@ export default function CaptionsPanel() {
             >
               Generate lyrics captions
             </button>
+            {!lyrics.trim() && (
+              <p className="text-[11px] text-amber-300">Paste or type the lyrics first — Generate stays disabled while the box is empty.</p>
+            )}
+            {generateNote && <p role="status" className="text-[11px] leading-relaxed text-emerald-400">{generateNote}</p>}
             <p className="text-[11px] leading-relaxed text-zinc-500">
               Same flow as Auto captions: the words are spread across the selected clip (or the whole project) with word-level timing.
             </p>
@@ -605,6 +626,9 @@ export default function CaptionsPanel() {
             >
               Generate font style
             </button>
+            {!aiFontPrompt.trim() && (
+              <p className="text-[11px] text-amber-300">Describe the font style first — Generate stays disabled while the box is empty.</p>
+            )}
             {aiFontNote && <p className="text-[11px] text-emerald-400">{aiFontNote}</p>}
             {aiFonts.length > 0 && (
               <>

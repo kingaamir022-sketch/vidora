@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import UpdatesPanel from './UpdatesPanel';
 
 /**
@@ -34,15 +34,25 @@ const TOPICS: { body: string; title: string }[] = [
 ];
 
 const WHATS_NEW: string[] = [
-  'A to Z CapCut completeness pass: compound clips now open in their own timeline tab (double-click a compound, edit inside, close — changes reflect back) and Break apart restores the inner clips. Alt+G makes a compound, Alt+Shift+G breaks it apart.',
-  'Separate audio stems: Vocals, Instruments, Drums and Bass (or all four at once) next to Keep vocal / Remove vocal. The separation runs on your device and is an approximation, not ML — some bleed between stems is normal.',
-  'All 73 text animations are in, each with its own motion, and templates grew to 4,407. Speed-curve presets and Remove flicker now really render in preview and export. Color match and Color correction work on-device, Stabilize applies the analysed motion, and Align right/top/middle/bottom all work.',
-  'CapCut shortcuts added: J/K/L shuttle, A select mode, B split mode (click to cut), [ and ] select previous/next clip, V activate/deactivate, Alt+K keyframe panel, Ctrl+R speed, Shift+B curve speed, Ctrl+E export. Settings → Performance gains an Audio buffer size that really sets preview audio latency.',
-  'The Windows installer is now Vexora-Setup-1.0.34.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
+  'Overnight A-to-Z check of every screen (764 controls inventoried): dead buttons fixed everywhere — Home window controls now minimise/maximise/close in the desktop app, the panel Filter menu works, Showroom cards and AI tiles open real tools, and menus close with Escape or an outside click.',
+  'Preview playback fixed: the frame no longer goes black while playing. Freeze now inserts a real 3-second freeze-frame clip at the playhead, caption cues appear as their own lane on the timeline (click a cue to seek and edit it), and the clip context menu no longer runs off the bottom of the screen.',
+  'Colour: Contrast, Highlights, Shadows, Whites, Blacks and Brilliance sliders are in Adjust, and every adjustment slider can be keyframed — keyframed colour now renders the same in export as in preview.',
+  'Text tab rebuilt to the desktop rail (Add text, Yours, Text effects, Text template, Trending, Black Friday, Christmas, Classic, Auto captions) with AI text FX style variants generated on-device from your own words. Home labels translate with Settings → Language, the light theme really applies, and fake loading screens are gone — pages open at once.',
+  'Export gains a selected-range export (whole timeline, in/out range, one clip or one track), custom size, and audio bitrate choice; WAV range export works too. Owner grant keys now reject empty or invalid emails, and every template category chip returns real templates.',
+  'The Windows installer is now Vexora-Setup-1.0.35.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
 ];
 
-export default function HelpCenter({ onClose }: { onClose: () => void }) {
+export default function HelpCenter({ onClose, feedback = false }: { feedback?: boolean; onClose: () => void }) {
   const [topic, setTopic] = useState<string | null>(null);
+  const [feedbackText, setFeedbackText] = useState('');
+  const [feedbackCopied, setFeedbackCopied] = useState(false);
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onClose]);
   return (
     <div role="dialog" aria-modal="true" aria-label="Help Center" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-lg border border-[#3D3D3D] bg-[#1E1E1E] p-4 text-sm shadow-xl" onClick={(e) => e.stopPropagation()}>
@@ -50,9 +60,39 @@ export default function HelpCenter({ onClose }: { onClose: () => void }) {
           <h2 className="text-base font-semibold">Help Center</h2>
           <button type="button" onClick={onClose} aria-label="Close Help Center" className="rounded-md border border-[#3D3D3D] px-2 py-0.5 text-[#A8A8A8] hover:text-[#F2F2F2]">×</button>
         </div>
+        {feedback && (
+          <>
+            <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Send feedback</h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-[#A8A8A8]">
+              Tell us what worked and what did not. There is no feedback server in this build, so copy your message
+              and send it to the owner — nothing is uploaded from here.
+            </p>
+            <textarea
+              value={feedbackText}
+              onChange={(e) => setFeedbackText(e.target.value)}
+              rows={4}
+              autoFocus
+              placeholder="Your feedback…"
+              aria-label="Your feedback"
+              className="mt-2 w-full resize-none rounded-lg border border-[#2E2E2E] bg-[#141414] px-3 py-2 text-sm text-[#F2F2F2] placeholder:text-[#6E6E6E] focus:border-[#00D9D9] focus:outline-none"
+            />
+            <button
+              type="button"
+              disabled={!feedbackText.trim()}
+              onClick={() => {
+                const done = () => setFeedbackCopied(true);
+                if (navigator.clipboard?.writeText) navigator.clipboard.writeText(feedbackText).then(done, done);
+                else done();
+              }}
+              className="mt-2 rounded-md bg-[#00D9D9] px-4 py-1.5 font-semibold text-[#062A2A] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {feedbackCopied ? 'Copied — send it to the owner' : 'Copy feedback'}
+            </button>
+          </>
+        )}
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.34</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.35</h3>
         <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
           {WHATS_NEW.map((item) => (
             <li key={item}>{item}</li>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { formatCombo, SHORTCUT_LABELS, SHORTCUT_ORDER, type ShortcutAction } from '../lib/shortcuts';
 
@@ -12,6 +12,21 @@ export default function ShortcutsPanel() {
   const setShortcut = useProjectStore((s) => s.setShortcut);
   const resetShortcuts = useProjectStore((s) => s.resetShortcuts);
   const [capturing, setCapturing] = useState<ShortcutAction | null>(null);
+  // v1.0.35: Escape during capture cancels the capture ONLY (capture
+  // phase + stopPropagation, so App's global Escape cannot close the
+  // whole panel); Escape with no capture closes the panel.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (capturing) setCapturing(null);
+      else setOpen(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, capturing, setOpen]);
 
   if (!open) return null;
   return (
@@ -30,6 +45,7 @@ export default function ShortcutsPanel() {
                   if (!capturing || capturing !== action) return;
                   e.preventDefault();
                   if (e.key === 'Escape') {
+                    e.stopPropagation();
                     setCapturing(null);
                     return;
                   }

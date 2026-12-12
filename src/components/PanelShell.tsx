@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconFilter, IconPro, IconSearch } from './icons';
 
 /**
@@ -64,7 +64,7 @@ export function SubNavItem({
         active ? 'text-[#00D9D9]' : 'text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]'
       }`}
     >
-      <span className="truncate">{children}</span>
+      <span className="min-w-0 whitespace-normal break-words leading-snug">{children}</span>
       {pro ? <ProDiamond /> : suffix}
     </button>
   );
@@ -131,13 +131,40 @@ export function PanelLoading({ label = 'Loading...' }: { label?: string }) {
   );
 }
 
+export type PanelFilter = 'all' | 'free' | 'pro' | 'favorites';
+export const PANEL_FILTER_OPTIONS: { id: PanelFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'free', label: 'Free' },
+  { id: 'pro', label: 'Pro' },
+  { id: 'favorites', label: 'Favorites' },
+];
+
+/** Shared tile-filter predicate for panels that wire the funnel
+ * themselves: `pro` = the tile carries the ◆ Pro mark, `favorite` =
+ * the tile is in the panel's favorites list. */
+export function panelFilterMatches(filter: PanelFilter, tile: { favorite?: boolean; pro?: boolean }): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'pro') return Boolean(tile.pro);
+  if (filter === 'free') return !tile.pro;
+  return Boolean(tile.favorite);
+}
+
 export function PanelSearch({
+  filter,
   onChange,
+  onFilterChange,
   placeholder,
   showFilter = true,
   value,
 }: {
+  /** v1.0.35: the funnel is a real filter menu (All / Free / Pro /
+   * Favorites). Panels that pass filter+onFilterChange filter their
+   * tiles in state; panels that don't (Stickers, Captions, Media…)
+   * get the DOM fallback below, which hides non-matching tiles in
+   * this panel's content column — the funnel is never dead. */
+  filter?: PanelFilter;
   onChange: (v: string) => void;
+  onFilterChange?: (f: PanelFilter) => void;
   placeholder: string;
   /** v1.0.12 (BUG-CF-055): CapCut shows NO filter funnel beside the
    *  search on Transitions/Effects — only on Stickers/Captions/
@@ -146,8 +173,63 @@ export function PanelSearch({
   showFilter?: boolean;
   value: string;
 }) {
+  const [open, setOpen] = useState(false);
+  const [internalFilter, setInternalFilter] = useState<PanelFilter>('all');
+  const rootRef = useRef<HTMLDivElement>(null);
+  const activeFilter = filter ?? internalFilter;
+
+  const choose = (f: PanelFilter) => {
+    setOpen(false);
+    if (onFilterChange) onFilterChange(f);
+    else setInternalFilter(f);
+  };
+
+  // Close on Escape / outside click.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    const onDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onDown);
+    };
+  }, [open]);
+
+  // DOM fallback for panels without state wiring: hide tile cards in
+  // the surrounding panel content that don't match. A tile is Pro when
+  // it shows the ◆/Pro badge; favorite when its star is pressed.
+  useEffect(() => {
+    if (onFilterChange || !showFilter) return;
+    const root = rootRef.current;
+    const content = root?.closest('.panel-content') as HTMLElement | null;
+    if (!content) return;
+    const apply = () => {
+      const tiles = content.querySelectorAll<HTMLElement>('[class*="grid"] > div, [class*="grid"] > button, [class*="grid"] > li');
+      tiles.forEach((tile) => {
+        if (root && tile.contains(root)) return;
+        const text = tile.textContent ?? '';
+        const isPro = text.includes('◆') || /\bPro\b/.test(text);
+        const favBtn = tile.querySelector('[aria-pressed="true"][aria-label*="avorite" i]');
+        const show = panelFilterMatches(internalFilter, { favorite: Boolean(favBtn), pro: isPro });
+        tile.style.display = show ? '' : 'none';
+        tile.dataset.panelFilterHidden = show ? '' : '1';
+      });
+    };
+    apply();
+    const mo = new MutationObserver(apply);
+    mo.observe(content, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      content.querySelectorAll<HTMLElement>('[data-panel-filter-hidden="1"]').forEach((t) => { t.style.display = ''; });
+    };
+  }, [internalFilter, onFilterChange, showFilter]);
+
   return (
-    <div className="flex items-center gap-1">
+    <div ref={rootRef} className="relative flex items-center gap-1">
       <label className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5">
         <span className="shrink-0 text-[#A8A8A8]">
           <IconSearch size={14} />
@@ -163,9 +245,35 @@ export function PanelSearch({
         />
       </label>
       {showFilter && (
-        <button type="button" aria-label="Filter" title="Filter" className="shrink-0 rounded-md border border-[#2E2E2E] bg-[#242424] p-1.5 text-[#A8A8A8] hover:text-[#F2F2F2]">
+        <button
+          type="button"
+          aria-label="Filter"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          title={activeFilter === 'all' ? 'Filter' : `Filter: ${PANEL_FILTER_OPTIONS.find((o) => o.id === activeFilter)?.label}`}
+          onClick={() => setOpen((v) => !v)}
+          className={`relative shrink-0 rounded-md border p-1.5 hover:text-[#F2F2F2] ${activeFilter !== 'all' ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#2E2E2E] bg-[#242424] text-[#A8A8A8]'}`}
+        >
           <IconFilter size={14} />
+          {activeFilter !== 'all' && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[#00D9D9]" />}
         </button>
+      )}
+      {showFilter && open && (
+        <div role="menu" aria-label="Filter tiles" className="absolute right-0 top-full z-40 mt-1 w-36 rounded-lg border border-[#3D3D3D] bg-[#1E1E1E] py-1 text-xs shadow-xl">
+          {PANEL_FILTER_OPTIONS.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={activeFilter === o.id}
+              onClick={() => choose(o.id)}
+              className={`flex w-full items-center justify-between px-3 py-1.5 text-left hover:bg-[#242424] ${activeFilter === o.id ? 'text-[#00D9D9]' : 'text-[#F2F2F2]'}`}
+            >
+              {o.label}
+              {activeFilter === o.id && <span aria-hidden="true">✓</span>}
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );

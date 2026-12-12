@@ -15,6 +15,7 @@
 
 import {
   exportAudioWav,
+  exportRangeFor,
   exportSizeFor,
   renderExportFrame,
   skipWarnings,
@@ -23,7 +24,6 @@ import {
   type ExportProgressFn,
 } from './exportEngine';
 import { createRenderPool, disposeRenderPool } from './renderFrame';
-import { projectDuration } from './timeline';
 import type { VidoraProject } from '../schema/project';
 
 export interface NativeExportProbe {
@@ -128,9 +128,11 @@ export async function exportVideoNative(
 ): Promise<NativeExportVideoResult> {
   const bridge = getNativeExportBridge();
   if (!bridge) throw new Error('Native export is only available in the desktop app.');
-  const duration = projectDuration(project);
+  // v1.0.35: honour the selected export range natively too.
+  const range = exportRangeFor(project, options);
+  const duration = range.duration;
   if (duration <= 0) throw new Error('Project is empty and cannot be exported.');
-  const size = exportSizeFor(project, options.resolution);
+  const size = exportSizeFor(project, options.resolution, { height: options.customHeight, width: options.customWidth });
   const probe = await probeNativeExport();
   if (!probe?.available) throw new Error('FFmpeg is not available in this app.');
   const fileName = options.fileName ?? project.name;
@@ -159,7 +161,7 @@ export async function exportVideoNative(
     if (options.includeAudio) {
       onProgress?.({ done: 0, step: 'audio', total: 1 });
       try {
-        const audio = await exportAudioWav(project);
+        const audio = await exportAudioWav(project, undefined, options);
         const buf = await audio.blob.arrayBuffer();
         const sent = await bridge.sendAudio(jobId, buf);
         if (!sent?.ok) warnings.push('The audio mix could not be sent — this file has no audio track.');
@@ -184,7 +186,7 @@ export async function exportVideoNative(
     try {
       for (let i = 0; i < total; i += 1) {
         throwIfAborted(signal);
-        const t = Math.min(i / options.fps, duration - 0.001);
+        const t = range.start + Math.min(i / options.fps, duration - 0.001);
         const names = await renderExportFrame(canvas, project, t, options.fps, pool);
         for (const n of names) skipped.set(n, (skipped.get(n) ?? 0) + 1);
         const ctx = canvas.getContext('2d');
@@ -231,10 +233,10 @@ export async function exportAudioNative(
 ): Promise<NativeExportAudioResult> {
   const bridge = getNativeExportBridge();
   if (!bridge) throw new Error('Native export is only available in the desktop app.');
-  const duration = projectDuration(project);
+  const duration = exportRangeFor(project, options).duration;
   if (duration <= 0) throw new Error('Project is empty and cannot be exported.');
   onProgress?.({ done: 0, step: 'audio', total: 1 });
-  const audio = await exportAudioWav(project, onProgress);
+  const audio = await exportAudioWav(project, onProgress, options);
   const buf = await audio.blob.arrayBuffer();
   throwIfAborted(signal);
   const res = await bridge.transcodeAudio({ fileName: options.fileName ?? project.name, format: audioFormat, wavBytes: buf });

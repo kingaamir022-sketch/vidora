@@ -35,7 +35,12 @@ describe('v1.0.27 template video previews', () => {
 
   it('both template surfaces use the animated preview and owner labels', () => {
     expect(read('components/home/TemplatesPage.tsx')).toContain('Upload template');
-    expect(read('components/home/TemplatesPage.tsx')).toContain('ownerName');
+    // v1.0.35 (B21): the duplicated "@owner" card label was removed;
+    // owner attribution now shows once (section heading / source tag).
+    const page = read('components/home/TemplatesPage.tsx');
+    expect(page).toContain('Owner templates — Muhammad Aamir');
+    expect(page).toContain("'Owner upload'");
+    expect(page).not.toContain('@{t.ownerName}');
     expect(read('components/TemplatesPanel.tsx')).toContain('TemplateThumb');
     expect(read('components/TemplatesPanel.tsx')).toContain('registerLocalOwnerTemplates');
   });

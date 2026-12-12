@@ -186,7 +186,8 @@ export async function runQueue(
           update({ fileName: res.fileName, progress: 100, size: res.blob.size, status: 'done', step: 'Done', warnings: res.warnings });
           downloadBlob(res.blob, res.fileName);
         } else if (next.kind === 'audio') {
-          const res = await exportAudioWav(project, onProgress);
+          // v1.0.35: pass options so range (and bitrate fields) apply to WAV too.
+          const res = await exportAudioWav(project, onProgress, opts);
           jobBlobs.set(next.id, res.blob);
           update({ fileName: res.fileName, progress: 100, size: res.blob.size, status: 'done', step: 'Done', warnings: res.warnings });
           downloadBlob(res.blob, res.fileName);

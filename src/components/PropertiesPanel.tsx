@@ -137,6 +137,10 @@ export default function PropertiesPanel() {
   const project = useProjectStore((s) => s.project);
   const aspectRatio = useProjectStore((s) => s.aspectRatio);
   const arrangeLayers = useProjectStore((s) => s.arrangeLayers);
+  const setArrangeLayers = useProjectStore((s) => s.setArrangeLayers);
+  const proxyEnabled = useProjectStore((s) => s.proxyEnabled);
+  const proxyResolution = useProjectStore((s) => s.proxyResolution);
+  const setProxyEnabled = useProjectStore((s) => s.setProxyEnabled);
   const setAspectRatio = useProjectStore((s) => s.setAspectRatio);
   const updateProjectSettings = useProjectStore((s) => s.updateProjectSettings);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
@@ -184,6 +188,7 @@ export default function PropertiesPanel() {
   const [normalizeNote, setNormalizeNote] = useState<string | null>(null);
   const [customFonts, setCustomFonts] = useState<string[]>([]);
   const [fontError, setFontError] = useState<string | null>(null);
+  const [detachConfirm, setDetachConfirm] = useState(false);
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
   const clipId = clip?.id ?? null;
@@ -406,8 +411,16 @@ export default function PropertiesPanel() {
               <dd className="truncate font-medium">{project?.name ?? 'Untitled Project'}</dd>
             </div>
             <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Saved</dt>
-              <dd>Browser storage (this computer)</dd>
+              <dt className="text-[#A8A8A8]">Path</dt>
+              <dd className="truncate" title="Projects are stored in this browser on this computer">Browser storage (this computer)</dd>
+            </div>
+            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
+              <dt className="text-[#A8A8A8]">Resolution</dt>
+              <dd>{project ? `${project.resolution.width} × ${project.resolution.height}` : '—'}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
+              <dt className="text-[#A8A8A8]">Imported media</dt>
+              <dd>{project ? `${project.media.length} file${project.media.length === 1 ? '' : 's'}` : '—'}</dd>
             </div>
             {hasClips && (
               <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
@@ -424,20 +437,46 @@ export default function PropertiesPanel() {
                 Free layer{' '}
                 <span title="When on, clips can be dragged freely between tracks; when off, the layer order is locked." className="cursor-help text-[#6E6E6E]">ⓘ</span>
               </dt>
-              <dd>{arrangeLayers ? 'Turned on' : 'Turned off'}</dd>
+              <dd>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={arrangeLayers}
+                  aria-label="Free layer"
+                  title={arrangeLayers ? 'Free layer on — clips can be dragged freely between tracks' : 'Free layer off — layer order is locked'}
+                  onClick={() => setArrangeLayers(!arrangeLayers)}
+                  className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${arrangeLayers ? 'bg-[#00D9D9]' : 'bg-[#3D3D3D]'}`}
+                >
+                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${arrangeLayers ? 'left-[18px]' : 'left-0.5'}`} />
+                </button>
+                <span className="ml-2">{arrangeLayers ? 'Turned on' : 'Turned off'}</span>
+              </dd>
             </div>
             <div className="border-b pb-3" style={{ borderColor: BORDER }}>
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-[#A8A8A8]">
                   Proxy{' '}
-                  <span title="Proxy editing renders a lightweight copy for smoother playback. Vexora edits the original media directly, so proxies stay off." className="cursor-help text-[#6E6E6E]">ⓘ</span>
+                  <span title="Proxy preview caps the preview render height for smoother playback (Settings → Performance). Export always uses full resolution." className="cursor-help text-[#6E6E6E]">ⓘ</span>
                 </dt>
-                <dd>Turned off</dd>
+                <dd>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={proxyEnabled}
+                    aria-label="Proxy"
+                    title={proxyEnabled ? `Proxy on — preview capped at ${proxyResolution}p` : 'Proxy off — preview renders at full resolution'}
+                    onClick={() => setProxyEnabled(!proxyEnabled)}
+                    className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${proxyEnabled ? 'bg-[#00D9D9]' : 'bg-[#3D3D3D]'}`}
+                  >
+                    <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${proxyEnabled ? 'left-[18px]' : 'left-0.5'}`} />
+                  </button>
+                  <span className="ml-2">{proxyEnabled ? `Turned on (${proxyResolution}p)` : 'Turned off'}</span>
+                </dd>
               </div>
             </div>
             <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Ratio</dt>
-              <dd>{detailsAspectLabel(aspectRatio)}</dd>
+              <dt className="text-[#A8A8A8]">Aspect ratio</dt>
+              <dd>{detailsAspectLabel(aspectRatio)}{aspectRatio !== 'custom' ? ` (${aspectRatio})` : ''}</dd>
             </div>
           </dl>
           <div className="mt-4 flex justify-end">
@@ -736,17 +775,23 @@ export default function PropertiesPanel() {
         {RAIL_META.filter((m) => rail.includes(m.id)).map((m) => {
           const Icon = m.icon;
           const active = openPanel === m.id;
+          // v1.0.35: the first rail item is named after the clip type
+          // (Text / Sticker / Image), not always "Video".
+          const label = m.id === 'video'
+            ? clip.type === 'text' ? 'Text' : clip.type === 'sticker' ? 'Sticker' : clip.type === 'image' ? 'Image' : m.label
+            : m.label;
           return (
             <button
               key={m.id}
               type="button"
               aria-pressed={active}
-              title={m.label}
+              aria-label={label}
+              title={label}
               onClick={() => setOpenPanel(m.id)}
               className={`flex w-12 flex-col items-center gap-0.5 rounded-md px-1 py-1.5 text-[10px] leading-tight ${active ? 'text-[#00D9D9]' : 'text-[#A8A8A8] hover:text-[#F2F2F2]'}`}
             >
               <Icon size={20} />
-              <span className="text-center">{m.label}</span>
+              <span className="text-center">{label}</span>
             </button>
           );
         })}
@@ -773,16 +818,22 @@ export default function PropertiesPanel() {
           <div className="mt-4 space-y-4">
             {!isText && !isAudioClip && (
               <div className="flex gap-1" role="tablist" aria-label="Video sub-tabs">
-                {(['basic', 'cutout', 'mask', 'enhance'] as const).map((sub) => (
+                {([
+                  ['basic', 'Basic'],
+                  ['cutout', 'Remove BG'],
+                  ['mask', 'Mask'],
+                  ['enhance', 'Retouch'],
+                ] as const).map(([sub, label]) => (
                   <button
                     key={sub}
                     type="button"
                     role="tab"
                     aria-selected={videoSub === sub}
+                    aria-label={label}
                     onClick={() => setVideoSub(sub)}
-                    className={`rounded-md border px-3 py-1 text-xs capitalize ${videoSub === sub ? activeCls : inactiveCls}`}
+                    className={`rounded-md border px-3 py-1 text-xs ${videoSub === sub ? activeCls : inactiveCls}`}
                   >
-                    {sub}
+                    {label}
                   </button>
                 ))}
               </div>
@@ -837,6 +888,8 @@ export default function PropertiesPanel() {
                     <button
                       key={k}
                       type="button"
+                      aria-label={k}
+                      title={k}
                       aria-pressed={style[k]}
                       onClick={() => patchStyle({ [k]: !style[k] })}
                       className={`flex-1 rounded-md border px-2 py-1 text-xs capitalize ${style[k] ? activeCls : inactiveCls}`}
@@ -848,6 +901,7 @@ export default function PropertiesPanel() {
                     <button
                       key={a}
                       type="button"
+                      aria-label={`Align ${a}`}
                       aria-pressed={style.align === a}
                       onClick={() => patchStyle({ align: a })}
                       className={`flex-1 rounded-md border px-2 py-1 text-[11px] capitalize ${style.align === a ? activeCls : inactiveCls}`}
@@ -1297,7 +1351,6 @@ export default function PropertiesPanel() {
                     className="mt-1 w-full"
                   />
                 </label>
-                {num('Volume (number)', clip.volume, 0, 2, 0.05, (v) => updateSelectedClip({ volume: v }))}
                 <button type="button" onClick={() => updateSelectedClip({ volume: 1 })} title="Reset volume to 0 dB" className={btnCls}>Reset volume</button>
                 <p className="text-[11px] text-[#8A8A8A]">Volume keyframes live under Basic → Keyframes.</p>
                 <label className="flex items-center gap-2 text-xs">
@@ -1389,10 +1442,25 @@ export default function PropertiesPanel() {
                     />
                   </label>
                 )}
-                {isVideoClip && !clip.audioDetached && (
-                  <button type="button" onClick={detachAudio} className={`w-full rounded-md border px-2 py-1.5 text-xs ${inactiveCls}`} title="Move this video's audio onto its own track (Ctrl+Shift+S)">
+                {isVideoClip && !clip.audioDetached && !detachConfirm && (
+                  <button type="button" onClick={() => setDetachConfirm(true)} className={`w-full rounded-md border px-2 py-1.5 text-xs ${inactiveCls}`} title="Move this video's audio onto its own track (Ctrl+Shift+S)">
                     Separate audio (Ctrl+Shift+S)
                   </button>
+                )}
+                {isVideoClip && !clip.audioDetached && detachConfirm && (
+                  <div className="space-y-2 rounded-md border border-amber-900 bg-amber-950/40 p-2" role="alertdialog" aria-label="Confirm separate audio">
+                    <p className="text-[11px] leading-relaxed text-amber-200">
+                      Separate this video&apos;s audio onto its own track? The video clip will be muted and the audio becomes its own clip you can move and trim. Undo (Ctrl+Z) brings it back.
+                    </p>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => { setDetachConfirm(false); detachAudio(); }} className="flex-1 rounded-md bg-[#00D9D9] px-2 py-1.5 text-xs font-semibold text-[#062A2A]">
+                        Separate audio
+                      </button>
+                      <button type="button" onClick={() => setDetachConfirm(false)} className={`flex-1 rounded-md border px-2 py-1.5 text-xs ${inactiveCls}`}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
                 )}
                 {isVideoClip && clip.audioDetached && (
                   <p className="text-[11px] text-[#8A8A8A]">This video&apos;s audio was separated onto its own track and the video is muted.</p>
