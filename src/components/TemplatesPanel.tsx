@@ -371,7 +371,7 @@ function TemplateCard({
                 <button type="button" onClick={onImport} className="rounded-md border border-zinc-700 px-2 py-1 text-[11px] text-zinc-200">
                   Import media…
                 </button>
-                {!allFilled && <p className="text-[11px] text-zinc-500">Pick media for every clip, or use the template with labelled placeholder clips.</p>}
+                {!allFilled && <p className="text-[11px] text-zinc-500">Pick media for every clip, or use the template as it is and replace the clips later.</p>}
               </div>
             )}
             {editMore && def.slots.length === 0 && (

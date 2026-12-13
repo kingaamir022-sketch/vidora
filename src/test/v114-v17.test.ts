@@ -48,7 +48,7 @@ describe('v17 skills (CF-171)', () => {
   it('search matches title, description and creator (case-insensitive)', () => {
     expect(filterSkills(VIDEO_SKILLS, 'All', 'tarot').map((s) => s.id)).toEqual(['midnight-tarot']);
     expect(filterSkills(VIDEO_SKILLS, 'All', 'TAROT').map((s) => s.id)).toEqual(['midnight-tarot']);
-    expect(filterSkills(VIDEO_SKILLS, 'All', 'mara ellison').length).toBe(2);
+    expect(filterSkills(VIDEO_SKILLS, 'All', 'vexora originals').length).toBe(VIDEO_SKILLS.length);
     expect(filterSkills(VIDEO_SKILLS, 'All', 'zzzzz')).toEqual([]);
   });
 

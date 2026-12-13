@@ -327,17 +327,30 @@ describe('enhance voice', () => {
 });
 
 describe('settings wiring (functional parity)', () => {
-  it('every Settings control takes real effect', () => {
+  it('every Settings control takes real effect (v1.0.36 evidence-only sections)', () => {
     const settings = src('src/components/SettingsDialog.tsx');
-    expect(settings).toContain('setPreviewQuality');
+    // Official-evidence structure only: General / Draft / Performance
+    // / Version (+ Shortcuts list). Invented Project tab and controls
+    // are gone; engines keep their stored defaults.
+    expect(settings).toContain("label: 'Draft'");
+    expect(settings).toContain("label: 'Version'");
+    expect(settings).toContain('Cache Size');
+    expect(settings).toContain('Clear Cache');
+    expect(settings).toContain('Hardware-accelerated encoding');
+    expect(settings).toContain('Hardware-accelerated decoding');
+    expect(settings).toContain('savePerformance');
     expect(settings).toContain('setProxyEnabled');
     expect(settings).toContain('setHardwareEncoding');
     expect(settings).toContain('setHardwareDecoding');
-    expect(settings).toContain('setAutoRender');
-    expect(settings).toContain('setAutosaveIntervalSec');
-    expect(settings).toContain('setDefaultFrameRate');
-    expect(settings).toContain('setCacheLimit');
     expect(settings).toContain('clearAllCaches');
+    expect(settings).toContain('<UpdatesPanel />');
+    expect(settings).not.toContain('setPreviewQuality');
+    expect(settings).not.toContain('setAutoRender');
+    expect(settings).not.toContain('setAutosaveIntervalSec');
+    expect(settings).not.toContain('setDefaultFrameRate');
+    expect(settings).not.toContain('setCacheLimit');
+    expect(settings).not.toContain('Audio buffer size');
+    expect(settings).not.toContain('Speed up hardware');
     expect(src('src/components/PreviewArea.tsx')).toContain('previewQuality');
     expect(src('src/components/PreviewArea.tsx')).toContain('proxyEnabled');
     expect(src('src/components/ExportPanel.tsx')).toContain('hardwareEncoding');

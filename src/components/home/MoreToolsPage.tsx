@@ -4,13 +4,12 @@
  * Each tile opens a real Vexora tool or the honest NoteDialog stand-in —
  * never a dead click.
  */
-export type MoreToolsTarget = 'video-studio' | 'design-studio' | 'marketing' | 'create-video' | 'create-audio' | 'create-agent' | 'editor-translator' | 'editor-dialogue';
+export type MoreToolsTarget = 'video-studio' | 'design-studio' | 'marketing' | 'create-video' | 'create-audio' | 'create-agent' | 'editor-translator' | 'editor-dialogue' | 'editor-fashion';
 
 export interface MoreToolsTile {
   icon: string;
   label: string;
-  target: MoreToolsTarget | 'note';
-  noteBody?: string;
+  target: MoreToolsTarget;
 }
 
 export const MORE_TOOLS_TILES: MoreToolsTile[] = [
@@ -21,30 +20,24 @@ export const MORE_TOOLS_TILES: MoreToolsTile[] = [
   { icon: '📣', label: 'AI ad maker', target: 'marketing' },
   { icon: '💬', label: 'AI dialogue scene', target: 'editor-dialogue' },
   { icon: '🔊', label: 'Text to speech', target: 'create-audio' },
-  { icon: '👗', label: 'AI fashion model', target: 'design-studio' },
+  { icon: '👗', label: 'AI fashion model', target: 'editor-fashion' },
   { icon: '🎬', label: 'AI video', target: 'create-video' },
 ];
 
 export default function MoreToolsPage({
   onOpen,
-  onNote,
 }: {
-  onNote: (title: string, body: string) => void;
   onOpen: (target: MoreToolsTarget) => void;
 }) {
   return (
     <div>
       <h2 className="text-xl font-bold">More tools</h2>
-      <p className="mt-1 text-sm text-[#A8A8A8]">Seven AI tools — pick one to start.</p>
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {MORE_TOOLS_TILES.map((t) => (
           <button
             key={t.label}
             type="button"
-            onClick={() => {
-              if (t.target === 'note') onNote(t.label, t.noteBody ?? 'This tool isn’t available in this build yet.');
-              else onOpen(t.target);
-            }}
+            onClick={() => onOpen(t.target)}
             className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-2xl bg-[#1E1E1E] px-4 py-6 text-center ring-1 ring-[#2E2E2E] transition hover:bg-[#242424] hover:ring-[#00D9D9]"
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#2E2E2E] text-2xl">{t.icon}</span>

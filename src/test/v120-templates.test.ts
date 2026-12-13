@@ -123,7 +123,7 @@ describe('Phase 5 templates — 14 new templates (v1.0.20)', () => {
     }
   });
 
-  it('applyTemplateWithSlots fills slots from chosen media; unfilled slots stay "▶ <label>" placeholders', () => {
+  it('applyTemplateWithSlots fills slots from chosen media; unfilled slots keep their slot label', () => {
     const project = fakeProject();
     project.media = [
       { createdAt: '2026-12-05T00:00:00.000Z', duration: 12, folderId: 'folder-all', id: 'media-video', kind: 'video', mime: 'video/mp4', name: 'Workout.mp4', size: 1000, src: 'blob:video' },
@@ -142,9 +142,9 @@ describe('Phase 5 templates — 14 new templates (v1.0.20)', () => {
     expect(imageClip).toBeDefined();
     expect(imageClip!.duration).toBe(8);
     expect(imageClip!.type).toBe('image');
-    // No media: the slot stays a "▶ <label>" placeholder clip.
+    // No media: the slot clip keeps its plain slot label (no ▶ marker).
     const unfilled = applyTemplateWithSlots(project, 'business-pitch', {});
-    const placeholder = unfilled!.tracks.find((t) => t.kind === 'video')!.clips.find((c) => c.name === '▶ Pitch clip');
+    const placeholder = unfilled!.tracks.find((t) => t.kind === 'video')!.clips.find((c) => c.name === 'Pitch clip');
     expect(placeholder).toBeDefined();
     expect(placeholder!.duration).toBe(10);
   });

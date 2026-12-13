@@ -80,7 +80,7 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).toContain("t(locale, 'home.suite')");
     expect(read('src/lib/i18n.ts')).toContain("'home.suite': 'AI-powered creative suite'");
     for (const [title, sub] of [
-      ['Video Studio', 'Make 30-second videos with AI, from a prompt'],
+      ['Video Studio', 'Make videos with AI, from a prompt'],
       ['Design Studio', 'Bring your imagination to life in the easiest way'],
       ['AI ad maker', 'Create winning ads, scale fast with variants'],
       ['Long video to shorts…', 'Turn a long video into short clips'],
@@ -147,14 +147,13 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).not.toContain('aspect-[9/16]');
   });
 
-  it('CF-087: bottom sidebar promo rotates between the Video Studio card and an original Vexora Voice card', () => {
+  it('CF-087: bottom sidebar has one promo card (Video Studio), no rotating fake offers', () => {
     const src = dash();
-    expect(src).toContain('promoIndex');
-    expect(src).toContain('setInterval');
+    expect(src).not.toContain('promoIndex');
     expect(src).toContain('Try Video Studio');
-    expect(src).toContain('Generate 4K videos');
-    expect(src).toContain('Try Vexora Voice');
-    expect(src).toContain('New voices. More tones.');
+    expect(src).toContain('Generate videos');
+    expect(src).not.toContain('Generate 4K videos');
+    expect(src).not.toContain('Try Vexora Voice');
     // The rendered promo cards carry original names only ("Seed Audio"
     // appears solely in the code comment naming the slot it replaces).
     expect(src).not.toContain('>Seed Audio<');
@@ -213,7 +212,7 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
       'AI video',
     ]);
     for (const t of MORE_TOOLS_TILES) {
-      expect(t.target === 'note' ? t.noteBody : t.target).toBeTruthy();
+      expect(t.target).toBeTruthy();
     }
     const src = dash();
     expect(src).toContain("view === 'more-tools'");
@@ -230,7 +229,7 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).toContain('Wired into the Dashboard');
   });
 
-  it('Record-only items are untouched: logo row, Sign in / Pro notes, Library under Management, Invite "New" badge, update pill, project "…" menu', () => {
+  it('Record-only items are untouched: logo row, Sign in / Pro notes, Library under Management, no Invite "New" badge, update pill, project "…" menu', () => {
     const src = dash();
     expect(src).toContain('Vexora');
     // v1.0.35 (B16): sidebar labels come from i18n; English strings
@@ -245,7 +244,7 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(i18n).toContain("'nav.joinPro': 'Join Pro'");
     expect(i18n).toContain("'nav.library': 'Library'");
     expect(i18n).toContain("'nav.invite': 'Invite friends'");
-    expect(src).toContain('>New<');
+    expect(src).not.toContain('>New<');
     expect(src).toContain('data-testid="update-available-pill"');
     expect(src).toContain('More options for');
     expect(src).toContain('role="menu"');

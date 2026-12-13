@@ -2,6 +2,23 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.36] — 2026-12-13 — No-invention round
+
+Trigger: user rule — nothing invented/guessed, only a complete CapCut clone (name/logo the only originals). Three read-only audits first (`audit/capcut-fix/v136/INVENTORY.md`: 120 grouped ASSUMED/invented items, A 36 / B 36 / C 48; `EVIDENCE-WEB.md`: official CapCut help/live-page evidence; `INVENTED-UI.md`: 87 invented-UI rows), then evidence-aligned rebuilds + removals. Full record: `docs/behavior/P18-NO-INVENTION.md`, including conflicts needing user decision (originals-in-slots legal exception; owner/accounts/templates; honest labels) and the NEEDS USER SCREENSHOT list (Settings all tabs, Sign in, Export dialog, Audio tab, Text/font gallery, Menu, Help Center, CF-143 hover tooltips, Use-template flow, Captions generate, text-animation recordings, per-tile Pro).
+
+### Changed
+- **Settings** rebuilt to evidenced tabs General / Draft / Performance / Version / Shortcuts (official help labels; Performance applies on Save). Removed invented Project tab, Preview quality/mode, Proxy resolution, Auto-render, audio-buffer control, Reset all/Done and explanatory notes. Tab order/layout: NEEDS USER SCREENSHOT.
+- **Login/Plans**: official order Google → email → TikTok → Facebook → QR; **Apple and phone sign-in removed** (officially unsupported; phone demo code gone). Plans show official pricing (Free $0, Pro $19.99/month, Ultra $79/month, Team $12.49/month per seat), display only.
+- **Export** rebuilt to evidenced desktop fields (Title, Cover, Destination, Resolution, Frame rate, Bit rate Lower/Recommended/Higher/Custom+Kbps, Codec H.264/HEVC (H.265), Format MP4/MOV, Export audio MP3/WAV/FLAC). Removed queue UI, `.vidora` review package, presentation page, social caption flow, "More export kinds", review/presentation/social menu entries, disabled Free Schedule; timeline range-export labels neutralised to Export. Exact dialog order: NEEDS USER SCREENSHOT.
+- **Audio**: Music / Sound effects with Favorites, Categories/View all, Recommended. Removed AI music / AI sound effects / Your imported audio / Tools sections.
+- **Fonts**: flat list with search, Commercial Use filter and My Favorites (Text gallery + PropertiesPanel dropdown); invented Sans/Serif/Mono/Display/Handwriting groupings removed.
+- Invented extras removed: fake model versions/notifications, "Included in this build — nothing is charged" wording, HelpCenter internal release-notes/installer claims. HelpCenter gains an honest "What's new in v1.0.36".
+- PARITY honesty: 102 rows = 84 MATCH + 16 INTENTIONAL-DIFF + 2 NEEDS-SCREENSHOT (M-SETTINGS, X-EXPORT); no "0 ASSUMED" claim — remaining ASSUMED items are listed as NEEDS-SCREENSHOT in P18. Version 1.0.36 everywhere (package.json, updater, HelpCenter What's new, audit pin, workflow artifact `Vexora-Setup-1.0.36`).
+
+### Tests
+- New `src/test/v136-no-invention.test.ts` (14 tests): login order/no Apple/no phone, Settings tabs, Export fields/no queue/no `.vidora`, Audio tabs, Plans pricing, flat fonts, no fake model versions/notifications, version pins.
+- Full suite: **1018 passed, 2 skipped (77 files)**; `npx tsc -b` clean; production build passes; Playwright 1920×1080 screenshots in `audit/capcut-fix/v136/` (settings, login, plans, export, audio, fonts, home).
+
 ## [1.0.35] — 2026-12-11 — Overnight A-Z round
 
 Trigger: user order 2026-12-11 (overnight deep round: "sari raat hy, thek sy har ek chize check kar ky A to Z add karna" — check everything properly all night, add A to Z). Four read-only audits first (A evidence inventory: 764 controls, 28 gaps; B Home walk: 38 findings; C editor: 1,411 checks; D timeline/export: ~170 checks), then three fix waves + a finishing wave. Full record: `docs/behavior/P17-OVERNIGHT-AZ.md`, `audit/capcut-fix/v135/AUDIT.md` + screenshots.

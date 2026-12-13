@@ -508,7 +508,7 @@ export default function TemplatesPage() {
                       <span
                         className="absolute -right-2 -top-2 rounded px-1 text-[10px] font-bold"
                         style={{ background: '#A78BFA', color: '#1E1B4B' }}
-                        title="Included in this build — nothing is charged."
+                        title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports."
                       >
                         ◆ Pro
                       </span>

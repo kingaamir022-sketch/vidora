@@ -986,7 +986,7 @@ export default function TimelineShell() {
         <button type="button" onClick={() => setReferenceOpen(true)} className={iconBtn} title="Create from reference — pick media or a template" aria-label="Create from reference">
           <IconReference size={18} />
         </button>
-        <button type="button" onClick={openExportForClip} disabled={!hasSelection} className={iconBtn} title={selectedClip ? `Download clip “${selectedClip.name}” (its span only)` : 'Download (whole timeline)'} aria-label="Download clip">
+        <button type="button" onClick={openExportForClip} disabled={!hasSelection} className={iconBtn} title="Export" aria-label="Export">
           <IconDownload size={18} />
         </button>
         <button type="button" onClick={openVoiceover} className={iconBtn} title="Voiceover — record from your microphone" aria-label="Voiceover">
@@ -1728,8 +1728,8 @@ export default function TimelineShell() {
               {menuTrack.solo ? 'Unsolo track' : 'Solo track'}
             </button>
             )}
-            <button type="button" role="menuitem" disabled={menuTrack.clips.length === 0 && (menuTrack.segments?.length ?? 0) === 0} title={menuTrack.clips.length === 0 && (menuTrack.segments?.length ?? 0) === 0 ? 'This track is empty' : 'Export this track’s span only'} className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40" onClick={() => { openExportForTrack(menuTrack); setTrackMenu(null); }}>
-              Download track
+            <button type="button" role="menuitem" disabled={menuTrack.clips.length === 0 && (menuTrack.segments?.length ?? 0) === 0} title={menuTrack.clips.length === 0 && (menuTrack.segments?.length ?? 0) === 0 ? 'This track is empty' : 'Export'} className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40" onClick={() => { openExportForTrack(menuTrack); setTrackMenu(null); }}>
+              Export
             </button>
             <button
               type="button"
@@ -1796,11 +1796,8 @@ export default function TimelineShell() {
                 {item.label}
               </button>
             ))}
-            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { if (menuClip) { setExportRange({ end: menuClip.start + menuClip.duration, label: `Clip “${menuClip.name}”`, start: menuClip.start }); setExportTab('download'); setExportOpen(true); } closeMenus(); }} title="Exports only this clip’s span">
-              Download clip
-            </button>
-            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { setExportRange(null); setExportTab('download'); setExportOpen(true); closeMenus(); }} title="Exports the whole timeline">
-              Export project (whole timeline)
+            <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E]" onClick={() => { if (menuClip) { setExportRange({ end: menuClip.start + menuClip.duration, label: `Clip “${menuClip.name}”`, start: menuClip.start }); setExportTab('download'); setExportOpen(true); } closeMenus(); }} title="Export">
+              Export
             </button>
             {[
               { key: 'transcript', label: 'Transcript-based editing', disabled: !clipOpGate(menuClip?.type).transcript, disabledReason: gateReason('Transcript-based editing', menuClip?.type), run: () => openTranscript() },

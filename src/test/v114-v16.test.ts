@@ -7,24 +7,23 @@ const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', () => {
   const src = () => read('src/components/home/AIStudios.tsx');
   const dash = () => read('src/components/Dashboard.tsx');
-  const css = () => read('src/index.css');
 
   it('CF-144: rail carries every v16 item in order, including Drama Studio and Canvases', () => {
     const s = src();
     for (const label of [
       'Create', 'Explore', 'Marketing Studio', 'Influencer Studio', 'Motion Studio', 'Drama Studio',
-      'AI Image', 'AI Video', 'AI Audio', 'Vexora Image 2.0', 'Video recreator', 'Canvas',
+      'AI Image', 'AI Video', 'AI Audio', 'Vexora Image', 'Video recreator', 'Canvas',
       'All tools', 'Assets & Elements', 'Generative sessions', 'Canvases',
     ]) {
       expect(s).toContain(`label: '${label}'`);
     }
   });
 
-  it('CF-145: badges corrected — Canvas Pro, AI Audio New, Vexora Image 2.0 New; Marketing / Influencer / Motion carry no badge', () => {
+  it('CF-145: badges corrected — Canvas Pro, AI Audio New, Vexora Image New; Marketing / Influencer / Motion carry no badge', () => {
     const s = src();
     expect(s).toContain("{ badge: 'Pro', icon: '▦', id: 'canvas', label: 'Canvas' }");
     expect(s).toContain("{ badge: 'New', icon: '♪', id: 'ai-audio', label: 'AI Audio' }");
-    expect(s).toContain("{ badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vexora Image 2.0' }");
+    expect(s).toContain("{ badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vexora Image' }");
     expect(s).toContain("{ icon: '🛒', id: 'marketing', label: 'Marketing Studio' }");
     expect(s).toContain("{ icon: '◉', id: 'influencer', label: 'Influencer Studio' }");
     expect(s).toContain("{ icon: '〰', id: 'motion', label: 'Motion Studio' }");
@@ -59,32 +58,30 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(s).toContain("active === it.id ? 'bg-[#242424] font-medium text-white'");
   });
 
-  it('CF-149: gated empty states say sign-in is unavailable instead of faking a list', () => {
+  it('CF-149: gated empty states show the sign-in prompt instead of faking a list', () => {
     const s = src();
     expect(s).toContain('Sign in to start creating');
-    expect(s).toContain('Vexora has no accounts yet');
+    expect(s).not.toContain('Vexora has no accounts yet');
     expect(s).toContain('GatedEmptyState');
   });
 
-  it('CF-152: Create promo banner rotates two original offers, first with a live countdown', () => {
+  it('CF-152: no fake promo offers banner on Create (v1.0.36 invented-UI removal)', () => {
     const s = src();
-    expect(s).toContain('CreatePromoBanner');
-    expect(s).toContain('Creator Week');
-    expect(s).toContain('Ends in {countdown}');
-    expect(s).toContain('Browse templates');
-    expect(s).toContain('Try a voice');
-    expect(s).toContain('Vexora Voice 1.5');
+    expect(s).not.toContain('CreatePromoBanner');
+    expect(s).not.toContain('Creator Week');
+    expect(s).not.toContain('Vexora Voice 1.5');
+    expect(s).not.toContain('no credits');
   });
 
-  it('CF-153: dark pages carry the product header — name + tagline, Pro pill, local pill, avatar', () => {
+  it('CF-153: dark pages carry the product header — name + tagline + avatar, no fake pills/notifications', () => {
     const s = src();
     expect(s).toContain('function DarkHeader');
     expect(s).toContain('✦ Vexora Create');
-    expect(s).toContain('Pro included');
-    expect(s).toContain('Pro features are included in this build. Nothing is charged.');
-    expect(s).toContain('Local · no credits');
+    expect(s).not.toContain('Pro included');
+    expect(s).not.toContain('Local · no credits');
+    expect(s).not.toContain('aria-label="Notifications"');
     expect(s).toContain('Create anything you imagine');
-    expect(s).toContain('Hot templates, made on this computer');
+    expect(s).toContain('tagline="Hot templates"');
     expect(s).toContain('Your creative work…');
     expect(s).not.toContain('DarkTopRight');
   });
@@ -99,18 +96,16 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     const s = src();
     expect(s).toContain('grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3');
     expect(s).not.toContain('xl:grid-cols-6');
-    expect(s).toContain("'studio.north'");
-    expect(s).toContain("'startrail.studio'");
+    expect(s).toContain("'Vexora Originals'");
+    expect(s).not.toContain("'studio.north'");
     expect(s).toContain('Use template');
     expect(s).toContain('>More</span>');
     expect(s).toContain("onNavigate('explore')");
   });
 
-  it('CF-159: Marketing Studio ticker banner scrolls and is dismissible', () => {
-    expect(src()).toContain('vidora-ticker-track');
-    expect(src()).toContain('Dismiss announcement');
-    expect(css()).toContain('@keyframes vidora-ticker');
-    expect(css()).toContain('.vidora-ticker-track');
+  it('CF-159: Marketing Studio has no fake announcement ticker (v1.0.36)', () => {
+    expect(src()).not.toContain('vidora-ticker-track');
+    expect(src()).not.toContain('Dismiss announcement');
   });
 
   it('CF-160: hero tagline rotates between the two original taglines, never Pippit copy', () => {
@@ -131,14 +126,15 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(s).toContain("go('create', 'video', idea.prompt)");
   });
 
-  it('CF-162: pill-nav dropdowns work — Solutions / Products lists, Templates → Explore, Pricing → honest note', () => {
+  it('CF-162: pill-nav dropdowns work — Solutions / Products lists, Templates → Explore, no fake model/pricing claims', () => {
     const s = src();
     expect(s).toContain('For small shops');
     expect(s).toContain('For creators');
     expect(s).toContain('For agencies');
-    expect(s).toContain('Vexora Video 2.5');
+    expect(s).toContain("label: 'AI Video'");
+    expect(s).not.toContain('Vexora Video 2.5');
     expect(s).toContain("go('explore')");
-    expect(s).toContain('Vexora has no paid plans — Pro features are included free.');
+    expect(s).not.toContain('no paid plans');
   });
 
   it('CF-163: navigation shows a brief dark loading overlay', () => {
@@ -154,12 +150,12 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(d).not.toContain("flex min-h-screen bg-[#0A0A0A]");
   });
 
-  it('CF-165: sidebar promo rotates three cards, including Marketing Studio', () => {
+  it('CF-165: sidebar has a single Video Studio promo card, no rotating offers (v1.0.36)', () => {
     const d = dash();
-    expect(d).toContain('(i + 1) % 3');
-    expect(d).toContain('Try Marketing Studio');
-    expect(d).toContain('Create ads that sell');
-    expect(d).toContain("setView('marketing')");
+    expect(d).not.toContain('(i + 1) % 3');
+    expect(d).toContain('Try Video Studio');
+    expect(d).not.toContain('Try Marketing Studio');
+    expect(d).not.toContain('Create ads that sell');
   });
 
   it('CF-166 SUPERSEDED v1.0.35 (B8): no fake app-level "Loading... N%" screen blocking navigation', () => {

@@ -46,7 +46,6 @@ export type StringKey =
   | 'dashboard.title'
   | 'dashboard.newProject'
   | 'dashboard.search'
-  | 'dashboard.backups'
   | 'dashboard.account'
   | 'dashboard.recent'
   | 'tab.media'
@@ -59,7 +58,6 @@ export type StringKey =
   | 'tab.audio'
   | 'tab.adjustment'
   | 'tab.templates'
-  | 'tab.aiTools'
   | 'topbar.export'
   | 'topbar.shortcuts'
   | 'topbar.saved'
@@ -70,7 +68,6 @@ export type StringKey =
   | 'common.close'
   | 'common.back'
   | 'common.next'
-  | 'common.skip'
   | 'common.save'
   | 'common.startEditing'
   | 'settings.title'
@@ -78,14 +75,12 @@ export type StringKey =
   | 'settings.theme'
   | 'settings.help'
   | 'settings.featureUsage'
-  | 'settings.showTour'
   | 'settings.reset'
   | 'settings.themeDark'
   | 'settings.themeLight'
   | 'auth.signIn'
   | 'auth.signUp'
   | 'auth.signOut'
-  | 'auth.readOnly'
   | 'nav.home'
   | 'nav.templates'
   | 'nav.library'
@@ -130,7 +125,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'dashboard.title': 'Your projects',
     'dashboard.newProject': 'New Project',
     'dashboard.search': 'Search projects',
-    'dashboard.backups': 'Backups',
     'dashboard.account': 'Account',
     'dashboard.recent': 'Recent',
     'tab.media': 'Media',
@@ -143,7 +137,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'tab.audio': 'Audio',
     'tab.adjustment': 'Adjustment',
     'tab.templates': 'Templates',
-    'tab.aiTools': 'AI Tools',
     'topbar.export': 'Export',
     'topbar.shortcuts': 'Shortcuts',
     'topbar.saved': 'Saved',
@@ -154,7 +147,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'common.close': 'Close',
     'common.back': 'Back',
     'common.next': 'Next',
-    'common.skip': 'Skip tour',
     'common.save': 'Save',
     'common.startEditing': 'Start editing',
     'settings.title': 'Settings',
@@ -162,14 +154,12 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'settings.theme': 'Theme',
     'settings.help': 'Help',
     'settings.featureUsage': 'Feature usage',
-    'settings.showTour': 'Show the tour again',
     'settings.reset': 'Reset settings',
     'settings.themeDark': 'Dark',
     'settings.themeLight': 'Light',
     'auth.signIn': 'Sign in',
     'auth.signUp': 'Create account',
     'auth.signOut': 'Sign out',
-    'auth.readOnly': 'You are signed in as Customer — read-only. Ask the Owner to make changes.',
     'nav.home': 'Home',
     'nav.templates': 'Templates',
     'nav.library': 'Library',
@@ -213,7 +203,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'dashboard.title': 'آپ کے پروجیکٹس',
     'dashboard.newProject': 'نیا پروجیکٹ',
     'dashboard.search': 'پروجیکٹس تلاش کریں',
-    'dashboard.backups': 'بیک اپ',
     'dashboard.account': 'اکاؤنٹ',
     'dashboard.recent': 'حالیہ',
     'tab.media': 'میڈیا',
@@ -226,7 +215,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'tab.audio': 'آڈیو',
     'tab.adjustment': 'ایڈجسٹمنٹ',
     'tab.templates': 'ٹیمپلیٹس',
-    'tab.aiTools': 'AI ٹولز',
     'topbar.export': 'ایکسپورٹ',
     'topbar.shortcuts': 'شارٹ کٹس',
     'topbar.saved': 'محفوظ ہو گیا',
@@ -237,7 +225,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'common.close': 'بند کریں',
     'common.back': 'واپس',
     'common.next': 'اگلا',
-    'common.skip': 'ٹور چھوڑیں',
     'common.save': 'محفوظ کریں',
     'common.startEditing': 'ایڈیٹنگ شروع کریں',
     'settings.title': 'سیٹنگز',
@@ -245,14 +232,12 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'settings.theme': 'تھیم',
     'settings.help': 'مدد',
     'settings.featureUsage': 'فیچرز کی فہرست',
-    'settings.showTour': 'ٹور دوبارہ دکھائیں',
     'settings.reset': 'سیٹنگز بحال کریں',
     'settings.themeDark': 'گہرا',
     'settings.themeLight': 'ہلکا',
     'auth.signIn': 'سائن ان',
     'auth.signUp': 'اکاؤنٹ بنائیں',
     'auth.signOut': 'سائن آؤٹ',
-    'auth.readOnly': 'آپ کسٹمر کے طور پر سائن ان ہیں — صرف دیکھ سکتے ہیں۔ تبدیلی کے لیے مالک سے کہیں۔',
     'nav.home': 'ہوم',
     'nav.templates': 'ٹیمپلیٹس',
     'nav.library': 'لائبریری',
@@ -296,7 +281,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'dashboard.title': 'आपके प्रोजेक्ट',
     'dashboard.newProject': 'नया प्रोजेक्ट',
     'dashboard.search': 'प्रोजेक्ट खोजें',
-    'dashboard.backups': 'बैकअप',
     'dashboard.account': 'खाता',
     'dashboard.recent': 'हाल के',
     'tab.media': 'मीडिया',
@@ -309,7 +293,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'tab.audio': 'ऑडियो',
     'tab.adjustment': 'एडजस्टमेंट',
     'tab.templates': 'टेम्पलेट',
-    'tab.aiTools': 'AI टूल्स',
     'topbar.export': 'एक्सपोर्ट',
     'topbar.shortcuts': 'शॉर्टकट',
     'topbar.saved': 'सहेजा गया',
@@ -320,7 +303,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'common.close': 'बंद करें',
     'common.back': 'वापस',
     'common.next': 'अगला',
-    'common.skip': 'टूर छोड़ें',
     'common.save': 'सहेजें',
     'common.startEditing': 'संपादन शुरू करें',
     'settings.title': 'सेटिंग्स',
@@ -328,14 +310,12 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'settings.theme': 'थीम',
     'settings.help': 'मदद',
     'settings.featureUsage': 'फ़ीचर सूची',
-    'settings.showTour': 'टूर फिर से दिखाएं',
     'settings.reset': 'सेटिंग्स रीसेट करें',
     'settings.themeDark': 'गहरा',
     'settings.themeLight': 'हल्का',
     'auth.signIn': 'साइन इन',
     'auth.signUp': 'खाता बनाएं',
     'auth.signOut': 'साइन आउट',
-    'auth.readOnly': 'आप ग्राहक के रूप में साइन इन हैं — केवल देख सकते हैं। बदलाव के लिए मालिक से कहें।',
     'nav.home': 'होम',
     'nav.templates': 'टेम्पलेट',
     'nav.library': 'लाइब्रेरी',
@@ -379,7 +359,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'dashboard.title': 'مشاريعك',
     'dashboard.newProject': 'مشروع جديد',
     'dashboard.search': 'ابحث في المشاريع',
-    'dashboard.backups': 'النسخ الاحتياطية',
     'dashboard.account': 'الحساب',
     'dashboard.recent': 'الأخيرة',
     'tab.media': 'الوسائط',
@@ -392,7 +371,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'tab.audio': 'الصوت',
     'tab.adjustment': 'الضبط',
     'tab.templates': 'القوالب',
-    'tab.aiTools': 'أدوات الذكاء الاصطناعي',
     'topbar.export': 'تصدير',
     'topbar.shortcuts': 'الاختصارات',
     'topbar.saved': 'تم الحفظ',
@@ -403,7 +381,6 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'common.close': 'إغلاق',
     'common.back': 'رجوع',
     'common.next': 'التالي',
-    'common.skip': 'تخطَّ الجولة',
     'common.save': 'حفظ',
     'common.startEditing': 'ابدأ التحرير',
     'settings.title': 'الإعدادات',
@@ -411,14 +388,12 @@ const STRINGS: Record<Locale, Record<StringKey, string>> = {
     'settings.theme': 'السمة',
     'settings.help': 'المساعدة',
     'settings.featureUsage': 'قائمة الميزات',
-    'settings.showTour': 'أعد عرض الجولة',
     'settings.reset': 'إعادة تعيين الإعدادات',
     'settings.themeDark': 'داكنة',
     'settings.themeLight': 'فاتحة',
     'auth.signIn': 'تسجيل الدخول',
     'auth.signUp': 'إنشاء حساب',
     'auth.signOut': 'تسجيل الخروج',
-    'auth.readOnly': 'أنت مسجّل كعميل — للعرض فقط. اطلب من المالك إجراء التغييرات.',
     'nav.home': 'الرئيسية',
     'nav.templates': 'القوالب',
     'nav.library': 'المكتبة',

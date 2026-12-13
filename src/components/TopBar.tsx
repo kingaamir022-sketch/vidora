@@ -244,7 +244,7 @@ export default function TopBar({
               <span className="text-[#7C3AED]"><IconPro size={18} /></span> Pro
             </h2>
             <p className="mt-2 leading-relaxed text-[#A8A8A8]">
-              Pro features are included in this build. Nothing is charged.
+              Join Pro to export projects that use Pro features.
             </p>
             <div className="mt-4 flex justify-end">
               <button type="button" onClick={() => setProOpen(false)} className="rounded-md bg-[#00D9D9] px-4 py-1.5 font-semibold text-[#062A2A]">

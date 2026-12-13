@@ -25,7 +25,6 @@ import {
   type ImageFrame,
   type TimeRange,
 } from '../lib/aiTools';
-import { listProviders } from '../lib/aiProviders';
 import { probeAi, renderNarration, type AiProbe } from '../lib/aiEngines';
 import { maskCentroid, maskHasPerson, segmentPerson } from '../lib/personMask';
 
@@ -266,14 +265,13 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
   return (
     <div className="flex flex-col gap-3" aria-label="AI Tools">
       <p className="text-[11px] leading-relaxed text-zinc-500">
-        AI tools — real local engines, no cloud, no credits. Where a tool cannot run in the browser, the panel says
-        what it really does and what it does not do.
+        Where a tool cannot run in the browser, the panel says what it really does and what it does not do.
       </p>
 
       <Section
         id="ai-captions"
         title="AI Captions — speech to text"
-        note="Two honest paths: dictate into the microphone (browser speech recognition), or transcribe a clip's real audio offline with Vosk — in the desktop app, use Captions → Auto captions → Generate from selected clip audio. The command-line script (tools/transcribe.py) still works too. The browser cannot listen to a clip file directly."
+        note="Dictate into the microphone (browser speech recognition), or transcribe a clip's real audio offline with Vosk — in the desktop app, use Captions → Auto captions → Generate from selected clip audio. The browser cannot listen to a clip file directly."
       >
         <label className={labelCls} htmlFor="ai-stt-lang">
           Language
@@ -303,19 +301,16 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
           )
         ) : (
           <p className="mt-2 rounded-md border border-zinc-700 bg-zinc-900 p-2 text-[11px] text-zinc-400">
-            Dictation is not supported in this browser — use the offline Vosk script instead (see tools/README.md).
+            Dictation is not supported in this browser — use Captions → Auto captions in the desktop app instead.
           </p>
         )}
-        <p className="mt-2 rounded-md border border-zinc-700 bg-zinc-900 p-2 font-mono text-[10px] leading-relaxed text-zinc-400">
-          .venv/bin/python tools/transcribe.py clip.mp3
-        </p>
         {status.stt && <p className="mt-1 text-[11px] text-zinc-300">{status.stt}</p>}
       </Section>
 
       <Section
         id="narration"
         title="Narration — render to audio"
-        note="Preview narration uses browser voices. A real audio file comes from the offline Piper voice (Lessac, US English) — rendered in the desktop app, or with the script (tools/narrate.py) — and the WAV imports as a normal audio clip. Rendered export audio is Phase 8."
+        note="Preview narration uses browser voices. A real audio file comes from the offline Piper voice (Lessac, US English), rendered in the desktop app; the WAV imports as a normal audio clip."
       >
         <label className={labelCls} htmlFor="ai-narr-text">
           Narration text
@@ -344,13 +339,10 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
           {busy === 'narrate' ? 'Rendering…' : 'Render narration (Piper, offline)'}
         </button>
         {aiProbe && !aiProbe.piper.available && (
-          <p className={noteCls}>Piper is not available here: {aiProbe.piper.reason ?? 'Piper is missing.'} Use the script below instead.</p>
+          <p className={noteCls}>Piper is not available here: {aiProbe.piper.reason ?? 'Piper is missing.'}</p>
         )}
         {status.narrate && <p className="mt-1 text-[11px] text-zinc-300">{status.narrate}</p>}
-        <p className="mt-2 rounded-md border border-zinc-700 bg-zinc-900 p-2 font-mono text-[10px] leading-relaxed text-zinc-400">
-          .venv/bin/python tools/narrate.py &quot;Your text here&quot; --out narration.wav
-        </p>
-        <p className={noteCls}>Voice: Lessac (US English, downloaded). More voices: see tools/README.md.</p>
+        <p className={noteCls}>Voice: Lessac (US English).</p>
       </Section>
 
       <Section
@@ -1253,21 +1245,6 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
         {status.upscale && <p className="mt-1 text-[11px] text-zinc-300">{status.upscale}</p>}
       </Section>
 
-      <Section
-        id="ai-providers"
-        title="AI Providers"
-        note="Local only. Cloud providers need an API key (Phase 9 settings) — no key field is offered and no cloud call is made."
-      >
-        <ul className="mt-2 space-y-1">
-          {listProviders().map((p) => (
-            <li key={p.id} className="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-[11px] leading-relaxed">
-              <span className="font-semibold text-zinc-100">{p.label}</span>{' '}
-              <span className={p.ready ? 'text-emerald-300' : 'text-zinc-400'}>{p.ready ? 'Ready' : 'Not configured'}</span>
-              <span className="block text-zinc-400">{p.note}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
     </div>
   );
 }

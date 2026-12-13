@@ -75,6 +75,9 @@ export interface ExportOptions {
   kind: ExportKind;
   quality: ExportQuality;
   resolution: ExportResolution;
+  /** v1.0.36: Custom bit rate (Kbps) from the Export dialog's
+   * Bit rate > Custom field; overrides the quality tier. */
+  videoBitrateKbps?: number;
 }
 
 export function defaultExportOptions(): ExportOptions {
@@ -123,7 +126,7 @@ export const EXPORT_AUDIO_BITRATE = 128_000;
 
 /** Rough file-size estimate (bytes) — labelled "estimate" in the UI. */
 export function estimateFileSizeBytes(duration: number, options: ExportOptions): number {
-  let videoBps = qualityBitrate(options.quality, options.resolution);
+  let videoBps = options.videoBitrateKbps ? options.videoBitrateKbps * 1000 : qualityBitrate(options.quality, options.resolution);
   if (options.customWidth && options.customHeight) {
     // ~0.1 bits per pixel per frame, scaled by the quality tier.
     const tier = options.quality === 'high' ? 1.6 : options.quality === 'fast' ? 0.5 : 1;
@@ -439,7 +442,7 @@ export async function exportVideo(
     const target = new BufferTarget();
     const output = new Output({ format, target });
     const videoSource = new CanvasSource(canvas, {
-      bitrate: qualityBitrate(options.quality, options.resolution),
+      bitrate: options.videoBitrateKbps ? options.videoBitrateKbps * 1000 : qualityBitrate(options.quality, options.resolution),
       codec: plan.videoCodec,
       ...(options.hardwareAcceleration ? { hardwareAcceleration: options.hardwareAcceleration } : {}),
     });

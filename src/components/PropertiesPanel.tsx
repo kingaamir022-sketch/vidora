@@ -4,7 +4,7 @@ import { SPEED_PRESETS, findSegment } from '../lib/timeline';
 import { anyEffectDef } from '../lib/effects';
 import { findClip } from '../lib/timeline';
 import { FONT_STACKS, LOOP_ANIMATION_LABELS, TEXT_STYLE_PRESETS } from '../lib/text';
-import { FONT_CATEGORIES, fontsByCategory } from '../lib/fonts';
+import { FONT_CATALOG } from '../lib/fonts';
 import { BACKGROUND_CATALOG, BACKGROUND_CATEGORIES, backgroundThumbnail } from '../lib/backgrounds';
 import type { AnimationKind, AspectRatio, BlendMode, Clip, LoopAnimationKind, TextStyle, VidoraProject } from '../schema/project';
 import { formatDb, VOICE_PRESETS } from '../lib/audio';
@@ -187,6 +187,18 @@ export default function PropertiesPanel() {
   const [modifyFps, setModifyFps] = useState(30);
   const [normalizeNote, setNormalizeNote] = useState<string | null>(null);
   const [customFonts, setCustomFonts] = useState<string[]>([]);
+  // v1.0.36: flat font list (desktop category list NOT FOUND in
+  // evidence — invented Sans/Serif/Mono/Display/Handwriting groupings
+  // removed). "My Favorites" mirrors the Text tab font gallery
+  // (official desktop help: search + "Commercial Use" filter +
+  // "My Favorites"); same storage key, so stars stay in sync.
+  const [fontFavorites] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('vidora.font-favorites.v1') ?? '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
   const [fontError, setFontError] = useState<string | null>(null);
   const [detachConfirm, setDetachConfirm] = useState(false);
 
@@ -677,7 +689,7 @@ export default function PropertiesPanel() {
                   <span className="block text-[11px] text-[#8A8A8A]">{row.note}</span>
                 </span>
                 {row.pro && (
-                  <span title="Included in this build — nothing is charged." className="shrink-0 text-[#00D9D9]" aria-label="Included in this build — nothing is charged.">◆</span>
+                  <span title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports." className="shrink-0 text-[#00D9D9]" aria-label="Pro feature">◆</span>
                 )}
               </button>
             ))}
@@ -859,17 +871,18 @@ export default function PropertiesPanel() {
                     className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
                     aria-label="Font family"
                   >
-                    <optgroup label="System">
-                      {FONT_STACKS.slice(0, 4).map((f) => (
-                        <option key={f.id} value={f.stack}>{f.label}</option>
-                      ))}
-                    </optgroup>
-                    {FONT_CATEGORIES.map((cat) => (
-                      <optgroup key={cat} label={cat}>
-                        {fontsByCategory(cat).map((f) => (
-                          <option key={f.id} value={f.stack}>{f.family}</option>
+                    {FONT_STACKS.slice(0, 4).map((f) => (
+                      <option key={f.id} value={f.stack}>{f.label}</option>
+                    ))}
+                    {fontFavorites.length > 0 && (
+                      <optgroup label="My Favorites">
+                        {FONT_CATALOG.filter((f) => fontFavorites.includes(f.id)).map((f) => (
+                          <option key={`fav-${f.id}`} value={f.stack}>{f.family}</option>
                         ))}
                       </optgroup>
+                    )}
+                    {FONT_CATALOG.map((f) => (
+                      <option key={f.id} value={f.stack}>{f.family}</option>
                     ))}
                     {customFonts.map((f) => (
                       <option key={f} value={f}>{f} (uploaded)</option>
@@ -881,7 +894,7 @@ export default function PropertiesPanel() {
                   <input type="file" accept=".ttf,.otf,.woff,.woff2" onChange={(e) => void onCustomFont(e.target.files?.[0])} className="mt-1 block w-full text-[11px] text-[#A8A8A8]" />
                 </label>
                 {fontError && <p className="text-[11px] text-red-400">{fontError}</p>}
-                <p className="text-[11px] leading-relaxed text-[#8A8A8A]">40 open-license fonts ship with Vexora and appear in the font list above, plus the 4 system stacks. An uploaded font works in this session; reload the page and it must be uploaded again (the project keeps only the font name).</p>
+                <p className="text-[11px] leading-relaxed text-[#8A8A8A]">Commercial Use: the 40 fonts in the list above are open-license, plus the 4 system stacks. An uploaded font works in this session; reload the page and it must be uploaded again (the project keeps only the font name).</p>
                 {num('Size', style.fontSize, 8, 200, 1, (v) => patchStyle({ fontSize: Math.min(200, Math.max(8, v)) }))}
                 <div className="flex gap-1">
                   {(['bold', 'italic', 'underline'] as const).map((k) => (
@@ -1647,7 +1660,7 @@ export default function PropertiesPanel() {
                   />
                   Pitch
                 </label>
-                <label className="flex items-center gap-2 text-xs" title="Smooth slow motion (optical flow in Phase 7)">
+                <label className="flex items-center gap-2 text-xs" title="Smooth slow motion">
                   <input type="checkbox" checked={clip.smoothSlowMo} onChange={(e) => updateSelectedClip({ smoothSlowMo: e.target.checked })} />
                   Smooth slow-mo
                 </label>

@@ -241,10 +241,13 @@ describe('templates (N-TEMPLATES, 25)', () => {
       // (type 'sticker'), so the slot count must filter by type.
       const videoClips = next!.tracks[0].clips.filter((c) => c.type === 'video');
       expect(videoClips.length).toBe(t.slots.length);
-      for (const clip of videoClips) {
+      videoClips.forEach((clip, i) => {
         expect(clip.type).toBe('video');
-        expect(clip.name.startsWith('▶ ')).toBe(true);
-      }
+        // v1.0.36: labelled placeholder clips ("▶ label") removed —
+        // slot clips carry the plain slot label (INVENTED-UI C10).
+        expect(clip.name).toBe(t.slots[i].label);
+        expect(clip.name.startsWith('▶')).toBe(false);
+      });
       const backgroundCount = next!.tracks[0].clips.filter((c) => c.type === 'sticker').length;
       expect(backgroundCount).toBe(t.items.filter((i) => i.kind === 'background').length);
       // Overlay items (text + sticker/shape) live on the Text 1 and

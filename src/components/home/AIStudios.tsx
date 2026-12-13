@@ -281,16 +281,16 @@ function LightTopBar() {
 // v1.0.35 (B1): every showroom card opens a real template in the
 // editor (templateId = a curated template in the catalog).
 export const SHOWROOM_SHORT = [
-  { clips: 10, creator: 'Mara Ellison', templateId: 'sunset-intro', title: 'The Lantern Keeper' },
-  { clips: 8, creator: 'Dev Raman', templateId: 'food-vlog', title: 'Salt & Smoke' },
-  { clips: 6, creator: 'June Park', templateId: 'travel-diary', title: 'The Long Rain' },
-  { clips: 12, creator: 'Theo Lindqvist', templateId: 'sunrise-intro', title: 'Harbour Lights' },
+  { creator: 'Vexora Originals', templateId: 'sunset-intro', title: 'The Lantern Keeper' },
+  { creator: 'Vexora Originals', templateId: 'food-vlog', title: 'Salt & Smoke' },
+  { creator: 'Vexora Originals', templateId: 'travel-diary', title: 'The Long Rain' },
+  { creator: 'Vexora Originals', templateId: 'sunrise-intro', title: 'Harbour Lights' },
 ];
 export const SHOWROOM_DRAMA = [
-  { clips: 5, creator: 'Vexora Originals', templateId: 'years-together', title: 'Neon Hearts' },
-  { clips: 4, creator: 'Vexora Originals', templateId: 'ai-story-remix', title: 'The Last Broadcast' },
-  { clips: 4, creator: 'Vexora Originals', templateId: 'memory-slideshow', title: 'Paper Moon' },
-  { clips: 7, creator: 'Vexora Originals', templateId: 'friends-forever', title: 'Second Chances' },
+  { creator: 'Vexora Originals', templateId: 'years-together', title: 'Neon Hearts' },
+  { creator: 'Vexora Originals', templateId: 'ai-story-remix', title: 'The Last Broadcast' },
+  { creator: 'Vexora Originals', templateId: 'memory-slideshow', title: 'Paper Moon' },
+  { creator: 'Vexora Originals', templateId: 'friends-forever', title: 'Second Chances' },
 ];
 
 export function ShowroomRow({ heading, items, posters }: { heading: string; items: typeof SHOWROOM_SHORT; posters: string[] }) {
@@ -312,9 +312,6 @@ export function ShowroomRow({ heading, items, posters }: { heading: string; item
               >
                 <span className="relative block h-[242px] overflow-hidden rounded-2xl bg-gray-200">
                   <img src={posters[i % posters.length]} alt={it.title} className="h-full w-full object-cover" loading="lazy" />
-                  <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white">
-                    ▦ {it.clips}
-                  </span>
                 </span>
                 <span className="mt-3 block text-[17px] font-medium text-gray-900">{it.title}</span>
                 <span className="mt-0.5 flex items-center gap-1.5 text-sm text-gray-500">
@@ -350,7 +347,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
   const [showTip, setShowTip] = useState(true);
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<GenResult[]>([]);
-  const [chip, setChip] = useState('Try Vexora Video 2.5');
+  const [chip, setChip] = useState('Try AI Video');
   const scrollRef = useRef<HTMLDivElement>(null);
   // v1.0.14 (BUG-CF-170/171, CapCut v17): Skills section state.
   // The "📖 Skills" button in the prompt row was dead (no onClick) and
@@ -404,7 +401,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
     onOpenEditor?.();
   };
 
-  const chips = ['Try Vexora Video 2.5', 'AI drama', 'Knowledge', 'Marketing', 'Character design', 'TikTok trends'];
+  const chips = ['Try AI Video', 'AI drama', 'Knowledge', 'Marketing', 'Character design', 'TikTok trends'];
 
   return (
     <div ref={scrollRef} className="h-full overflow-y-auto bg-[#F2F6F8] text-[#111111]">
@@ -413,7 +410,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
         {/* Hero: 3 curved images + gray pill */}
         <div className="relative mx-auto flex max-w-2xl items-end justify-center">
           <span className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 text-[64px] font-bold tracking-wide whitespace-nowrap text-[#E3EAEE] select-none">
-            VEXORA VIDEO 2.5
+            VIDEO STUDIO
           </span>
           {hero.map((src, i) => (
             <img
@@ -425,17 +422,14 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
           ))}
         </div>
         <div className="mt-3 flex justify-center">
-          <button type="button" onClick={() => generate('A cinematic 4K-style opening shot')} className="rounded-full bg-[#9AA5AD] px-5 py-2 text-sm font-medium text-white shadow hover:bg-[#8A959D]">
-            Try Vexora Video Flash ›
+          <button type="button" onClick={() => generate('A cinematic opening shot')} className="rounded-full bg-[#9AA5AD] px-5 py-2 text-sm font-medium text-white shadow hover:bg-[#8A959D]">
+            Try AI Video ›
           </button>
         </div>
 
         <h1 className="mt-12 text-center text-[52px] leading-tight text-[#111111]" style={SERIF}>
-          Make 4K videos with Vexora Video 2.5
+          Make videos with AI Video
         </h1>
-        <p className="mt-3 text-center text-[17px] text-gray-700">
-          Brainstorm with AI <span className="text-gray-500">⌄</span>
-        </p>
 
         {/* Prompt box */}
         <div className="relative mx-auto mt-8 max-w-3xl rounded-[28px] bg-white p-5 shadow-[0_10px_40px_rgba(0,0,0,0.08)]">
@@ -444,7 +438,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void generate(prompt); } }}
             rows={3}
-            placeholder="Create with Vexora Video Mini with lower cost"
+            placeholder="Describe a video to create…"
             className="w-full resize-none bg-transparent text-[17px] text-gray-900 outline-none placeholder:text-gray-400"
           />
           <div className="mt-4 flex items-center gap-6">
@@ -599,7 +593,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
           <ShowroomRow heading="AI drama" items={SHOWROOM_DRAMA} posters={posters.slice(4)} />
         </section>
 
-        <FloatingPromptBar placeholder="Create with Vexora Video Mini with lower cost" busy={busy} onGenerate={(p) => void generate(p)} />
+        <FloatingPromptBar placeholder="Describe a video to create…" busy={busy} onGenerate={(p) => void generate(p)} />
       </div>
       <button
         type="button"
@@ -784,7 +778,7 @@ function InspirationPage() {
             <ResultsGrid results={results} busy={busy} note="Local generation: 3-second procedural clips, rendered on this computer." />
           </>
         )}
-        <FloatingPromptBar placeholder="Create with Vexora Video Mini with lower cost" busy={busy} onGenerate={(p) => void generate(p)} />
+        <FloatingPromptBar placeholder="Describe a video to create…" busy={busy} onGenerate={(p) => void generate(p)} />
       </div>
     </div>
   );
@@ -796,14 +790,14 @@ function InspirationPage() {
 
 function DesignStudioPage({ onOpenEditor }: { onOpenEditor?: () => void }) {
   const [prompt, setPrompt] = useState('');
-  const [model, setModel] = useState('Vexora Image 2.0 Pro');
+  const [model, setModel] = useState('AI Image');
   const [filter, setFilter] = useState('All');
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<GenResult[]>([]);
   const hero = useMemo(() => AI_IMAGES.find((i) => i.kind === 'texture') ?? AI_IMAGES[0], []);
   const grid = useMemo(() => AI_IMAGES.filter((i) => i.kind === 'texture').slice(0, 24), []);
-  const models = ['Vexora Image 2.0 Pro', 'Vexora Image 2', 'Presentation', 'Social media', 'Branding'];
-  const filters = ['All', 'Vexora Image 2.0 Pro', 'Vexora Image 2', 'Social media', 'Posters', 'Recap', 'Brand', 'Pets', 'Business', 'Work', 'Photos', 'Graduation'];
+  const models = ['AI Image', 'Presentation', 'Social media', 'Branding'];
+  const filters = ['All', 'Social media', 'Posters', 'Recap', 'Brand', 'Pets', 'Business', 'Work', 'Photos', 'Graduation'];
   // v1.0.14 (BUG-CF-172, CapCut v17 f025): the Recents section — a
   // "Create new" dashed card plus the user's recent projects. CapCut
   // shows it between the model chips and Inspiration; Vexora jumped
@@ -843,7 +837,7 @@ function DesignStudioPage({ onOpenEditor }: { onOpenEditor?: () => void }) {
         </div>
         <div className="mt-3 flex justify-center">
           <button type="button" onClick={() => generate('A bold poster design')} className="rounded-full bg-[#9AA5AD] px-5 py-2 text-sm font-medium text-white shadow hover:bg-[#8A959D]">
-            Vexora Image 2.0 Pro. Draw your edit. Try now ›
+            AI Image. Draw your edit. Try now ›
           </button>
         </div>
         <h1 className="mt-10 text-center text-[52px] leading-tight text-[#111111]" style={SERIF}>
@@ -973,7 +967,7 @@ function DarkLeftNav({ active, onNavigate }: DarkNavProps) {
     { icon: '🖼', id: 'ai-image', label: 'AI Image' },
     { icon: '▶', id: 'ai-video', label: 'AI Video' },
     { badge: 'New', icon: '♪', id: 'ai-audio', label: 'AI Audio' },
-    { badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vexora Image 2.0' },
+    { badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vexora Image' },
     { badge: 'New', icon: '⧉', id: 'recreator', label: 'Video recreator' },
     { badge: 'Pro', icon: '▦', id: 'canvas', label: 'Canvas' },
     { icon: '⊞', id: 'all-tools', label: 'All tools' },
@@ -1032,7 +1026,6 @@ function DarkLeftNav({ active, onNavigate }: DarkNavProps) {
 }
 
 function DarkHeader({ tagline }: { tagline: string }) {
-  const [showNotes, setShowNotes] = useState(false);
   // v1.0.14 (BUG-CF-153): product header row for the dark Create / Explore /
   // Canvas pages — product name + tagline on the left, Upgrade-equivalent
   // pill + local-generation pill + bell + avatar on the right. The pills
@@ -1046,20 +1039,8 @@ function DarkHeader({ tagline }: { tagline: string }) {
         <span>{tagline}</span>
       </p>
       <div className="flex shrink-0 items-center gap-3">
-        <span className="flex items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-1.5 text-xs font-medium text-[#A8A8A8]" title="Pro features are included in this build. Nothing is charged.">
-          <span className="text-[#C4B5FD]">◆</span> Pro included
-        </span>
-        <span className="flex items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-1.5 text-xs font-medium text-[#A8A8A8]" title="Local generation — no credits, nothing to buy">
-          <span className="h-2 w-2 rounded-full bg-[#00D9D9]" /> Local · no credits
-        </span>
-        <button type="button" aria-label="Notifications" aria-expanded={showNotes} onClick={() => setShowNotes((v) => !v)} className="flex h-9 w-9 items-center justify-center rounded-full text-lg text-gray-300 hover:bg-[#242424]">🔔</button>
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-sm font-bold text-white">V</span>
       </div>
-      {showNotes && (
-        <p className="absolute right-0 top-full z-30 mt-2 w-72 rounded-xl border border-[#2E2E2E] bg-[#1E1E1E] p-3 text-sm text-[#A8A8A8] shadow-2xl" role="status">
-          No notifications. Generation runs locally on this computer — finished clips appear under your generations.
-        </p>
-      )}
     </div>
   );
 }
@@ -1087,42 +1068,6 @@ function GenerateCanvasToggle({ mode, onChange }: { mode: 'generate' | 'canvas';
 
 type CreateTab = 'agent' | 'image' | 'video' | 'audio' | 'music';
 
-/* v1.0.14 (BUG-CF-152): rotating promo banner above the Create content —
-   two original offers, the first with a live countdown to the end of
-   Creator Week. Dismissible. */
-function CreatePromoBanner({ onNavigate }: { onNavigate: (view: AIStudioView, tab?: string) => void }) {
-  const [offer, setOffer] = useState(0);
-  const [dismissed, setDismissed] = useState(false);
-  const deadline = useRef(Date.now() + 4 * 24 * 3600 * 1000);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(t);
-  }, []);
-  useEffect(() => {
-    const t = window.setInterval(() => setOffer((o) => (o + 1) % 2), 6000);
-    return () => window.clearInterval(t);
-  }, []);
-  if (dismissed) return null;
-  const remain = Math.max(0, deadline.current - now);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const countdown = `${Math.floor(remain / 86400000)}d ${pad(Math.floor((remain % 86400000) / 3600000))}:${pad(Math.floor((remain % 3600000) / 60000))}:${pad(Math.floor((remain % 60000) / 1000))}`;
-  const offers = [
-    { cta: 'Browse templates', go: () => onNavigate('explore'), tag: 'Creator Week', text: 'New templates and voices, free all week.' },
-    { cta: 'Try a voice', go: () => onNavigate('create', 'audio'), tag: 'Vexora Voice 1.5', text: 'New voices, more tones — still free, no credits.' },
-  ];
-  const o = offers[offer];
-  return (
-    <div className="mb-6 flex items-center gap-4 rounded-2xl px-5 py-3 text-white" style={{ background: 'linear-gradient(90deg,#0E7490 0%,#155E75 55%,#7C3AED 100%)' }}>
-      <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-1 text-xs font-bold whitespace-nowrap">{o.tag}</span>
-      <span className="min-w-0 flex-1 truncate text-sm">{o.text}</span>
-      {offer === 0 && <span className="hidden shrink-0 text-sm font-semibold tabular-nums sm:block">Ends in {countdown}</span>}
-      <button type="button" onClick={o.go} className="shrink-0 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#062A2A] hover:bg-gray-100">{o.cta}</button>
-      <button type="button" aria-label="Dismiss offer" onClick={() => setDismissed(true)} className="shrink-0 text-lg text-white/80 hover:text-white">✕</button>
-    </div>
-  );
-}
-
 function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?: string; initialTab?: string; onNavigate: (view: AIStudioView, tab?: string) => void }) {
   const [tab, setTab] = useState<CreateTab>((initialTab as CreateTab) || 'agent');
   const [prompt, setPrompt] = useState(initialPrompt ?? '');
@@ -1136,7 +1081,7 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
   useEffect(() => {
     if (initialPrompt) setPrompt(initialPrompt);
   }, [initialPrompt]);
-  const [model, setModel] = useState('Vexora Create 1.0');
+  const [model, setModel] = useState('AI Agent');
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<GenResult[]>([]);
   const [note, setNote] = useState('');
@@ -1178,7 +1123,6 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
     <div className="flex h-full bg-[#141414] text-[#F2F2F2]">
       <DarkLeftNav active="create" onNavigate={onNavigate} />
       <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-5 pb-16">
-        <CreatePromoBanner onNavigate={onNavigate} />
         <DarkHeader tagline="Create anything you imagine" />
         <h1 className="mt-10 text-center text-[40px] font-medium text-white">
           Create <span style={SERIF}>anything</span> you imagine
@@ -1213,11 +1157,11 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
             />
           </div>
           <div className="flex items-center gap-6 px-5 pb-5">
-            <button type="button" title="Auto picks the model for your prompt" onClick={() => setModel('Vexora Create 1.0')} className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">⚙ Auto</button>
+            <button type="button" title="Auto picks the model for your prompt" onClick={() => setModel('AI Agent')} className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">⚙ Auto</button>
             <button type="button" title="Jump to skills" onClick={() => document.getElementById('create-skills')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">✦ Skills</button>
             <button type="button" aria-label="Mention" title="Mention an element in the prompt" onClick={() => setPrompt((v) => `${v}@`)} className="text-[15px] text-gray-200 hover:text-white">@</button>
             <div className="ml-auto flex items-center gap-3">
-              <button type="button" onClick={() => setModel(model === 'Vexora Create 1.0' ? 'Vexora Create 1.0 Lite' : 'Vexora Create 1.0')} className="text-[15px] text-gray-200 hover:text-white">
+              <button type="button" onClick={() => setModel(model === 'AI Agent' ? tabs.find((t) => t.id === tab)?.label ?? 'AI Agent' : 'AI Agent')} className="text-[15px] text-gray-200 hover:text-white">
                 {model} ⌄
               </button>
               <SendButton dark disabled={!prompt.trim() || busy} onClick={() => void generate(prompt)} />
@@ -1305,12 +1249,7 @@ const HOT_TEMPLATE_NAMES = [
   'Sunset Drive', 'Garden Party', 'Star Trails',
 ];
 
-const HOT_TEMPLATE_CREATORS = [
-  'studio.north', 'cut.and.co', 'framehaus', 'lensandlight', 'reelcraft',
-  'motion.mill', 'northcut', 'goldenreel', 'wildframe', 'softfocus',
-  'nightowl.films', 'daybreak.studio', 'peak.frames', 'retro.reel', 'rainyday.cut',
-  'goldenhour.co', 'garden.films', 'startrail.studio',
-];
+const HOT_TEMPLATE_CREATORS = Array.from({ length: 18 }, () => 'Vexora Originals');
 
 function HotTemplatesGrid({ limit, names, creators, onNavigate }: {
   creators?: string[];
@@ -1366,7 +1305,7 @@ function ExplorePage({ onNavigate }: { onNavigate: (view: AIStudioView, tab?: st
     <div className="flex h-full bg-[#141414] text-[#F2F2F2]">
       <DarkLeftNav active="explore" onNavigate={onNavigate} />
       <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-5 pb-16">
-        <DarkHeader tagline="Hot templates, made on this computer" />
+        <DarkHeader tagline="Hot templates" />
         <h1 className="mt-8 text-[28px] font-medium text-white">Hot templates</h1>
         <HotTemplatesGrid onNavigate={onNavigate} />
         <p className="mt-6 text-sm text-[#A8A8A8]">Templates use Vexora&apos;s own AI clips. Opening one starts a video generation from its prompt.</p>
@@ -1509,7 +1448,7 @@ function GatedEmptyState({ icon, onNavigate }: { icon: string; onNavigate: (view
       <span className="text-4xl">{icon}</span>
       <p className="mt-4 text-lg font-medium text-white">Sign in to start creating</p>
       <p className="mt-2 text-sm leading-relaxed text-[#A8A8A8]">
-        Vexora has no accounts yet — anything you generate on this computer will appear here.
+        Anything you generate on this computer will appear here.
       </p>
       <button type="button" onClick={() => onNavigate('create')} className="mt-6 rounded-full bg-[#00D9D9] px-6 py-2.5 text-sm font-semibold text-[#062A2A] hover:brightness-110">
         Start creating
@@ -1520,12 +1459,11 @@ function GatedEmptyState({ icon, onNavigate }: { icon: string; onNavigate: (view
 
 function DramaStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, tab?: string) => void }) {
   return (
-    <DarkStudioPage active="drama" title="Drama Studio" tagline="Short dramas, made locally" onNavigate={onNavigate}>
+    <DarkStudioPage active="drama" title="Drama Studio" tagline="Short dramas" onNavigate={onNavigate}>
       <p className="mt-3 text-sm text-[#A8A8A8]">Original short-drama templates — pick one to start a video generation from its story.</p>
       <HotTemplatesGrid
         limit={6}
         names={['Midnight Verdict', 'The Last Letter', 'Crossroads', 'Her Second Chance', 'The Long Drive', 'Salt & Smoke']}
-        creators={['northcut', 'goldenreel', 'wildframe', 'softfocus', 'nightowl.films', 'daybreak.studio']}
         onNavigate={onNavigate}
       />
     </DarkStudioPage>
@@ -1540,7 +1478,7 @@ function InfluencerStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView,
     { clip: AI_CLIPS[3], prompt: 'Weekend vlog: golden hour, friends, laughter, 15 seconds.', title: 'Weekend vlog' },
   ], []);
   return (
-    <DarkStudioPage active="influencer" title="Influencer Studio" tagline="Vlogs and routines, made locally" onNavigate={onNavigate}>
+    <DarkStudioPage active="influencer" title="Influencer Studio" tagline="Vlogs and routines" onNavigate={onNavigate}>
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {ideas.map((idea) => (
           <div key={idea.title} className="overflow-hidden rounded-2xl bg-[#1E1E1E] ring-1 ring-[#2E2E2E]">
@@ -1693,10 +1631,8 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
   // tagline, distinct idea cards with a visible prompt box + per-card
   // CTAs, working pill-nav dropdowns, brief dark loading state on
   // navigation. All copy is original.
-  const [tickerVisible, setTickerVisible] = useState(true);
   const [taglineIdx, setTaglineIdx] = useState(0);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [pricingNote, setPricingNote] = useState(false);
   const [navLoading, setNavLoading] = useState(false);
   const navTimer = useRef<number | null>(null);
   useEffect(() => {
@@ -1721,7 +1657,7 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
       { cta: 'Try it now', img: imgs[4], prompt: 'Travel reel for a weekend getaway: golden hour, quick cuts.', text: 'Travel reel for a weekend getaway' },
     ];
   }, []);
-  const nav = ['Home', 'Solutions', 'Products', 'Templates', 'Pricing', 'Vexora Video 2.5'];
+  const nav = ['Home', 'Solutions', 'Products', 'Templates', 'AI Video'];
   const menus: Record<string, { go: () => void; label: string }[]> = {
     Solutions: [
       { go: () => go('create', 'video'), label: 'For small shops' },
@@ -1729,26 +1665,15 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
       { go: () => go('create', 'agent'), label: 'For agencies' },
     ],
     Products: [
-      { go: () => go('video'), label: 'Vexora Video 2.5' },
-      { go: () => go('create', 'image'), label: 'Vexora Image 2.0' },
-      { go: () => go('create', 'audio'), label: 'Vexora Voice' },
+      { go: () => go('video'), label: 'AI Video' },
+      { go: () => go('create', 'image'), label: 'AI Image' },
+      { go: () => go('create', 'audio'), label: 'AI Audio' },
     ],
   };
   const taglines = ['✦ The Simplest Video Agent', '✦ Ideas in, videos out'];
-  const tickerText = 'New: Vexora Video 2.5 — sharper motion, lower cost · Local generation, no credits · Vexora Voice 1.5 — new voices, more tones · ';
 
   return (
     <div className="relative flex h-full flex-col overflow-y-auto bg-black text-[#F2F2F2]">
-      {/* Ticker banner */}
-      {tickerVisible && (
-        <div className="relative flex shrink-0 items-center overflow-hidden bg-[#7C3AED] py-2 text-sm text-white">
-          <div className="vidora-ticker-track flex whitespace-nowrap">
-            <span className="px-4">{tickerText}</span>
-            <span className="px-4" aria-hidden="true">{tickerText}</span>
-          </div>
-          <button type="button" aria-label="Dismiss announcement" onClick={() => setTickerVisible(false)} className="absolute right-3 z-10 rounded-full bg-black/20 px-2 py-0.5 text-xs text-white hover:bg-black/40">✕</button>
-        </div>
-      )}
       {/* Pill nav */}
       <div className="flex shrink-0 items-center gap-6 px-8 pt-5">
         <p className="text-2xl font-bold text-white"><span className="text-[#00D9D9]">✦</span> Vexora</p>
@@ -1758,9 +1683,8 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
               key={n}
               type="button"
               onClick={() => {
-                if (n === 'Home' || n === 'Vexora Video 2.5') go('video');
+                if (n === 'Home' || n === 'AI Video') go('video');
                 else if (n === 'Templates') go('explore');
-                else if (n === 'Pricing') setPricingNote(true);
                 else setOpenMenu((m) => (m === n ? null : n));
               }}
               aria-expanded={openMenu === n}
@@ -1771,7 +1695,7 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
           ))}
         </nav>
         <button type="button" onClick={() => go('create')} className="rounded-full bg-[#242424] px-5 py-2.5 text-sm font-medium text-white ring-1 ring-[#2E2E2E] hover:bg-[#2E2E2E]">
-          Start for free
+          Start creating
         </button>
       </div>
       {openMenu && menus[openMenu] && (
@@ -1784,25 +1708,19 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
           <button type="button" aria-label="Close menu" onClick={() => setOpenMenu(null)} className="rounded-full px-3 py-1.5 text-sm text-[#A8A8A8] hover:text-white">✕</button>
         </div>
       )}
-      {pricingNote && (
-        <p className="mx-auto mt-3 shrink-0 rounded-full bg-[#1E1E1E] px-4 py-2 text-sm text-gray-200 ring-1 ring-[#2E2E2E]">
-          Vexora has no paid plans — Pro features are included free.
-          <button type="button" aria-label="Dismiss" onClick={() => setPricingNote(false)} className="ml-3 text-[#A8A8A8] hover:text-white">✕</button>
-        </p>
-      )}
 
       <div className="flex flex-1 flex-col items-center px-8 pt-24 pb-10 text-center">
         <p className="flex items-center gap-2 text-[17px] text-gray-300">{taglines[taglineIdx]}</p>
         <h1 className="mt-6 text-[88px] leading-none text-white" style={SERIF}>Vexora Ads</h1>
         <p className="mt-4 max-w-xl text-[15px] text-[#A8A8A8]">
-          Describe your product and Vexora Ads drafts a short marketing video for you — locally, with no credits and nothing to buy.
+          Describe your product and Vexora Ads drafts a short marketing video for you.
         </p>
         <button
           type="button"
           onClick={() => go('create')}
           className="mt-10 flex items-center gap-2 rounded-full bg-[#A78BFA] px-8 py-4 text-lg font-medium text-black shadow-lg transition hover:brightness-110"
         >
-          Start for Free ↗
+          Start creating ↗
         </button>
         <p className="mt-24 text-[15px] text-[#A8A8A8]">Try the following ideas</p>
         <div className="mt-6 flex items-end justify-center gap-4">
@@ -1839,9 +1757,9 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
 /* ------------------------------------------------------------------ */
 
 const PROMO_SLIDES = [
-  { chips: ['Vexora Video 2.5', 'Vexora Image 2.0', 'Motion Studio', 'Drama Studio'], lines: ['Pro Quality', 'Lower cost'], sub: 'Faster generation, no credits' },
-  { chips: ['Vexora Video 2.5', 'Vexora Image 2.0', 'Motion Studio', 'Drama Studio'], lines: ['Imagine it.', 'Design it.'], sub: 'Local image generation, no credits' },
-  { chips: ['Vexora Video 2.5', 'Vexora Image 2.0', 'Motion Studio', 'Drama Studio'], lines: ['Create anything', 'you imagine'], sub: 'Agent, image, video, audio and music — on this computer' },
+  { chips: ['AI Video', 'AI Image', 'Motion Studio', 'Drama Studio'], lines: ['Create videos', 'from words'], sub: 'AI video tools' },
+  { chips: ['AI Video', 'AI Image', 'Motion Studio', 'Drama Studio'], lines: ['Imagine it.', 'Design it.'], sub: 'Design Studio' },
+  { chips: ['AI Video', 'AI Image', 'Motion Studio', 'Drama Studio'], lines: ['Create anything', 'you imagine'], sub: 'Agent, image, video, audio and music' },
 ];
 
 function PromoCarousel({ onClose, onTry }: { onClose: () => void; onTry: () => void }) {
@@ -1946,7 +1864,6 @@ export default function AIStudios({ initialTab, initialPrompt, initialView = 'vi
             {n.label}
           </button>
         ))}
-        <span className="ml-auto hidden shrink-0 pl-3 text-xs whitespace-nowrap opacity-60 xl:block">Local generation · no credits</span>
       </div>
 
       <div className="min-h-0 flex-1">

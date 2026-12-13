@@ -426,7 +426,7 @@ export default function CaptionsPanel() {
             </div>
             {ttsNote && <p className="text-[11px] text-amber-400">{ttsNote}</p>}
             <p className="text-[11px] leading-relaxed text-zinc-500">
-              Narration clips speak once via the browser voice when the playhead enters them during preview. Rendered TTS audio in export needs an offline TTS engine (Phase 4/7).
+              Narration clips speak once via the browser voice when the playhead enters them during preview. Rendered TTS audio in export needs an offline TTS engine.
             </p>
           </section>
         </>

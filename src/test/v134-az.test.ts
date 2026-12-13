@@ -387,16 +387,18 @@ describe('v1.0.34 audio buffer size has a real consumer', () => {
     expect(latencyHintForBufferSize(4096)).toBe('playback');
     expect([...AUDIO_BUFFER_SIZES]).toEqual([256, 512, 1024, 2048, 4096]);
     expect(read('src/lib/audioEngine.ts')).toContain('latencyHint: latencyHintForBufferSize(this.bufferSize)');
-    expect(read('src/components/SettingsDialog.tsx')).toContain('Audio buffer size');
+    // v1.0.36: the invented Audio buffer size UI was removed from
+    // Settings; the engine keeps its stored default.
+    expect(read('src/components/SettingsDialog.tsx')).not.toContain('Audio buffer size');
   });
 });
 
 describe('v1.0.34 version, templates, help copy', () => {
-  it('version pins agree on 1.0.35', () => {
-    expect(pkg.version).toBe('1.0.35');
-    expect(APP_VERSION).toBe('1.0.35');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.35'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.35');
+  it('version pins agree on 1.0.36', () => {
+    expect(pkg.version).toBe('1.0.36');
+    expect(APP_VERSION).toBe('1.0.36');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.36'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.36');
   });
 
   it('templates total 4,407 (73 text anims × 7 grew the generator)', () => {
@@ -405,8 +407,8 @@ describe('v1.0.34 version, templates, help copy', () => {
 
   it('HelpCenter: accounts described honestly, stale copy gone', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.35');
-    expect(src).toContain('Vexora-Setup-1.0.35.exe');
+    expect(src).toContain('What’s new in v1.0.36');
+    expect(src).not.toContain('Vexora-Setup-');
     expect(src).not.toContain('There are no accounts');
     expect(src).toContain('accounts are local to this PC');
     expect(src).toContain('Muhammad Aamir');

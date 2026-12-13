@@ -7,11 +7,8 @@ import {
   createPairingRequest,
   currentUser,
   getPairingRequest,
-  linkPhoneToAccount,
   login,
-  loginWithPhone,
   logout,
-  requestPhoneCode,
   signup,
   syncPlanFromRegistry,
   type CurrentUser,
@@ -20,25 +17,34 @@ import {
 import OwnerPanel from './OwnerPanel';
 
 /**
- * v1.0.25 — account dialog (login/signup + subscription + owner).
- * Opened from the Dashboard sidebar Sign in / Join Pro slot.
- * Accounts are local to this PC; grants travel by signed key or the
- * owner's Drive registry (Drive in place of a server for now).
+ * Account dialog (login/signup + plans + owner), opened from the
+ * Dashboard sidebar Sign in / Join Pro slot.
  *
- * v1.0.32 — CapCut-style login (user order 2026-12-10: "login sab
- * CapCut mein jasy hy wsy hi karna"). The sign-in screen is now a
- * method picker first, like CapCut's login card: social methods in
- * CapCut's order (Google, TikTok, Facebook, Apple), then email,
- * phone, QR code. What works and what honestly does not is labelled
- * in the UI itself — see docs/behavior/P13-CAPCUT-LOGIN-OWNER.md.
- *
- * CapCut evidence note: there is NO dedicated CapCut Desktop login
- * screenshot in docs/reference/capcut (checked 02-home-terms-dialog,
- * 05-templates-grid and the WEB-CHECK files). The only recorded
- * evidence is WEB-CHECK-2026-11-23: a secure login card with
- * "Continue with email". The method order below follows CapCut Web's
- * sign-in order with QR as the desktop tab; that order is ASSUMED,
- * not screenshot-verified (PARITY.md, M-AUTH).
+ * v1.0.36 — "nothing invented" alignment
+ * (audit/capcut-fix/v136/EVIDENCE-WEB.md §2 and §6):
+ * - Login methods are only the evidenced ones. Official help lists
+ *   desktop methods as QR code, Facebook, Google, TikTok, and the
+ *   official web sign-in page (fetched 2026-12-13) orders them
+ *   Google, email, TikTok, Facebook, CapCut Mobile under the heading
+ *   "Welcome to CapCut" / "Sign up to unlock all features", with
+ *   "Continue with …" button wording. This picker follows that
+ *   official web order — Google, email, TikTok, Facebook, QR code —
+ *   because no source gives the exact desktop button order or
+ *   wording: NEEDS USER SCREENSHOT of the desktop Sign in screen.
+ * - REMOVED: Apple and phone sign-in. Official help says CapCut PC
+ *   does not support phone number login and CapCut Web does not
+ *   support Apple ID; the phone demo code was invented.
+ * - Email login/signup stays (user-ordered accounts; "Continue with
+ *   email" is web-verified). Social buttons stay honest: they need
+ *   a server, so they say so instead of pretending to sign in.
+ *   QR stays honest same-PC pairing (cross-device needs a server).
+ * - Plans show the official pricing display (capcut.com/pricing,
+ *   fetched 2026-12-13): Free $0, Pro $19.99/month, Ultra
+ *   $79/month, Team $12.49/month per seat, with the official
+ *   feature lines. Display only — there is no payment server, so
+ *   Join Pro / Unlock say so and point at the access key. The
+ *   owner account's lifetime Ultra (explicit user order) is
+ *   unchanged in auth.ts and shown only to the signed-in owner.
  */
 export default function AuthDialog({
   initialTab,
@@ -51,29 +57,22 @@ export default function AuthDialog({
 }) {
   const [user, setUser] = useState<CurrentUser | null>(() => currentUser());
   const [tab, setTab] = useState<'login' | 'signup' | 'plans'>(initialTab);
-  // CapCut-style method picker: null = the method list; picking a
-  // method opens its form (email / phone / QR). Social buttons never
-  // open a form — they show the honest "coming with server" note.
-  const [method, setMethod] = useState<'email' | 'phone' | 'qr' | null>(null);
+  // Method picker: null = the method list; picking email or QR opens
+  // its form. Social buttons never open a form — they show the
+  // honest "needs a server" note.
+  const [method, setMethod] = useState<'email' | 'qr' | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [keyInput, setKeyInput] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [phone, setPhone] = useState('');
-  const [phoneCode, setPhoneCode] = useState('');
-  const [demoCode, setDemoCode] = useState('');
   const [pairingCode, setPairingCode] = useState('');
   const [pairingNote, setPairingNote] = useState('');
   const [approveCode, setApproveCode] = useState('');
-  const [linkPhone, setLinkPhone] = useState('');
   const [redeemEmail, setRedeemEmail] = useState('');
-  // v1.0.35 (B13/B14): Esc closes; switching tab/method clears any
-  // stale error or note from the previous screen.
   const clearMessages = () => {
     setError('');
     setNotice('');
-    setDemoCode('');
     setPairingNote('');
   };
   useEffect(() => {
@@ -140,7 +139,10 @@ export default function AuthDialog({
   };
 
   const socialNote = (name: string) =>
-    setNotice(`${name} sign-in needs a server — coming soon. For now, use email or phone.`);
+    setNotice(`${name} sign-in needs a server — coming soon. For now, use email.`);
+
+  const joinNote = (name: string) =>
+    setNotice(`${name} needs a payment server — for now, activate an access key below.`);
 
   const inputClass =
     'w-full rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-2 text-sm text-[#F2F2F2] outline-none focus:border-[#00D9D9]';
@@ -152,27 +154,23 @@ export default function AuthDialog({
     'flex w-full items-center gap-3 rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-2.5 text-left text-sm font-medium text-[#F2F2F2] hover:border-[#00D9D9]';
   const backClass = 'text-xs text-[#A8A8A8] underline hover:text-[#F2F2F2]';
 
-  // CapCut's order: Google, TikTok, Facebook, Apple, then email,
-  // phone, QR. (Order ASSUMED — no desktop login screenshot exists;
-  // see the header note.)
-  const socialMethods: { icon: string; id: string; label: string }[] = [
-    { icon: 'G', id: 'google', label: 'Continue with Google' },
-    { icon: '♪', id: 'tiktok', label: 'Continue with TikTok' },
-    { icon: 'f', id: 'facebook', label: 'Continue with Facebook' },
-    { icon: '', id: 'apple', label: 'Continue with Apple' },
-  ];
+  // Official web order (capcut.com/login): Google, email, TikTok,
+  // Facebook, then QR. Exact desktop order NEEDS USER SCREENSHOT.
+  const socialButton = (icon: string, label: string) => (
+    <button key={label} type="button" className={methodClass} onClick={() => socialNote(label.replace('Continue with ', ''))}>
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">{icon}</span>
+      {label}
+      <span className="ml-auto rounded bg-[#2E2E2E] px-1.5 py-0.5 text-[10px] font-semibold text-[#A8A8A8]">Coming soon</span>
+    </button>
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-label="Vexora account">
       <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#2E2E2E] bg-[#141414] p-5 text-[#F2F2F2]">
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-bold">{user ? 'Vexora account' : 'Log in to Vexora'}</h2>
-            <p className="text-xs text-[#A8A8A8]">
-              {user
-                ? 'Accounts stay on this PC for now (Google Drive is used in place of a server). No password is ever sent anywhere.'
-                : 'Pick how to sign in. Your account stays on this PC.'}
-            </p>
+            <h2 className="text-lg font-bold">{user ? 'Vexora account' : 'Welcome to Vexora'}</h2>
+            {!user && <p className="text-xs text-[#A8A8A8]">Sign up to unlock all features</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close account dialog" className={ghostClass}>
             ✕
@@ -202,7 +200,7 @@ export default function AuthDialog({
             </div>
             {tab === 'plans' ? (
               <div className="space-y-4">
-                <PlanCards current={null} />
+                <PlanCards current={null} onJoin={joinNote} />
                 <div className="space-y-2">
                   <h3 className="text-sm font-semibold">Have an access key?</h3>
                   <p className="text-xs text-[#A8A8A8]">
@@ -249,34 +247,20 @@ export default function AuthDialog({
                 >
                   Create account
                 </button>
-                <p className="text-xs text-[#6E6E6E]">
-                  A new account on this PC starts Free. The owner account (kingaamir022@gmail.com) is Ultra for life. After signing up you can link a phone number from your account, and use QR sign-in too.
-                </p>
               </div>
             ) : method === null ? (
               <div className="space-y-2">
-                {socialMethods.map((m) => (
-                  <button key={m.id} type="button" className={methodClass} onClick={() => socialNote(m.label.replace('Continue with ', ''))}>
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">{m.icon || '🍎'}</span>
-                    {m.label}
-                    <span className="ml-auto rounded bg-[#2E2E2E] px-1.5 py-0.5 text-[10px] font-semibold text-[#A8A8A8]">Coming soon</span>
-                  </button>
-                ))}
+                {socialButton('G', 'Continue with Google')}
                 <button type="button" className={methodClass} onClick={() => { clearMessages(); setMethod('email'); }}>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">✉</span>
                   Continue with email
                 </button>
-                <button type="button" className={methodClass} onClick={() => { clearMessages(); setMethod('phone'); }}>
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">☎</span>
-                  Continue with phone
-                </button>
+                {socialButton('♪', 'Continue with TikTok')}
+                {socialButton('f', 'Continue with Facebook')}
                 <button type="button" className={methodClass} onClick={() => { clearMessages(); setMethod('qr'); }}>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">▦</span>
-                  Sign in with QR code
+                  Use QR code
                 </button>
-                <p className="pt-1 text-xs text-[#6E6E6E]">
-                  Google, TikTok, Facebook and Apple sign-in need a server and are coming soon — the buttons say so instead of pretending to work. Email and phone work on this PC now.
-                </p>
               </div>
             ) : method === 'email' ? (
               <div className="space-y-3">
@@ -294,44 +278,6 @@ export default function AuthDialog({
                 </button>
                 <p className="text-xs text-[#6E6E6E]">
                   Forgot password? Without a server it cannot be recovered — keep it safe. No account yet? Use the Sign up tab.
-                </p>
-              </div>
-            ) : method === 'phone' ? (
-              <div className="space-y-3">
-                <button type="button" className={backClass} onClick={() => { clearMessages(); setMethod(null); }}>
-                  ← All sign-in methods
-                </button>
-                <input aria-label="Phone number" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number" className={inputClass} />
-                <button
-                  type="button"
-                  className={primaryClass}
-                  onClick={() =>
-                    run(async () => {
-                      const record = requestPhoneCode(phone);
-                      setDemoCode(record.code);
-                      setNotice('Demo code shown below — there is no SMS server yet, so the code appears in the app instead of a text message.');
-                    })
-                  }
-                >
-                  Send code
-                </button>
-                {demoCode && (
-                  <div className="rounded-lg border border-[#00D9D9]/40 bg-[#1E1E1E] p-3 text-center">
-                    <p className="text-xs text-[#A8A8A8]">Demo code — no SMS server yet</p>
-                    <p className="mt-1 text-2xl font-bold tracking-[0.3em] text-[#00D9D9]">{demoCode}</p>
-                    <p className="mt-1 text-xs text-[#6E6E6E]">Valid for 10 minutes. Enter it below.</p>
-                  </div>
-                )}
-                <input aria-label="Phone code" type="text" inputMode="numeric" value={phoneCode} onChange={(e) => setPhoneCode(e.target.value)} placeholder="6-digit code" className={inputClass} />
-                <button
-                  type="button"
-                  className={primaryClass}
-                  onClick={() => run(async () => apply(loginWithPhone(phone, phoneCode)))}
-                >
-                  Verify &amp; log in
-                </button>
-                <p className="text-xs text-[#6E6E6E]">
-                  Phone sign-in works only for an account that already linked this phone on this PC. New here? Sign up with email first, then link your phone from your account.
                 </p>
               </div>
             ) : (
@@ -358,7 +304,8 @@ export default function AuthDialog({
                   <p className="text-sm text-[#A8A8A8]">{pairingNote || 'Making a pairing code…'}</p>
                 )}
                 <p className="text-xs text-[#6E6E6E]">
-                  Honest limit: signing in from a second device needs a server, so QR sign-in across devices is coming soon. On this PC, open your account (signed in) and approve this code there — this screen then signs in. The code expires after 10 minutes.
+                  On this PC, approve this code from a signed-in account and this screen signs in. Signing in from a
+                  second device needs a server. The code expires after 10 minutes.
                 </p>
                 <button
                   type="button"
@@ -402,7 +349,7 @@ export default function AuthDialog({
               </button>
             </div>
 
-            <PlanCards current={user.plan} />
+            <PlanCards current={user.plan} onJoin={joinNote} />
 
             {!user.isOwner && (
               <div className="space-y-2">
@@ -437,24 +384,6 @@ export default function AuthDialog({
             )}
 
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold">Link a phone number</h3>
-              <p className="text-xs text-[#A8A8A8]">Linking a phone lets you sign in with a phone code on this PC.</p>
-              <input aria-label="Link phone number" type="tel" value={linkPhone} onChange={(e) => setLinkPhone(e.target.value)} placeholder="Phone number" className={inputClass} />
-              <button
-                type="button"
-                className={`${ghostClass} w-full`}
-                onClick={() =>
-                  run(async () => {
-                    apply(linkPhoneToAccount(user.email, linkPhone));
-                    setNotice('Phone linked. You can now sign in with a phone code.');
-                  })
-                }
-              >
-                Link phone
-              </button>
-            </div>
-
-            <div className="space-y-2">
               <h3 className="text-sm font-semibold">Approve a pairing code</h3>
               <p className="text-xs text-[#A8A8A8]">A QR sign-in screen on this PC shows a code — approve it here and that screen signs in as you.</p>
               <input aria-label="Pairing code to approve" value={approveCode} onChange={(e) => setApproveCode(e.target.value)} placeholder="XXXX-XXXX" className={inputClass} />
@@ -480,32 +409,43 @@ export default function AuthDialog({
   );
 }
 
-function PlanCards({ current }: { current: Plan | null }) {
-  // v1.0.35 (B15): feature lists + honest price line. There is no
-  // payment server in this build, so Pro/Ultra say so instead of
-  // inventing a price; they unlock with an access key.
-  const plans: { id: Plan; name: string; price: string; lines: string[] }[] = [
+function PlanCards({ current, onJoin }: { current: Plan | null; onJoin: (name: string) => void }) {
+  // Official pricing display (capcut.com/pricing, fetched
+  // 2026-12-13; EVIDENCE-WEB.md §6) — names, prices and feature
+  // lines as published. Display only: Join Pro / Unlock cannot
+  // charge without a payment server and say so via onJoin. Team is
+  // a display card only; local accounts hold Free/Pro/Ultra.
+  const plans: { id: Plan | 'team'; name: string; price: string; lines: string[]; cta?: string }[] = [
     {
       id: 'free',
       name: 'Free',
-      price: 'Free forever',
-      lines: ['All basic editing tools', 'Templates, effects and captions', 'Preview Pro content', 'Export without Pro content'],
+      price: '$0',
+      lines: ['Start for free with the basics you need to create.', 'Free templates to start fast', 'Basic editing tools'],
     },
     {
       id: 'pro',
       name: 'Pro',
-      price: 'Included in this build · access key',
-      lines: ['Everything in Free', 'Export with Pro effects, stickers and transitions', 'Pro templates without limits'],
+      price: '$19.99/month',
+      lines: ['1200 monthly AI credits', 'Access to AI features', 'All premium templates', 'All premium Pro features', '1 TB of space storage'],
+      cta: 'Join Pro',
     },
     {
       id: 'ultra',
       name: 'Ultra',
-      price: 'Included in this build · access key',
-      lines: ['Everything in Pro', 'Highest plan on this PC', 'Lifetime for the owner account'],
+      price: '$79/month',
+      lines: ['8645 monthly AI credits', 'Access to AI features', 'All premium templates', 'Everything in Pro, plus exclusive AI features', '1 TB of space storage'],
+      cta: 'Unlock',
+    },
+    {
+      id: 'team',
+      name: 'Team',
+      price: '$12.49/month per seat',
+      lines: ['1200 monthly AI credits per seat', 'Access to Pro features for all seats', 'Brand kit', '1 TB of space storage'],
+      cta: 'Unlock',
     },
   ];
   return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {plans.map((plan) => (
         <div key={plan.id} className={`rounded-xl border p-3 ${current === plan.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E]'}`}>
           <p className="text-sm font-bold">{plan.name}</p>
@@ -515,7 +455,17 @@ function PlanCards({ current }: { current: Plan | null }) {
               ✓ {line}
             </p>
           ))}
-          {current === plan.id && <p className="mt-2 text-[11px] font-semibold text-[#00D9D9]">Current plan</p>}
+          {current === plan.id ? (
+            <p className="mt-2 text-[11px] font-semibold text-[#00D9D9]">Current plan</p>
+          ) : plan.cta ? (
+            <button
+              type="button"
+              onClick={() => onJoin(plan.cta === 'Join Pro' ? 'Join Pro' : `${plan.name} Unlock`)}
+              className="mt-2 w-full rounded-lg bg-[#7C3AED] py-1.5 text-xs font-semibold text-white hover:brightness-110"
+            >
+              {plan.cta}
+            </button>
+          ) : null}
         </div>
       ))}
     </div>

@@ -22,7 +22,7 @@ import { IconPlus, IconPro } from './icons';
  * timeline. All avatars are Vexora's own original portrait tiles
  * (src/lib/avatars.ts) — CapCut shows photos; Vexora ships no photos,
  * so the same slot holds a stylised portrait render with the same
- * behaviour; ◆ badges mean "Included in this build — nothing is charged."
+ * behaviour; ◆ badges mark Pro features (Join Pro).
  */
 type AvatarSection = 'library' | 'photo' | 'fashion' | 'translator' | 'dialogue';
 type AvatarChip = 'mine' | 'trending' | 'marketing';
@@ -52,10 +52,8 @@ export default function AIAvatarPanel() {
   const [voicesLoading, setVoicesLoading] = useState(
     () => typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.getVoices().length === 0,
   );
-  const [translateSource, setTranslateSource] = useState('detect');
   const [translateTarget, setTranslateTarget] = useState('ar');
   const [translateText, setTranslateText] = useState('');
-  const [lipSync, setLipSync] = useState(true);
   const characterFileRef = useRef<HTMLInputElement>(null);
   const dialogueAudioRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -234,7 +232,7 @@ export default function AIAvatarPanel() {
     if (!translateText.trim()) return;
     const voice = AI_VOICES.find((v) => v.langTag.startsWith(translateTarget)) ?? AI_VOICES[0];
     addTtsNarration(translateText.trim(), voice.id, 1, 1);
-    setNotice(`Added as narration in the ${voice.lang} voice — the words were not translated (no translation engine in this build). Paste already-translated text to hear it in ${voice.lang}.`);
+    setNotice(`Added as narration in the ${voice.lang} voice. The words were not translated — translation needs a server and is not available yet.`);
   };
 
   const avatarCard = (card: { id: string; name: string; src: string }, pro = false) => (
@@ -247,7 +245,7 @@ export default function AIAvatarPanel() {
         <span className="block truncate px-2 py-1 text-[11px]">{card.name}</span>
       </button>
       {pro && (
-        <span className="absolute left-1 top-1 flex items-center gap-0.5 rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white" title="Included in this build — nothing is charged.">
+        <span className="absolute left-1 top-1 flex items-center gap-0.5 rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white" title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports.">
           <IconPro size={10} /> Pro
         </span>
       )}
@@ -409,40 +407,18 @@ export default function AIAvatarPanel() {
       {section === 'translator' && (
         <>
           <SectionHeading>Video translator</SectionHeading>
-          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Translate the narration into another language with one of Vexora’s voices.</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Add narration text in another language’s voice. Translation needs a server and is not available yet — paste already-translated text.</p>
           <label className="mt-2 block text-xs">
-            <span className="text-zinc-400">Language</span>
-            <select value={translateSource} onChange={(e) => setTranslateSource(e.target.value)} aria-label="Source language" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs">
-              <option value="detect">Detect source language</option>
+            <span className="text-zinc-400">Voice language</span>
+            <select value={translateTarget} onChange={(e) => setTranslateTarget(e.target.value)} aria-label="Voice language" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs">
               {(['en', 'ur', 'hi', 'ar'] as const).map((l) => (
                 <option key={l} value={l}>{langName(l)}</option>
               ))}
             </select>
           </label>
           <label className="mt-2 block text-xs">
-            <span className="text-zinc-400">Translate to</span>
-            <select value={translateTarget} onChange={(e) => setTranslateTarget(e.target.value)} aria-label="Translate to" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs">
-              {(['en', 'ur', 'hi', 'ar'] as const).map((l) => (
-                <option key={l} value={l}>{langName(l)}</option>
-              ))}
-            </select>
-          </label>
-          <label className="mt-2 flex items-center justify-between gap-2 text-xs">
-            <span>Lip sync</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={lipSync}
-              aria-label="Lip sync"
-              onClick={() => setLipSync((v) => !v)}
-              className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${lipSync ? 'bg-[#00D9D9]' : 'bg-[#3D3D3D]'}`}
-            >
-              <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${lipSync ? 'left-[18px]' : 'left-0.5'}`} />
-            </button>
-          </label>
-          <label className="mt-2 block text-xs">
-            <span className="text-zinc-400">Text to translate</span>
-            <textarea value={translateText} onChange={(e) => setTranslateText(e.target.value)} rows={4} placeholder="Type the text…" aria-label="Text to translate" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs outline-none placeholder:text-[#6E6E6E]" />
+            <span className="text-zinc-400">Narration text</span>
+            <textarea value={translateText} onChange={(e) => setTranslateText(e.target.value)} rows={4} placeholder="Type the text…" aria-label="Narration text" className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs outline-none placeholder:text-[#6E6E6E]" />
           </label>
           <button
             type="button"
@@ -450,11 +426,8 @@ export default function AIAvatarPanel() {
             disabled={!translateText.trim()}
             className="mt-3 w-full rounded-md bg-[#00D9D9] px-2 py-1.5 text-xs font-semibold text-[#062A2A] disabled:opacity-40"
           >
-            Translate
+            Add narration
           </button>
-          <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-            No translation engine is in this build — Translate adds the text as narration in the target language’s voice, untranslated. Paste already-translated text to hear it in that language.
-          </p>
         </>
       )}
 
@@ -549,9 +522,6 @@ export default function AIAvatarPanel() {
                 {voicesLoading ? 'Loading...' : 'Preview voice'}
               </button>
               <div className="mt-3 flex items-center justify-between gap-2">
-                <button type="button" onClick={() => setNotice('Pro features are included in this build — nothing is charged.')} className="text-left text-[11px] text-[#00D9D9] underline">
-                  Join Pro to use this voice
-                </button>
                 <button
                   type="button"
                   onClick={() => void generateDialogue()}

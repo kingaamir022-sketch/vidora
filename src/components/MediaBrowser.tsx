@@ -209,7 +209,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   const toggleFavorite = (id: string) =>
     setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
 
-  const modelName = section === 'generate-video' ? 'Vexora Motion 1.0' : section === 'generate-dialogue' ? 'Vexora Dialogue 1.0' : 'Vexora Image 1.0';
+  const modelName = section === 'generate-video' ? 'AI Video' : section === 'generate-dialogue' ? 'AI Dialogue' : 'AI Image';
 
   const runGenerate = async () => {
     if (!prompt.trim()) return;

@@ -124,15 +124,6 @@ export default function Dashboard({
   const [aiCreateTab, setAiCreateTab] = useState('agent');
   const [pendingPrompt, setPendingPrompt] = useState('');
   const [aiNavNonce, setAiNavNonce] = useState(0);
-  // v1.0.14 (BUG-CF-087): rotating bottom-sidebar promo slot.
-  const [promoIndex, setPromoIndex] = useState(0);
-  const [promoPaused, setPromoPaused] = useState(false);
-  useEffect(() => {
-    // v1.0.35 (B26): rotation pauses while the cursor is on the card.
-    if (promoPaused) return undefined;
-    const timer = window.setInterval(() => setPromoIndex((i) => (i + 1) % 3), 6000);
-    return () => window.clearInterval(timer);
-  }, [promoPaused]);
   // v1.0.35 (B8): no fake loading overlay — navigation is instant.
   // v1.0.14 (BUG-CF-089): Home top-bar version, from the updater bridge
   // (never hardcoded) — the web build falls back to the bundled version.
@@ -239,6 +230,7 @@ export default function Dashboard({
     else if (target === 'create-audio') openCreate('audio');
     else if (target === 'editor-translator') openEditorAvatarSection('Video translator');
     else if (target === 'editor-dialogue') openEditorAvatarSection('AI dialogue');
+    else if (target === 'editor-fashion') openEditorAvatarSection('Fashion model');
     else openCreate('agent');
   };
 
@@ -338,7 +330,7 @@ export default function Dashboard({
       icon: '▶',
       onClick: () => setView('video-studio'),
       seed: 'suite-video-studio',
-      sub: 'Make 30-second videos with AI, from a prompt',
+      sub: 'Make videos with AI, from a prompt',
       title: 'Video Studio',
     },
     {
@@ -555,52 +547,23 @@ export default function Dashboard({
         >
           <span className="w-5 text-center text-base">➤</span>
           {t(locale, 'nav.invite')}
-          <span className="ml-auto rounded bg-[#FACC15] px-1.5 py-0.5 text-[10px] font-bold text-[#422006]">New</span>
         </button>
 
-        {/* v1.0.14 (BUG-CF-087): rotating promo slot (thumbnail + text
-            card), not a bare button. Card 1 is the #08 "Try Video
-            Studio" slot; card 2 is an original "Seed Audio"-equivalent
-            ("Vexora Voice"). Rotates every 6 s. */}
-        <div className="mt-auto pt-3" onMouseEnter={() => setPromoPaused(true)} onMouseLeave={() => setPromoPaused(false)} onFocus={() => setPromoPaused(true)} onBlur={() => setPromoPaused(false)}>
-          {promoIndex === 0 ? (
-            <button
-              type="button"
-              onClick={() => setView('video-studio')}
-              className={`block w-full rounded-xl p-4 text-left ${FOCUS_RING}`}
-              style={{ background: 'linear-gradient(160deg,#0E7490 0%,#083344 100%)' }}
-            >
-              <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">▶</span>
-              <span className="block text-base font-bold" style={{ color: '#00D9D9' }}>
-                Try Video Studio
-              </span>
-              <span className="mt-0.5 block text-sm" style={{ color: '#00D9D9' }}>
-                Generate 4K videos
-              </span>
-            </button>
-          ) : promoIndex === 1 ? (
-            <button
-              type="button"
-              onClick={() => openCreate('audio')}
-              className={`block w-full rounded-xl p-4 text-left ${FOCUS_RING}`}
-              style={{ background: 'linear-gradient(160deg,#6D28D9 0%,#2E1065 100%)' }}
-            >
-              <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">♪</span>
-              <span className="block text-base font-bold text-violet-200">Try Vexora Voice</span>
-              <span className="mt-0.5 block text-sm text-violet-200">New voices. More tones.</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setView('marketing')}
-              className={`block w-full rounded-xl p-4 text-left ${FOCUS_RING}`}
-              style={{ background: 'linear-gradient(160deg,#B45309 0%,#451A03 100%)' }}
-            >
-              <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">◈</span>
-              <span className="block text-base font-bold text-amber-200">Try Marketing Studio</span>
-              <span className="mt-0.5 block text-sm text-amber-200">Create ads that sell</span>
-            </button>
-          )}
+        <div className="mt-auto pt-3">
+          <button
+            type="button"
+            onClick={() => setView('video-studio')}
+            className={`block w-full rounded-xl p-4 text-left ${FOCUS_RING}`}
+            style={{ background: 'linear-gradient(160deg,#0E7490 0%,#083344 100%)' }}
+          >
+            <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">▶</span>
+            <span className="block text-base font-bold" style={{ color: '#00D9D9' }}>
+              Try Video Studio
+            </span>
+            <span className="mt-0.5 block text-sm" style={{ color: '#00D9D9' }}>
+              Generate videos
+            </span>
+          </button>
         </div>
       </aside>
 
@@ -980,7 +943,7 @@ export default function Dashboard({
               />
               {/* v1.0.26: owner credit in the Home footer. */}
               <p className="mt-10 pb-2 text-center text-xs text-[#6E6E6E]">
-                Vexora — Create. Cut. Shine. · Owner: Muhammad Aamir
+                Vexora — Create. Cut. Shine.{accountUser?.isOwner ? ' · Owner: Muhammad Aamir' : ''}
               </p>
             </div>
           </>
@@ -992,16 +955,14 @@ export default function Dashboard({
             <OwnerPanel user={accountUser} onOpenTemplates={() => setView('templates')} />
           ) : (
             <div className="mx-auto max-w-md rounded-xl border border-[#2E2E2E] bg-[#141414] p-6 text-center">
-              <h2 className="text-lg font-bold">Owner tools</h2>
-              <p className="mt-2 text-sm text-[#A8A8A8]">
-                Only the owner account can open this. Sign in with the owner account first.
-              </p>
+              <h2 className="text-lg font-bold">Sign in</h2>
+              <p className="mt-2 text-sm text-[#A8A8A8]">Sign in to continue.</p>
               <button
                 type="button"
                 onClick={() => setAuthTab('login')}
                 className={`mt-4 rounded-lg bg-[#00D9D9] px-5 py-2 text-sm font-semibold text-[#062A2A] ${FOCUS_RING}`}
               >
-                Sign in as owner
+                Sign in
               </button>
             </div>
           ))}
@@ -1010,14 +971,14 @@ export default function Dashboard({
           <SpacesPage
             onProNote={() =>
               setNote({
-                body: 'Pro features are included in this build. Nothing is charged.',
-                title: 'Vexora Pro',
+                body: 'Join Pro to export projects that use Pro features.',
+                title: 'Join Pro',
               })
             }
           />
         )}
         {view === 'more-tools' && (
-          <MoreToolsPage onOpen={openMoreToolsTarget} onNote={(title, body) => setNote({ body, title })} />
+          <MoreToolsPage onOpen={openMoreToolsTarget} />
         )}
         {studio && (
           <div className="h-screen">

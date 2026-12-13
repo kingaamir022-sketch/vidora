@@ -5,6 +5,7 @@ import { LOOP_ANIMATION_LABELS, TEXT_STYLE_PRESETS, aiTextFxVariants, type TextS
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import { animationKindSchema, type LoopAnimationKind } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
+import { FONT_CATALOG } from '../lib/fonts';
 
 /**
  * Text panel — CapCut DESKTOP rail shape (v1.0.35 G6, v03 evidence):
@@ -85,6 +86,26 @@ export default function TextPanel() {
     }
   });
   const [fxNote, setFxNote] = useState<string | null>(null);
+  // v1.0.36 fonts (EVIDENCE-WEB.md §5, official desktop help): font
+  // gallery with search, "Commercial Use" filter and "My Favorites".
+  // No category taxonomy (desktop category list NOT FOUND — invented
+  // Sans/Serif/Mono/Display/Handwriting headings removed from this
+  // list); families are original open-license fonts in the slot.
+  const [fontQuery, setFontQuery] = useState('');
+  const [fontFavorites, setFontFavorites] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('vidora.font-favorites.v1') ?? '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
+  const toggleFontFavorite = (id: string) => {
+    setFontFavorites((f) => {
+      const next = f.includes(id) ? f.filter((x) => x !== id) : [...f, id];
+      localStorage.setItem('vidora.font-favorites.v1', JSON.stringify(next));
+      return next;
+    });
+  };
 
   const toggleFavorite = (id: string) => {
     setFavorites((f) => {
@@ -142,7 +163,7 @@ export default function TextPanel() {
         <span className="block text-xs font-semibold" style={{ color: preset.style.fill === 'transparent' ? '#fff' : preset.style.fill }}>
           {preset.name}
           {preset.pro && (
-            <span title="Pro style — included in this build, nothing is charged" className="ml-1.5 rounded bg-[#7C3AED] px-1 py-0.5 align-middle text-[10px] leading-none text-white">◆ Pro</span>
+            <span title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports." className="ml-1.5 rounded bg-[#7C3AED] px-1 py-0.5 align-middle text-[10px] leading-none text-white">◆ Pro</span>
           )}
         </span>
         <span className="block text-[11px] text-zinc-500">{preset.description}</span>
@@ -175,11 +196,6 @@ export default function TextPanel() {
       }
     >
       <PanelSearch value={query} onChange={setQuery} placeholder="People are searching text styles" filter={textFilter} onFilterChange={setTextFilter} />
-      <div className="mt-2 flex gap-1">
-        <button type="button" onClick={() => setCommercial(false)} aria-pressed={!commercial} className={`rounded-full border px-2.5 py-0.5 text-[11px] ${!commercial ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8]'}`}>All</button>
-        <button type="button" onClick={() => setCommercial(true)} aria-pressed={commercial} className={`rounded-full border px-2.5 py-0.5 text-[11px] ${commercial ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8]'}`}>Commercial</button>
-      </div>
-      {commercial && <p className="mt-1 text-[11px] text-zinc-500">All Vexora styles are original designs, safe for commercial use.</p>}
 
       {section === 'add-text' && (
         <section className="mt-3 space-y-2">
@@ -251,6 +267,62 @@ export default function TextPanel() {
           <div className="space-y-1">{sectionPresets.map(presetRow)}</div>
         )}
         <p className="text-[11px] text-zinc-500">Click a style to apply it to the selected text clip — or to add a new text clip at the playhead when nothing is selected. Drag a style onto the preview or the timeline to add it there. All styles are original Vexora designs.</p>
+      </section>
+
+      <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3" aria-label="Fonts">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold text-zinc-300">Fonts</h3>
+          <button type="button" onClick={() => setCommercial((v) => !v)} aria-pressed={commercial} className={`rounded-full border px-2.5 py-0.5 text-[11px] ${commercial ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8]'}`}>Commercial Use</button>
+        </div>
+        <input
+          value={fontQuery}
+          onChange={(e) => setFontQuery(e.target.value)}
+          placeholder="Search fonts"
+          aria-label="Search fonts"
+          className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+        />
+        {(() => {
+          const fq = fontQuery.trim().toLowerCase();
+          // Every shipped family is open-license (SIL OFL / Apache),
+          // so the Commercial Use filter keeps the full list.
+          const visible = FONT_CATALOG.filter((f) => !fq || f.family.toLowerCase().includes(fq));
+          const mine = visible.filter((f) => fontFavorites.includes(f.id));
+          const fontRow = (f: (typeof FONT_CATALOG)[number]) => (
+            <div key={f.id} className="flex items-stretch gap-1">
+              <button
+                type="button"
+                disabled={!isText}
+                onClick={() => {
+                  if (clip?.text) updateSelectedClip({ text: { ...clip.text, style: { ...clip.text.style, fontFamily: f.stack } } });
+                }}
+                className="block min-w-0 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-left hover:border-zinc-600 disabled:opacity-50"
+                style={{ fontFamily: f.stack }}
+              >
+                <span className="block truncate text-xs">{f.family}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleFontFavorite(f.id)}
+                aria-pressed={fontFavorites.includes(f.id)}
+                aria-label={`Favorite ${f.family}`}
+                className={`shrink-0 rounded-md border border-zinc-800 px-1.5 ${fontFavorites.includes(f.id) ? 'text-[#FFD34D]' : 'text-zinc-500'}`}
+              >
+                ★
+              </button>
+            </div>
+          );
+          return (
+            <>
+              <h4 className="text-[11px] font-semibold text-zinc-400">My Favorites</h4>
+              {mine.length === 0 ? (
+                <p className="text-[11px] text-zinc-500">No favorite fonts yet — star a font to pin it here.</p>
+              ) : (
+                <div className="space-y-1">{mine.map(fontRow)}</div>
+              )}
+              <div className="space-y-1">{visible.map(fontRow)}</div>
+            </>
+          );
+        })()}
       </section>
 
       {isText && clip && (

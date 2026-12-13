@@ -383,7 +383,7 @@ export default function ColorPanel() {
             <label className="flex items-center justify-between gap-2 text-xs">
               <span className="flex items-center gap-2">
                 Color match
-                <span title="Included in this build — nothing is charged." className="rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white">◆ Pro</span>
+                <span title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports." className="rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white">◆ Pro</span>
               </span>
               <input
                 type="checkbox"
@@ -396,7 +396,7 @@ export default function ColorPanel() {
             <label className="flex items-center justify-between gap-2 text-xs">
               <span className="flex items-center gap-2">
                 Color correction
-                <span title="Included in this build — nothing is charged." className="rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white">◆ Pro</span>
+                <span title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports." className="rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white">◆ Pro</span>
               </span>
               <input
                 type="checkbox"
@@ -542,19 +542,6 @@ export default function ColorPanel() {
             Basic
           </label>
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setNote('Colour sampling from the preview is not in this build — pick a colour circle instead.')}
-              title="Pick a colour from the preview (not in this build)"
-              aria-label="Eyedropper — pick a colour from the preview"
-              className="shrink-0 rounded-md border border-[#2E2E2E] p-1.5 text-[#A8A8A8] hover:text-[#F2F2F2]"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M18 13l-7-7 4-4 7 7-4 4z" />
-                <path d="M11 6L4 13l7 7 7-7" />
-                <path d="M4 20l3-3" />
-              </svg>
-            </button>
             <div className="flex flex-1 items-center justify-between" role="radiogroup" aria-label="HSL colour">
               {HSL_COLORS.map((c) => (
                 <button

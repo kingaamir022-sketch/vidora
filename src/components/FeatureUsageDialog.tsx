@@ -5,10 +5,9 @@ import { useProjectStore } from '../store/projectStore';
  * Feature usage dialog (CapCut-fix 2026-11-25, B5). Opened from the
  * "…" menu → "Feature usage". Two tabs — Pro and Commercial — listing
  * which Pro or commercial features this project uses, counted from the
- * project itself. When the project used none, it says so. Pro features
- * are included in this build; nothing is charged. Everything in Vexora
- * is original or openly licensed, so no commercial licence is needed
- * for anything listed here.
+ * project itself. When the project used none, it says so. Everything
+ * in Vexora is original or openly licensed, so no commercial licence
+ * is needed for anything listed here.
  */
 export default function FeatureUsageDialog({ onClose }: { onClose: () => void }) {
   const project = useProjectStore((s) => s.project);
@@ -94,7 +93,7 @@ export default function FeatureUsageDialog({ onClose }: { onClose: () => void })
         )}
         <p className="mt-3 text-[12px] leading-relaxed text-[#6E6E6E]">
           {tab === 'pro'
-            ? 'Pro features are included in this build. Nothing is charged.'
+            ? 'Join Pro to export projects that use Pro features.'
             : 'Everything in Vexora is original or openly licensed — no commercial licence is needed for anything in this project.'}
         </p>
         <div className="mt-4 flex justify-end">

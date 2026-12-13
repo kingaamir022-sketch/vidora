@@ -313,15 +313,14 @@ describe('v1.0.35 window controls + captions lane', () => {
 });
 
 describe('v1.0.35 version', () => {
-  it('version pins agree on 1.0.35 and What’s new carries no rival brand name', () => {
-    expect(pkg.version).toBe('1.0.35');
-    expect(APP_VERSION).toBe('1.0.35');
+  it('version pins agree on 1.0.36 and Help carries no internal release notes', () => {
+    expect(pkg.version).toBe('1.0.36');
+    expect(APP_VERSION).toBe('1.0.36');
     const help = read('src/components/HelpCenter.tsx');
-    expect(help).toContain('What’s new in v1.0.35');
-    expect(help).toContain('Vexora-Setup-1.0.35.exe');
-    const block = help.slice(help.indexOf('const WHATS_NEW'), help.indexOf('];', help.indexOf('const WHATS_NEW')));
-    expect(block).not.toContain('CapCut');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.35'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.35');
+    // v1.0.36: internal release notes / installer claims are out of Help.
+    expect(help).not.toContain('WHATS_NEW');
+    expect(help).not.toContain('Vexora-Setup-');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.36'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.36');
   });
 });

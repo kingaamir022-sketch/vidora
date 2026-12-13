@@ -121,12 +121,12 @@ describe('Phase 8 — template slots (L-TEMPLATES-SLOTS)', () => {
     expect(videoClip?.duration).toBe(10);
   });
 
-  it('uses a labelled placeholder when the slot is empty', () => {
+  it('uses the plain slot label when the slot is empty', () => {
     const project = fakeProject();
     const out = applyTemplateWithSlots(project, 'workout-vlog', {});
     expect(out).not.toBeNull();
     const videoClip = out!.tracks.flatMap((t) => t.clips).find((c) => c.type === 'video');
-    expect(videoClip?.name).toBe('▶ Workout clip');
+    expect(videoClip?.name).toBe('Workout clip');
     expect(videoClip?.mediaId).toBeUndefined();
   });
 

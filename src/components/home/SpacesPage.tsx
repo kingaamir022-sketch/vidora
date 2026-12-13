@@ -219,7 +219,7 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
           className={`flex items-center gap-1 pb-2 text-sm font-medium ${tab === 'brandkit' ? 'border-b-2 border-[#00D9D9] text-[#F2F2F2]' : 'text-[#A8A8A8] hover:text-[#F2F2F2]'}`}
         >
           Brand kit
-          <span className="text-xs" style={{ color: '#A78BFA' }} title="Included in this build — nothing is charged.">
+          <span className="text-xs" style={{ color: '#A78BFA' }} title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports.">
             ◆
           </span>
         </button>

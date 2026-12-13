@@ -197,7 +197,7 @@ export function templateDef(id: string): TemplateDef | undefined {
  * Build a new project from a template with the user's own media in the
  * slots (Phase 8, L-TEMPLATES-SLOTS). `slotMedia` maps slot id → media
  * id from the source project. Slots without media keep the Phase 5
- * placeholder behaviour ("▶ label"). The new project keeps the source
+ * slot-label clips. The new project keeps the source
  * project's media library so the slot clips have files to play.
  */
 export function applyTemplateWithSlots(
@@ -217,7 +217,7 @@ export function applyTemplateWithSlots(
     if (!mediaId) continue;
     const media = project.media.find((m) => m.id === mediaId);
     if (!media) continue;
-    const clip = videoTrack.clips.find((c) => c.name === `▶ ${slot.label}`);
+    const clip = videoTrack.clips[def.slots.indexOf(slot)];
     if (!clip) continue;
     const isImage = media.kind === 'image' || media.kind === 'gif';
     const dur = isImage ? slot.duration : Math.min(slot.duration, media.duration && media.duration > 0 ? media.duration : slot.duration);
@@ -311,7 +311,7 @@ export function applyTemplateDef(project: VidoraProject, def: TemplateDef): Vido
       ...(featureLut
         ? { lut: { data: featureLut.data, intensity: 1, name: featureLut.name, size: featureLut.size, source: 'builtin' as const } }
         : {}),
-      name: `▶ ${s.label}`,
+      name: s.label,
       start: s.start,
       trackId: videoTrackId,
       transitionIn: { direction: 'right', duration: 0.5, type: featureTransition ?? pick(SLOT_TRANSITIONS, def.id, i) },

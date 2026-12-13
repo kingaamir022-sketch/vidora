@@ -202,7 +202,9 @@ describe('v1.0.32 owner tools visible', () => {
     expect(src).not.toContain('Owner? Sign in with the owner account to open Owner tools');
     expect(src).toContain("view === 'owner'");
     expect(src).toContain('<OwnerPanel user={accountUser}');
-    expect(src).toContain('Sign in as owner');
+    // v1.0.36: the non-owner "Sign in as owner" fallback screen was
+    // removed (invented admin advertising, INVENTED-UI D3).
+    expect(src).not.toContain('Sign in as owner');
     expect(src).toContain('OWNER');
   });
 
@@ -212,20 +214,23 @@ describe('v1.0.32 owner tools visible', () => {
   });
 });
 
-describe('v1.0.32 CapCut-style login', () => {
-  it('method picker lists social methods in CapCut order, then email, phone, QR', () => {
+describe('v1.0.36 evidence-only login (supersedes v1.0.32 order)', () => {
+  it('method picker follows the official web order: Google, email, TikTok, Facebook, QR', () => {
     const src = read('src/components/AuthDialog.tsx');
-    const order = ['Continue with Google', 'Continue with TikTok', 'Continue with Facebook', 'Continue with Apple', 'Continue with email', 'Continue with phone', 'Sign in with QR code'];
+    const order = ['Continue with Google', 'Continue with email', 'Continue with TikTok', 'Continue with Facebook', 'Use QR code'];
     let last = -1;
     for (const label of order) {
       // lastIndexOf: the header comments mention the methods too, so
-      // the rendered buttons / method array are the last occurrences.
+      // the rendered buttons are the last occurrences.
       const at = src.lastIndexOf(label);
       expect(at, label).toBeGreaterThan(last);
       last = at;
     }
     expect(src).toContain('Coming soon');
-    expect(src).toContain('Log in to Vexora');
+    expect(src).toContain('Welcome to Vexora');
+    expect(src).toContain('Sign up to unlock all features');
+    // Desktop button order is not evidenced anywhere.
+    expect(src).toContain('NEEDS USER SCREENSHOT');
   });
 
   it('social buttons show the honest server note instead of a fake login', () => {
@@ -236,14 +241,27 @@ describe('v1.0.32 CapCut-style login', () => {
     expect(src).not.toContain('facebook.com/dialog/oauth');
   });
 
-  it('phone flow shows the demo code in-app and labels it honestly', () => {
+  it('Apple and phone sign-in are removed (officially unsupported / invented demo)', () => {
     const src = read('src/components/AuthDialog.tsx');
-    expect(src).toContain('Demo code — no SMS server yet');
-    expect(src).toContain('requestPhoneCode');
-    expect(src).toContain('loginWithPhone');
-    expect(src).toContain('Sign up with email first, then link your phone from your account');
-    // The unlinked-phone error itself lives in auth.ts.
-    expect(read('src/lib/auth.ts')).toContain('No account on this PC uses this phone yet');
+    expect(src).not.toContain('Continue with Apple');
+    expect(src).not.toContain('Continue with phone');
+    expect(src).not.toContain('Demo code');
+    expect(src).not.toContain('requestPhoneCode');
+    expect(src).not.toContain('loginWithPhone');
+    expect(src).not.toContain('Link a phone number');
+  });
+
+  it('plans show official pricing display with Join Pro / Unlock, no invented price line', () => {
+    const src = read('src/components/AuthDialog.tsx');
+    expect(src).toContain("price: '$0'");
+    expect(src).toContain("price: '$19.99/month'");
+    expect(src).toContain("price: '$79/month'");
+    expect(src).toContain("price: '$12.49/month per seat'");
+    expect(src).toContain("cta: 'Join Pro'");
+    expect(src).toContain("cta: 'Unlock'");
+    expect(src).not.toContain('Included in this build');
+    expect(src).not.toContain('nothing is charged');
+    expect(src).not.toContain('Free forever');
   });
 
   it('QR flow shows a pairing code, polls for approval, and states the cross-device limit', () => {
@@ -251,20 +269,19 @@ describe('v1.0.32 CapCut-style login', () => {
     expect(src).toContain('Pairing code — approve it from a signed-in account');
     expect(src).toContain('createPairingRequest');
     expect(src).toContain('completePairingLogin');
-    expect(src).toContain('signing in from a second device needs a server');
+    expect(src).toContain('Signing in from a');
+    expect(src).toContain('second device needs a server');
     expect(src).toContain('Approve a pairing code');
     expect(src).toContain('approvePairing');
-    expect(src).toContain('Link a phone number');
-    expect(src).toContain('linkPhoneToAccount');
   });
 
-  it('version pins agree on 1.0.35', () => {
-    expect(pkg.version).toBe('1.0.35');
-    expect(APP_VERSION).toBe('1.0.35');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.35');
-    expect(read('src/components/HelpCenter.tsx')).toContain('Vexora-Setup-1.0.35.exe');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.35'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.35');
+  it('version pins agree on 1.0.36', () => {
+    expect(pkg.version).toBe('1.0.36');
+    expect(APP_VERSION).toBe('1.0.36');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.36');
+    expect(read('src/components/HelpCenter.tsx')).not.toContain('Vexora-Setup-');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.36'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.36');
     expect(OWNER_EMAIL).toBe('kingaamir022@gmail.com');
   });
 });

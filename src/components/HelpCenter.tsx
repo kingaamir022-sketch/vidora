@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import UpdatesPanel from './UpdatesPanel';
+import { currentUser } from '../lib/auth';
 
 /**
  * Help Center (CapCut-fix 2026-11-25, B5). Replaces the 10-step user
@@ -20,27 +21,19 @@ const TOPICS: { body: string; title: string }[] = [
     title: 'Edit a clip',
   },
   {
-    body: 'Export opens a menu: Download (resolution, quality, frame rate, format), Share for review, Share as presentation, or Share on social.',
+    body: 'Export opens the Export dialog: title, cover, resolution, frame rate, bit rate, codec, format and Export audio.',
     title: 'Export your video',
   },
   {
-    body: 'Press the keyboard icon at the bottom-left of the editor to see every shortcut. Split is Ctrl+B, Attach is N, Preview axis is S, Zoom to fit is Shift+Z, J/K/L shuttle playback, A is select mode, B is split mode, V activates or deactivates a clip, and Alt+K shows or hides the keyframe panel.',
+    body: 'Open Shortcuts from the editor menu to see every shortcut. Split is Ctrl+B, Attach is N, Preview axis is S, Zoom to fit is Shift+Z, J/K/L shuttle playback, A is select mode, B is split mode, V activates or deactivates a clip, and Alt+K shows or hides the keyframe panel.',
     title: 'Keyboard shortcuts',
   },
   {
-    body: 'Projects save automatically on this computer (the cloud icon in the top bar). Vexora accounts are local to this PC: email or phone sign-in works here, and the owner (Muhammad Aamir) has lifetime Ultra and the owner tools. Google/TikTok/Facebook/Apple sign-in and cross-device QR need a server and are not available yet. If the Drive grants registry is used, it only shares a hashed email, plan and expiry — never passwords.',
+    body: 'Projects save automatically on this computer. Vexora accounts are local to this PC: email sign-in works here. Google, TikTok and Facebook sign-in and cross-device QR need a server and are not available yet.',
     title: 'Saving and privacy',
   },
 ];
 
-const WHATS_NEW: string[] = [
-  'Overnight A-to-Z check of every screen (764 controls inventoried): dead buttons fixed everywhere — Home window controls now minimise/maximise/close in the desktop app, the panel Filter menu works, Showroom cards and AI tiles open real tools, and menus close with Escape or an outside click.',
-  'Preview playback fixed: the frame no longer goes black while playing. Freeze now inserts a real 3-second freeze-frame clip at the playhead, caption cues appear as their own lane on the timeline (click a cue to seek and edit it), and the clip context menu no longer runs off the bottom of the screen.',
-  'Colour: Contrast, Highlights, Shadows, Whites, Blacks and Brilliance sliders are in Adjust, and every adjustment slider can be keyframed — keyframed colour now renders the same in export as in preview.',
-  'Text tab rebuilt to the desktop rail (Add text, Yours, Text effects, Text template, Trending, Black Friday, Christmas, Classic, Auto captions) with AI text FX style variants generated on-device from your own words. Home labels translate with Settings → Language, the light theme really applies, and fake loading screens are gone — pages open at once.',
-  'Export gains a selected-range export (whole timeline, in/out range, one clip or one track), custom size, and audio bitrate choice; WAV range export works too. Owner grant keys now reject empty or invalid emails, and every template category chip returns real templates.',
-  'The Windows installer is now Vexora-Setup-1.0.35.exe — update to it from inside the app with Update Now, or install it fresh from Drive.',
-];
 
 export default function HelpCenter({ onClose, feedback = false }: { feedback?: boolean; onClose: () => void }) {
   const [topic, setTopic] = useState<string | null>(null);
@@ -64,8 +57,7 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
           <>
             <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Send feedback</h3>
             <p className="mt-1 text-[13px] leading-relaxed text-[#A8A8A8]">
-              Tell us what worked and what did not. There is no feedback server in this build, so copy your message
-              and send it to the owner — nothing is uploaded from here.
+              Tell us what worked and what did not. Copy your message — nothing is uploaded from here.
             </p>
             <textarea
               value={feedbackText}
@@ -86,21 +78,21 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
               }}
               className="mt-2 rounded-md bg-[#00D9D9] px-4 py-1.5 font-semibold text-[#062A2A] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {feedbackCopied ? 'Copied — send it to the owner' : 'Copy feedback'}
+              {feedbackCopied ? 'Copied' : 'Copy feedback'}
             </button>
           </>
         )}
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.36</h3>
+        <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
+          <li>No-invention round: every surface that was guessed instead of evidenced was checked against CapCut evidence, aligned, or removed.</li>
+          <li>Settings, sign-in and Plans, Export, Audio and Fonts now follow the evidenced CapCut labels and order; where desktop evidence is still missing, the app says so instead of inventing.</li>
+          <li>Invented extras removed, including Apple and phone sign-in, the export review/presentation/social entries, and fake model versions and notifications.</li>
+        </ul>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.35</h3>
-        <ul className="mt-1 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-[#A8A8A8]">
-          {WHATS_NEW.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">About</h3>
         <p className="mt-1 text-[13px] leading-relaxed text-[#A8A8A8]">
-          Vexora — Create. Cut. Shine. Owner: Muhammad Aamir.
+          Vexora — Create. Cut. Shine.{currentUser()?.isOwner ? ' Owner: Muhammad Aamir.' : ''}
         </p>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Topics</h3>
         <div className="mt-1 space-y-1">

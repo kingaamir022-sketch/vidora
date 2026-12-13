@@ -23,13 +23,13 @@ import { IconFilter, IconPro, IconSearch } from './icons';
  */
 
 /** Purple Pro diamond, CapCut's Pro mark. Display-only: Vexora has
- *  no paid tier, so a Pro badge never gates anything — clicking a Pro
- *  item shows the honest note instead (v1.0.14, BUG-CF-096). */
+ *  export of Pro content needs a Pro/Ultra plan — clicking a Pro
+ *  item shows the Join Pro note instead. */
 export function ProDiamond({ title }: { title?: string }) {
   return (
     <span
       aria-label="Pro"
-      title={title ?? 'Marked Pro in CapCut — Vexora has no paid tier, so this is included free.'}
+      title={title ?? 'Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports.'}
       className="shrink-0 text-[13px] leading-none text-[#A78BFA]"
     >
       ◆
@@ -37,7 +37,7 @@ export function ProDiamond({ title }: { title?: string }) {
   );
 }
 
-export const PRO_NOTE = 'Marked Pro in CapCut — Vexora has no paid tier, so this is included free.';
+export const PRO_NOTE = 'Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports.';
 
 export function SubNavItem({
   active,
@@ -328,7 +328,7 @@ export function PanelCard({
       <span className="relative block">
         {children}
         {pro && (
-          <span className="absolute left-1 top-1 flex items-center gap-0.5 rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white" title="Included in this build — nothing is charged.">
+          <span className="absolute left-1 top-1 flex items-center gap-0.5 rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white" title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports.">
             <IconPro size={10} /> Pro
           </span>
         )}

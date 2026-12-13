@@ -36,7 +36,8 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     const shell = read('src/components/PanelShell.tsx');
     expect(shell).toContain('◆');
     expect(shell).toContain('ProDiamond');
-    expect(shell).toContain('no paid tier');
+    expect(shell).toContain('Join Pro to use it in exports');
+    expect(shell).not.toContain('no paid tier');
     // Phase 3: Pro nav rows come from the data's `proRows`, never a
     // hard-coded name check; tiles are per-item (`def.pro` / `lut.pro`).
     expect(read('src/components/FiltersPanel.tsx')).toContain('LUT_PRO_ROWS.includes(n)');
