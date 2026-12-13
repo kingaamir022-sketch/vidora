@@ -24,13 +24,18 @@ import OwnerPanel from './OwnerPanel';
  * (audit/capcut-fix/v136/EVIDENCE-WEB.md §2 and §6):
  * - Login methods are only the evidenced ones. Official help lists
  *   desktop methods as QR code, Facebook, Google, TikTok, and the
- *   official web sign-in page (fetched 2026-12-13) orders them
- *   Google, email, TikTok, Facebook, CapCut Mobile under the heading
- *   "Welcome to CapCut" / "Sign up to unlock all features", with
- *   "Continue with …" button wording. This picker follows that
- *   official web order — Google, email, TikTok, Facebook, QR code —
- *   because no source gives the exact desktop button order or
- *   wording: NEEDS USER SCREENSHOT of the desktop Sign in screen.
+ *   live CapCut Web sign-in page (observed signed-in 2026-12-13,
+ *   docs/reference/capcut/LIVE-CHECK-2026-12-13.md) shows five
+ *   outlined pill buttons in order — Continue with Google, Continue
+ *   with email, Continue with TikTok, Continue with Facebook,
+ *   Continue with CapCut Mobile (QR icon) — under "Welcome to
+ *   CapCut" / "Sign up to unlock all features", footer "By clicking
+ *   Continue, you accept our Terms of Service and Privacy Policy."
+ *   This picker follows that order and wording, with the standing
+ *   name-original rule applied: "Welcome to Vexora" and "Continue
+ *   with Vexora Mobile" (not CapCut Mobile). Exact desktop button
+ *   order/wording is still NEEDS USER SCREENSHOT of the desktop
+ *   Sign in screen (v20–v22 never open it).
  * - REMOVED: Apple and phone sign-in. Official help says CapCut PC
  *   does not support phone number login and CapCut Web does not
  *   support Apple ID; the phone demo code was invented.
@@ -150,12 +155,15 @@ export default function AuthDialog({
     'w-full rounded-lg bg-[#00D9D9] py-2 text-sm font-semibold text-[#062A2A] hover:brightness-110';
   const ghostClass =
     'rounded-lg border border-[#2E2E2E] px-3 py-2 text-sm text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2]';
+  // Outlined pill buttons, as on the live sign-in page
+  // (LIVE-CHECK-2026-12-13); colours stay the app's dark theme.
   const methodClass =
-    'flex w-full items-center gap-3 rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-2.5 text-left text-sm font-medium text-[#F2F2F2] hover:border-[#00D9D9]';
+    'flex w-full items-center gap-3 rounded-full border border-[#2E2E2E] bg-[#1E1E1E] px-4 py-2.5 text-left text-sm font-medium text-[#F2F2F2] hover:border-[#00D9D9]';
   const backClass = 'text-xs text-[#A8A8A8] underline hover:text-[#F2F2F2]';
 
-  // Official web order (capcut.com/login): Google, email, TikTok,
-  // Facebook, then QR. Exact desktop order NEEDS USER SCREENSHOT.
+  // Live web order (LIVE-CHECK-2026-12-13): Google, email, TikTok,
+  // Facebook, then Vexora Mobile (QR). Desktop order NEEDS USER
+  // SCREENSHOT.
   const socialButton = (icon: string, label: string) => (
     <button key={label} type="button" className={methodClass} onClick={() => socialNote(label.replace('Continue with ', ''))}>
       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">{icon}</span>
@@ -259,7 +267,11 @@ export default function AuthDialog({
                 {socialButton('f', 'Continue with Facebook')}
                 <button type="button" className={methodClass} onClick={() => { clearMessages(); setMethod('qr'); }}>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">▦</span>
-                  Use QR code
+                  {/* Live label is "Continue with CapCut Mobile";
+                      name/logo stay original, so Vexora Mobile. The
+                      flow behind it is honest same-PC pairing. */}
+                  Continue with Vexora Mobile
+                  <span className="ml-auto rounded bg-[#2E2E2E] px-1.5 py-0.5 text-[10px] font-semibold text-[#A8A8A8]">Same PC</span>
                 </button>
               </div>
             ) : method === 'email' ? (
@@ -320,6 +332,11 @@ export default function AuthDialog({
                   Make a new code
                 </button>
               </div>
+            )}
+            {tab !== 'plans' && (
+              <p className="mt-4 text-center text-[11px] text-[#6E6E6E]">
+                By clicking Continue, you accept our Terms of Service and Privacy Policy.
+              </p>
             )}
           </>
         )}

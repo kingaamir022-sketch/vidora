@@ -305,9 +305,14 @@ async function main() {
     // Select the text clip and inspect the font list + loop animation list.
     await clip(page, 1).click();
     await page.waitForTimeout(400);
-    const fontOptions = await inspector(page).getByLabel('Font family').locator('option').count();
-    check('N-FONTS', 'font dropdown lists 44 stacks (40 open-license + 4 system)', fontOptions === 44, `options: ${fontOptions}`);
-    const interOption = await inspector(page).getByLabel('Font family').locator('option', { hasText: 'Inter' }).count();
+    // v1.0.38: font picker is a button + listbox of option buttons
+    // (live-check shape), not a native <select> — open it first.
+    await inspector(page).getByRole('button', { name: 'Font family' }).first().click();
+    await page.waitForTimeout(300);
+    const fontListbox = inspector(page).getByRole('listbox', { name: 'Font family' });
+    const fontOptions = await fontListbox.getByRole('option').count();
+    check('N-FONTS', 'font dropdown lists at least 44 option buttons (Default + 40 open-license + 3 system stacks; favorites/uploaded may add rows)', fontOptions >= 44, `options: ${fontOptions}`);
+    const interOption = await fontListbox.getByRole('option', { name: 'Inter', exact: true }).count();
     check('N-FONTS', 'Inter is offered as a font', interOption === 1);
     const loopOptions = await textPanel.getByLabel('Loop animation kind').locator('option').count();
     check('N-TEXTANIM', 'loop animation list has 36 kinds', loopOptions === 36, `options: ${loopOptions}`);

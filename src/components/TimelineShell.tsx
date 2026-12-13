@@ -837,8 +837,8 @@ export default function TimelineShell() {
           type="button"
           onClick={() => setCollapsed(false)}
           className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-300 hover:bg-[#2E2E2E]"
-          title="Expand timeline panel"
-          aria-label="Expand timeline panel"
+          title="Show timeline"
+          aria-label="Show timeline"
         >
           <span className="rotate-180 inline-flex">
             <IconChevronDown size={16} />
@@ -872,7 +872,19 @@ export default function TimelineShell() {
           <span className="text-[11px] text-[#6E6E6E]">Editing inside the compound — changes reflect on the main timeline.</span>
         </div>
       )}
-      {/* Toolbar ~50px, icon-only, CapCut order (R1) */}
+      {/* Toolbar ~50px, icon-only, CapCut DESKTOP order (R1; v20
+          frames: + / select / undo / redo / split-trim icons /
+          trash / … / mic / magnet-link icons / zoom slider).
+          v1.0.38 live web check (LIVE-CHECK-2026-12-13.md) fills
+          only what desktop never showed — tooltip names/shortcuts
+          (Split (Ctrl B), Turn off Attach (N), preview axis (S),
+          Zoom out (Ctrl -) / Zoom in (Ctrl +), Full screen
+          (Shift Ctrl F), Download clip when selected, Hide
+          timeline). Play + timecode stay in the preview footer
+          (desktop v20), NOT in this toolbar. Hide timeline carries
+          no Ctrl+. tooltip: desktop shortcuts bind Ctrl+. to
+          volume up (lib/shortcuts.ts), so claiming it would lie.
+          CF-143 ✦ icons stay unidentified — not invented. */}
       <div className="flex h-[50px] shrink-0 items-center gap-0.5 border-b border-[#2E2E2E] bg-[#1E1E1E] px-2 text-xs">
         {/* Left group */}
         <div className="relative">
@@ -934,7 +946,7 @@ export default function TimelineShell() {
         <button type="button" onClick={redo} disabled={redoCount === 0} className={iconBtn} title="Redo (Ctrl+Shift+Z / Ctrl+Y)" aria-label="Redo">
           <IconRedo size={18} />
         </button>
-        <button type="button" onClick={splitAtPlayhead} disabled={!canSplit} className={iconBtn} title="Split (Ctrl+B)" aria-label="Split at playhead">
+        <button type="button" onClick={splitAtPlayhead} disabled={!canSplit} className={iconBtn} title="Split (Ctrl B)" aria-label="Split at playhead">
           <IconScissors size={18} />
         </button>
         <button type="button" onClick={deleteSelected} disabled={!hasSelection} className={iconBtn} title="Delete (Backspace)" aria-label="Delete selected clip or segment">
@@ -986,9 +998,11 @@ export default function TimelineShell() {
         <button type="button" onClick={() => setReferenceOpen(true)} className={iconBtn} title="Create from reference — pick media or a template" aria-label="Create from reference">
           <IconReference size={18} />
         </button>
-        <button type="button" onClick={openExportForClip} disabled={!hasSelection} className={iconBtn} title="Export" aria-label="Export">
-          <IconDownload size={18} />
-        </button>
+        {selectedClip && (
+          <button type="button" onClick={openExportForClip} className={iconBtn} title="Download clip" aria-label="Download clip">
+            <IconDownload size={18} />
+          </button>
+        )}
         <button type="button" onClick={openVoiceover} className={iconBtn} title="Voiceover — record from your microphone" aria-label="Voiceover">
           <IconMic size={18} />
         </button>
@@ -1043,23 +1057,23 @@ export default function TimelineShell() {
             <IconAxis size={18} />
           </button>
           <span className="mx-1 h-5 w-px bg-[#2E2E2E]" aria-hidden="true" />
-          <button type="button" onClick={() => setZoom(Math.max(8, zoom - 8))} className={iconBtn} title="Zoom out (Ctrl+-)" aria-label="Zoom out">
+          <button type="button" onClick={() => setZoom(Math.max(8, zoom - 8))} className={iconBtn} title="Zoom out (Ctrl -)" aria-label="Zoom out">
             <span className="text-base leading-none">−</span>
           </button>
           <input type="range" min={8} max={120} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label="Timeline zoom" className="w-24 accent-[#00D9D9]" />
-          <button type="button" onClick={() => setZoom(Math.min(120, zoom + 8))} className={iconBtn} title="Zoom in (Ctrl++)" aria-label="Zoom in">
+          <button type="button" onClick={() => setZoom(Math.min(120, zoom + 8))} className={iconBtn} title="Zoom in (Ctrl +)" aria-label="Zoom in">
             <span className="text-base leading-none">+</span>
           </button>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('vidora:preview-fullscreen'))}
             className={iconBtn}
-            title="Fullscreen (Ctrl+Shift+F)"
-            aria-label="Fullscreen preview"
+            title="Full screen (Shift Ctrl F)"
+            aria-label="Full screen"
           >
             <IconFullscreen size={18} />
           </button>
-          <button type="button" onClick={() => setCollapsed(true)} className={iconBtn} title="Collapse timeline panel" aria-label="Collapse timeline panel">
+          <button type="button" onClick={() => setCollapsed(true)} className={iconBtn} title="Hide timeline" aria-label="Hide timeline">
             <IconChevronDown size={18} />
           </button>
         </div>

@@ -22,13 +22,13 @@ const ui = (p: string) =>
 describe('v1.0.36 login (official web order; desktop order NEEDS USER SCREENSHOT)', () => {
   const auth = ui('src/components/AuthDialog.tsx');
 
-  it('methods are Google, email, TikTok, Facebook, QR — in that order', () => {
+  it('methods are Google, email, TikTok, Facebook, Vexora Mobile — in that order (v1.0.38 live check)', () => {
     const order = [
       'Continue with Google',
       'Continue with email',
       'Continue with TikTok',
       'Continue with Facebook',
-      'Use QR code',
+      'Continue with Vexora Mobile',
     ].map((label) => auth.indexOf(label));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
@@ -77,8 +77,8 @@ describe('v1.0.36 Export (evidenced desktop fields)', () => {
   const panel = ui('src/components/ExportPanel.tsx');
   const menu = ui('src/components/ExportMenu.tsx');
 
-  it('fields: Title, Destination, Resolution, Frame rate, Bit rate, Codec, Format, Export audio', () => {
-    for (const label of ['Title', 'Destination', 'Resolution', 'Frame rate', 'Bit rate', 'Codec', 'Format', 'Export audio']) {
+  it('fields: Name, Destination, Resolution, Frame rate, Bit rate, Codec, Format, Export audio', () => {
+    for (const label of ['Name', 'Destination', 'Resolution', 'Frame rate', 'Bit rate', 'Codec', 'Format', 'Export audio']) {
       expect(panel).toContain(label);
     }
     for (const option of ['Lower', 'Recommended', 'Higher', 'Custom', 'Kbps', 'H.264', 'HEVC (H.265)', 'MP4', 'MOV', 'MP3', 'WAV', 'FLAC']) {
@@ -86,11 +86,20 @@ describe('v1.0.36 Export (evidenced desktop fields)', () => {
     }
   });
 
-  it('no queue UI, no .vidora package, no invented kinds or share entries', () => {
-    for (const invented of ['Export queue', '.vidora', 'More export kinds', 'Share for review', 'Share as presentation', 'Share on social', 'Free Schedule']) {
+  it('no queue UI, no .vidora package, no invented kinds; share entries are live-web evidenced with honest Coming soon labels (v1.0.38)', () => {
+    for (const invented of ['Export queue', '.vidora', 'More export kinds']) {
       expect(panel).not.toContain(invented);
       expect(menu).not.toContain(invented);
     }
+    // LIVE-CHECK-2026-12-13 (live CapCut Web, signed in): the Export
+    // drawer really has these entries; without connected accounts /
+    // a server they must carry visible Coming soon labels and say
+    // nothing was posted or shared.
+    for (const entry of ['Share for review', 'Share as presentation', 'Share on social', 'TikTok', 'TikTok Ads Manager', 'YouTube', 'YouTube Shorts', 'Facebook Page', 'Instagram Reels', 'Free Schedule', 'Download']) {
+      expect(menu).toContain(entry);
+    }
+    expect(menu).toContain('Coming soon');
+    expect(menu).toContain('Nothing was posted or shared');
     expect(menu).toContain('Export');
   });
 });
@@ -182,13 +191,13 @@ describe('v1.0.36 no fake model versions or notifications', () => {
 });
 
 describe('v1.0.36 version', () => {
-  it('version pins agree on 1.0.37', () => {
-    expect(pkg.version).toBe('1.0.37');
-    expect(APP_VERSION).toBe('1.0.37');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.37'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.37');
+  it('version pins agree on 1.0.38', () => {
+    expect(pkg.version).toBe('1.0.38');
+    expect(APP_VERSION).toBe('1.0.38');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.38'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.38');
     const help = read('src/components/HelpCenter.tsx');
-    expect(help).toContain('What’s new in v1.0.37');
+    expect(help).toContain('What’s new in v1.0.38');
     expect(help).not.toContain('Vexora-Setup-');
   });
 });

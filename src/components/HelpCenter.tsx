@@ -82,11 +82,11 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.37</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.38</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
-          <li>Checked frame by frame against the Dec 13 CapCut desktop recordings: Details panel rows, the “Unlock for -” pill and “Auto saved” check now match what the recordings show.</li>
-          <li>Importing a clip now previews it first (“Previewing — video”); the + on its thumbnail adds it to the timeline, with Import / Record / sort / filter and “All” above the list.</li>
-          <li>Home now shows the six AI tiles and the creative-suite cards in the recorded order and wording. Screens the recordings never opened (Export dialog, Settings, sign-in, fonts) were not invented.</li>
+          <li>Sign-in now follows the live-checked order — Google, email, TikTok, Facebook, then Continue with Vexora Mobile — under “Welcome to Vexora”, with the Terms of Service and Privacy Policy footer.</li>
+          <li>Export opens a drawer with Share for review, Share as presentation and the Share on social entries (honestly labelled Coming soon), and Download opens Export settings: Video cover, Name, Resolution, Quality, Frame rate and Format, with the desktop Bit rate and Codec kept.</li>
+          <li>The font dropdown is a flat list under “Vexora preset” with a Commercial use toggle, Audio has Music / Sound effects with the live-checked sections, and timeline tooltips match the live check (Split Ctrl B, Attach N, zoom, full screen, Download clip when a clip is selected).</li>
         </ul>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />

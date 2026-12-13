@@ -10,6 +10,7 @@ import {
   type ExportCapabilities,
   type ExportFps,
   type ExportOptions,
+  type ExportQuality,
   type ExportResolution,
 } from '../lib/exportEngine';
 import { loadJobs, newExportJob, pickEngine, runQueue, saveJobs, type ExportJob } from '../lib/exportQueue';
@@ -18,31 +19,58 @@ import { canUsePro, currentUser } from '../lib/auth';
 import { proContentUsed } from '../lib/proContent';
 
 /**
- * Export dialog (v1.0.36, evidence: audit/capcut-fix/v136/
- * EVIDENCE-WEB.md §3 — official CapCut desktop help/resource).
- * Evidenced fields only: cover, title, destination, Resolution
- * (up to 4K), Frame rate (up to 60fps), Bit rate (Lower /
- * Recommended / Higher / Custom + Kbps), Codec (H.264 / HEVC
- * (H.265)), Format (MP4 / MOV), "Export audio" checkbox with an
- * audio format (MP3 / WAV / FLAC), Export button.
+ * Export settings dialog (Download in the Export drawer).
  *
- * Honest limits, not faked: HEVC (H.265) has no encoder in this
- * build (browser or desktop FFmpeg path), and FLAC / web MP3 have
- * no audio encoder here — selecting one shows an unavailable note
- * and blocks Export instead of silently writing another codec.
- * "Run a copyright check" is evidenced but omitted: there is no
- * real check behind it in this build (NEEDS USER SCREENSHOT).
- * Removed invented UI: export queue list, review comments /
- * .vidora package, presentation page, social caption flow, Web
- * "Quality" tiers, custom resolution, range-export rows, More
- * export kinds (GIF / frames / cover). The queue still runs
- * internally; only the latest job's status line is shown.
+ * v1.0.38 alignment, two evidence sources kept separate:
+ * - Live CapCut Web (docs/reference/capcut/LIVE-CHECK-2026-12-13.md):
+ *   "Export settings" with Video cover, Name, Resolution (360p,
+ *   480p, 720p "Recommended on TikTok Ads Manager", 1080p
+ *   "Recommended on TikTok", 2k, 4k), Quality (High quality /
+ *   Recommended quality / Fast exporting), Frame rate (24/25/30/
+ *   50/60fps), Format (MP4 / MOV), cyan Export button. The Web
+ *   dialog has NO Bit rate and NO Codec field.
+ * - Desktop evidence (docs/behavior/P18-NO-INVENTION.md and the
+ *   official-resource cross-check in docs/reference/capcut/
+ *   videos-2026-12-13/VIDEOS-2026-12-13.md): official CapCut
+ *   resource pages list the desktop export fields as Title /
+ *   destination folder / Resolution / Bit rate (Lower /
+ *   Recommended / Higher / Custom) / Codec (H.264, HEVC (H.265),
+ *   AV1) / Format (MP4, MOV) / Frame rate, resolution up to 8K.
+ *   Desktop wins, so Bit rate, Codec, Destination, the 8K option
+ *   and the "Export audio" checkbox (MP3 / WAV / FLAC, P18) stay,
+ *   after the Web-evidenced fields. Exact desktop field order is
+ *   still NEEDS USER SCREENSHOT (v20 never opens Export).
+ *
+ * Quality really drives the encoder: it is ExportOptions.quality —
+ * web export maps it to a concrete bitrate via qualityBitrate()
+ * (exportEngine.ts: fast = 0.5x, recommended = 1x, high = 1.6x of
+ * the per-resolution base) and the desktop FFmpeg path maps it to
+ * libx264 preset/CRF (electron/ffmpegArgs.cjs qualityToPresetCrf:
+ * fast = veryfast/CRF 28, recommended = medium/CRF 23, high =
+ * slow/CRF 18). Bit rate Lower/Recommended/Higher is the desktop
+ * name for the same three encoder tiers, so the two fields stay
+ * in sync (Lower = Fast exporting, Recommended = Recommended
+ * quality, Higher = High quality) instead of one being dead.
+ * Bit rate Custom (+ Kbps) overrides the tier bitrate on the web
+ * encoder, as before; the desktop FFmpeg path uses CRF tiers, so
+ * Custom runs on the web engine.
+ *
+ * Honest limits, not faked: HEVC (H.265) and AV1 have no encoder
+ * in this build (browser or desktop FFmpeg path), and FLAC / web
+ * MP3 have no audio encoder here — selecting one shows an
+ * unavailable note and blocks Export instead of silently writing
+ * another codec. "Run a copyright check" is evidenced but
+ * omitted: there is no real check behind it in this build.
+ * No queue list / review package / social caption flow is shown;
+ * the queue still runs internally and only the latest job's
+ * status line is shown.
  */
 type BitRateTier = 'lower' | 'recommended' | 'higher' | 'custom';
 type CodecChoice = 'h264' | 'hevc' | 'av1';
 type AudioChoice = 'mp3' | 'wav' | 'flac';
 
 const TIER_QUALITY = { higher: 'high', lower: 'fast', recommended: 'recommended' } as const;
+const QUALITY_TIER: Record<ExportQuality, BitRateTier> = { fast: 'lower', high: 'higher', recommended: 'recommended' };
 
 export default function ExportPanel() {
   const project = useProjectStore((s) => s.project);
@@ -153,7 +181,10 @@ export default function ExportPanel() {
       hardwareAcceleration: hardwareEncoding ? 'prefer-hardware' : 'prefer-software',
       includeAudio: true,
       kind: 'video',
-      quality: bitRate === 'custom' ? 'recommended' : TIER_QUALITY[bitRate],
+      // Quality (kept in sync with Bit rate Lower/Recommended/
+      // Higher) is the encoder tier for both engines; Custom
+      // Kbps overrides the web bitrate below.
+      quality: options.quality,
       videoBitrateKbps: bitRate === 'custom' ? Math.max(100, Math.round(customKbps) || 100) : undefined,
       ...(exportRange ? { rangeEnd: exportRange.end, rangeStart: exportRange.start } : { rangeEnd: undefined, rangeStart: undefined }),
     };
@@ -175,11 +206,22 @@ export default function ExportPanel() {
   const latest = jobs[0];
   const selectClass = 'rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5';
 
+  // Quality and Bit rate name the same three encoder tiers (Web
+  // vs desktop wording) — keep them in sync so neither is dead.
+  const onQualityChange = (quality: ExportQuality) => {
+    setOptions({ ...options, quality });
+    setBitRate(QUALITY_TIER[quality]);
+  };
+  const onBitRateChange = (tier: BitRateTier) => {
+    setBitRate(tier);
+    if (tier !== 'custom') setOptions({ ...options, quality: TIER_QUALITY[tier] });
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Export">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Export settings">
       <div className="flex max-h-[calc(100vh-32px)] w-full max-w-lg flex-col rounded-xl border border-[#3D3D3D] bg-[#0A0A0A] p-5 text-zinc-100">
         <div className="flex shrink-0 items-start justify-between gap-3">
-          <h2 className="text-lg font-semibold">Export</h2>
+          <h2 className="text-lg font-semibold">Export settings</h2>
           <button type="button" onClick={() => setExportOpen(false)} className="rounded-md border border-zinc-700 px-3 py-1 text-sm" aria-label="Close export">
             ✕
           </button>
@@ -187,12 +229,21 @@ export default function ExportPanel() {
 
         <div className="min-h-0 flex-1 overflow-y-auto pr-1">
           <div className="mt-4 flex gap-3">
-            {cover && <img src={cover} alt="Video cover" className="h-16 w-28 rounded object-cover" />}
+            <div className="shrink-0">
+              <p className="text-xs text-zinc-400">Video cover</p>
+              {cover ? (
+                <img src={cover} alt="Video cover" className="mt-1 h-16 w-28 rounded object-cover" />
+              ) : (
+                <div aria-hidden="true" className="mt-1 flex h-16 w-28 items-center justify-center rounded bg-zinc-900 text-[10px] text-zinc-500">
+                  No cover frame
+                </div>
+              )}
+            </div>
             <label className="block min-w-0 flex-1 text-xs text-zinc-400">
-              Title
+              Name
               <input
                 value={options.fileName ?? project.name}
-                aria-label="Title"
+                aria-label="Name"
                 className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm text-zinc-100"
                 onChange={(e) => setOptions({ ...options, fileName: e.target.value })}
               />
@@ -210,17 +261,41 @@ export default function ExportPanel() {
                 value={options.resolution}
                 onChange={(e) => setOptions({ ...options, resolution: Number(e.target.value) as ExportResolution })}
                 className={selectClass}
+                aria-label="Resolution"
               >
                 {EXPORT_RESOLUTIONS.map((r) => (
                   <option key={r} value={r}>
-                    {r >= 4320 ? '8K' : r >= 2160 ? '4K' : r >= 1440 ? '2K' : `${r}p`}
+                    {r >= 4320
+                      ? '8K'
+                      : r >= 2160
+                        ? '4k'
+                        : r >= 1440
+                          ? '2k'
+                          : r === 1080
+                            ? '1080p (Recommended on TikTok)'
+                            : r === 720
+                              ? '720p (Recommended on TikTok Ads Manager)'
+                              : `${r}p`}
                   </option>
                 ))}
               </select>
             </label>
             <label className="flex items-center justify-between gap-3">
+              Quality
+              <select
+                value={options.quality}
+                onChange={(e) => onQualityChange(e.target.value as ExportQuality)}
+                className={selectClass}
+                aria-label="Quality"
+              >
+                <option value="high">High quality</option>
+                <option value="recommended">Recommended quality</option>
+                <option value="fast">Fast exporting</option>
+              </select>
+            </label>
+            <label className="flex items-center justify-between gap-3">
               Frame rate
-              <select value={options.fps} onChange={(e) => setOptions({ ...options, fps: Number(e.target.value) as ExportFps })} className={selectClass}>
+              <select value={options.fps} onChange={(e) => setOptions({ ...options, fps: Number(e.target.value) as ExportFps })} className={selectClass} aria-label="Frame rate">
                 {EXPORT_FPS.map((f) => (
                   <option key={f} value={f}>
                     {f}fps
@@ -229,8 +304,20 @@ export default function ExportPanel() {
               </select>
             </label>
             <label className="flex items-center justify-between gap-3">
+              Format
+              <select
+                value={options.format}
+                onChange={(e) => setOptions({ ...options, format: e.target.value as 'mp4' | 'mov' })}
+                className={selectClass}
+                aria-label="Format"
+              >
+                <option value="mp4">MP4</option>
+                <option value="mov">MOV</option>
+              </select>
+            </label>
+            <label className="flex items-center justify-between gap-3">
               Bit rate
-              <select value={bitRate} onChange={(e) => setBitRate(e.target.value as BitRateTier)} className={selectClass} aria-label="Bit rate">
+              <select value={bitRate} onChange={(e) => onBitRateChange(e.target.value as BitRateTier)} className={selectClass} aria-label="Bit rate">
                 <option value="lower">Lower</option>
                 <option value="recommended">Recommended</option>
                 <option value="higher">Higher</option>
@@ -259,18 +346,7 @@ export default function ExportPanel() {
                 <option value="av1">AV1</option>
               </select>
             </label>
-            <label className="flex items-center justify-between gap-3">
-              Format
-              <select
-                value={options.format}
-                onChange={(e) => setOptions({ ...options, format: e.target.value as 'mp4' | 'mov' })}
-                className={selectClass}
-                aria-label="Format"
-              >
-                <option value="mp4">MP4</option>
-                <option value="mov">MOV</option>
-              </select>
-            </label>
+            <p className="text-xs text-zinc-500">Quality and Bit rate set the same encoder tier; Custom bit rate overrides it.</p>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={exportAudio} onChange={(e) => setExportAudio(e.target.checked)} />
               Export audio

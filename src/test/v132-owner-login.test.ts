@@ -215,9 +215,9 @@ describe('v1.0.32 owner tools visible', () => {
 });
 
 describe('v1.0.36 evidence-only login (supersedes v1.0.32 order)', () => {
-  it('method picker follows the official web order: Google, email, TikTok, Facebook, QR', () => {
+  it('method picker follows the official web order: Google, email, TikTok, Facebook, Vexora Mobile', () => {
     const src = read('src/components/AuthDialog.tsx');
-    const order = ['Continue with Google', 'Continue with email', 'Continue with TikTok', 'Continue with Facebook', 'Use QR code'];
+    const order = ['Continue with Google', 'Continue with email', 'Continue with TikTok', 'Continue with Facebook', 'Continue with Vexora Mobile'];
     let last = -1;
     for (const label of order) {
       // lastIndexOf: the header comments mention the methods too, so
@@ -275,13 +275,13 @@ describe('v1.0.36 evidence-only login (supersedes v1.0.32 order)', () => {
     expect(src).toContain('approvePairing');
   });
 
-  it('version pins agree on 1.0.37', () => {
-    expect(pkg.version).toBe('1.0.37');
-    expect(APP_VERSION).toBe('1.0.37');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.37');
+  it('version pins agree on 1.0.38', () => {
+    expect(pkg.version).toBe('1.0.38');
+    expect(APP_VERSION).toBe('1.0.38');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.38');
     expect(read('src/components/HelpCenter.tsx')).not.toContain('Vexora-Setup-');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.37'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.37');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.38'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.38');
     expect(OWNER_EMAIL).toBe('kingaamir022@gmail.com');
   });
 });

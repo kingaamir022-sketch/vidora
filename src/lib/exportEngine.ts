@@ -107,8 +107,12 @@ export function exportSizeFor(
   return { height: even(h), width: even(w) };
 }
 
-/** Video bitrate (bps) per quality tier and resolution — CapCut's three
- * quality tiers mapped to concrete numbers. */
+/** Video bitrate (bps) per quality tier and resolution — the Export
+ * settings Quality field (High quality / Recommended quality / Fast
+ * exporting, LIVE-CHECK-2026-12-13) mapped to concrete numbers for
+ * the web encoder: fast = 0.5x, recommended = 1x, high = 1.6x of
+ * the per-resolution base. The desktop FFmpeg path maps the same
+ * tier to libx264 preset/CRF (electron/ffmpegArgs.cjs). */
 export function qualityBitrate(quality: ExportQuality, resolution: ExportResolution): number {
   const table: Record<ExportResolution, number> = {
     360: 1_200_000,
@@ -487,7 +491,7 @@ export async function exportVideo(
     const mime = options.format === 'webm' ? 'video/webm' : options.format === 'mov' ? 'video/quicktime' : 'video/mp4';
     return {
       blob: new Blob([buf], { type: mime }),
-      fileName: exportFileName(project.name, ext),
+      fileName: exportFileName(options.fileName ?? project.name, ext),
       frameCount: total,
       warnings,
     };
@@ -515,7 +519,7 @@ export async function exportAudioWav(
     interleaved[i * 2 + 1] = right[i];
   }
   const blob = encodeWav(interleaved, mix.sampleRate, 2); // interleaved stereo
-  return { blob, fileName: exportFileName(project.name, 'wav'), frameCount: 0, warnings: [] };
+  return { blob, fileName: exportFileName(options?.fileName ?? project.name, 'wav'), frameCount: 0, warnings: [] };
 }
 
 /** Animated GIF export: 10 fps, max 320 px wide, first 30 s only, no audio. */
@@ -562,7 +566,7 @@ export async function exportGif(
     warnings.push(...skipWarnings(skipped, total, ''));
     encoder.finish();
     const bytes = encoder.bytes();
-    return { blob: new Blob([bytes.slice()], { type: 'image/gif' }), fileName: exportFileName(project.name, 'gif'), frameCount: total, warnings };
+    return { blob: new Blob([bytes.slice()], { type: 'image/gif' }), fileName: exportFileName(options.fileName ?? project.name, 'gif'), frameCount: total, warnings };
   } finally {
     disposeRenderPool(pool);
   }
@@ -588,7 +592,7 @@ export async function exportFrames(
   const blobs: Blob[] = [];
   const fileNames: string[] = [];
   const warnings: string[] = [];
-  const base = exportFileName(project.name, '').replace(/\.+$/, '');
+  const base = exportFileName(options.fileName ?? project.name, '').replace(/\.+$/, '');
   try {
     const skipped = new Map<string, number>();
     for (let i = 0; i < total; i += 1) {
@@ -620,7 +624,7 @@ export async function exportCoverFrame(project: VidoraProject, options: ExportOp
   try {
     await renderExportFrame(canvas, project, t, options.fps, pool);
     const blob = await canvasToBlob(canvas, 'image/png');
-    return { blob, fileName: exportFileName(project.name, 'png'), frameCount: 1, warnings: [] };
+    return { blob, fileName: exportFileName(options.fileName ?? project.name, 'png'), frameCount: 1, warnings: [] };
   } finally {
     disposeRenderPool(pool);
   }

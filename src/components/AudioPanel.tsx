@@ -22,11 +22,66 @@ import { tileSceneDataUrl } from '../lib/tileScene';
  * Audio panel (v1.0.36, evidence: audit/capcut-fix/v136/
  * EVIDENCE-WEB.md §4 — official CapCut desktop: Audio > Music and
  * Sound effects tabs). Removed invented sections: AI music, AI
- * sound effects, Your imported audio, Tools (beat markers / mixer)
- * and the suggestion chips. Tracks are original content in the
+ * sound effects, Your imported audio, Tools (beat markers / mixer).
+ * v1.0.38 (live check 2026-12-13, LIVE-CHECK-2026-12-13.md §Audio;
+ * desktop Audio contents never shown — v20 tabs only — so the web
+ * shape fills the gap): Music = Search music + category chips +
+ * Favorites + Categories + Recommended; Sound effects = Search
+ * sound effects + section chips + sections All / Favorites /
+ * Recommended / Social / Transition / Whoosh / Cartoon / Click /
+ * Bubble / Animal / Game / Meme, populated from the existing
+ * original catalog by category/tag mapping (see SFX_SECTIONS).
+ * "Trending" is omitted honestly — there is no usage data behind
+ * it, and a fake trending list would be invented. No counts are
+ * shown, so none can be faked. Tracks are original content in the
  * Music / Sound effects slots (legal rule). Voiceover recorder
  * stays (button evidenced; panel contents NEEDS USER SCREENSHOT).
  */
+
+const hasTag = (o: OriginalRecipe, ...tags: string[]) => tags.some((tag) => o.tags.includes(tag));
+
+/** Live-check SFX sections mapped onto the original catalog.
+ *  Trending omitted (no usage data — see header). Every section
+ *  below matches real catalog items; empty-after-search sections
+ *  are hidden rather than shown with a fake count. */
+const SFX_SECTIONS: { label: string; match: (o: OriginalRecipe, favorites: string[]) => boolean }[] = [
+  { label: 'All', match: () => true },
+  { label: 'Favorites', match: (o, favorites) => favorites.includes(o.id) },
+  {
+    label: 'Recommended',
+    match: (o) => hasTag(o, 'pop', 'click', 'whoosh', 'notification', 'success', 'transition'),
+  },
+  {
+    label: 'Social',
+    match: (o) => hasTag(o, 'notification', 'message', 'chat', 'pop', 'alert'),
+  },
+  {
+    label: 'Transition',
+    match: (o) => o.category === 'Whoosh' || hasTag(o, 'transition', 'sweep'),
+  },
+  {
+    label: 'Whoosh',
+    match: (o) => o.category === 'Whoosh' || hasTag(o, 'whoosh', 'swoosh'),
+  },
+  {
+    label: 'Cartoon',
+    match: (o) => o.category === 'Magic' || hasTag(o, 'pop', 'blip', 'poof'),
+  },
+  {
+    label: 'Click',
+    match: (o) => hasTag(o, 'click', 'tap', 'tick', 'switch'),
+  },
+  {
+    label: 'Bubble',
+    match: (o) => hasTag(o, 'bubble', 'pop', 'blip'),
+  },
+  { label: 'Animal', match: (o) => o.category === 'Animals' },
+  {
+    label: 'Game',
+    match: (o) => o.category === 'Sci-Fi' || hasTag(o, 'game'),
+  },
+  { label: 'Meme', match: (o) => o.category === 'Human' },
+];
 
 // v1.0.26: track covers are original procedural scenes (tileScene)
 // seeded per track, like CapCut's music cover art — not flat colour
@@ -44,7 +99,7 @@ export default function AudioPanel() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('All');
   const [showCategories, setShowCategories] = useState(false);
-  const [showFavorites, setShowFavorites] = useState(false);
+  const [sfxSection, setSfxSection] = useState<string>('All');
   const [audioFilter, setAudioFilter] = useState<PanelFilter>('all');
   const recorderRef = useRef<HTMLElement>(null);
   const [recorderHighlight, setRecorderHighlight] = useState(false);
@@ -68,6 +123,7 @@ export default function AudioPanel() {
   useEffect(() => {
     setQuery('');
     setCategory('All');
+    setSfxSection('All');
   }, [subTab]);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [renderingId, setRenderingId] = useState<string | null>(null);
@@ -168,7 +224,18 @@ export default function AudioPanel() {
     if (!q) return true;
     return name.toLowerCase().includes(q) || tags.some((t) => t.toLowerCase().includes(q));
   };
-  const filteredOriginals = originals.filter((o) => matches(o.name, o.tags, o.category) && (!showFavorites || favorites.includes(o.id)) && panelFilterMatches(audioFilter, { favorite: favorites.includes(o.id), pro: false }));
+  const filteredOriginals = originals.filter((o) => matches(o.name, o.tags, o.category) && panelFilterMatches(audioFilter, { favorite: favorites.includes(o.id), pro: false }));
+  // Music Favorites section: favourited loops matching the search.
+  const favoriteLoops = ORIGINAL_LOOPS.filter(
+    (o) => favorites.includes(o.id) && matches(o.name, o.tags, o.category),
+  );
+  // SFX sections after search/filter; empty sections are hidden.
+  const sfxSections = SFX_SECTIONS.filter((s) => sfxSection === 'All' || s.label === sfxSection)
+    .map((s) => ({
+      label: s.label,
+      items: filteredOriginals.filter((o) => s.match(o, favorites)),
+    }))
+    .filter((s) => s.items.length > 0);
 
   const previewOriginal = async (recipe: OriginalRecipe) => {
     setRenderingId(recipe.id);
@@ -327,55 +394,110 @@ export default function AudioPanel() {
     </li>
   );
 
+  const chipCls = (active: boolean) =>
+    `shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] ${active ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8] hover:text-zinc-100'}`;
+  const trackList = (items: OriginalRecipe[]) => (
+    <ul className="mt-2 space-y-1.5">
+      {items.map((o) =>
+        row(o.id, o.name, o.duration, o.category, () => previewOriginal(o), () => addOriginal(o), renderingId === o.id),
+      )}
+    </ul>
+  );
+  const emptyNote = (
+    <p className="mt-2 text-xs text-zinc-500">
+      No tracks match “{query}”.{' '}
+      <button type="button" className="text-violet-400" onClick={() => { setQuery(''); setCategory('All'); setSfxSection('All'); }}>
+        Clear
+      </button>
+    </p>
+  );
+
   return (
     <PanelShell
       subNav={<>
-        <SubNavItem active={showFavorites} onClick={() => setShowFavorites(true)}>Favorites</SubNavItem>
-        <SubNavItem active={!showFavorites && subTab === 'music'} onClick={() => { setSubTab('music'); setShowFavorites(false); }}>Music</SubNavItem>
-        <SubNavItem active={!showFavorites && subTab === 'sfx'} onClick={() => { setSubTab('sfx'); setShowFavorites(false); }}>Sound effects</SubNavItem>
+        <SubNavItem active={subTab === 'music'} onClick={() => setSubTab('music')}>Music</SubNavItem>
+        <SubNavItem active={subTab === 'sfx'} onClick={() => setSubTab('sfx')}>Sound effects</SubNavItem>
       </>}
     >
       <PanelSearch value={query} onChange={setQuery} placeholder={subTab === 'music' ? 'Search music' : 'Search sound effects'} filter={audioFilter} onFilterChange={setAudioFilter} />
 
-      <section className="mt-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-zinc-300">{showFavorites ? 'Favorites' : 'Categories'}</h3>
-          <button type="button" onClick={() => setShowCategories((v) => !v)} className="text-[11px] text-violet-400">
-            {showCategories ? 'Hide' : 'View all'}
-          </button>
-        </div>
-        {showCategories ? (
-          <div className="mt-1 grid grid-cols-3 gap-1">
+      {subTab === 'music' ? (
+        <>
+          <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1" aria-label="Music categories">
             {categories.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setCategory(c)}
-                className={`rounded-md border px-2 py-1 text-[11px] ${category === c ? 'border-violet-500 bg-[#00D9D9]/10' : 'border-zinc-700'}`}
-              >
+              <button key={c} type="button" onClick={() => setCategory(c)} aria-pressed={category === c} className={chipCls(category === c)}>
                 {c}
               </button>
             ))}
           </div>
-        ) : (
-          <p className="mt-1 text-[11px] text-zinc-500">{category === 'All' ? 'All categories' : category}</p>
-        )}
-      </section>
 
-      <section className="mt-3">
-        <SectionHeading>Recommended</SectionHeading>
-        {filteredOriginals.length === 0 ? (
-          <p className="mt-2 text-xs text-zinc-500">
-            No tracks match “{query}”. <button type="button" className="text-violet-400" onClick={() => { setQuery(''); setCategory('All'); }}>Clear</button>
-          </p>
-        ) : (
-          <ul className="mt-2 space-y-1.5">
-            {filteredOriginals.map((o) =>
-              row(o.id, o.name, o.duration, o.category, () => previewOriginal(o), () => addOriginal(o), renderingId === o.id),
+          <section className="mt-3">
+            <SectionHeading>Favorites</SectionHeading>
+            {favoriteLoops.length === 0 ? (
+              <p className="mt-2 text-xs text-zinc-500">No favorite music yet — star a track to pin it here.</p>
+            ) : (
+              trackList(favoriteLoops)
             )}
-          </ul>
-        )}
-      </section>
+          </section>
+
+          <section className="mt-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold text-zinc-300">Categories</h3>
+              <button type="button" onClick={() => setShowCategories((v) => !v)} className="text-[11px] text-violet-400">
+                {showCategories ? 'Hide' : 'View all'}
+              </button>
+            </div>
+            {showCategories ? (
+              <div className="mt-1 grid grid-cols-3 gap-1">
+                {categories.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCategory(c)}
+                    className={`rounded-md border px-2 py-1 text-[11px] ${category === c ? 'border-violet-500 bg-[#00D9D9]/10' : 'border-zinc-700'}`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-1 text-[11px] text-zinc-500">{category === 'All' ? 'All categories' : category}</p>
+            )}
+          </section>
+
+          <section className="mt-3">
+            <SectionHeading>Recommended</SectionHeading>
+            {filteredOriginals.length === 0 ? emptyNote : trackList(filteredOriginals)}
+          </section>
+        </>
+      ) : (
+        <>
+          <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1" aria-label="Sound effect sections">
+            {SFX_SECTIONS.map((s) => (
+              <button key={s.label} type="button" onClick={() => setSfxSection(s.label)} aria-pressed={sfxSection === s.label} className={chipCls(sfxSection === s.label)}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+
+          {sfxSections.length === 0 ? (
+            <section className="mt-3">
+              {sfxSection === 'Favorites' && !query ? (
+                <p className="mt-2 text-xs text-zinc-500">No favorite sound effects yet — star a sound to pin it here.</p>
+              ) : (
+                emptyNote
+              )}
+            </section>
+          ) : (
+            sfxSections.map((s) => (
+              <section key={s.label} className="mt-3">
+                <SectionHeading>{s.label}</SectionHeading>
+                {trackList(s.items)}
+              </section>
+            ))
+          )}
+        </>
+      )}
 
       <section ref={recorderRef} aria-label="Voiceover recorder" className={`mt-4 scroll-mt-4 rounded-lg border-t border-zinc-800 pt-3 transition-shadow ${recorderHighlight ? 'shadow-[0_0_0_2px_#00D9D9] bg-[#00D9D9]/5 px-2 pb-2' : ''}`}>
         <h3 className="text-xs font-semibold text-zinc-300">Voiceover</h3>

@@ -283,8 +283,14 @@ export default function TextPanel() {
         />
         {(() => {
           const fq = fontQuery.trim().toLowerCase();
-          // Every shipped family is open-license (SIL OFL / Apache),
-          // so the Commercial Use filter keeps the full list.
+          // v1.0.38: desktop help evidences search + Commercial Use +
+          // My Favorites in this gallery (P18/P19), so search stays
+          // here; the no-search rule is the right-rail dropdown's
+          // (live check 2026-12-13). Every shipped family is
+          // open-license (SIL OFL / Apache — commercially usable), so
+          // the Commercial Use filter honestly keeps the full list;
+          // the flat list sits under "Vexora preset" like the
+          // dropdown heading.
           const visible = FONT_CATALOG.filter((f) => !fq || f.family.toLowerCase().includes(fq));
           const mine = visible.filter((f) => fontFavorites.includes(f.id));
           const fontRow = (f: (typeof FONT_CATALOG)[number]) => (
@@ -318,6 +324,10 @@ export default function TextPanel() {
                 <p className="text-[11px] text-zinc-500">No favorite fonts yet — star a font to pin it here.</p>
               ) : (
                 <div className="space-y-1">{mine.map(fontRow)}</div>
+              )}
+              <h4 className="text-[11px] font-semibold text-zinc-400">Vexora preset</h4>
+              {commercial && (
+                <p className="text-[11px] text-zinc-500">Commercial Use on — every font below is open-license and commercially usable, so the full list stays.</p>
               )}
               <div className="space-y-1">{visible.map(fontRow)}</div>
             </>

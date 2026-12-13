@@ -202,6 +202,19 @@ export default function PropertiesPanel() {
     }
   });
   const [fontError, setFontError] = useState<string | null>(null);
+  // v1.0.38 (live check 2026-12-13, LIVE-CHECK-2026-12-13.md §Text +
+  // fonts): the right-rail Basic font dropdown reads "Default", opens
+  // a flat list under the heading "Vexora preset" (CapCut preset in
+  // the evidence; name is the standing original), and ends with a
+  // "Commercial use" toggle footer. No search inside the dropdown.
+  // Desktop font list was never shown (v20 NOT shown; P19), so the
+  // web shape fills the gap; families stay our original open-license
+  // catalog in the slots. The toggle really filters: every catalog /
+  // system font is commercial-usable (SIL OFL / Apache / system), an
+  // uploaded custom font's licence is unknown, so it leaves the list
+  // while the toggle is on.
+  const [fontMenuOpen, setFontMenuOpen] = useState(false);
+  const [commercialUseOnly, setCommercialUseOnly] = useState(false);
   const [detachConfirm, setDetachConfirm] = useState(false);
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
@@ -862,38 +875,87 @@ export default function PropertiesPanel() {
                     className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
                   />
                 </label>
-                <label className="block text-xs">
+                <div className="relative block text-xs">
                   <span className="text-[#A8A8A8]">Font</span>
-                  <select
-                    value={FONT_STACKS.some((f) => f.stack === style.fontFamily) || customFonts.includes(style.fontFamily) ? style.fontFamily : FONT_STACKS[0].stack}
-                    onChange={(e) => patchStyle({ fontFamily: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
+                  <button
+                    type="button"
+                    onClick={() => setFontMenuOpen((v) => !v)}
+                    aria-haspopup="listbox"
+                    aria-expanded={fontMenuOpen}
                     aria-label="Font family"
+                    className="mt-1 flex w-full items-center justify-between rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-left text-xs"
+                    style={{ fontFamily: style.fontFamily }}
                   >
-                    {FONT_STACKS.slice(0, 4).map((f) => (
-                      <option key={f.id} value={f.stack}>{f.label}</option>
-                    ))}
-                    {fontFavorites.length > 0 && (
-                      <optgroup label="My Favorites">
-                        {FONT_CATALOG.filter((f) => fontFavorites.includes(f.id)).map((f) => (
-                          <option key={`fav-${f.id}`} value={f.stack}>{f.family}</option>
-                        ))}
-                      </optgroup>
-                    )}
-                    {FONT_CATALOG.map((f) => (
-                      <option key={f.id} value={f.stack}>{f.family}</option>
-                    ))}
-                    {customFonts.map((f) => (
-                      <option key={f} value={f}>{f} (uploaded)</option>
-                    ))}
-                  </select>
-                </label>
+                    <span className="truncate">
+                      {customFonts.includes(style.fontFamily)
+                        ? `${style.fontFamily} (uploaded)`
+                        : style.fontFamily === FONT_STACKS[0].stack
+                          ? 'Default'
+                          : (FONT_CATALOG.find((f) => f.stack === style.fontFamily)?.family ??
+                            FONT_STACKS.slice(1, 4).find((f) => f.stack === style.fontFamily)?.label ??
+                            'Default')}
+                    </span>
+                    <span aria-hidden="true" className="text-[#8A8A8A]">⌄</span>
+                  </button>
+                  {fontMenuOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setFontMenuOpen(false)} />
+                      <div role="listbox" aria-label="Font family" className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] shadow-2xl">
+                        <div className="max-h-64 overflow-y-auto py-1">
+                          {fontFavorites.length > 0 && (
+                            <>
+                              <p className="px-3 pb-0.5 pt-1.5 text-[11px] font-semibold text-[#8A8A8A]">My Favorites</p>
+                              {FONT_CATALOG.filter((f) => fontFavorites.includes(f.id)).map((f) => (
+                                <button key={`fav-${f.id}`} type="button" role="option" aria-selected={style.fontFamily === f.stack} onClick={() => { patchStyle({ fontFamily: f.stack }); setFontMenuOpen(false); }} className={`block w-full px-3 py-1.5 text-left text-xs hover:bg-[#2E2E2E] ${style.fontFamily === f.stack ? 'text-[#00D9D9]' : ''}`} style={{ fontFamily: f.stack }}>
+                                  {f.family}
+                                </button>
+                              ))}
+                            </>
+                          )}
+                          <p className="px-3 pb-0.5 pt-1.5 text-[11px] font-semibold text-[#8A8A8A]">Vexora preset</p>
+                          <button type="button" role="option" aria-selected={style.fontFamily === FONT_STACKS[0].stack} onClick={() => { patchStyle({ fontFamily: FONT_STACKS[0].stack }); setFontMenuOpen(false); }} className={`block w-full px-3 py-1.5 text-left text-xs hover:bg-[#2E2E2E] ${style.fontFamily === FONT_STACKS[0].stack ? 'text-[#00D9D9]' : ''}`} style={{ fontFamily: FONT_STACKS[0].stack }}>
+                            Default
+                          </button>
+                          {FONT_CATALOG.map((f) => (
+                            <button key={f.id} type="button" role="option" aria-selected={style.fontFamily === f.stack} onClick={() => { patchStyle({ fontFamily: f.stack }); setFontMenuOpen(false); }} className={`block w-full px-3 py-1.5 text-left text-xs hover:bg-[#2E2E2E] ${style.fontFamily === f.stack ? 'text-[#00D9D9]' : ''}`} style={{ fontFamily: f.stack }}>
+                              {f.family}
+                            </button>
+                          ))}
+                          {FONT_STACKS.slice(1, 4).map((f) => (
+                            <button key={f.id} type="button" role="option" aria-selected={style.fontFamily === f.stack} onClick={() => { patchStyle({ fontFamily: f.stack }); setFontMenuOpen(false); }} className={`block w-full px-3 py-1.5 text-left text-xs hover:bg-[#2E2E2E] ${style.fontFamily === f.stack ? 'text-[#00D9D9]' : ''}`} style={{ fontFamily: f.stack }}>
+                              {f.label}
+                            </button>
+                          ))}
+                          {!commercialUseOnly &&
+                            customFonts.map((f) => (
+                              <button key={f} type="button" role="option" aria-selected={style.fontFamily === f} onClick={() => { patchStyle({ fontFamily: f }); setFontMenuOpen(false); }} className={`block w-full px-3 py-1.5 text-left text-xs hover:bg-[#2E2E2E] ${style.fontFamily === f ? 'text-[#00D9D9]' : ''}`} style={{ fontFamily: f }}>
+                                {f} (uploaded)
+                              </button>
+                            ))}
+                        </div>
+                        <div className="flex items-center justify-between border-t border-[#2E2E2E] px-3 py-2">
+                          <span className="text-xs text-[#D8D8D8]">Commercial use</span>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={commercialUseOnly}
+                            aria-label="Commercial use"
+                            onClick={() => setCommercialUseOnly((v) => !v)}
+                            className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${commercialUseOnly ? 'bg-[#00D9D9]' : 'bg-[#3D3D3D]'}`}
+                          >
+                            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${commercialUseOnly ? 'left-[18px]' : 'left-0.5'}`} />
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
                 <label className="block text-xs">
                   <span className="text-[#A8A8A8]">Upload a custom font (.ttf / .otf / .woff2)</span>
                   <input type="file" accept=".ttf,.otf,.woff,.woff2" onChange={(e) => void onCustomFont(e.target.files?.[0])} className="mt-1 block w-full text-[11px] text-[#A8A8A8]" />
                 </label>
                 {fontError && <p className="text-[11px] text-red-400">{fontError}</p>}
-                <p className="text-[11px] leading-relaxed text-[#8A8A8A]">Commercial Use: the 40 fonts in the list above are open-license, plus the 4 system stacks. An uploaded font works in this session; reload the page and it must be uploaded again (the project keeps only the font name).</p>
+                <p className="text-[11px] leading-relaxed text-[#8A8A8A]">Commercial Use: the 40 fonts in the list above are open-license (SIL OFL / Apache), plus the system stacks, so the Commercial use toggle keeps them all and hides uploaded fonts, whose licence is unknown. An uploaded font works in this session; reload the page and it must be uploaded again (the project keeps only the font name).</p>
                 {num('Size', style.fontSize, 8, 200, 1, (v) => patchStyle({ fontSize: Math.min(200, Math.max(8, v)) }))}
                 <div className="flex gap-1">
                   {(['bold', 'italic', 'underline'] as const).map((k) => (

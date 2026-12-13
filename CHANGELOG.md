@@ -2,6 +2,24 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.38] — 2026-12-13 — Live-check round
+
+Trigger: live CapCut Web check signed in (observation only; nothing published/exported/deleted/changed), recorded in `docs/reference/capcut/LIVE-CHECK-2026-12-13.md`, built against desktop evidence with desktop winning conflicts. Full record: `docs/behavior/P20-LIVE-CHECK.md`.
+
+### Changed
+- **Login**: method order Google → email → TikTok → Facebook → Continue with Vexora Mobile (supersedes "Use QR code") under "Welcome to Vexora" / "Sign up to unlock all features", footer "By clicking Continue, you accept our Terms of Service and Privacy Policy." (Web source; name-original; desktop exact order still NEEDS USER SCREENSHOT.)
+- **Export drawer**: Share for review, Share as presentation, Share on social grid (TikTok, TikTok Ads Manager, YouTube, YouTube Shorts, Facebook Page, Instagram Reels, Free Schedule) with honest visible "Coming soon" labels (nothing posted/shared/scheduled), Download opens Export settings. (Web source; desktop drawer contents still NEEDS USER SCREENSHOT.)
+- **Export settings**: Video cover, Name (was Title), Resolution 360p/480p/720p "Recommended on TikTok Ads Manager"/1080p "Recommended on TikTok"/2k/4k plus desktop-evidenced 8K, Quality High quality/Recommended quality/Fast exporting, Frame rate 24/25/30/50/60fps, Format MP4/MOV. Desktop Bit rate (Lower/Recommended/Higher/Custom+Kbps) and Codec (H.264/HEVC (H.265)/AV1) kept per desktop evidence (Web dialog has neither); Quality really maps to the encoders and is synced with the Bit rate tiers. Exact desktop layout still NEEDS-SCREENSHOT.
+- **Fonts**: right-rail font dropdown is a flat list under "Vexora preset" with a Commercial use toggle footer and no search (button + listbox of option buttons); Text gallery heading "Vexora preset". "AI fonts" button omitted — no fitting feature, not invented. (Web shape, original open-license catalogue.)
+- **Audio**: Music / Sound effects with search, chips, Favorites, Categories, Recommended; SFX sections All/Favorites/Recommended/Social/Transition/Whoosh/Cartoon/Click/Bubble/Animal/Game/Meme. "Trending" omitted honestly (no usage data). (Web source.)
+- **Timeline toolbar**: tooltips Split (Ctrl B), Turn off Attach (N), Zoom out (Ctrl -), Zoom in (Ctrl +), Full screen (Shift Ctrl F), Hide/Show timeline (no Ctrl+. — desktop binds it to volume), Download clip only when a clip is selected. (Web tooltips, desktop binding kept.)
+- **Settings unchanged**: Web account settings (Account information / Spaces) NOT adopted — desktop wins; General / Draft / Performance / Version / Shortcuts stay. M-SETTINGS and X-EXPORT stay NEEDS-SCREENSHOT; desktop login/font exact, CF-143 hover names still unseen.
+- PARITY: LIVE-CHECK-2026-12-13 citations on X-EXPORT/M-AUTH/N-FONTS/J-AUDIO/B-TRIM with source per item; counts unchanged 102 = 84 MATCH + 16 INTENTIONAL-DIFF + 2 NEEDS-SCREENSHOT. Version 1.0.38 everywhere (package.json, updater, HelpCenter What's new, audit pin, workflow artifact `Vexora-Setup-1.0.38`).
+
+### Tests
+- New `src/test/v138-live-check.test.ts` pinning login order/heading/footer, Export drawer + Coming soon, Export settings fields/Quality tiers/resolution subtexts, font dropdown, Audio sections (no Trending), timeline tooltips/Download clip, Settings tabs unchanged, version pins. Stale pins fixed (v136/v132 login label, v136 Export Name + share entries, all version pins); audit phase5 font selector moved to listbox/option buttons.
+- Full suite: **1050 passed, 2 skipped (79 files)**; `npx tsc -b` clean; production build passes; Playwright 1920×1080 walk in `audit/capcut-fix/v138/`, 0 page errors.
+
 ## [1.0.37] — 2026-12-13 — Dec 13 video-evidence round
 
 Trigger: user sent four new CapCut desktop recordings + rule "build ONLY CapCut clone, invent NOTHING" (add-on: also cross-check live/official CapCut; desktop cannot run here, so the videos are the desktop evidence). Frames re-viewed (sheets + crops); full transcription `docs/reference/capcut/videos-2026-12-13/VIDEOS-2026-12-13.md`, record `docs/behavior/P19-VIDEO-EVIDENCE.md`. v20 = editor project "1213" (import → preview → timeline → inspector); v21+v22 = Home only, hover, no clicks; v23 = chat window, not CapCut.
