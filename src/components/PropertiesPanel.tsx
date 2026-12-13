@@ -117,9 +117,11 @@ export function detailsAspectLabel(aspectRatio: AspectRatio): string {
 function railFor(clip: Clip): RailId[] {
   if (clip.type === 'adjustment') return ['adjust'];
   if (clip.type === 'audio') return ['audio', 'speed'];
-  if (clip.type === 'text') return ['video', 'animation', 'speed'];
-  if (clip.type === 'image' || clip.type === 'sticker') return ['video', 'animation', 'speed', 'adjust', 'stylez'];
-  return ['video', 'audio', 'animation', 'speed', 'adjust', 'stylez'];
+  // v1.0.37 (v20 ~26s+): inspector tabs read Video / Audio / Speed /
+  // Animation / Adjust (then overflow) — Speed before Animation.
+  if (clip.type === 'text') return ['video', 'speed', 'animation'];
+  if (clip.type === 'image' || clip.type === 'sticker') return ['video', 'speed', 'animation', 'adjust', 'stylez'];
+  return ['video', 'audio', 'speed', 'animation', 'adjust', 'stylez'];
 }
 
 const RAIL_META: { id: RailId; label: string; icon: (p: { size?: number }) => React.ReactElement }[] = [
@@ -418,44 +420,31 @@ export default function PropertiesPanel() {
         <div className="p-4">
           <h2 className="text-sm font-semibold" style={{ color: TEAL }}>Details</h2>
           <dl className="mt-4 space-y-3 text-xs">
-            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Name</dt>
+            {/* v1.0.37: rows/order/values from v20 — see P19. */}
+            <div className="flex items-center justify-between gap-2 pb-1">
+              <dt className="text-[#A8A8A8]">Name:</dt>
               <dd className="truncate font-medium">{project?.name ?? 'Untitled Project'}</dd>
             </div>
-            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Path</dt>
+            <div className="flex items-center justify-between gap-2 pb-1">
+              <dt className="text-[#A8A8A8]">Path:</dt>
               <dd className="truncate" title="Projects are stored in this browser on this computer">Browser storage (this computer)</dd>
             </div>
-            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Resolution</dt>
-              <dd>{project ? `${project.resolution.width} × ${project.resolution.height}` : '—'}</dd>
+            <div className="flex items-center justify-between gap-2 pb-1">
+              <dt className="text-[#A8A8A8]">Imported media:</dt>
+              <dd>Stay in original location</dd>
             </div>
-            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Imported media</dt>
-              <dd>{project ? `${project.media.length} file${project.media.length === 1 ? '' : 's'}` : '—'}</dd>
-            </div>
-            {hasClips && (
-              <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-                <dt className="text-[#A8A8A8]">Color space</dt>
-                <dd>Rec. 709 SDR</dd>
-              </div>
-            )}
-            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Import material</dt>
-              <dd>Keep in original place</dd>
-            </div>
-            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
+            <div className="flex items-center justify-between gap-2 pb-1">
               <dt className="text-[#A8A8A8]">
-                Free layer{' '}
-                <span title="When on, clips can be dragged freely between tracks; when off, the layer order is locked." className="cursor-help text-[#6E6E6E]">ⓘ</span>
+                Arrange layers{' '}
+                <span title="When on, clips can be dragged freely between tracks; when off, the layer order is locked." className="cursor-help text-[#6E6E6E]">ⓘ</span>:
               </dt>
               <dd>
                 <button
                   type="button"
                   role="switch"
                   aria-checked={arrangeLayers}
-                  aria-label="Free layer"
-                  title={arrangeLayers ? 'Free layer on — clips can be dragged freely between tracks' : 'Free layer off — layer order is locked'}
+                  aria-label="Arrange layers"
+                  title={arrangeLayers ? 'Arrange layers on — clips can be dragged freely between tracks' : 'Arrange layers off — layer order is locked'}
                   onClick={() => setArrangeLayers(!arrangeLayers)}
                   className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${arrangeLayers ? 'bg-[#00D9D9]' : 'bg-[#3D3D3D]'}`}
                 >
@@ -467,7 +456,7 @@ export default function PropertiesPanel() {
             <div className="border-b pb-3" style={{ borderColor: BORDER }}>
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-[#A8A8A8]">
-                  Proxy{' '}
+                  Proxy:{' '}
                   <span title="Proxy preview caps the preview render height for smoother playback (Settings → Performance). Export always uses full resolution." className="cursor-help text-[#6E6E6E]">ⓘ</span>
                 </dt>
                 <dd>
@@ -482,14 +471,24 @@ export default function PropertiesPanel() {
                   >
                     <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${proxyEnabled ? 'left-[18px]' : 'left-0.5'}`} />
                   </button>
-                  <span className="ml-2">{proxyEnabled ? `Turned on (${proxyResolution}p)` : 'Turned off'}</span>
+                  <span className="ml-2">{proxyEnabled ? 'Turned on' : 'Turned off'}</span>
                 </dd>
               </div>
             </div>
-            <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: BORDER }}>
-              <dt className="text-[#A8A8A8]">Aspect ratio</dt>
-              <dd>{detailsAspectLabel(aspectRatio)}{aspectRatio !== 'custom' ? ` (${aspectRatio})` : ''}</dd>
+            <div className="flex items-center justify-between gap-2 pb-1">
+              <dt className="text-[#A8A8A8]">Aspect ratio:</dt>
+              <dd>{detailsAspectLabel(aspectRatio)}</dd>
             </div>
+            <div className="flex items-center justify-between gap-2 pb-1">
+              <dt className="text-[#A8A8A8]">Resolution:</dt>
+              <dd title={project ? `${project.resolution.width} × ${project.resolution.height}` : undefined}>Adapted</dd>
+            </div>
+            {hasClips && (
+              <div className="flex items-center justify-between gap-2 pb-1">
+                <dt className="text-[#A8A8A8]">Color space:</dt>
+                <dd>Rec. 709 SDR</dd>
+              </div>
+            )}
           </dl>
           <div className="mt-4 flex justify-end">
             <button

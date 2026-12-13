@@ -2,6 +2,24 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.37] — 2026-12-13 — Dec 13 video-evidence round
+
+Trigger: user sent four new CapCut desktop recordings + rule "build ONLY CapCut clone, invent NOTHING" (add-on: also cross-check live/official CapCut; desktop cannot run here, so the videos are the desktop evidence). Frames re-viewed (sheets + crops); full transcription `docs/reference/capcut/videos-2026-12-13/VIDEOS-2026-12-13.md`, record `docs/behavior/P19-VIDEO-EVIDENCE.md`. v20 = editor project "1213" (import → preview → timeline → inspector); v21+v22 = Home only, hover, no clicks; v23 = chat window, not CapCut.
+
+### Changed
+- **Details panel** to v20 rows/order/values: Name / Path / Imported media: Stay in original location / Arrange layers: Turned on / Proxy: Turned off / Aspect ratio: Original / Resolution: Adapted / Modify. "Free layer", "Import material / Keep in original place", file-count and pixel-dimension rows removed (superseded).
+- **Top bar**: pill reads "◆ Unlock for -" (was "Pro"); "✓ Auto saved: HH:MM:SS" gains the teal check-circle.
+- **Inspector tabs**: Video / Audio / Speed / Animation / Adjust (Speed before Animation, v20).
+- **Media panel**: solid Import card, "No media? Create with these tools", Generate / AI avatars / Record three-card row; after import Import + Record + sort + filter + "All", wide thumbnail with duration, dark "Added" badge, teal "+" adds, click previews.
+- **Previewing state**: import lands previewing the clip, header "Previewing — video"; "+" adds it and header returns to "Player-Timeline 01". Invented import note removed.
+- **Home**: six AI tiles (AI video "Set ideas into motion" first, original "Vexora Video" pill in the model-badge slot, AI image pill removed); suite order Video generation / Video Studio ("Create sounds, voiceovers, dubbing, and more.") / Design Studio / AI ad maker.
+- **Export (official cross-check)**: AV1 codec option (official CapCut resource listing; honest no-encoder block like HEVC) + 8K resolution option. Settings/login/fonts/CF-143 official re-check produced no other buildable proof.
+- PARITY: v20–v22 citations on P0-SHELL/A-DASH/A-IMPORT/X-PREVIEW/X-AUTOSAVE (MATCH); counts unchanged 102 = 84 MATCH + 16 INTENTIONAL-DIFF + 2 NEEDS-SCREENSHOT. **Export dialog, Settings interior, login screen, font list, CF-143 hover names still NOT shown — NEEDS USER SCREENSHOT, not invented.** Version 1.0.37 everywhere (package.json, updater, HelpCenter What's new, audit pin, workflow artifact `Vexora-Setup-1.0.37`).
+
+### Tests
+- New `src/test/v137-video-evidence.test.ts` (16 tests) pinning evidenced wording/order, NEEDS-SCREENSHOT honesty, AV1/8K, version pins. Stale pins updated to new evidence (Details, preview header, CF-070, CF-079/081, top-bar pill, all version pins).
+- Full suite: **1034 passed, 2 skipped (78 files)**; `npx tsc -b` clean; production build passes; Playwright screenshots in `audit/capcut-fix/v137/`.
+
 ## [1.0.36] — 2026-12-13 — No-invention round
 
 Trigger: user rule — nothing invented/guessed, only a complete CapCut clone (name/logo the only originals). Three read-only audits first (`audit/capcut-fix/v136/INVENTORY.md`: 120 grouped ASSUMED/invented items, A 36 / B 36 / C 48; `EVIDENCE-WEB.md`: official CapCut help/live-page evidence; `INVENTED-UI.md`: 87 invented-UI rows), then evidence-aligned rebuilds + removals. Full record: `docs/behavior/P18-NO-INVENTION.md`, including conflicts needing user decision (originals-in-slots legal exception; owner/accounts/templates; honest labels) and the NEEDS USER SCREENSHOT list (Settings all tabs, Sign in, Export dialog, Audio tab, Text/font gallery, Menu, Help Center, CF-143 hover tooltips, Use-template flow, Captions generate, text-animation recordings, per-tile Pro).

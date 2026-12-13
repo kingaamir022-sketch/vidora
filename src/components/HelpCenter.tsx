@@ -82,11 +82,11 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.36</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.37</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
-          <li>No-invention round: every surface that was guessed instead of evidenced was checked against CapCut evidence, aligned, or removed.</li>
-          <li>Settings, sign-in and Plans, Export, Audio and Fonts now follow the evidenced CapCut labels and order; where desktop evidence is still missing, the app says so instead of inventing.</li>
-          <li>Invented extras removed, including Apple and phone sign-in, the export review/presentation/social entries, and fake model versions and notifications.</li>
+          <li>Checked frame by frame against the Dec 13 CapCut desktop recordings: Details panel rows, the “Unlock for -” pill and “Auto saved” check now match what the recordings show.</li>
+          <li>Importing a clip now previews it first (“Previewing — video”); the + on its thumbnail adds it to the timeline, with Import / Record / sort / filter and “All” above the list.</li>
+          <li>Home now shows the six AI tiles and the creative-suite cards in the recorded order and wording. Screens the recordings never opened (Export dialog, Settings, sign-in, fonts) were not invented.</li>
         </ul>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />

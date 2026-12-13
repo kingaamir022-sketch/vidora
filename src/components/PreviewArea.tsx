@@ -56,6 +56,9 @@ export default function PreviewArea() {
   const setPlaying = useProjectStore((s) => s.setPlaying);
   const setPlayhead = useProjectStore((s) => s.setPlayhead);
   const previewAxis = useProjectStore((s) => s.previewAxis);
+  // v1.0.37 (v20): "Previewing — video" while a Media item is previewed.
+  const previewingMediaId = useProjectStore((s) => s.previewingMediaId);
+  const previewingMedia = previewingMediaId ? (project?.media.find((m) => m.id === previewingMediaId) ?? null) : null;
   const previewTool = useProjectStore((s) => s.previewTool);
   const addMediaFiles = useProjectStore((s) => s.addMediaFiles);
   const addEffectSegment = useProjectStore((s) => s.addEffectSegment);
@@ -887,7 +890,7 @@ export default function PreviewArea() {
       />
       {/* CapCut-fix (P1): preview title top-left, ≡ menu top-right. */}
       <div className="flex h-10 shrink-0 items-center justify-between px-3">
-        <span className="truncate text-[13px] font-medium text-[#F2F2F2]">Player-Timeline 01</span>
+        <span className="truncate text-[13px] font-medium text-[#F2F2F2]">{previewingMedia ? `Previewing — ${previewingMedia.kind}` : 'Player-Timeline 01'}</span>
         <div className="relative" ref={topMenuRef}>
           <button
             type="button"
@@ -939,6 +942,20 @@ export default function PreviewArea() {
             onPointerMove={onCanvasPointerMove}
             onPointerUp={onCanvasPointerUp}
           />
+          {/* v1.0.37 (v20 frame 013): previewing a Media item shows the
+              item itself in the preview (video plays muted-looped,
+              image fills, audio shows its name) until it is added. */}
+          {previewingMedia && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black" aria-label={`Previewing ${previewingMedia.name}`}>
+              {previewingMedia.kind === 'video' && previewingMedia.src ? (
+                <video src={previewingMedia.src} className="h-full w-full object-contain" autoPlay muted loop playsInline />
+              ) : previewingMedia.kind === 'image' && (previewingMedia.src || previewingMedia.thumbnail) ? (
+                <img src={previewingMedia.src || previewingMedia.thumbnail} alt={previewingMedia.name} className="h-full w-full object-contain" />
+              ) : (
+                <span className="px-4 text-center text-sm text-[#A8A8A8]">{previewingMedia.name}</span>
+              )}
+            </div>
+          )}
           {/* v1.0.12 (BUG-CF-046): CapCut-style selection box around the
               selected canvas element (teal border + corner handles).
               Positioned in % so it tracks pan/zoom with the wrapper;

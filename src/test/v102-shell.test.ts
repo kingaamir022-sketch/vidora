@@ -30,8 +30,9 @@ describe('v1.0.2 editor shell (D1/D2/D7/D9)', () => {
     expect(leftTabs).toContain('overflow-x-auto');
   });
 
-  it('D2: preview header is always the constant "Player-Timeline 01"', () => {
-    expect(preview).toContain('>Player-Timeline 01<');
+  it('D2: preview header is "Player-Timeline 01", or "Previewing — <kind>" for a previewed Media item (v1.0.37, v20)', () => {
+    expect(preview).toContain("'Player-Timeline 01'");
+    expect(preview).toContain('Previewing — ${previewingMedia.kind}');
     expect(preview).not.toContain("{project?.name ?? 'Player-Timeline 01'}");
   });
 

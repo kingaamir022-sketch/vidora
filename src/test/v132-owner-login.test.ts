@@ -275,13 +275,13 @@ describe('v1.0.36 evidence-only login (supersedes v1.0.32 order)', () => {
     expect(src).toContain('approvePairing');
   });
 
-  it('version pins agree on 1.0.36', () => {
-    expect(pkg.version).toBe('1.0.36');
-    expect(APP_VERSION).toBe('1.0.36');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.36');
+  it('version pins agree on 1.0.37', () => {
+    expect(pkg.version).toBe('1.0.37');
+    expect(APP_VERSION).toBe('1.0.37');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.37');
     expect(read('src/components/HelpCenter.tsx')).not.toContain('Vexora-Setup-');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.36'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.36');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.37'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.37');
     expect(OWNER_EMAIL).toBe('kingaamir022@gmail.com');
   });
 });

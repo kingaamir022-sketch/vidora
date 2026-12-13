@@ -57,9 +57,9 @@ describe('v1.0.5 Pro button + badges (S2, CapCut #04)', () => {
     expect(icons).not.toContain('M12 3l2.5 5.5L20 9.5l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1L12 3z');
   });
 
-  it('BUG-CF-036: top-bar Pro button is gray-filled #4F4F4F with white text and a lavender diamond, like #04', () => {
+  it('BUG-CF-036 SUPERSEDED v1.0.37: top-bar pill is gray-filled #4F4F4F, lavender diamond, label "Unlock for -" (v20)', () => {
     const topBar = read('src/components/TopBar.tsx');
-    expect(topBar).toContain('BUG-CF-036');
+    expect(topBar).toContain('Unlock for -');
     expect(topBar).toContain('bg-[#4F4F4F]');
     expect(topBar).toContain('text-[#A78BFA]');
   });

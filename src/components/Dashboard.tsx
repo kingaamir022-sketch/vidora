@@ -280,13 +280,23 @@ export default function Dashboard({
     </button>
   );
 
-  // v1.0.14 (BUG-CF-079/080): the five v13 AI tiles, in CapCut's order.
-  // AI image's orange pill carries an ORIGINAL label ("Vexora Image"),
-  // never CapCut's model name. Extend / Enhance / AI remove have no
-  // engine in this build, so they open the honest NoteDialog stand-in.
+  // v1.0.37 (v21/v22 Home, VIDEOS-2026-12-13.md): SIX AI tiles in
+  // CapCut's order — AI video first ("Set ideas into motion"), then
+  // AI image / Extend video / AI edit / Enhance quality / AI remove
+  // with CapCut's subtitles. The orange pill sits on AI video in
+  // CapCut ("HappyWan", their model name); Vexora's pill carries an
+  // ORIGINAL label ("Vexora Video") in the same slot, and AI image
+  // has no pill. Extend / Enhance / AI remove route to the closest
+  // real editor tools (no generative engine in this build).
   const aiTiles: { badge?: string; highlight?: boolean; icon: string; onClick: () => void; sub: string; title: string }[] = [
     {
-      badge: 'Vexora Image',
+      badge: 'Vexora Video',
+      icon: '▶',
+      onClick: () => openCreate('video'),
+      sub: 'Set ideas into motion',
+      title: 'AI video',
+    },
+    {
       icon: '🖼',
       onClick: () => openCreate('image'),
       sub: 'Turn ideas into imagery',
@@ -324,20 +334,33 @@ export default function Dashboard({
   // v1.0.14 (BUG-CF-081/082): "AI-powered creative suite" carousel.
   // Original art only (gradients + icons); the 4th card is partially
   // cut off at the viewport edge and ">" scrolls the row.
+  // v1.0.37 (v21/v22): suite order is Video generation / Video
+  // Studio / Design Studio / AI ad maker, with CapCut's subtitles
+  // (Video generation's names CapCut models — original wording in
+  // the same slot; AI ad maker's subtitle is cut off in the frames,
+  // so the existing line stays, marked unconfirmed in P19).
   const suiteCards: { grad: string; icon: string; onClick: () => void; seed: string; sub: string; title: string }[] = [
+    {
+      grad: 'linear-gradient(135deg,#14532D,#052E16)',
+      icon: '✦',
+      onClick: () => openCreate('video'),
+      seed: 'suite-video-generation',
+      sub: 'Vexora video models available',
+      title: 'Video generation',
+    },
     {
       grad: 'linear-gradient(135deg,#0E7490,#164E63)',
       icon: '▶',
       onClick: () => setView('video-studio'),
       seed: 'suite-video-studio',
-      sub: 'Make videos with AI, from a prompt',
+      sub: 'Create sounds, voiceovers, dubbing, and more.',
       title: 'Video Studio',
     },
     {
       grad: 'linear-gradient(135deg,#7C3AED,#312E81)',
       icon: '🖼',
       onClick: () => setView('design-studio'),
-      sub: 'Bring your imagination to life in the easiest way',
+      sub: 'Bring your imagination to life in the easiest way.',
       seed: 'suite-design',
       title: 'Design Studio',
     },
@@ -715,8 +738,8 @@ export default function Dashboard({
                 <span style={{ color: '#01626D', fontSize: 'calc(21.4vh * 0.21)', fontWeight: 800, lineHeight: 1.1 }}>{t(locale, 'home.createProject')}</span>
               </button>
 
-              {/* v1.0.14 (BUG-CF-079/080): five AI tiles, v13 order. */}
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {/* v1.0.37: six AI tiles, v21/v22 order. */}
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {aiTiles.map((t) => (
                   <button
                     key={t.title}

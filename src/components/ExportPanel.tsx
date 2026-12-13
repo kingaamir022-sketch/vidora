@@ -39,7 +39,7 @@ import { proContentUsed } from '../lib/proContent';
  * internally; only the latest job's status line is shown.
  */
 type BitRateTier = 'lower' | 'recommended' | 'higher' | 'custom';
-type CodecChoice = 'h264' | 'hevc';
+type CodecChoice = 'h264' | 'hevc' | 'av1';
 type AudioChoice = 'mp3' | 'wav' | 'flac';
 
 const TIER_QUALITY = { higher: 'high', lower: 'fast', recommended: 'recommended' } as const;
@@ -107,7 +107,15 @@ export default function ExportPanel() {
         : plan && !plan.videoCodec
           ? plan.videoNote
           : null;
-  const codecBlocked = codec === 'hevc' ? 'HEVC (H.265) is not available in this build — choose H.264 to export.' : null;
+  // v1.0.37: AV1 is listed by official CapCut resource pages as a
+  // desktop export codec (P19); no AV1 encoder here, honest block
+  // exactly like HEVC.
+  const codecBlocked =
+    codec === 'hevc'
+      ? 'HEVC (H.265) is not available in this build — choose H.264 to export.'
+      : codec === 'av1'
+        ? 'AV1 is not available in this build — choose H.264 to export.'
+        : null;
   const audioBlocked =
     exportAudio && audioFormat === 'flac'
       ? 'FLAC is not available in this build — choose MP3 or WAV.'
@@ -205,7 +213,7 @@ export default function ExportPanel() {
               >
                 {EXPORT_RESOLUTIONS.map((r) => (
                   <option key={r} value={r}>
-                    {r >= 2160 ? '4K' : r >= 1440 ? '2K' : `${r}p`}
+                    {r >= 4320 ? '8K' : r >= 2160 ? '4K' : r >= 1440 ? '2K' : `${r}p`}
                   </option>
                 ))}
               </select>
@@ -248,6 +256,7 @@ export default function ExportPanel() {
               <select value={codec} onChange={(e) => setCodec(e.target.value as CodecChoice)} className={selectClass} aria-label="Codec">
                 <option value="h264">H.264</option>
                 <option value="hevc">HEVC (H.265)</option>
+                <option value="av1">AV1</option>
               </select>
             </label>
             <label className="flex items-center justify-between gap-3">

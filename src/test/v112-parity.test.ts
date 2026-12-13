@@ -73,11 +73,11 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
     expect(read('src/components/MediaBrowser.tsx')).not.toContain('>Create ⌄<');
   });
 
-  it('CF-070 SUPERSEDED by v1.0.14 CF-137 (Dec 3 evidence: the label is "Free layer" with an info icon, and Proxy also has one)', () => {
+  it('CF-070 SUPERSEDED by v1.0.37 (Dec 13 v20 evidence: the label is "Arrange layers" with an info icon, and Proxy also has one)', () => {
     const src = read('src/components/PropertiesPanel.tsx');
-    expect(src).toContain('Free layer');
-    expect(src).not.toContain('Arrange layers');
-    // Info icons on both the Free layer and the Proxy rows.
+    expect(src).toContain('Arrange layers');
+    expect(src).not.toContain('Free layer');
+    // Info icons on both the Arrange layers and the Proxy rows.
     const icons = src.match(/ⓘ/g) ?? [];
     expect(icons.length).toBeGreaterThanOrEqual(2);
     expect(src).toContain('Proxy');

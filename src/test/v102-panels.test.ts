@@ -34,10 +34,11 @@ describe('v1.0.2 D5 — Details panel rules (CapCut v05/v06, #19/#04)', () => {
     expect(detailsAspectLabel('custom')).toBe('Custom');
   });
 
-  it('Free layer (arrange layers) is a real toggle switch (v1.0.35, G15 — was static text)', () => {
+  it('Arrange layers is a real toggle switch (v1.0.37, v20 wording — supersedes "Free layer")', () => {
     const src = readSrc('PropertiesPanel.tsx');
     expect(src).toContain("arrangeLayers ? 'Turned on' : 'Turned off'");
-    expect(src).toContain('aria-label="Free layer"');
+    expect(src).toContain('aria-label="Arrange layers"');
+    expect(src).not.toContain('Free layer');
     expect(src).toContain('aria-checked={arrangeLayers}');
     expect(src).toContain('onClick={() => setArrangeLayers(!arrangeLayers)}');
     // Proxy is a real switch too, reflecting Settings state.
@@ -49,17 +50,19 @@ describe('v1.0.2 D5 — Details panel rules (CapCut v05/v06, #19/#04)', () => {
     expect(readSrc('PropertiesPanel.tsx')).not.toContain('Proxy files are not created in this build.');
   });
 
-  it('Details matches ref 19/28 rows incl. Path/Resolution/Imported media (v1.0.35, C-editor mismatch list)', () => {
+  it('Details matches v20 rows/order/values (v1.0.37, VIDEOS-2026-12-13.md)', () => {
     const src = readSrc('PropertiesPanel.tsx');
     const dl = src.slice(src.indexOf('<dl'), src.indexOf('</dl>'));
-    for (const row of ['Name', 'Path', 'Resolution', 'Imported media', 'Import material', 'Free layer', 'Proxy', 'Aspect ratio']) {
-      expect(dl).toContain(row);
-    }
-    // Real values, not placeholders: resolution from the project,
-    // imported-media count from project.media.
-    expect(dl).toContain('project.resolution.width');
-    expect(dl).toContain('project.media.length');
-    expect(src).not.toContain('<dd>Adapted</dd>');
+    const rows = ['Name:', 'Path:', 'Imported media:', 'Arrange layers', 'Proxy:', 'Aspect ratio:', 'Resolution:'];
+    for (const row of rows) expect(dl).toContain(row);
+    // Order is CapCut's v20 order.
+    const idx = rows.map((r) => dl.indexOf(r));
+    expect(idx).toEqual([...idx].sort((a, b) => a - b));
+    expect(dl).toContain('Stay in original location');
+    expect(dl).toContain('>Adapted</dd>');
+    expect(dl).not.toContain('Import material');
+    expect(dl).not.toContain('Keep in original place');
+    expect(dl).not.toContain('project.media.length');
   });
 
   it('Modify button is gray, not teal', () => {

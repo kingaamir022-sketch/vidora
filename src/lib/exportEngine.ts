@@ -40,7 +40,7 @@ import { flattenSoundingClips, projectDuration } from './timeline';
 import { speedCurveMultiplier } from './speedCurve';
 import type { Clip, VidoraProject } from '../schema/project';
 
-export type ExportResolution = 360 | 480 | 720 | 1080 | 1440 | 2160;
+export type ExportResolution = 360 | 480 | 720 | 1080 | 1440 | 2160 | 4320;
 export type ExportFps = 24 | 25 | 30 | 50 | 60;
 export type ExportQuality = 'fast' | 'recommended' | 'high';
 export type ExportFormat = 'mp4' | 'webm' | 'mov';
@@ -48,7 +48,9 @@ export type ExportKind = 'video' | 'audio' | 'gif' | 'frames' | 'cover';
 /** Audio-only file kind: WAV everywhere; MP3 only via desktop FFmpeg (Phase 6). */
 export type ExportAudioFormat = 'wav' | 'mp3';
 
-export const EXPORT_RESOLUTIONS: ExportResolution[] = [360, 480, 720, 1080, 1440, 2160];
+// v1.0.37: 4320 (8K) — official CapCut desktop resource lists export
+// resolution up to 8K (P19 official cross-check).
+export const EXPORT_RESOLUTIONS: ExportResolution[] = [360, 480, 720, 1080, 1440, 2160, 4320];
 export const EXPORT_FPS: ExportFps[] = [24, 25, 30, 50, 60];
 export const EXPORT_FORMATS: ExportFormat[] = ['mp4', 'webm', 'mov'];
 
@@ -115,6 +117,7 @@ export function qualityBitrate(quality: ExportQuality, resolution: ExportResolut
     1080: 8_000_000,
     1440: 16_000_000,
     2160: 32_000_000,
+    4320: 80_000_000,
   };
   const base = table[resolution];
   if (quality === 'fast') return Math.round(base * 0.5);

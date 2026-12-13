@@ -145,7 +145,9 @@ export default function TopBar({
           store's lastSavedAt (set on every autosave). Hidden until the
           first save — no time is ever faked. */}
       {lastSavedLabel && (
-        <span className="shrink-0 text-xs whitespace-nowrap text-[#8A8A8A]" title={`Last autosaved at ${lastSavedLabel}`}>
+        <span className="flex shrink-0 items-center gap-1.5 text-xs whitespace-nowrap text-[#8A8A8A]" title={`Last autosaved at ${lastSavedLabel}`}>
+          {/* v1.0.37 (v20 frame 013): teal check-circle before the text. */}
+          <span aria-hidden="true" className="flex h-4 w-4 items-center justify-center rounded-full bg-[#00D9D9] text-[10px] font-bold text-[#062A2A]">✓</span>
           Auto saved: {lastSavedLabel}
         </span>
       )}
@@ -195,19 +197,21 @@ export default function TopBar({
         </button>
       </div>
 
-      {/* v1.0.5 (BUG-CF-036): CapCut #04's Pro button is a FILLED gray
-          (#4F4F4F) button, white "Pro" text, lavender ◆ diamond —
-          not a purple outline with a star. */}
+      {/* v1.0.37 (v20 frames 001-049): the pill reads "◆ Unlock for -"
+          (purple diamond, grey pill) before Share / Export — the old
+          "Pro" label is superseded by the Dec 13 desktop evidence.
+          What the pill opens was NOT shown (never clicked in v20), so
+          it keeps opening the existing honest Pro note. */}
       <button
         type="button"
         onClick={() => setProOpen(true)}
         className="flex shrink-0 items-center gap-1.5 rounded-md border border-[#4F4F4F] bg-[#4F4F4F] px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-[#5A5A5A]"
-        title="Pro"
+        title="Unlock for -"
       >
         <span className="text-[#A78BFA]">
           <IconPro size={15} />
         </span>
-        Pro
+        Unlock for -
       </button>
       <button type="button" onClick={onShare} className="flex shrink-0 items-center gap-1.5 rounded-md border border-[#3D3D3D] px-3 py-1.5 text-sm hover:bg-[#242424]" title="Share">
         <IconShare size={15} />

@@ -67,6 +67,8 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   const openDashboard = useProjectStore((s) => s.openDashboard);
   const addMediaFiles = useProjectStore((s) => s.addMediaFiles);
   const addMediaToTimeline = useProjectStore((s) => s.addMediaToTimeline);
+  const setPreviewingMediaId = useProjectStore((s) => s.setPreviewingMediaId);
+  const previewingMediaId = useProjectStore((s) => s.previewingMediaId);
   const addMediaItem = useProjectStore((s) => s.addMediaItem);
   const addAiMediaClip = useProjectStore((s) => s.addAiMediaClip);
   const addRenderedMedia = useProjectStore((s) => s.addRenderedMedia);
@@ -92,6 +94,8 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   const [genNote, setGenNote] = useState('');
   const [importNote, setImportNote] = useState<string | null>(null);
   const [mediaFilter, setMediaFilter] = useState<PanelFilter>('all');
+  // v1.0.37 (v20 frame 013): sort icon next to Import/Record/filter.
+  const [mediaSort, setMediaSort] = useState<'added' | 'name'>('added');
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -107,8 +111,9 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   }, [project]);
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return media.filter((m) => (folderId === 'folder-all' || m.folderId === folderId) && (!q || m.name.toLowerCase().includes(q)) && panelFilterMatches(mediaFilter, { favorite: favorites.includes(m.id), pro: false }));
-  }, [media, folderId, search, mediaFilter, favorites]);
+    const list = media.filter((m) => (folderId === 'folder-all' || m.folderId === folderId) && (!q || m.name.toLowerCase().includes(q)) && panelFilterMatches(mediaFilter, { favorite: favorites.includes(m.id), pro: false }));
+    return mediaSort === 'name' ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list;
+  }, [media, folderId, search, mediaFilter, favorites, mediaSort]);
   const usedMedia = media.filter((m) => usedMediaIds.has(m.id));
   const favoriteMedia = media.filter((m) => favorites.includes(m.id));
 
@@ -150,15 +155,17 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
 
   const handleFiles = async (files: FileList | File[]) => {
     setImporting(true);
-    const before = useProjectStore.getState().project?.media.length ?? 0;
+    const beforeIds = new Set((useProjectStore.getState().project?.media ?? []).map((m) => m.id));
     try {
       await addMediaFiles(files, folderId);
-      // v1.0.35: after import, land on the Media view with a count —
-      // staying on Import made a successful import look failed.
-      const added = (useProjectStore.getState().project?.media.length ?? 0) - before;
-      if (added > 0) {
-        setImportNote(`Imported ${added} file${added === 1 ? '' : 's'} — click one to add it to the timeline.`);
+      // v1.0.37 (v20 frames 009-013): after import CapCut lands on the
+      // media list previewing the imported clip ("Previewing —
+      // video"); the "+" on the thumbnail adds it to the timeline.
+      const fresh = (useProjectStore.getState().project?.media ?? []).filter((m) => !beforeIds.has(m.id));
+      if (fresh.length > 0) {
+        setImportNote(null);
         setSection('media');
+        setPreviewingMediaId(fresh[0].id);
       } else {
         setImportNote('Nothing was imported — those files could not be read as video, image or audio.');
       }
@@ -283,35 +290,46 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
     addAiMediaClip(item.id);
   };
 
+  // v1.0.37 (v20 frames 013-049): wide filmstrip thumbnail, plain
+  // duration top-right, dark "Added" badge top-left once on the
+  // timeline, teal "+" bottom-right adds it; clicking the thumbnail
+  // previews it ("Previewing — video"); filename below the thumbnail.
   const mediaCard = (m: (typeof media)[number]) => (
-    <div key={m.id} className="relative overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424]">
-      <button type="button" onClick={() => addMediaToTimeline(m.id)} title={`${m.name} — click to add to timeline`} className="block w-full text-left">
+    <div key={m.id} className={`relative overflow-hidden rounded-lg border bg-[#242424] ${previewingMediaId === m.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E]'}`}>
+      <button type="button" onClick={() => setPreviewingMediaId(m.id)} title={`${m.name} — click to preview`} className="relative block w-full text-left">
         {m.thumbnail ? (
           <img src={m.thumbnail} alt={m.name} className="h-20 w-full object-cover" />
         ) : (
           <span className="flex h-20 w-full items-center justify-center bg-[#2E2E2E] text-xs uppercase text-[#A8A8A8]">{m.kind}</span>
         )}
         {m.duration !== undefined && (
-          <span className="absolute right-1 top-1 rounded bg-black/70 px-1 py-0.5 text-[10px] text-white">{formatDuration(m.duration)}</span>
+          <span className="absolute right-1.5 top-1 text-[11px] font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]">{formatDuration(m.duration)}</span>
         )}
         {usedMediaIds.has(m.id) && (
-          <span className="absolute left-1 top-1 rounded bg-[#00D9D9] px-1 py-0.5 text-[10px] font-semibold text-[#062A2A]">Added</span>
+          <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">Added</span>
         )}
-        <span className="block truncate px-2 pt-1 text-[11px] text-[#F2F2F2]">{m.name}</span>
-        <span className="block px-2 pb-1.5 text-[10px] text-[#6E6E6E]">
-          {m.kind} · {formatBytes(m.size)}
-          {m.width ? ` · ${m.width}×${m.height}` : ''}
-        </span>
       </button>
       <button
         type="button"
-        onClick={() => toggleFavorite(m.id)}
-        aria-pressed={favorites.includes(m.id)}
-        aria-label={favorites.includes(m.id) ? `Remove ${m.name} from favorites` : `Add ${m.name} to favorites`}
-        className={`absolute bottom-1 right-1 rounded p-1 ${favorites.includes(m.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] hover:text-[#F2F2F2]'}`}
+        onClick={() => { addMediaToTimeline(m.id); setPreviewingMediaId(null); }}
+        aria-label={`Add ${m.name} to timeline`}
+        title="Add to timeline"
+        className="absolute bottom-8 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#00D9D9] text-[#062A2A] hover:bg-[#00C5C5]"
       >
-        <IconStar size={14} />
+        <IconPlus size={14} />
       </button>
+      <span className="flex items-center gap-1 px-2 py-1.5">
+        <span className="min-w-0 flex-1 truncate text-[11px] text-[#A8A8A8]" title={`${m.name} · ${m.kind} · ${formatBytes(m.size)}${m.width ? ` · ${m.width}×${m.height}` : ''}`}>{m.name}</span>
+        <button
+          type="button"
+          onClick={() => toggleFavorite(m.id)}
+          aria-pressed={favorites.includes(m.id)}
+          aria-label={favorites.includes(m.id) ? `Remove ${m.name} from favorites` : `Add ${m.name} to favorites`}
+          className={`shrink-0 rounded p-0.5 ${favorites.includes(m.id) ? 'text-[#FFD34D]' : 'text-[#6E6E6E] hover:text-[#F2F2F2]'}`}
+        >
+          <IconStar size={13} />
+        </button>
+      </span>
     </div>
   );
 
@@ -367,7 +385,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
           onClick={() => fileRef.current?.click()}
           disabled={importing}
           aria-label="Import media"
-          className={`w-full rounded-lg border-2 border-dashed p-3 text-center ${dragOver ? 'border-[#00D9D9] bg-[#00D9D9]/10' : 'border-[#3D3D3D]'}`}
+          className={`w-full rounded-lg border p-8 text-center ${dragOver ? 'border-[#00D9D9] bg-[#00D9D9]/10' : 'border-[#2E2E2E] bg-[#2E2E2E]'}`}
           onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); if (e.dataTransfer.files.length > 0) void handleFiles(e.dataTransfer.files); }}
@@ -384,8 +402,12 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
 
       {section === 'import' && (
         <>
-          <p className="mt-4 text-center text-[11px] text-[#6E6E6E]">— No media? Create with these tools —</p>
-          <div className="mt-2 space-y-2">
+          <div className="mt-4 flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-[#2E2E2E]" />
+            <p className="text-center text-[11px] text-[#6E6E6E]">No media? Create with these tools</p>
+            <span className="h-px flex-1 bg-[#2E2E2E]" />
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-2">
             {[
               { desc: 'Make an image, video or dialogue scene from a prompt', label: 'Generate', run: () => { setGenerateOpen(true); setSection('generate-image'); } },
               { desc: 'Pick an avatar and give it a voice', label: 'AI avatars', run: () => onSelectTab('AI avatar') },
@@ -397,9 +419,11 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
                 onSelectTab('Audio');
               } },
             ].map((tool) => (
-              <button key={tool.label} type="button" onClick={tool.run} className="block w-full rounded-lg border border-[#2E2E2E] bg-[#242424] p-3 text-left hover:border-[#3D3D3D]">
-                <span className="block text-xs font-semibold">{tool.label}</span>
-                <span className="mt-0.5 block text-[11px] text-[#A8A8A8]">{tool.desc}</span>
+              // v1.0.37 (v20 frame 001): three equal cards, icon above
+              // label, no description text (desc stays as tooltip).
+              <button key={tool.label} type="button" onClick={tool.run} title={tool.desc} className="flex flex-col items-center gap-2 rounded-lg border border-[#2E2E2E] bg-[#242424] px-2 py-4 hover:border-[#3D3D3D]">
+                <span aria-hidden="true" className="text-lg text-[#F2F2F2]">{tool.label === 'Generate' ? '✦' : tool.label === 'AI avatars' ? '◉' : '▣'}</span>
+                <span className="block text-xs font-medium">{tool.label}</span>
               </button>
             ))}
           </div>
@@ -408,7 +432,25 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
 
       {section === 'media' && (
         <>
-          <PanelSearch value={search} onChange={setSearch} placeholder="People are searching videos" filter={mediaFilter} onFilterChange={setMediaFilter} />
+          {/* v1.0.37 (v20 frame 013): Import + Record buttons, sort and
+              filter icons, then "All" above the media list. */}
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={importing} className="flex items-center gap-1.5 rounded-md bg-[#2E2E2E] px-3 py-1.5 text-xs font-medium text-[#F2F2F2] hover:bg-[#3D3D3D]">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#00D9D9] text-[#062A2A]"><IconPlus size={10} /></span>
+              Import
+            </button>
+            <button type="button" onClick={() => { try { sessionStorage.setItem('vidora.focusRecorder', '1'); } catch { /* private mode */ } window.dispatchEvent(new CustomEvent('vidora:focus-recorder')); onSelectTab('Audio'); }} className="flex items-center gap-1.5 rounded-md bg-[#2E2E2E] px-3 py-1.5 text-xs font-medium text-[#F2F2F2] hover:bg-[#3D3D3D]">
+              <span aria-hidden="true">▣</span>
+              Record
+            </button>
+            <span className="flex-1" />
+            <button type="button" aria-label="Sort media" title={mediaSort === 'added' ? 'Sort: recently added — click for name order' : 'Sort: name — click for recently added'} onClick={() => setMediaSort(mediaSort === 'added' ? 'name' : 'added')} className="rounded-md p-1.5 text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]">⇅⌄</button>
+            <button type="button" aria-label="Filter media" title={`Filter: ${mediaFilter}`} onClick={() => setMediaFilter(mediaFilter === 'all' ? 'favorites' : mediaFilter === 'favorites' ? 'free' : mediaFilter === 'free' ? 'pro' : 'all')} className={`rounded-md p-1.5 hover:bg-[#242424] hover:text-[#F2F2F2] ${mediaFilter !== 'all' ? 'text-[#00D9D9]' : 'text-[#A8A8A8]'}`}>⏚⌄</button>
+          </div>
+          <p className="mt-3 text-xs text-[#F2F2F2]">All</p>
+          <div className="mt-2">
+            <PanelSearch value={search} onChange={setSearch} placeholder="People are searching videos" filter={mediaFilter} onFilterChange={setMediaFilter} showFilter={false} />
+          </div>
           {importNote && (
             <p role="status" className="mt-2 rounded-md border border-[#00D9D9]/40 bg-[#00D9D9]/10 px-2.5 py-2 text-[11px] text-[#F2F2F2]">{importNote}</p>
           )}
@@ -432,7 +474,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
               {media.length === 0 ? 'No media yet. Import files or drag them here — thumbnails and metadata appear for each file.' : 'No media matches this search / folder.'}
             </p>
           ) : (
-            <div className="mt-3 grid grid-cols-2 gap-2">{filtered.map(mediaCard)}</div>
+            <div className="mt-3 grid grid-cols-1 gap-2">{filtered.map(mediaCard)}</div>
           )}
           <SectionHeading>Backgrounds</SectionHeading>
           <p className="mt-1 text-[11px] text-[#6E6E6E]">All 30 procedural full-frame backgrounds. Click one to add it as a 5-second clip.</p>

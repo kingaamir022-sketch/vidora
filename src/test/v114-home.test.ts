@@ -42,9 +42,10 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(i18n).toContain("'home.createNew': 'Create new project'");
   });
 
-  it('CF-079: five AI tiles in v13 order with the exact subtitles; original badge label, never "GPT Image"', () => {
+  it('CF-079 SUPERSEDED v1.0.37: six AI tiles in v21/v22 order with exact subtitles; original badge on AI video', () => {
     const src = dash();
     for (const [title, sub] of [
+      ['AI video', 'Set ideas into motion'],
       ['AI image', 'Turn ideas into imagery'],
       ['Extend video', 'Seamlessly extend any clip'],
       ['AI edit', 'Edit clips by describing it'],
@@ -54,7 +55,10 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
       expect(src).toContain(title);
       expect(src).toContain(sub);
     }
-    expect(src).toContain("badge: 'Vexora Image'");
+    expect(src).toContain("badge: 'Vexora Video'");
+    expect(src).not.toContain("badge: 'Vexora Image'");
+    expect(src).not.toContain("badge: 'HappyWan'");
+    expect(src).not.toContain('>HappyWan<');
     expect(src).not.toContain('GPT Image');
     expect(src).not.toContain('GPT');
   });
@@ -80,8 +84,9 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).toContain("t(locale, 'home.suite')");
     expect(read('src/lib/i18n.ts')).toContain("'home.suite': 'AI-powered creative suite'");
     for (const [title, sub] of [
-      ['Video Studio', 'Make videos with AI, from a prompt'],
-      ['Design Studio', 'Bring your imagination to life in the easiest way'],
+      ['Video generation', 'Vexora video models available'],
+      ['Video Studio', 'Create sounds, voiceovers, dubbing, and more.'],
+      ['Design Studio', 'Bring your imagination to life in the easiest way.'],
       ['AI ad maker', 'Create winning ads, scale fast with variants'],
       ['Long video to shorts…', 'Turn a long video into short clips'],
       ['Text to speech', 'Turn text into natural speech'],

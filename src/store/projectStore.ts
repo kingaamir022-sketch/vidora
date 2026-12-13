@@ -269,6 +269,12 @@ interface ProjectState {
   /** CapCut-fix (W1): preview axis guide (S) and the active preview tool (V move / H hand). */
   previewAxis: boolean;
   previewTool: 'move' | 'hand';
+  /** v1.0.37 (v20 frames 009-013): media item being previewed from
+   * the Media panel before it is added — preview header reads
+   * "Previewing — video" (kind) instead of "Player-Timeline 01".
+   * Cleared when the item is added to the timeline. Transient. */
+  previewingMediaId: string | null;
+  setPreviewingMediaId: (id: string | null) => void;
   project: VidoraProject | null;
   projects: VidoraProject[];
   recoveredNotice: string | null;
@@ -796,6 +802,8 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     voiceoverMuteProject: false,
     previewAxis: false,
     previewTool: 'move',
+    previewingMediaId: null,
+    setPreviewingMediaId: (id) => set({ previewingMediaId: id }),
     project: null,
     projects: initial.projects,
     recoveredNotice: initial.recovered,
