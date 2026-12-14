@@ -34,6 +34,7 @@ jobs:
       - name: Generate launcher icons from existing logo
         run: |
           pip install Pillow
+          node scripts/make-icon.mjs
           python3 - <<'PY'
           from PIL import Image
           src = Image.open('build/icon.png').convert('RGBA')
