@@ -1,0 +1,56 @@
+# Vexora — Android mobile APK build (v1.0.43).
+# Builds the Capacitor Android app on an Ubuntu runner and uploads a
+# debug-signed, installable APK (Vexora-Mobile-1.0.43.apk) as an Actions
+# artifact. Debug signing is for direct install; Play Store release
+# signing comes later with the owner's keystore.
+# Manual trigger only: Actions > Build Android APK > Run workflow.
+# NOTE: this file cannot be pushed through the GitHub push-files API
+# (workflow files are rejected with 403) — add it via the GitHub website:
+# repo > .github/workflows > Add file > Upload files.
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        run: npm ci
+      - name: Build web app
+        run: npm run build
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+      - name: Generate launcher icons from existing logo
+        run: |
+          python3 - <<'PY'
+          from PIL import Image
+          src = Image.open('build/icon.png').convert('RGBA')
+          for d, s in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
+              img = src.resize((s, s), Image.LANCZOS)
+              for name in ['ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png']:
+                  img.save(f'android/app/src/main/res/mipmap-{d}/{name}')
+          PY
+      # gradle-wrapper.jar is binary and cannot travel through the
+      # push-files API, so use the runner's Gradle directly.
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Vexora-Mobile-1.0.43.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vexora-Mobile-1.0.43
+          path: Vexora-Mobile-1.0.43.apk
