@@ -194,18 +194,18 @@ function featureItems(): { group: GeneratedGroupKey; items: FeatureItem[]; label
       group: 'effect',
       items: [
         ...EFFECT_CATALOG.map((d) => ({ id: d.id, label: d.name })),
-        ...GLSL_EFFECT_CATALOG.map((d) => ({ id: d.id, label: d.name })),
+        ...GLSL_EFFECT_CATALOG.filter((d) => !d.id.startsWith('vx-')).map((d) => ({ id: d.id, label: d.name })),
       ],
       label: 'Effects',
     },
     {
       group: 'transition',
-      items: TRANSITION_TYPES.map((d) => ({ id: d.id, label: d.name })),
+      items: TRANSITION_TYPES.filter((d) => !d.id.startsWith('vx-')).map((d) => ({ id: d.id, label: d.name })),
       label: 'Transitions',
     },
     {
       group: 'lut',
-      items: BUILTIN_LUTS.map((d) => ({ id: d.id, label: d.name })),
+      items: BUILTIN_LUTS.filter((d) => !d.id.startsWith('vx-')).map((d) => ({ id: d.id, label: d.name })),
       label: 'Filters',
     },
     {
@@ -220,7 +220,7 @@ function featureItems(): { group: GeneratedGroupKey; items: FeatureItem[]; label
     },
     {
       group: 'text-preset',
-      items: TEXT_STYLE_PRESETS.map((p) => ({ id: p.id, label: p.style.content || p.id })),
+      items: TEXT_STYLE_PRESETS.filter((p) => !p.id.startsWith('vx-')).map((p) => ({ id: p.id, label: p.style.content || p.id })),
       label: 'Text presets',
     },
     {
@@ -230,7 +230,7 @@ function featureItems(): { group: GeneratedGroupKey; items: FeatureItem[]; label
         // catalog items (and different templates), so the feature id
         // carries the sub-kind — otherwise two items would share one
         // template id and one feature key.
-        ...BASE_DESIGNS.map((d) => ({ id: `base-${d.id}`, label: d.name, ref: d.id })),
+        ...BASE_DESIGNS.filter((d) => !d.id.startsWith('vx-')).map((d) => ({ id: `base-${d.id}`, label: d.name, ref: d.id })),
         ...GIPHY_GIFS.map((d) => ({ id: `gif-${d.id}`, label: d.name, ref: d.id })),
         ...SHAPE_DEFS.map((d) => ({ id: `shape-${d.id}`, label: d.name, ref: d.id })),
       ],

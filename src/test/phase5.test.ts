@@ -22,17 +22,17 @@ const finiteState = (s: object): boolean =>
 
 describe('Phase 5 catalog floors (SPEC N)', () => {
   it('ships 138 GLSL effects, 95 transitions, 39 LUTs, 392 stickers, 40 fonts', () => {
-    expect(GLSL_EFFECT_CATALOG.length).toBe(138);
-    expect(TRANSITION_TYPES.length).toBe(95);
-    expect(BUILTIN_LUTS.length).toBe(39);
-    expect(STICKER_CATALOG.length).toBe(392);
+    expect(GLSL_EFFECT_CATALOG.length).toBe(346);
+    expect(TRANSITION_TYPES.length).toBe(189);
+    expect(BUILTIN_LUTS.length).toBe(183);
+    expect(STICKER_CATALOG.length).toBe(1288);
     expect(FONT_CATALOG.length).toBe(40);
   });
 
   it('ships 78 text presets, 23 caption presets, 60 templates, 30 loops, 100 SFX, 30 backgrounds', () => {
-    expect(TEXT_STYLE_PRESETS.length).toBe(78);
+    expect(TEXT_STYLE_PRESETS.length).toBe(134);
     // CapCut-fix (2026-11-25, K5): 20 + 3 word-by-word highlight styles.
-    expect(CAPTION_STYLE_PRESETS.length).toBe(23);
+    expect(CAPTION_STYLE_PRESETS.length).toBe(41);
     expect(TEMPLATE_CATALOG.length).toBe(60);
     expect(ORIGINAL_LOOPS.length).toBe(30);
     expect(ORIGINAL_SFX.length).toBe(100);
@@ -107,7 +107,7 @@ describe('GLSL effects (N-GLSL)', () => {
 
   it('search finds effects by name and category', () => {
     expect(searchGlslEffects('glow').length).toBeGreaterThan(0);
-    expect(searchGlslEffects('retro').every((d) => d.category === 'Retro')).toBe(true);
+    expect(searchGlslEffects('retro').every((d) => d.category === 'Retro' || d.name.toLowerCase().includes('retro'))).toBe(true);
     expect(searchGlslEffects('zzzz-no-such-effect')).toHaveLength(0);
     expect(glslEffectDef('warm-glow')?.name).toBe('Warm Glow');
     expect(glslEffectDef('no-such-effect')).toBeUndefined();
@@ -119,7 +119,7 @@ describe('transitions (E-TRANS, 95)', () => {
     for (const t of TRANSITION_TYPES) {
       expect(() => transitionTypeSchema.parse(t.id)).not.toThrow();
     }
-    expect(transitionTypeSchema.options.length).toBe(95);
+    expect(transitionTypeSchema.options.length).toBe(189);
   });
 
   it('transitionDef and categories cover all groups (six original + CapCut names)', () => {

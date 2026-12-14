@@ -165,11 +165,11 @@ describe('v1.0.37 official cross-check (Export AV1 + 8K)', () => {
 });
 
 describe('v1.0.37 version pins', () => {
-  it('version pins agree on 1.0.40', () => {
-    expect(pkg.version).toBe('1.0.40');
-    expect(APP_VERSION).toBe('1.0.40');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.40');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.40'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.40');
+  it('version pins agree on 1.0.41', () => {
+    expect(pkg.version).toBe('1.0.41');
+    expect(APP_VERSION).toBe('1.0.41');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.41');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.41'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.41');
   });
 });

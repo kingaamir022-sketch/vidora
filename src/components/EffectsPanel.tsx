@@ -116,8 +116,8 @@ function GlslPhotoThumb({ def, onStill, autoRender }: { autoRender: boolean; def
  * the "Applied effects" card below; new applies never add to it.
  * See docs/behavior/E-FX-SEGMENT.md.
  */
-export const VIDEO_EFFECT_NAV = ['Trending', 'New Year', 'Classic', 'Magic cutout', 'NEW', 'Hits', 'Intro & Outro', 'Wild Pics', 'Party', 'Motion', '3D', 'Light', 'Edits'] as const;
-export const BODY_EFFECT_NAV = ['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke'] as const;
+export const VIDEO_EFFECT_NAV = ['Trending', 'New Year', 'Classic', 'Magic cutout', 'NEW', 'Hits', 'Intro & Outro', 'Wild Pics', 'Party', 'Motion', '3D', 'Light', 'Edits', 'Christmas', 'Retro', 'Glitch', 'Distortion', 'Decor', 'Screen', 'Sparkle', 'Texture', 'Comics', 'Split', 'Graffiti', 'Celebrate'] as const;
+export const BODY_EFFECT_NAV = ['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke', 'Basic', 'Bling', 'Fire', 'Party', 'Lights', 'Dreamy', 'Blur', 'Portrait', 'Background'] as const;
 
 type EffectNav = { category: string; group: 'video' | 'body' | 'favorites' };
 

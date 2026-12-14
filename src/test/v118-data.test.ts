@@ -152,17 +152,17 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
   it('CF-205: the shipped catalogs load with the exact counts and ids', () => {
     expect(EFFECT_CATALOG.length).toBe(14);
     expect(TOOL_EFFECT_DEFS.length).toBe(7);
-    expect(GLSL_EFFECT_CATALOG.length).toBe(138);
-    expect(TRANSITION_TYPES.length).toBe(95);
-    expect(STICKER_CATALOG.length).toBe(392);
-    expect(BASE_DESIGNS.length).toBe(49);
+    expect(GLSL_EFFECT_CATALOG.length).toBe(346);
+    expect(TRANSITION_TYPES.length).toBe(189);
+    expect(STICKER_CATALOG.length).toBe(1288);
+    expect(BASE_DESIGNS.length).toBe(161);
     // Every expanded SVG is a single <svg>…</svg> (no double wrap).
     for (const s of STICKER_CATALOG) {
       expect((s.svg.match(/<svg/g) || []).length, s.id).toBe(1);
       expect(s.svg.endsWith('</svg>')).toBe(true);
     }
     expect(TEMPLATE_CATALOG.length).toBe(60);
-    expect(BUILTIN_LUTS.length).toBe(39);
+    expect(BUILTIN_LUTS.length).toBe(183);
     // Ids never changed.
     expect(EFFECT_CATALOG.map((e) => e.id)).toContain('blur');
     expect(TOOL_EFFECT_DEFS.map((e) => e.id)).toContain('tool-4k');
@@ -174,7 +174,11 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
   it('CF-206: Pro flags are evidence-backed only — Christmas LUTs, 4K tool, Stylize row, Vision Board / Pumpkin Spice rows, featured templates', () => {
     // Christmas LUTs are the only Pro looks.
     expect(BUILTIN_LUTS.filter((l) => l.pro).map((l) => l.id).sort()).toEqual([
-      'candy-cane', 'christmas-glow', 'frosted-lights', 'winter-pine',
+      'candy-cane', 'christmas-glow', 'frosted-lights',
+      'vx-lut-christmas-amber-1', 'vx-lut-christmas-cool-1', 'vx-lut-christmas-golden-1',
+      'vx-lut-christmas-matte-1', 'vx-lut-christmas-mint-1', 'vx-lut-christmas-rose-1',
+      'vx-lut-christmas-sky-1', 'vx-lut-christmas-soft-1', 'vx-lut-christmas-vivid-1',
+      'vx-lut-christmas-warm-1', 'winter-pine',
     ]);
     expect(LUT_PRO_ROWS).toEqual(['Christmas']);
     // Only the 4K tool is Pro.
@@ -194,8 +198,20 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
       'chroma-shift', 'clone-trail', 'disco-lights', 'echo-clone',
       'edge-ink', 'emboss', 'figure-sketch', 'light-sweep',
       'neon-silhouette', 'outline-pop', 'ripple-pond', 'scanlines',
-      'smear', 'spotlight', 'star-burst', 'tilt-shift', 'twin-frame',
-      'whip-pan', 'zoom-punch',
+      'smear', 'spotlight', 'star-burst', 'tilt-shift',
+      'twin-frame', 'vx-3d-rotate', 'vx-analog-noise', 'vx-balloon-pop',
+      'vx-bg-neon', 'vx-bokeh-border', 'vx-bold-outline-fx', 'vx-cinema-bars',
+      'vx-clean-look', 'vx-confetti-body', 'vx-diagonal-split', 'vx-drip-paint',
+      'vx-echo-split', 'vx-echo-steps', 'vx-echo-trail', 'vx-face-glow',
+      'vx-fade-classic', 'vx-festival-lights', 'vx-fisheye', 'vx-frame-tear',
+      'vx-fresh-look', 'vx-frost-frame', 'vx-ghost-blur', 'vx-glow-sparkle',
+      'vx-jewel-light', 'vx-layer-shift', 'vx-marble-texture', 'vx-neon-frame',
+      'vx-orbit-lines', 'vx-paint-splash', 'vx-pastel-aura', 'vx-pastel-soft',
+      'vx-phoenix-wings', 'vx-prism-bend', 'vx-rainbow-stroke', 'vx-ripple',
+      'vx-sepia-reel', 'vx-signal-loss', 'vx-snow-globe', 'vx-soft-stroke',
+      'vx-spark-trail', 'vx-speech-pop', 'vx-spotlight-body', 'vx-star-topper',
+      'vx-super-eight', 'vx-triple-self', 'vx-twinkle', 'vx-vhs-screen',
+      'vx-vignette-soft', 'vx-watercolor', 'whip-pan', 'zoom-punch',
     ]);
     // Vision Board / Pumpkin Spice bases are Pro; nothing else.
     expect(STICKER_PRO_ROWS).toEqual(['Vision Board', 'Pumpkin Spice']);
@@ -226,18 +242,39 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     // Video Trending, so 12 → 11.
     const rowlessGlsl = GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.length === 0).map((d) => d.id).sort();
     expect(rowlessGlsl).toEqual([
-      'clone-trail', 'dream-warp', 'echo-clone', 'figure-sketch', 'glitch-visage',
-      'mosaic-portrait', 'neon-silhouette', 'outline-pop', 'power-surge', 'storm-gaze', 'twin-frame',
+      'clone-trail', 'dream-warp', 'echo-clone', 'figure-sketch',
+      'glitch-visage', 'mosaic-portrait', 'neon-silhouette', 'outline-pop',
+      'power-surge', 'storm-gaze', 'twin-frame', 'vx-beauty-light',
+      'vx-bg-bokeh', 'vx-bg-gradient', 'vx-bg-neon', 'vx-bg-sparkle',
+      'vx-bg-stars', 'vx-bg-waves', 'vx-bold-outline', 'vx-bright-face',
+      'vx-clean-portrait', 'vx-cloud-body', 'vx-confetti-body', 'vx-crystal-glow',
+      'vx-diamond-shine', 'vx-disco-body', 'vx-dream-glow', 'vx-echo-steps',
+      'vx-ember-glow', 'vx-ethereal-light', 'vx-face-glow', 'vx-fire-trail',
+      'vx-flame-aura', 'vx-focus-blur', 'vx-fresh-look', 'vx-ghost-blur',
+      'vx-ghost-clone', 'vx-glitter-body', 'vx-glow-dance', 'vx-glow-edge',
+      'vx-gold-sparkle', 'vx-golden-portrait', 'vx-halo-glow', 'vx-heat-wave',
+      'vx-inferno-outline', 'vx-jewel-light', 'vx-laser-party', 'vx-light-aura',
+      'vx-light-trail', 'vx-mirror-clone', 'vx-moon-glow', 'vx-motion-blur-body',
+      'vx-natural-glow', 'vx-neon-dance', 'vx-neon-lights', 'vx-neon-outline',
+      'vx-neon-trail', 'vx-orbit-lines', 'vx-party-aura', 'vx-pastel-aura',
+      'vx-phoenix-wings', 'vx-portrait-glow', 'vx-pulse-aura', 'vx-pulse-lines',
+      'vx-rainbow-stroke', 'vx-ribbon-light', 'vx-rim-light', 'vx-shine-trail',
+      'vx-smooth-tone', 'vx-soft-aura', 'vx-soft-blur', 'vx-soft-portrait',
+      'vx-soft-skin-glow', 'vx-soft-stroke', 'vx-spark-trail', 'vx-speed-blur',
+      'vx-split-clone', 'vx-spotlight-body', 'vx-studio-light', 'vx-trail-blur',
+      'vx-triple-self', 'vx-twin-echo', 'vx-white-stroke',
     ]);
     // The 3D row holds tilt-shift plus the Phase 4 3D entries.
     expect(GLSL_EFFECT_CATALOG.filter((d) => d.rows.video.includes('3D')).map((d) => d.id)).toEqual([
       'tilt-shift', 'perspective-tilt', 'depth-tilt', 'card-flip',
+      'vx-cube-spin', 'vx-depth-zoom', 'vx-parallax-tilt', 'vx-3d-rotate',
+      'vx-card-flip', 'vx-tunnel-zoom', 'vx-sphere-warp', 'vx-layer-shift',
     ]);
     // Featured LUT order is the curated order, not catalog order.
     expect([...FEATURED_LUT_IDS]).toEqual(['golden-hour', 'neon-pop', 'tropical', 'retro-70s', 'soft-pastel', 'deep-ocean', 'vidora-warm', 'sunset-blush']);
     // Mono row is exactly the 4 mono looks.
     expect(BUILTIN_LUTS.filter((l) => l.rows.includes('Mono')).map((l) => l.id).sort()).toEqual([
-      'charcoal', 'graphite', 'silver-mono', 'vidora-mono',
+      'charcoal', 'graphite', 'silver-mono', 'vidora-mono', 'vx-lut-mono-amber-1', 'vx-lut-mono-cool-1', 'vx-lut-mono-golden-1', 'vx-lut-mono-matte-1', 'vx-lut-mono-mint-1', 'vx-lut-mono-rose-1', 'vx-lut-mono-sky-1', 'vx-lut-mono-soft-1', 'vx-lut-mono-vivid-1', 'vx-lut-mono-warm-1',
     ]);
   });
 

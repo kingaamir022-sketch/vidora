@@ -2,6 +2,20 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.41] — 2026-12-14 — Tiles exactly like CapCut round
+
+Trigger: user screenshot of the Effects panel — tiles in Text, Stickers, Effects, Transitions, Captions, Filters etc. must be exactly as in desktop CapCut, built from YouTube desktop evidence, nothing left out. Record: `docs/behavior/P23-TILES-EXACT.md`, sources `docs/reference/capcut/TILES-CHECK-2026-12-14.md`. Original artwork/names in the same slots; no proprietary tiles copied.
+
+### Changed
+- Effects 152→360 tiles (GLSL 138→346): new rows Christmas/Retro/Glitch/Distortion/Decor/Screen/Sparkle/Texture/Comics/Split/Graffiti/Celebrate + body Basic/Bling/Fire/Party/Lights/Dreamy/Blur/Portrait/Background.
+- Transitions 95→189 (new Camera/Blur/Basic/Mask/Slide/Glitch/Distortion rows); branded row renamed to original "Cartoon" in the same slot.
+- Filters 39→183 LUTs (new Photo Booth/Pet/Movies/Retro/Night/Alternative/Food rows); every row filled (Christmas looks Pro).
+- Text presets 78→134 with Basic/WordArt/Social Media/Sports/Technology/Vlog/Aesthetic sections.
+- Stickers 49→161 bases (392→1,288 tiles) with the full desktop category rail (Featured first).
+- Caption styles 23→41 with Glow/Frame/Aesthetic/Monoline/Multiline groups.
+- Animation: search box + Combo "Cam Motion" category. Tile hover lift on panel cards.
+- Templates stay 4,407 (new vx- tiles excluded from the template generator). Version 1.0.41 everywhere.
+
 ## [1.0.40] — 2026-12-14 — Complete video + YouTube desktop audit round
 
 Trigger: user order to watch the complete video and build everything in it, and watch YouTube videos of the complete desktop CapCut for everything else. Record: `docs/behavior/P22-COMPLETE-VIDEO-YOUTUBE.md`, sources `docs/reference/capcut/YOUTUBE-DESKTOP-CHECK-2026-12-14*.md`.

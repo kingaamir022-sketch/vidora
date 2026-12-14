@@ -77,7 +77,7 @@ import PanelShell, { PanelLoading, PanelSearch, PRO_NOTE, ProDiamond, SectionHea
  * `repeat(2, minmax(0, clamp(72px, 6.8vw, 130px)))` so tiles are 130px at 1920 and scale down with the viewport (v1.0.12, BUG-CF-057)
  * and shrink gracefully on narrow panels.
  */
-export const FILTER_NAV = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Mono', 'Portrait'] as const;
+export const FILTER_NAV = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Mono', 'Portrait', 'Photo Booth', 'Pet', 'Movies', 'Retro', 'Night', 'Alternative', 'Food'] as const;
 
 const LIFE_SET = new Set<string>(LIFE_SUBCATEGORIES);
 

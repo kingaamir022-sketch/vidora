@@ -152,7 +152,7 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).not.toContain('aspect-[9/16]');
   });
 
-  it('CF-087 SUPERSEDED v1.0.40 (P21): bottom sidebar promo rotates between two original cards', () => {
+  it('CF-087 SUPERSEDED v1.0.41 (P21): bottom sidebar promo rotates between two original cards', () => {
     const src = dash();
     expect(src).toContain('promoIdx');
     expect(src).toContain('Vexora Audio');

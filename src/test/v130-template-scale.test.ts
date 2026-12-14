@@ -60,24 +60,24 @@ function applied(def: TemplateDef): VidoraProject {
 describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
   it('exact per-group counts: 621 items × 7 = 4,347 generated, 4,407 total', () => {
     const expected = [
-      { items: EFFECT_CATALOG.length + GLSL_EFFECT_CATALOG.length, key: 'effect', label: 'Effects' },
-      { items: TRANSITION_TYPES.length, key: 'transition', label: 'Transitions' },
-      { items: BUILTIN_LUTS.length, key: 'lut', label: 'Filters' },
+      { items: EFFECT_CATALOG.length + GLSL_EFFECT_CATALOG.filter((d) => !d.id.startsWith('vx-')).length, key: 'effect', label: 'Effects' },
+      { items: TRANSITION_TYPES.filter((d) => !d.id.startsWith('vx-')).length, key: 'transition', label: 'Transitions' },
+      { items: BUILTIN_LUTS.filter((d) => !d.id.startsWith('vx-')).length, key: 'lut', label: 'Filters' },
       { items: TOOL_EFFECT_DEFS.length, key: 'filter-tool', label: 'Filter tools' },
       { items: animationKindSchema.options.filter((k) => k !== 'none').length, key: 'text-anim', label: 'Text animations' },
-      { items: TEXT_STYLE_PRESETS.length, key: 'text-preset', label: 'Text presets' },
-      { items: BASE_DESIGNS.length + GIPHY_GIFS.length + SHAPE_DEFS.length, key: 'sticker', label: 'Stickers' },
+      { items: TEXT_STYLE_PRESETS.filter((p) => !p.id.startsWith('vx-')).length, key: 'text-preset', label: 'Text presets' },
+      { items: BASE_DESIGNS.filter((d) => !d.id.startsWith('vx-')).length + GIPHY_GIFS.length + SHAPE_DEFS.length, key: 'sticker', label: 'Stickers' },
       { items: AVATAR_TILES.length, key: 'avatar', label: 'AI avatars' },
       { items: BACKGROUND_CATALOG.length, key: 'background', label: 'Backgrounds' },
       { items: FONT_CATALOG.length, key: 'font', label: 'Fonts' },
     ];
-    expect(EFFECT_CATALOG.length + GLSL_EFFECT_CATALOG.length).toBe(152);
-    expect(TRANSITION_TYPES.length).toBe(95);
-    expect(BUILTIN_LUTS.length).toBe(39);
+    expect(EFFECT_CATALOG.length + GLSL_EFFECT_CATALOG.filter((d) => !d.id.startsWith('vx-')).length).toBe(152); // v1.0.41 vx tiles excluded from templates
+    expect(TRANSITION_TYPES.filter((d) => !d.id.startsWith('vx-')).length).toBe(95);
+    expect(BUILTIN_LUTS.filter((d) => !d.id.startsWith('vx-')).length).toBe(39);
     expect(TOOL_EFFECT_DEFS.length).toBe(7);
     expect(animationKindSchema.options.filter((k) => k !== 'none').length).toBe(73);
-    expect(TEXT_STYLE_PRESETS.length).toBe(78);
-    expect(BASE_DESIGNS.length + GIPHY_GIFS.length + SHAPE_DEFS.length).toBe(83);
+    expect(TEXT_STYLE_PRESETS.filter((p) => !p.id.startsWith('vx-')).length).toBe(78);
+    expect(BASE_DESIGNS.filter((d) => !d.id.startsWith('vx-')).length + GIPHY_GIFS.length + SHAPE_DEFS.length).toBe(83);
     expect(AVATAR_TILES.length).toBe(24);
     expect(BACKGROUND_CATALOG.length).toBe(30);
     expect(FONT_CATALOG.length).toBe(40);
@@ -105,11 +105,11 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
       expect(count, `${key} has ${count} variants, want 7`).toBe(7);
     }
     // Spot-check the headline groups: every effect, transition, LUT.
-    for (const d of [...EFFECT_CATALOG, ...GLSL_EFFECT_CATALOG]) {
+    for (const d of [...EFFECT_CATALOG, ...GLSL_EFFECT_CATALOG.filter((x) => !x.id.startsWith('vx-'))]) {
       expect(byFeature.get(`effect:${d.id}`)).toBe(7);
     }
-    for (const d of TRANSITION_TYPES) expect(byFeature.get(`transition:${d.id}`)).toBe(7);
-    for (const d of BUILTIN_LUTS) expect(byFeature.get(`lut:${d.id}`)).toBe(7);
+    for (const d of TRANSITION_TYPES.filter((x) => !x.id.startsWith('vx-'))) expect(byFeature.get(`transition:${d.id}`)).toBe(7);
+    for (const d of BUILTIN_LUTS.filter((x) => !x.id.startsWith('vx-'))) expect(byFeature.get(`lut:${d.id}`)).toBe(7);
   });
 
   it('generated ids are unique and resolvable', () => {
@@ -300,12 +300,12 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
     expect(preview.match(/setImgTick\(\(t\) => t \+ 1\)/g)?.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('version pins agree on 1.0.40', () => {
-    expect(pkg.version).toBe('1.0.40');
-    expect(APP_VERSION).toBe('1.0.40');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.40'");
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.40');
+  it('version pins agree on 1.0.41', () => {
+    expect(pkg.version).toBe('1.0.41');
+    expect(APP_VERSION).toBe('1.0.41');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.41'");
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.41');
     expect(read('src/components/HelpCenter.tsx')).not.toContain('Vexora-Setup-');
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.40');
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.41');
   });
 });

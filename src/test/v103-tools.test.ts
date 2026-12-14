@@ -104,6 +104,6 @@ describe('v1.0.3 Tools — store apply / intensity / remove', () => {
 describe('v1.0.3 Transitions — no Pals category', () => {
   it('TRANSITION_NAV has no Pals', () => {
     expect([...TRANSITION_NAV]).not.toContain('Pals');
-    expect([...TRANSITION_NAV]).toEqual(['Trending', 'Classic', 'NEW', 'Hits', 'B.Duck', 'Overlay', 'Light']);
+    expect([...TRANSITION_NAV]).toEqual(['Trending', 'Classic', 'NEW', 'Hits', 'Cartoon', 'Overlay', 'Light', 'Camera', 'Blur', 'Basic', 'Mask', 'Slide', 'Glitch', 'Distortion']);
   });
 });

@@ -59,7 +59,7 @@ import PanelShell, { PanelLoading, PanelSearch, ProDiamond, SectionHeading, SubN
  * old explicit NO-Pro rule is reversed: when the data says a
  * transition is Pro, the diamond shows.
  */
-export const TRANSITION_NAV = ['Trending', 'Classic', 'NEW', 'Hits', 'B.Duck', 'Overlay', 'Light'] as const;
+export const TRANSITION_NAV = ['Trending', 'Classic', 'NEW', 'Hits', 'Cartoon', 'Overlay', 'Light', 'Camera', 'Blur', 'Basic', 'Mask', 'Slide', 'Glitch', 'Distortion'] as const;
 
 /** One tile's photo thumbnail: the transition frozen mid-way. The
  * still is computed once per tile and exposed for the download icon

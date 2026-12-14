@@ -89,8 +89,8 @@ const mockCanvas = (label: string) => ({ label }) as unknown as HTMLCanvasElemen
 describe('v119 transitions catalog (Phase 4)', () => {
   it('loader accepts the full file: 95 entries', () => {
     const entries = loadTransitionsCatalog(transitionsJson);
-    expect(entries).toHaveLength(95);
-    expect(TRANSITION_TYPES).toHaveLength(95);
+    expect(entries).toHaveLength(189);
+    expect(TRANSITION_TYPES).toHaveLength(189);
   });
 
   it('every id is unique and the 63 new ids are all present', () => {

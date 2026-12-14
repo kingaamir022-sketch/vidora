@@ -108,7 +108,7 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(src()).not.toContain('Dismiss announcement');
   });
 
-  it('CF-160 SUPERSEDED v1.0.40 (P21): Marketing Studio is the evidenced dark studio; Marketing tools is its own page', () => {
+  it('CF-160 SUPERSEDED v1.0.41 (P21): Marketing Studio is the evidenced dark studio; Marketing tools is its own page', () => {
     const s = src();
     expect(s).toContain('function MarketingStudioPage');
     expect(s).toContain("'General Video'");
@@ -128,7 +128,7 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(d).not.toContain("flex min-h-screen bg-[#0A0A0A]");
   });
 
-  it('CF-165 SUPERSEDED v1.0.40 (P21): sidebar promo card rotates between two original cards', () => {
+  it('CF-165 SUPERSEDED v1.0.41 (P21): sidebar promo card rotates between two original cards', () => {
     const d = dash();
     expect(d).toContain('(i + 1) % 2');
     expect(d).toContain('Vexora Audio');

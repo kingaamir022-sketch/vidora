@@ -26,7 +26,7 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem, panel
  * is local, and the panel says so. All caption styles are ORIGINAL
  * Vexora designs. Word category (K5): 3 word-by-word highlight styles.
  */
-export const CAPTION_TEMPLATE_NAV = ['Favorites', 'Trending', 'Classic', 'NEW', 'Hits', 'Word'] as const;
+export const CAPTION_TEMPLATE_NAV = ['Favorites', 'Trending', 'Classic', 'NEW', 'Hits', 'Word', 'Glow', 'Frame', 'Aesthetic', 'Monoline', 'Multiline'] as const;
 
 export default function CaptionsPanel() {
   const project = useProjectStore((s) => s.project);

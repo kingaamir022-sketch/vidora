@@ -156,17 +156,24 @@ function asObjectFile(catalog: string, raw: unknown): Record<string, unknown> {
 /** Effects — Video group (CapCut rows, v15). */
 export const EFFECT_VIDEO_ROWS = [
   'Trending', 'New Year', 'Classic', 'Magic cutout', 'NEW', 'Hits', 'Intro & Outro', 'Wild Pics', 'Party', 'Motion', '3D', 'Light', 'Edits',
+  // v1.0.41 (YouTube desktop evidence): further desktop rows after the
+  // screenshot-evidenced order — Christmas/Retro/Glitch/Distortion/Decor.
+  'Christmas', 'Retro', 'Glitch', 'Distortion', 'Decor', 'Screen', 'Sparkle', 'Texture', 'Comics', 'Split', 'Graffiti', 'Celebrate',
 ] as const;
 /** Effects — Body group (CapCut rows, v15). */
-export const EFFECT_BODY_ROWS = ['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke'] as const;
+export const EFFECT_BODY_ROWS = ['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke', 'Basic', 'Bling', 'Fire', 'Party', 'Lights', 'Dreamy', 'Blur', 'Portrait', 'Background'] as const;
 /** Transitions (CapCut desktop rail, 7 rows; desktop wins over Web's 14). */
-export const TRANSITION_ROWS = ['Trending', 'Classic', 'NEW', 'Hits', 'B.Duck', 'Overlay', 'Light'] as const;
+export const TRANSITION_ROWS = ['Trending', 'Classic', 'NEW', 'Hits', 'Cartoon', 'Overlay', 'Light', 'Camera', 'Blur', 'Basic', 'Mask', 'Slide', 'Glitch', 'Distortion'] as const;
 /** Stickers (v15 rows + Phase 5 Animal Meme). */
 export const STICKER_ROWS = [
-  'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes', 'Animal Meme',
+  'Featured', 'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes', 'Animal Meme',
+  // v1.0.41 (desktop sticker catalog evidence): full category rail.
+  'Basic', 'Love', 'Emoji', 'Reaction', 'Arrow', 'Comic Style', 'Speech Bubble', 'Countdown', 'Overlay',
+  'Shape', 'Cute', 'Bling', 'Social', 'Decoration', 'Music', 'Sport', '3D', 'Cartoon', 'Animals',
+  'Birthday', 'Weather', 'Travel', 'Retro', 'Neon', 'Frames', 'Interface', 'Gaming',
 ] as const;
 /** Filters top-level nav (CapCut rail + Mono, added v1.0.18). */
-export const FILTER_ROWS = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait', 'Mono'] as const;
+export const FILTER_ROWS = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait', 'Mono', 'Photo Booth', 'Pet', 'Movies', 'Retro', 'Night', 'Alternative', 'Food'] as const;
 /** Templates editor nav (CapCut chips; 'For you' is the panel's
  *  show-all view, not a data row — it is never in `rows`). */
 export const TEMPLATE_ROWS = [

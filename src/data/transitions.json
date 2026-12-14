@@ -195,7 +195,7 @@
     "pattern": "circle",
     "pro": false,
     "rows": [
-      "B.Duck"
+      "Cartoon"
     ]
   },
   {
@@ -206,7 +206,7 @@
     "pattern": "diamond",
     "pro": false,
     "rows": [
-      "B.Duck"
+      "Cartoon"
     ]
   },
   {
@@ -217,7 +217,7 @@
     "pattern": "clock",
     "pro": false,
     "rows": [
-      "B.Duck"
+      "Cartoon"
     ]
   },
   {
@@ -228,7 +228,7 @@
     "pattern": "iris",
     "pro": false,
     "rows": [
-      "B.Duck"
+      "Cartoon"
     ]
   },
   {
@@ -239,7 +239,7 @@
     "pattern": "heart",
     "pro": false,
     "rows": [
-      "B.Duck"
+      "Cartoon"
     ]
   },
   {
@@ -250,7 +250,7 @@
     "pattern": "star",
     "pro": false,
     "rows": [
-      "B.Duck"
+      "Cartoon"
     ]
   },
   {
@@ -966,7 +966,7 @@
     "pattern": "triangle",
     "pro": false,
     "rows": [
-      "B.Duck"
+      "Cartoon"
     ]
   },
   {
@@ -977,7 +977,7 @@
     "pattern": "hexagon",
     "pro": false,
     "rows": [
-      "B.Duck"
+      "Cartoon"
     ]
   },
   {
@@ -988,7 +988,7 @@
     "pattern": "cross-wipe",
     "pro": false,
     "rows": [
-      "B.Duck"
+      "Cartoon"
     ]
   },
   {
@@ -1055,6 +1055,1040 @@
     "pro": false,
     "rows": [
       "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Smooth Zoom transition \u2014 original Vexora.",
+    "id": "vx-tr-smooth-zoom",
+    "name": "Smooth Zoom",
+    "pattern": "iris",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Whip Pan transition \u2014 original Vexora.",
+    "id": "vx-tr-whip-pan",
+    "name": "Whip Pan",
+    "pattern": "firework",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Flash Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-flash-cut",
+    "name": "Flash Cut",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Spin Blur transition \u2014 original Vexora.",
+    "id": "vx-tr-spin-blur",
+    "name": "Spin Blur",
+    "pattern": "checker",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Slide Push transition \u2014 original Vexora.",
+    "id": "vx-tr-slide-push",
+    "name": "Slide Push",
+    "pattern": "iris",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Fade Zoom transition \u2014 original Vexora.",
+    "id": "vx-tr-fade-zoom",
+    "name": "Fade Zoom",
+    "pattern": "stretch",
+    "pro": false,
+    "rows": [
+      "Trending"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Cross Fade transition \u2014 original Vexora.",
+    "id": "vx-tr-cross-fade",
+    "name": "Cross Fade",
+    "pattern": "flip",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Dip Black transition \u2014 original Vexora.",
+    "id": "vx-tr-dip-black",
+    "name": "Dip Black",
+    "pattern": "blend",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Dip White transition \u2014 original Vexora.",
+    "id": "vx-tr-dip-white",
+    "name": "Dip White",
+    "pattern": "radial-blur",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Soft Wipe transition \u2014 original Vexora.",
+    "id": "vx-tr-soft-wipe",
+    "name": "Soft Wipe",
+    "pattern": "cube",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Circle Open transition \u2014 original Vexora.",
+    "id": "vx-tr-circle-open",
+    "name": "Circle Open",
+    "pattern": "warp",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Bar Wipe transition \u2014 original Vexora.",
+    "id": "vx-tr-bar-wipe",
+    "name": "Bar Wipe",
+    "pattern": "clock",
+    "pro": false,
+    "rows": [
+      "Classic"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Glitch Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-glitch-cut",
+    "name": "Glitch Cut",
+    "pattern": "dip-black",
+    "pro": false,
+    "rows": [
+      "Hits"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Zoom Punch transition \u2014 original Vexora.",
+    "id": "vx-tr-zoom-punch",
+    "name": "Zoom Punch",
+    "pattern": "tv-static",
+    "pro": false,
+    "rows": [
+      "Hits"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Shake Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-shake-cut",
+    "name": "Shake Cut",
+    "pattern": "clock",
+    "pro": false,
+    "rows": [
+      "Hits"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Light Flash transition \u2014 original Vexora.",
+    "id": "vx-tr-light-flash",
+    "name": "Light Flash",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "Hits"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Speed Ramp transition \u2014 original Vexora.",
+    "id": "vx-tr-speed-ramp",
+    "name": "Speed Ramp",
+    "pattern": "whip-pan",
+    "pro": false,
+    "rows": [
+      "Hits"
+    ]
+  },
+  {
+    "category": "Trending",
+    "description": "Impact Zoom transition \u2014 original Vexora.",
+    "id": "vx-tr-impact-zoom",
+    "name": "Impact Zoom",
+    "pattern": "oil-ripple",
+    "pro": false,
+    "rows": [
+      "Hits"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "Bounce In transition \u2014 original Vexora.",
+    "id": "vx-tr-bounce-in",
+    "name": "Bounce In",
+    "pattern": "triangle",
+    "pro": false,
+    "rows": [
+      "Cartoon"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "Pop Swap transition \u2014 original Vexora.",
+    "id": "vx-tr-pop-swap",
+    "name": "Pop Swap",
+    "pattern": "shake",
+    "pro": false,
+    "rows": [
+      "Cartoon"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "Wiggle Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-wiggle-cut",
+    "name": "Wiggle Cut",
+    "pattern": "checker",
+    "pro": false,
+    "rows": [
+      "Cartoon"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "Star Burst transition \u2014 original Vexora.",
+    "id": "vx-tr-star-burst",
+    "name": "Star Burst",
+    "pattern": "spin",
+    "pro": false,
+    "rows": [
+      "Cartoon"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "Heart Pop transition \u2014 original Vexora.",
+    "id": "vx-tr-heart-pop",
+    "name": "Heart Pop",
+    "pattern": "bars",
+    "pro": false,
+    "rows": [
+      "Cartoon"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "Comic Slide transition \u2014 original Vexora.",
+    "id": "vx-tr-comic-slide",
+    "name": "Comic Slide",
+    "pattern": "mg-wipe",
+    "pro": false,
+    "rows": [
+      "Cartoon"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "Bubble Pop transition \u2014 original Vexora.",
+    "id": "vx-tr-bubble-pop",
+    "name": "Bubble Pop",
+    "pattern": "push",
+    "pro": false,
+    "rows": [
+      "Cartoon"
+    ]
+  },
+  {
+    "category": "Social Media",
+    "description": "Squash Swap transition \u2014 original Vexora.",
+    "id": "vx-tr-squash-swap",
+    "name": "Squash Swap",
+    "pattern": "glowburst",
+    "pro": false,
+    "rows": [
+      "Cartoon"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "Film Burn transition \u2014 original Vexora.",
+    "id": "vx-tr-film-burn",
+    "name": "Film Burn",
+    "pattern": "cross-wipe",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "Light Leak transition \u2014 original Vexora.",
+    "id": "vx-tr-light-leak",
+    "name": "Light Leak",
+    "pattern": "triangle",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "Dust Overlay transition \u2014 original Vexora.",
+    "id": "vx-tr-dust-overlay",
+    "name": "Dust Overlay",
+    "pattern": "motion-blur",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "Rain Overlay transition \u2014 original Vexora.",
+    "id": "vx-tr-rain-overlay",
+    "name": "Rain Overlay",
+    "pattern": "flash",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "Snow Overlay transition \u2014 original Vexora.",
+    "id": "vx-tr-snow-overlay",
+    "name": "Snow Overlay",
+    "pattern": "dip-black",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Overlay",
+    "description": "Spark Overlay transition \u2014 original Vexora.",
+    "id": "vx-tr-spark-overlay",
+    "name": "Spark Overlay",
+    "pattern": "zoom-out",
+    "pro": false,
+    "rows": [
+      "Overlay"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "Glow Fade transition \u2014 original Vexora.",
+    "id": "vx-tr-glow-fade",
+    "name": "Glow Fade",
+    "pattern": "checker",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "Sun Flare transition \u2014 original Vexora.",
+    "id": "vx-tr-sun-flare",
+    "name": "Sun Flare",
+    "pattern": "firework",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "Neon Flash transition \u2014 original Vexora.",
+    "id": "vx-tr-neon-flash",
+    "name": "Neon Flash",
+    "pattern": "rgb-split",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "Soft Light transition \u2014 original Vexora.",
+    "id": "vx-tr-soft-light",
+    "name": "Soft Light",
+    "pattern": "clock",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "Prism Light transition \u2014 original Vexora.",
+    "id": "vx-tr-prism-light",
+    "name": "Prism Light",
+    "pattern": "blur",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Light",
+    "description": "Halo Fade transition \u2014 original Vexora.",
+    "id": "vx-tr-halo-fade",
+    "name": "Halo Fade",
+    "pattern": "light-leak",
+    "pro": false,
+    "rows": [
+      "Light"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Camera Whip transition \u2014 original Vexora.",
+    "id": "vx-tr-camera-whip",
+    "name": "Camera Whip",
+    "pattern": "fold",
+    "pro": false,
+    "rows": [
+      "Camera"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Lens Zoom transition \u2014 original Vexora.",
+    "id": "vx-tr-lens-zoom",
+    "name": "Lens Zoom",
+    "pattern": "slide-blur",
+    "pro": false,
+    "rows": [
+      "Camera"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Focus Pull transition \u2014 original Vexora.",
+    "id": "vx-tr-focus-pull",
+    "name": "Focus Pull",
+    "pattern": "motion-blur",
+    "pro": false,
+    "rows": [
+      "Camera"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Shutter Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-shutter-cut",
+    "name": "Shutter Cut",
+    "pattern": "dip-white",
+    "pro": false,
+    "rows": [
+      "Camera"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Dolly Zoom transition \u2014 original Vexora.",
+    "id": "vx-tr-dolly-zoom",
+    "name": "Dolly Zoom",
+    "pattern": "dip-white",
+    "pro": false,
+    "rows": [
+      "Camera"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Pan Blur transition \u2014 original Vexora.",
+    "id": "vx-tr-pan-blur",
+    "name": "Pan Blur",
+    "pattern": "diagonal",
+    "pro": false,
+    "rows": [
+      "Camera"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Tilt Shift Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-tilt-shift-cut",
+    "name": "Tilt Shift Cut",
+    "pattern": "tv-static",
+    "pro": false,
+    "rows": [
+      "Camera"
+    ]
+  },
+  {
+    "category": "Camera",
+    "description": "Roll Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-roll-cut",
+    "name": "Roll Cut",
+    "pattern": "checker",
+    "pro": false,
+    "rows": [
+      "Camera"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "Blur Fade transition \u2014 original Vexora.",
+    "id": "vx-tr-blur-fade",
+    "name": "Blur Fade",
+    "pattern": "oil-ripple",
+    "pro": false,
+    "rows": [
+      "Blur"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "Motion Blur Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-motion-blur-cut",
+    "name": "Motion Blur Cut",
+    "pattern": "oil-ripple",
+    "pro": false,
+    "rows": [
+      "Blur"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "Soft Blur transition \u2014 original Vexora.",
+    "id": "vx-tr-soft-blur",
+    "name": "Soft Blur",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "Blur"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "Zoom Blur transition \u2014 original Vexora.",
+    "id": "vx-tr-zoom-blur",
+    "name": "Zoom Blur",
+    "pattern": "warp",
+    "pro": false,
+    "rows": [
+      "Blur"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "Radial Blur transition \u2014 original Vexora.",
+    "id": "vx-tr-radial-blur",
+    "name": "Radial Blur",
+    "pattern": "zoom-rotate",
+    "pro": false,
+    "rows": [
+      "Blur"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "Dream Blur transition \u2014 original Vexora.",
+    "id": "vx-tr-dream-blur",
+    "name": "Dream Blur",
+    "pattern": "slide-rotate",
+    "pro": false,
+    "rows": [
+      "Blur"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "Speed Blur transition \u2014 original Vexora.",
+    "id": "vx-tr-speed-blur",
+    "name": "Speed Blur",
+    "pattern": "wipe",
+    "pro": false,
+    "rows": [
+      "Blur"
+    ]
+  },
+  {
+    "category": "Blur",
+    "description": "Ghost Blur transition \u2014 original Vexora.",
+    "id": "vx-tr-ghost-blur",
+    "name": "Ghost Blur",
+    "pattern": "prism-flash",
+    "pro": false,
+    "rows": [
+      "Blur"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Simple Fade transition \u2014 original Vexora.",
+    "id": "vx-tr-simple-fade",
+    "name": "Simple Fade",
+    "pattern": "light-leak",
+    "pro": false,
+    "rows": [
+      "Basic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Simple Slide transition \u2014 original Vexora.",
+    "id": "vx-tr-simple-slide",
+    "name": "Simple Slide",
+    "pattern": "blinds",
+    "pro": false,
+    "rows": [
+      "Basic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Simple Wipe transition \u2014 original Vexora.",
+    "id": "vx-tr-simple-wipe",
+    "name": "Simple Wipe",
+    "pattern": "emoji-burst",
+    "pro": false,
+    "rows": [
+      "Basic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Simple Zoom transition \u2014 original Vexora.",
+    "id": "vx-tr-simple-zoom",
+    "name": "Simple Zoom",
+    "pattern": "mg-wipe",
+    "pro": false,
+    "rows": [
+      "Basic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Simple Push transition \u2014 original Vexora.",
+    "id": "vx-tr-simple-push",
+    "name": "Simple Push",
+    "pattern": "pixel-dissolve",
+    "pro": false,
+    "rows": [
+      "Basic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Simple Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-simple-cut",
+    "name": "Simple Cut",
+    "pattern": "slide-zoom",
+    "pro": false,
+    "rows": [
+      "Basic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Soft Dissolve transition \u2014 original Vexora.",
+    "id": "vx-tr-soft-dissolve",
+    "name": "Soft Dissolve",
+    "pattern": "cube",
+    "pro": false,
+    "rows": [
+      "Basic"
+    ]
+  },
+  {
+    "category": "Basic",
+    "description": "Clean Fade transition \u2014 original Vexora.",
+    "id": "vx-tr-clean-fade",
+    "name": "Clean Fade",
+    "pattern": "venetian",
+    "pro": false,
+    "rows": [
+      "Basic"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "Circle Mask transition \u2014 original Vexora.",
+    "id": "vx-tr-circle-mask",
+    "name": "Circle Mask",
+    "pattern": "diagonal",
+    "pro": false,
+    "rows": [
+      "Mask"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "Diamond Mask transition \u2014 original Vexora.",
+    "id": "vx-tr-diamond-mask",
+    "name": "Diamond Mask",
+    "pattern": "light-leak",
+    "pro": false,
+    "rows": [
+      "Mask"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "Triangle Mask transition \u2014 original Vexora.",
+    "id": "vx-tr-triangle-mask",
+    "name": "Triangle Mask",
+    "pattern": "radial-blur",
+    "pro": false,
+    "rows": [
+      "Mask"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "Hex Mask transition \u2014 original Vexora.",
+    "id": "vx-tr-hex-mask",
+    "name": "Hex Mask",
+    "pattern": "diagonal",
+    "pro": false,
+    "rows": [
+      "Mask"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "Bar Mask transition \u2014 original Vexora.",
+    "id": "vx-tr-bar-mask",
+    "name": "Bar Mask",
+    "pattern": "light-leak",
+    "pro": false,
+    "rows": [
+      "Mask"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "Star Mask transition \u2014 original Vexora.",
+    "id": "vx-tr-star-mask",
+    "name": "Star Mask",
+    "pattern": "stroke-wipe",
+    "pro": false,
+    "rows": [
+      "Mask"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "Heart Mask transition \u2014 original Vexora.",
+    "id": "vx-tr-heart-mask",
+    "name": "Heart Mask",
+    "pattern": "slide-blur",
+    "pro": false,
+    "rows": [
+      "Mask"
+    ]
+  },
+  {
+    "category": "Mask",
+    "description": "Split Mask transition \u2014 original Vexora.",
+    "id": "vx-tr-split-mask",
+    "name": "Split Mask",
+    "pattern": "clock",
+    "pro": false,
+    "rows": [
+      "Mask"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Slide Left transition \u2014 original Vexora.",
+    "id": "vx-tr-slide-left",
+    "name": "Slide Left",
+    "pattern": "blend",
+    "pro": false,
+    "rows": [
+      "Slide"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Slide Right transition \u2014 original Vexora.",
+    "id": "vx-tr-slide-right",
+    "name": "Slide Right",
+    "pattern": "light-leak",
+    "pro": false,
+    "rows": [
+      "Slide"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Slide Up transition \u2014 original Vexora.",
+    "id": "vx-tr-slide-up",
+    "name": "Slide Up",
+    "pattern": "star",
+    "pro": false,
+    "rows": [
+      "Slide"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Slide Down transition \u2014 original Vexora.",
+    "id": "vx-tr-slide-down",
+    "name": "Slide Down",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "Slide"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Diagonal Slide transition \u2014 original Vexora.",
+    "id": "vx-tr-diagonal-slide",
+    "name": "Diagonal Slide",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "Slide"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Push Slide transition \u2014 original Vexora.",
+    "id": "vx-tr-push-slide",
+    "name": "Push Slide",
+    "pattern": "push-blur",
+    "pro": false,
+    "rows": [
+      "Slide"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Cover Slide transition \u2014 original Vexora.",
+    "id": "vx-tr-cover-slide",
+    "name": "Cover Slide",
+    "pattern": "page-turn",
+    "pro": false,
+    "rows": [
+      "Slide"
+    ]
+  },
+  {
+    "category": "Slide",
+    "description": "Reveal Slide transition \u2014 original Vexora.",
+    "id": "vx-tr-reveal-slide",
+    "name": "Reveal Slide",
+    "pattern": "ripple",
+    "pro": false,
+    "rows": [
+      "Slide"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "Glitch Shift transition \u2014 original Vexora.",
+    "id": "vx-tr-glitch-shift",
+    "name": "Glitch Shift",
+    "pattern": "tv-static",
+    "pro": false,
+    "rows": [
+      "Glitch"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "RGB Glitch transition \u2014 original Vexora.",
+    "id": "vx-tr-rgb-glitch",
+    "name": "RGB Glitch",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "Glitch"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "Data Glitch transition \u2014 original Vexora.",
+    "id": "vx-tr-data-glitch",
+    "name": "Data Glitch",
+    "pattern": "star",
+    "pro": false,
+    "rows": [
+      "Glitch"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "Static Glitch transition \u2014 original Vexora.",
+    "id": "vx-tr-static-glitch",
+    "name": "Static Glitch",
+    "pattern": "hexagon",
+    "pro": false,
+    "rows": [
+      "Glitch"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "Tear Glitch transition \u2014 original Vexora.",
+    "id": "vx-tr-tear-glitch",
+    "name": "Tear Glitch",
+    "pattern": "heart",
+    "pro": false,
+    "rows": [
+      "Glitch"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "Pixel Glitch transition \u2014 original Vexora.",
+    "id": "vx-tr-pixel-glitch",
+    "name": "Pixel Glitch",
+    "pattern": "venetian",
+    "pro": false,
+    "rows": [
+      "Glitch"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "Signal Glitch transition \u2014 original Vexora.",
+    "id": "vx-tr-signal-glitch",
+    "name": "Signal Glitch",
+    "pattern": "checker",
+    "pro": false,
+    "rows": [
+      "Glitch"
+    ]
+  },
+  {
+    "category": "Glitch",
+    "description": "Noise Glitch transition \u2014 original Vexora.",
+    "id": "vx-tr-noise-glitch",
+    "name": "Noise Glitch",
+    "pattern": "radial-blur",
+    "pro": false,
+    "rows": [
+      "Glitch"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "Wave Distort transition \u2014 original Vexora.",
+    "id": "vx-tr-wave-distort",
+    "name": "Wave Distort",
+    "pattern": "slide",
+    "pro": false,
+    "rows": [
+      "Distortion"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "Swirl Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-swirl-cut",
+    "name": "Swirl Cut",
+    "pattern": "shake",
+    "pro": false,
+    "rows": [
+      "Distortion"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "Ripple Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-ripple-cut",
+    "name": "Ripple Cut",
+    "pattern": "split-screen",
+    "pro": false,
+    "rows": [
+      "Distortion"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "Warp Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-warp-cut",
+    "name": "Warp Cut",
+    "pattern": "firework",
+    "pro": false,
+    "rows": [
+      "Distortion"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "Stretch Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-stretch-cut",
+    "name": "Stretch Cut",
+    "pattern": "clock",
+    "pro": false,
+    "rows": [
+      "Distortion"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "Twist Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-twist-cut",
+    "name": "Twist Cut",
+    "pattern": "blinds",
+    "pro": false,
+    "rows": [
+      "Distortion"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "Liquid Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-liquid-cut",
+    "name": "Liquid Cut",
+    "pattern": "heart",
+    "pro": false,
+    "rows": [
+      "Distortion"
+    ]
+  },
+  {
+    "category": "Distortion",
+    "description": "Prism Cut transition \u2014 original Vexora.",
+    "id": "vx-tr-prism-cut",
+    "name": "Prism Cut",
+    "pattern": "prism-flash",
+    "pro": false,
+    "rows": [
+      "Distortion"
     ]
   }
 ]

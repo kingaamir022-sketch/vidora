@@ -60,7 +60,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
   it('CF-098: Filters nav has Christmas (Pro) and Mono (between Landscape and Portrait)', () => {
     // Phase 3 reverses the v1.0.14 Mono removal: CapCut #27's rail
     // lists Mono, and 4 mono looks exist.
-    expect([...FILTER_NAV]).toEqual(['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Mono', 'Portrait']);
+    expect([...FILTER_NAV]).toEqual(['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Mono', 'Portrait', 'Photo Booth', 'Pet', 'Movies', 'Retro', 'Night', 'Alternative', 'Food']);
     expect(FILTER_NAV.indexOf('Mono')).toBe(FILTER_NAV.indexOf('Landscape') + 1);
     expect(FILTER_NAV.indexOf('Portrait')).toBe(FILTER_NAV.indexOf('Mono') + 1);
   });
@@ -81,7 +81,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     for (const lut of BUILTIN_LUTS) {
       expect([...LUT_CATEGORIES]).toContain(lut.category);
     }
-    expect(BUILTIN_LUTS.length).toBe(39);
+    expect(BUILTIN_LUTS.length).toBe(183);
     expect(FEATURED_LUT_IDS.length).toBe(8);
     for (const id of FEATURED_LUT_IDS) {
       expect(BUILTIN_LUTS.some((l) => l.id === id)).toBe(true);
@@ -131,8 +131,10 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
   });
 
   it('CF-106: Sticker categories renamed/added/removed per v15', () => {
+    // v1.0.41: full desktop sticker rail (Featured first, evidenced categories after Shapes).
     expect([...STICKER_NAV]).toEqual([
-      'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Animal Meme', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes',
+      'Featured', 'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Animal Meme', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes',
+      'Basic', 'Love', 'Emoji', 'Reaction', 'Arrow', 'Comic Style', 'Speech Bubble', 'Countdown', 'Overlay', 'Shape', 'Cute', 'Bling', 'Social', 'Decoration', 'Music', 'Sport', '3D', 'Cartoon', 'Animals', 'Birthday', 'Weather', 'Travel', 'Retro', 'Neon', 'Frames', 'Interface', 'Gaming',
     ]);
   });
 
@@ -149,15 +151,17 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
   });
 
   it('CF-108: Effects categories in CapCut order; Magic cutout renamed; Sale removed', () => {
+    // v1.0.41: screenshot order first, then YouTube-evidenced desktop rows.
     expect([...VIDEO_EFFECT_NAV]).toEqual([
       'Trending', 'New Year', 'Classic', 'Magic cutout', 'NEW', 'Hits', 'Intro & Outro', 'Wild Pics', 'Party', 'Motion', '3D', 'Light', 'Edits',
+      'Christmas', 'Retro', 'Glitch', 'Distortion', 'Decor', 'Screen', 'Sparkle', 'Texture', 'Comics', 'Split', 'Graffiti', 'Celebrate',
     ]);
     expect([...VIDEO_EFFECT_NAV]).not.toContain('Sale');
     expect([...VIDEO_EFFECT_NAV]).not.toContain('Cutout');
   });
 
   it('CF-109: Body effects are Trending / Pro / Clone / Glowing lines / Stroke (no Hits); photo-based tiles; honest no-detection note', () => {
-    expect([...BODY_EFFECT_NAV]).toEqual(['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke']);
+    expect([...BODY_EFFECT_NAV]).toEqual(['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke', 'Basic', 'Bling', 'Fire', 'Party', 'Lights', 'Dreamy', 'Blur', 'Portrait', 'Background']);
     const src = read('src/components/EffectsPanel.tsx');
     expect(src).toContain('no body-detection engine');
     expect(src).toContain('GlslPhotoThumb'); // v1.0.26: body + video GLSL tiles share the scene thumb
@@ -193,14 +197,14 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     ]);
   });
 
-  it('CF-111: Transitions nav has B.Duck between Hits and Overlay', () => {
-    expect([...TRANSITION_NAV]).toEqual(['Trending', 'Classic', 'NEW', 'Hits', 'B.Duck', 'Overlay', 'Light']);
-    expect(TRANSITION_NAV.indexOf('B.Duck')).toBe(TRANSITION_NAV.indexOf('Hits') + 1);
-    expect(TRANSITION_NAV.indexOf('Overlay')).toBe(TRANSITION_NAV.indexOf('B.Duck') + 1);
+  it('CF-111: Transitions nav has Cartoon between Hits and Overlay', () => {
+    expect([...TRANSITION_NAV]).toEqual(['Trending', 'Classic', 'NEW', 'Hits', 'Cartoon', 'Overlay', 'Light', 'Camera', 'Blur', 'Basic', 'Mask', 'Slide', 'Glitch', 'Distortion']);
+    expect(TRANSITION_NAV.indexOf('Cartoon')).toBe(TRANSITION_NAV.indexOf('Hits') + 1);
+    expect(TRANSITION_NAV.indexOf('Overlay')).toBe(TRANSITION_NAV.indexOf('Cartoon') + 1);
   });
 
   it('CF-112: every transition has a display name (no raw hyphenated id rendered)', () => {
-    expect(TRANSITION_TYPES.length).toBe(95);
+    expect(TRANSITION_TYPES.length).toBe(189);
     for (const t of TRANSITION_TYPES) {
       expect(t.name.length).toBeGreaterThan(0);
       expect(t.name).not.toContain('-');

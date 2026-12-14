@@ -49,9 +49,9 @@ const NEW_BASE_ROWS: Record<string, string[]> = {
 
 describe('Phase 5 stickers — 20 new bases (v1.0.20)', () => {
   it('loader accepts all 20 new bases; catalog is 49 bases x 8 palettes = 392 tiles', () => {
-    expect(BASE_DESIGNS.length).toBe(49);
+    expect(BASE_DESIGNS.length).toBe(161);
     expect(STICKER_PALETTES.length).toBe(8);
-    expect(STICKER_CATALOG.length).toBe(392);
+    expect(STICKER_CATALOG.length).toBe(1288);
     expect(STICKER_CATALOG.length).toBe(BASE_DESIGNS.length * STICKER_PALETTES.length);
     for (const id of NEW_BASE_IDS) {
       expect(BASE_DESIGNS.some((b) => b.id === id), `missing base ${id}`).toBe(true);

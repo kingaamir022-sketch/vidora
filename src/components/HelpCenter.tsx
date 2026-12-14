@@ -82,10 +82,10 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.40</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.41</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
-          <li>Complete-video audit: the offer banner, Create-with-AI header (Unlimited / Upgrade / Sign in), Marketing Studio (“Make a hit with Marketing Studio”, model selector, My generations slots, Video recreator card), Drama Studio “Popular features”, and the Home help/feedback/settings icons now match the desktop recording.</li>
-          <li>YouTube desktop check: editor labels aligned — Auto removal / Custom removal, Chroma key Color picker with Strength and Shadow, Speed curve “Jump out”, “Reduce noise” and “Normalize loudness”.</li>
+          <li>Tiles exactly like desktop CapCut: Effects, Transitions, Filters, Text, Stickers and Captions now carry the full category rails and many more original tiles in every category — every tile applies when you click + or drag it.</li>
+          <li>New categories: Effects Christmas / Retro / Glitch / Distortion / Decor; Text Basic / WordArt / Social Media / Sports / Technology / Vlog / Aesthetic; Captions Glow / Frame / Aesthetic / Monoline / Multiline; Stickers Featured, Love, Emoji, Reaction, Arrow, Comic Style and more; Animation search + Cam Motion.</li>
         </ul>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />

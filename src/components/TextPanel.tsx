@@ -27,7 +27,8 @@ type TextSection =
   | 'trending'
   | 'black-friday'
   | 'christmas'
-  | 'classic';
+  | 'classic'
+  | 'basic' | 'wordart' | 'social-media' | 'sports' | 'technology' | 'vlog' | 'aesthetic';
 
 const RAIL: { id: TextSection; label: string }[] = [
   { id: 'add-text', label: 'Add text' },
@@ -38,6 +39,14 @@ const RAIL: { id: TextSection; label: string }[] = [
   { id: 'black-friday', label: 'Black Friday' },
   { id: 'christmas', label: 'Christmas' },
   { id: 'classic', label: 'Classic' },
+  // v1.0.41: evidenced desktop text-template categories.
+  { id: 'basic', label: 'Basic' },
+  { id: 'wordart', label: 'WordArt' },
+  { id: 'social-media', label: 'Social Media' },
+  { id: 'sports', label: 'Sports' },
+  { id: 'technology', label: 'Technology' },
+  { id: 'vlog', label: 'Vlog' },
+  { id: 'aesthetic', label: 'Aesthetic' },
 ];
 
 function presetsFor(section: TextSection): TextStylePreset[] {
@@ -61,6 +70,13 @@ function presetsFor(section: TextSection): TextStylePreset[] {
       ).concat(byCat('Handwritten'));
     case 'classic':
       return byCat('Titles', 'Subtitles', 'Retro', 'Minimal');
+    case 'basic': return byCat('Basic');
+    case 'wordart': return byCat('WordArt');
+    case 'social-media': return byCat('Social Media', 'Social');
+    case 'sports': return byCat('Sports');
+    case 'technology': return byCat('Technology');
+    case 'vlog': return byCat('Vlog');
+    case 'aesthetic': return byCat('Aesthetic');
     default:
       return [];
   }

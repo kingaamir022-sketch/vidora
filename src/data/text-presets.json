@@ -1261,7 +1261,7 @@
     "category": "Social",
     "description": "Short punchy caption.",
     "id": "tiktok-caption",
-    "name": "TikTok Caption",
+    "name": "Short Video Caption",
     "style": {
       "align": "center",
       "backgroundColor": "transparent",
@@ -2632,6 +2632,1910 @@
       "fillGradient": null,
       "fontFamily": "'Nunito', Arial, sans-serif",
       "fontSize": 40,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Basic",
+    "description": "Clean Title text template \u2014 original Vexora.",
+    "id": "vx-text-clean-title",
+    "name": "Clean Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Clean Title",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Lora', Georgia, serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.4,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Basic",
+    "description": "Simple Subtitle text template \u2014 original Vexora.",
+    "id": "vx-text-simple-subtitle",
+    "name": "Simple Subtitle",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Simple Subtitle",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "'Lora', Georgia, serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.4,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Basic",
+    "description": "Bold Basic text template \u2014 original Vexora.",
+    "id": "vx-text-bold-basic",
+    "name": "Bold Basic",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#DC2626",
+      "backgroundPadding": 10,
+      "bold": true,
+      "content": "Bold Basic",
+      "fill": "#67E8F9",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 40,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Basic",
+    "description": "Light Basic text template \u2014 original Vexora.",
+    "id": "vx-text-light-basic",
+    "name": "Light Basic",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Light Basic",
+      "fill": "#F9A8D4",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Slab', Georgia, serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Basic",
+    "description": "Center Basic text template \u2014 original Vexora.",
+    "id": "vx-text-center-basic",
+    "name": "Center Basic",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#78350F",
+      "backgroundPadding": 12,
+      "bold": true,
+      "content": "Center Basic",
+      "fill": "#A7F3D0",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Slab', Georgia, serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Basic",
+    "description": "Left Title text template \u2014 original Vexora.",
+    "id": "vx-text-left-title",
+    "name": "Left Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#EDE9FE",
+      "backgroundPadding": 10,
+      "bold": true,
+      "content": "Left Title",
+      "fill": "#FCA5A5",
+      "fillGradient": null,
+      "fontFamily": "'Poppins', Arial, sans-serif",
+      "fontSize": 44,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Basic",
+    "description": "Small Caption text template \u2014 original Vexora.",
+    "id": "vx-text-small-caption",
+    "name": "Small Caption",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Small Caption",
+      "fill": "#C4B5FD",
+      "fillGradient": "linear-gradient(180deg,#F8FAFC,#94A3B8 55%,#64748B)",
+      "fontFamily": "'Archivo Black', Arial, sans-serif",
+      "fontSize": 58,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#1F2937",
+      "strokeWidth": 2,
+      "underline": false
+    }
+  },
+  {
+    "category": "Basic",
+    "description": "Big Basic text template \u2014 original Vexora.",
+    "id": "vx-text-big-basic",
+    "name": "Big Basic",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Big Basic",
+      "fill": "#FDBA74",
+      "fillGradient": null,
+      "fontFamily": "\"Segoe Script\", \"Comic Sans MS\", cursive",
+      "fontSize": 32,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "WordArt",
+    "description": "Gradient Pop text template \u2014 original Vexora.",
+    "id": "vx-text-gradient-pop",
+    "name": "Gradient Pop",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(0,0,0,0.8)",
+      "backgroundPadding": 12,
+      "bold": true,
+      "content": "Gradient Pop",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Bebas Neue', Arial Narrow, sans-serif",
+      "fontSize": 68,
+      "glow": {
+        "blur": 24,
+        "color": "#22D3EE",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#0E7490",
+        "enabled": true,
+        "offsetX": 5,
+        "offsetY": 5
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "WordArt",
+    "description": "Outline Art text template \u2014 original Vexora.",
+    "id": "vx-text-outline-art",
+    "name": "Outline Art",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Outline Art",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 16,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 3,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 1,
+        "offsetY": 1
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "WordArt",
+    "description": "Shadow Art text template \u2014 original Vexora.",
+    "id": "vx-text-shadow-art",
+    "name": "Shadow Art",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#EDE9FE",
+      "backgroundPadding": 10,
+      "bold": true,
+      "content": "Shadow Art",
+      "fill": "#67E8F9",
+      "fillGradient": null,
+      "fontFamily": "'Poppins', Arial, sans-serif",
+      "fontSize": 44,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "WordArt",
+    "description": "Neon Word text template \u2014 original Vexora.",
+    "id": "vx-text-neon-word",
+    "name": "Neon Word",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Neon Word",
+      "fill": "#F9A8D4",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 20,
+        "color": "#06B6D4",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "WordArt",
+    "description": "Bubble Word text template \u2014 original Vexora.",
+    "id": "vx-text-bubble-word",
+    "name": "Bubble Word",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Bubble Word",
+      "fill": "#A7F3D0",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "WordArt",
+    "description": "Chrome Word text template \u2014 original Vexora.",
+    "id": "vx-text-chrome-word",
+    "name": "Chrome Word",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Chrome Word",
+      "fill": "#FCA5A5",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 8,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 3,
+        "offsetY": 4
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "WordArt",
+    "description": "Fire Word text template \u2014 original Vexora.",
+    "id": "vx-text-fire-word",
+    "name": "Fire Word",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Fire Word",
+      "fill": "#C4B5FD",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "WordArt",
+    "description": "Ice Word text template \u2014 original Vexora.",
+    "id": "vx-text-ice-word",
+    "name": "Ice Word",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(30,41,59,0.9)",
+      "backgroundPadding": 12,
+      "bold": false,
+      "content": "Ice Word",
+      "fill": "#FDBA74",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 52,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social Media",
+    "description": "Like Title text template \u2014 original Vexora.",
+    "id": "vx-text-like-title",
+    "name": "Like Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Like Title",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Anton', Arial Narrow, sans-serif",
+      "fontSize": 72,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#DC2626",
+        "enabled": true,
+        "offsetX": 8,
+        "offsetY": 8
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social Media",
+    "description": "Follow Banner text template \u2014 original Vexora.",
+    "id": "vx-text-follow-banner",
+    "name": "Follow Banner",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Follow Banner",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social Media",
+    "description": "Comment Pop text template \u2014 original Vexora.",
+    "id": "vx-text-comment-pop",
+    "name": "Comment Pop",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Comment Pop",
+      "fill": "#67E8F9",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": true
+    }
+  },
+  {
+    "category": "Social Media",
+    "description": "Share Tag text template \u2014 original Vexora.",
+    "id": "vx-text-share-tag",
+    "name": "Share Tag",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#000000",
+      "backgroundPadding": 14,
+      "bold": true,
+      "content": "Share Tag",
+      "fill": "#F9A8D4",
+      "fillGradient": null,
+      "fontFamily": "'Anton', Arial Narrow, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social Media",
+    "description": "Live Badge text template \u2014 original Vexora.",
+    "id": "vx-text-live-badge",
+    "name": "Live Badge",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Live Badge",
+      "fill": "#A7F3D0",
+      "fillGradient": null,
+      "fontFamily": "\"Segoe Script\", \"Comic Sans MS\", cursive",
+      "fontSize": 32,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social Media",
+    "description": "Story Title text template \u2014 original Vexora.",
+    "id": "vx-text-story-title",
+    "name": "Story Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Story Title",
+      "fill": "#FCA5A5",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 48,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social Media",
+    "description": "Reel Title text template \u2014 original Vexora.",
+    "id": "vx-text-reel-title",
+    "name": "Reel Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Reel Title",
+      "fill": "#C4B5FD",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 48,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Social Media",
+    "description": "Vlog Tag text template \u2014 original Vexora.",
+    "id": "vx-text-vlog-tag",
+    "name": "Vlog Tag",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(124,58,237,0.85)",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Vlog Tag",
+      "fill": "#FDBA74",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 18,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Sports",
+    "description": "Match Title text template \u2014 original Vexora.",
+    "id": "vx-text-match-title",
+    "name": "Match Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Match Title",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Sports",
+    "description": "Score Bug text template \u2014 original Vexora.",
+    "id": "vx-text-score-bug",
+    "name": "Score Bug",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Score Bug",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Sports",
+    "description": "Champion text template \u2014 original Vexora.",
+    "id": "vx-text-champion",
+    "name": "Champion",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(124,58,237,0.85)",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Champion",
+      "fill": "#67E8F9",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 18,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Sports",
+    "description": "Fast Break text template \u2014 original Vexora.",
+    "id": "vx-text-fast-break",
+    "name": "Fast Break",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Fast Break",
+      "fill": "#F9A8D4",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 32,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 1,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Sports",
+    "description": "Goal Pop text template \u2014 original Vexora.",
+    "id": "vx-text-goal-pop",
+    "name": "Goal Pop",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Goal Pop",
+      "fill": "#A7F3D0",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 64,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#FFFFFF",
+      "strokeWidth": 4,
+      "underline": false
+    }
+  },
+  {
+    "category": "Sports",
+    "description": "Race Title text template \u2014 original Vexora.",
+    "id": "vx-text-race-title",
+    "name": "Race Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Race Title",
+      "fill": "#FCA5A5",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 48,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Sports",
+    "description": "Team Banner text template \u2014 original Vexora.",
+    "id": "vx-text-team-banner",
+    "name": "Team Banner",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Team Banner",
+      "fill": "#C4B5FD",
+      "fillGradient": null,
+      "fontFamily": "'Lora', Georgia, serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.4,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Sports",
+    "description": "Victory text template \u2014 original Vexora.",
+    "id": "vx-text-victory",
+    "name": "Victory",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(255,255,255,0.12)",
+      "backgroundPadding": 6,
+      "bold": false,
+      "content": "Victory",
+      "fill": "#FDBA74",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 18,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Technology",
+    "description": "Tech Title text template \u2014 original Vexora.",
+    "id": "vx-text-tech-title",
+    "name": "Tech Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Tech Title",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#06B6D4",
+        "enabled": true,
+        "offsetX": -4,
+        "offsetY": 0
+      },
+      "strokeColor": "#EC4899",
+      "strokeWidth": 1,
+      "underline": false
+    }
+  },
+  {
+    "category": "Technology",
+    "description": "Digital Tag text template \u2014 original Vexora.",
+    "id": "vx-text-digital-tag",
+    "name": "Digital Tag",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Digital Tag",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 68,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Technology",
+    "description": "Circuit text template \u2014 original Vexora.",
+    "id": "vx-text-circuit",
+    "name": "Circuit",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Circuit",
+      "fill": "#67E8F9",
+      "fillGradient": null,
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 68,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Technology",
+    "description": "Future Title text template \u2014 original Vexora.",
+    "id": "vx-text-future-title",
+    "name": "Future Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#0F172A",
+      "backgroundPadding": 14,
+      "bold": true,
+      "content": "Future Title",
+      "fill": "#F9A8D4",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Mono', ui-monospace, Consolas, monospace",
+      "fontSize": 48,
+      "glow": {
+        "blur": 24,
+        "color": "#E879F9",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Technology",
+    "description": "Data Pop text template \u2014 original Vexora.",
+    "id": "vx-text-data-pop",
+    "name": "Data Pop",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Data Pop",
+      "fill": "#A7F3D0",
+      "fillGradient": null,
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 68,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Technology",
+    "description": "Cyber Title text template \u2014 original Vexora.",
+    "id": "vx-text-cyber-title",
+    "name": "Cyber Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Cyber Title",
+      "fill": "#FCA5A5",
+      "fillGradient": "linear-gradient(90deg,#DC2626,#16A34A)",
+      "fontFamily": "'Montserrat', Arial, sans-serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 18,
+        "color": "#F59E0B",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Technology",
+    "description": "AI Title text template \u2014 original Vexora.",
+    "id": "vx-text-ai-title",
+    "name": "AI Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "AI Title",
+      "fill": "#C4B5FD",
+      "fillGradient": "linear-gradient(90deg,#DC2626,#16A34A)",
+      "fontFamily": "'Montserrat', Arial, sans-serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 18,
+        "color": "#F59E0B",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Technology",
+    "description": "Pixel Title text template \u2014 original Vexora.",
+    "id": "vx-text-pixel-title",
+    "name": "Pixel Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#7C3AED",
+      "backgroundPadding": 12,
+      "bold": true,
+      "content": "Pixel Title",
+      "fill": "#FDBA74",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 28,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Vlog",
+    "description": "Daily Vlog text template \u2014 original Vexora.",
+    "id": "vx-text-daily-vlog",
+    "name": "Daily Vlog",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Daily Vlog",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Lora', Georgia, serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.4,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Vlog",
+    "description": "Travel Vlog text template \u2014 original Vexora.",
+    "id": "vx-text-travel-vlog",
+    "name": "Travel Vlog",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#0F172A",
+      "backgroundPadding": 14,
+      "bold": true,
+      "content": "Travel Vlog",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Mono', ui-monospace, Consolas, monospace",
+      "fontSize": 48,
+      "glow": {
+        "blur": 24,
+        "color": "#E879F9",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Vlog",
+    "description": "Food Vlog text template \u2014 original Vexora.",
+    "id": "vx-text-food-vlog",
+    "name": "Food Vlog",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Food Vlog",
+      "fill": "#67E8F9",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Vlog",
+    "description": "Morning Vlog text template \u2014 original Vexora.",
+    "id": "vx-text-morning-vlog",
+    "name": "Morning Vlog",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Morning Vlog",
+      "fill": "#F9A8D4",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 60,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 0,
+        "color": "#06B6D4",
+        "enabled": true,
+        "offsetX": -4,
+        "offsetY": 0
+      },
+      "strokeColor": "#EC4899",
+      "strokeWidth": 1,
+      "underline": false
+    }
+  },
+  {
+    "category": "Vlog",
+    "description": "City Vlog text template \u2014 original Vexora.",
+    "id": "vx-text-city-vlog",
+    "name": "City Vlog",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "City Vlog",
+      "fill": "#A7F3D0",
+      "fillGradient": null,
+      "fontFamily": "'Montserrat', Arial, sans-serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Vlog",
+    "description": "Home Vlog text template \u2014 original Vexora.",
+    "id": "vx-text-home-vlog",
+    "name": "Home Vlog",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#0F172A",
+      "backgroundPadding": 14,
+      "bold": true,
+      "content": "Home Vlog",
+      "fill": "#FCA5A5",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Mono', ui-monospace, Consolas, monospace",
+      "fontSize": 48,
+      "glow": {
+        "blur": 24,
+        "color": "#E879F9",
+        "enabled": true
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Vlog",
+    "description": "Study Vlog text template \u2014 original Vexora.",
+    "id": "vx-text-study-vlog",
+    "name": "Study Vlog",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Study Vlog",
+      "fill": "#C4B5FD",
+      "fillGradient": null,
+      "fontFamily": "'Playfair Display', Georgia, serif",
+      "fontSize": 68,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Vlog",
+    "description": "Family Vlog text template \u2014 original Vexora.",
+    "id": "vx-text-family-vlog",
+    "name": "Family Vlog",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#78350F",
+      "backgroundPadding": 12,
+      "bold": true,
+      "content": "Family Vlog",
+      "fill": "#FDBA74",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Slab', Georgia, serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Aesthetic",
+    "description": "Soft Aesthetic text template \u2014 original Vexora.",
+    "id": "vx-text-soft-aesthetic",
+    "name": "Soft Aesthetic",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(30,41,59,0.9)",
+      "backgroundPadding": 12,
+      "bold": false,
+      "content": "Soft Aesthetic",
+      "fill": "#FFFFFF",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 52,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Aesthetic",
+    "description": "Pastel Dream text template \u2014 original Vexora.",
+    "id": "vx-text-pastel-dream",
+    "name": "Pastel Dream",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Pastel Dream",
+      "fill": "#FDE68A",
+      "fillGradient": null,
+      "fontFamily": "'Lora', Georgia, serif",
+      "fontSize": 30,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": true,
+      "lineSpacing": 1.4,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Aesthetic",
+    "description": "Minimal Mood text template \u2014 original Vexora.",
+    "id": "vx-text-minimal-mood",
+    "name": "Minimal Mood",
+    "style": {
+      "align": "center",
+      "backgroundColor": "#EDE9FE",
+      "backgroundPadding": 10,
+      "bold": true,
+      "content": "Minimal Mood",
+      "fill": "#67E8F9",
+      "fillGradient": null,
+      "fontFamily": "'Poppins', Arial, sans-serif",
+      "fontSize": 44,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Aesthetic",
+    "description": "Cozy Title text template \u2014 original Vexora.",
+    "id": "vx-text-cozy-title",
+    "name": "Cozy Title",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Cozy Title",
+      "fill": "#F9A8D4",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 56,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#7C2D12",
+      "strokeWidth": 3,
+      "underline": false
+    }
+  },
+  {
+    "category": "Aesthetic",
+    "description": "Film Mood text template \u2014 original Vexora.",
+    "id": "vx-text-film-mood",
+    "name": "Film Mood",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Film Mood",
+      "fill": "#A7F3D0",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 32,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": true,
+        "offsetX": 1,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Aesthetic",
+    "description": "Beige Tone text template \u2014 original Vexora.",
+    "id": "vx-text-beige-tone",
+    "name": "Beige Tone",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Beige Tone",
+      "fill": "#FCA5A5",
+      "fillGradient": null,
+      "fontFamily": "'Caveat', cursive",
+      "fontSize": 48,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Aesthetic",
+    "description": "Cloud Soft text template \u2014 original Vexora.",
+    "id": "vx-text-cloud-soft",
+    "name": "Cloud Soft",
+    "style": {
+      "align": "center",
+      "backgroundColor": "transparent",
+      "backgroundPadding": 8,
+      "bold": false,
+      "content": "Cloud Soft",
+      "fill": "#C4B5FD",
+      "fillGradient": null,
+      "fontFamily": "'Roboto Mono', ui-monospace, Consolas, monospace",
+      "fontSize": 32,
+      "glow": {
+        "blur": 16,
+        "color": "#06B6D4",
+        "enabled": false
+      },
+      "italic": false,
+      "lineSpacing": 1.2,
+      "shadow": {
+        "blur": 4,
+        "color": "#000000",
+        "enabled": false,
+        "offsetX": 2,
+        "offsetY": 2
+      },
+      "strokeColor": "#000000",
+      "strokeWidth": 0,
+      "underline": false
+    }
+  },
+  {
+    "category": "Aesthetic",
+    "description": "Retro Mood text template \u2014 original Vexora.",
+    "id": "vx-text-retro-mood",
+    "name": "Retro Mood",
+    "style": {
+      "align": "center",
+      "backgroundColor": "rgba(124,58,237,0.85)",
+      "backgroundPadding": 8,
+      "bold": true,
+      "content": "Retro Mood",
+      "fill": "#FDBA74",
+      "fillGradient": null,
+      "fontFamily": "Inter, system-ui, sans-serif",
+      "fontSize": 18,
       "glow": {
         "blur": 16,
         "color": "#06B6D4",

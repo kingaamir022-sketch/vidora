@@ -22,7 +22,7 @@ const ui = (p: string) =>
 describe('v1.0.36 login (official web order; desktop order NEEDS USER SCREENSHOT)', () => {
   const auth = ui('src/components/AuthDialog.tsx');
 
-  it('methods are Google, email, TikTok, Facebook, Vexora Mobile — in that order (v1.0.40 live check)', () => {
+  it('methods are Google, email, TikTok, Facebook, Vexora Mobile — in that order (v1.0.41 live check)', () => {
     const order = [
       'Continue with Google',
       'Continue with email',
@@ -86,7 +86,7 @@ describe('v1.0.36 Export (evidenced desktop fields)', () => {
     }
   });
 
-  it('no queue UI, no .vidora package, no invented kinds; share entries are live-web evidenced with honest Coming soon labels (v1.0.40)', () => {
+  it('no queue UI, no .vidora package, no invented kinds; share entries are live-web evidenced with honest Coming soon labels (v1.0.41)', () => {
     for (const invented of ['Export queue', '.vidora', 'More export kinds']) {
       expect(panel).not.toContain(invented);
       expect(menu).not.toContain(invented);
@@ -159,7 +159,7 @@ describe('v1.0.36 fonts (flat list, Commercial Use, My Favorites)', () => {
 });
 
 describe('v1.0.36 no fake model versions or notifications', () => {
-  it('studios and home carry no invented model versions or promo notices (SUPERSEDED v1.0.40 P21: evidenced model slots carry Vexora-original names)', () => {
+  it('studios and home carry no invented model versions or promo notices (SUPERSEDED v1.0.41 P21: evidenced model slots carry Vexora-original names)', () => {
     const studios = ui('src/components/home/AIStudios.tsx');
     const dash = ui('src/components/Dashboard.tsx');
     for (const fake of [
@@ -192,13 +192,13 @@ describe('v1.0.36 no fake model versions or notifications', () => {
 });
 
 describe('v1.0.36 version', () => {
-  it('version pins agree on 1.0.40', () => {
-    expect(pkg.version).toBe('1.0.40');
-    expect(APP_VERSION).toBe('1.0.40');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.40'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.40');
+  it('version pins agree on 1.0.41', () => {
+    expect(pkg.version).toBe('1.0.41');
+    expect(APP_VERSION).toBe('1.0.41');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.41'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.41');
     const help = read('src/components/HelpCenter.tsx');
-    expect(help).toContain('What’s new in v1.0.40');
+    expect(help).toContain('What’s new in v1.0.41');
     expect(help).not.toContain('Vexora-Setup-');
   });
 });

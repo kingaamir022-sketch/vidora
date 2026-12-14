@@ -32,7 +32,7 @@ const NEW_PRESET_CATEGORIES: Record<string, string> = {
 
 describe('Phase 5 text presets — 30 spec presets (v1.0.20)', () => {
   it('loader accepts all 30 spec presets; total is 78 (28 appended + breaking-news/live-badge upgraded in place)', () => {
-    expect(TEXT_STYLE_PRESETS.length).toBe(78);
+    expect(TEXT_STYLE_PRESETS.length).toBe(134);
     for (const id of NEW_PRESET_IDS) {
       expect(TEXT_STYLE_PRESETS.some((p) => p.id === id), `missing preset ${id}`).toBe(true);
     }

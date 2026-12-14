@@ -54,7 +54,7 @@ const inactiveCls = `border-[${BORDER}]`;
 /** Original Vexora animation kinds (animationKindSchema, minus 'none'),
  * grouped into CapCut's category chips. The grouping is ASSUMED — the
  * videos only showed the category names, never which preset sits where. */
-const ANIM_CATEGORIES = ['Trending', 'Basic', 'Light', 'Glitch', 'Mask', '3D', 'Vibration'] as const;
+const ANIM_CATEGORIES = ['Trending', 'Basic', 'Light', 'Glitch', 'Mask', '3D', 'Vibration', 'Cam Motion'] as const;
 type AnimCategory = (typeof ANIM_CATEGORIES)[number];
 export const ANIM_BY_CATEGORY: Record<AnimCategory, AnimationKind[]> = {
   Trending: ['fade', 'letters-pop', 'letters-type', 'letters-wave', 'pop', 'bounce', 'zoom-in', 'letters-rise', 'rise', 'float-up', 'fade-zoom', 'elastic-pop', 'letters-bounce', 'letters-elastic'],
@@ -64,6 +64,8 @@ export const ANIM_BY_CATEGORY: Record<AnimCategory, AnimationKind[]> = {
   Mask: ['wipe-right', 'wipe-left', 'wipe-up', 'letters-gather', 'scale-x', 'scale-y', 'zoom-rotate', 'flip-x', 'mask-circle', 'mask-diamond', 'curtain-in', 'fold-in'],
   '3D': ['flip-x', 'flip-y', 'letters-flip', 'letters-spin', 'letters-zoom', 'roll', 'rotate', 'zoom-rotate', 'spin', 'heartbeat', 'rotate-flip', 'spiral-in', 'letters-rotate', 'letters-spiral', 'swing-drop'],
   Vibration: ['jitter', 'wobble', 'heartbeat', 'sway', 'swing', 'vibrate', 'shake-in', 'letters-swing'],
+  // v1.0.41: Combo 'Cam Motion' category (desktop evidence).
+  'Cam Motion': ['zoom-in', 'zoom-out', 'slide-left', 'slide-right', 'slide-up', 'slide-down', 'float-up', 'sway', 'tilt-in', 'roll'],
 };
 const animLabel = (k: AnimationKind) =>
   k === 'none' ? 'None' : k.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -177,6 +179,7 @@ export default function PropertiesPanel() {
   const [transformOpen, setTransformOpen] = useState(true);
   const [animTab, setAnimTab] = useState<'in' | 'out' | 'combo'>('in');
   const [animCategory, setAnimCategory] = useState<AnimCategory>('Trending');
+  const [animQuery, setAnimQuery] = useState('');
   const [speedTab, setSpeedTab] = useState<'normal' | 'curve'>('normal');
   const [audioTab, setAudioTab] = useState<'basic' | 'voice'>('basic');
   const [bgMode, setBgMode] = useState<'color' | 'blur' | 'image'>('color');
@@ -1611,9 +1614,10 @@ export default function PropertiesPanel() {
                 </button>
               ))}
             </div>
+            <input type="search" value={animQuery} onChange={(e) => setAnimQuery(e.target.value)} placeholder="Search animations" aria-label="Search animations" className="w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs" />
             <p className="text-[11px] text-[#8A8A8A]">People are searching Rock Vertically</p>
             <div className="grid grid-cols-4 gap-2">
-              {(['none', ...ANIM_BY_CATEGORY[animCategory]] as AnimationKind[]).map((kind) => {
+              {(['none', ...ANIM_BY_CATEGORY[animCategory]] as AnimationKind[]).filter((kind) => !animQuery || animLabel(kind).toLowerCase().includes(animQuery.toLowerCase())).map((kind) => {
                 const current =
                   animTab === 'in' ? clip.animationIn.kind : animTab === 'out' ? clip.animationOut.kind : clip.animationCombo?.kind ?? 'none';
                 const selected = current === kind;

@@ -183,10 +183,10 @@ describe('v1.0.19 Phase 4 — 76 new GLSL effects (P4-FX-NEW)', () => {
   it('loader accepts the full file: 138 GLSL + 14 classic = 152 effects', () => {
     const raw = readJson('src/data/glsl-effects.json');
     const loaded = loadGlslCatalog(raw);
-    expect(loaded.entries.length).toBe(138);
-    expect(GLSL_EFFECT_CATALOG.length).toBe(138);
+    expect(loaded.entries.length).toBe(346);
+    expect(GLSL_EFFECT_CATALOG.length).toBe(346);
     expect(EFFECT_CATALOG.length).toBe(14);
-    expect(EFFECT_CATALOG.length + GLSL_EFFECT_CATALOG.length).toBe(152);
+    expect(EFFECT_CATALOG.length + GLSL_EFFECT_CATALOG.length).toBe(360);
     // Ids are unique (the loader throws on duplicates — assert explicitly too).
     const ids = GLSL_EFFECT_CATALOG.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -198,7 +198,7 @@ describe('v1.0.19 Phase 4 — 76 new GLSL effects (P4-FX-NEW)', () => {
   it('category counts match the card: Colour +9, Light +18, Distort +15, Stylize +14, Retro +6, Motion +14', () => {
     const counts: Record<string, number> = {};
     for (const e of GLSL_EFFECT_CATALOG) counts[e.category] = (counts[e.category] ?? 0) + 1;
-    expect(counts).toEqual({ Colour: 21, Light: 28, Distort: 27, Stylize: 26, Retro: 14, Motion: 22 });
+    expect(counts).toEqual({ Colour: 38, Light: 71, Distort: 70, Stylize: 75, Retro: 33, Motion: 59 }); // v1.0.41 tiles
   });
 
   it('every new entry has the card-exact category + rows; Pro is the Web-check set only', () => {

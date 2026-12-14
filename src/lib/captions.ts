@@ -468,7 +468,7 @@ export function wordAt(cue: CaptionCue, time: number): { index: number; word: Ca
 export interface CaptionStylePreset {
   background: string;
   /** Template group in the Captions tab (CapCut-fix K5): Trending, Classic, NEW, Hits, Word. */
-  category: 'Trending' | 'Classic' | 'NEW' | 'Hits' | 'Word';
+  category: 'Trending' | 'Classic' | 'NEW' | 'Hits' | 'Word' | 'Glow' | 'Frame' | 'Aesthetic' | 'Monoline' | 'Multiline';
   color: string;
   description: string;
   /** v1.0.33 ("Generate AI font"): the font family this style draws
@@ -510,6 +510,26 @@ export const CAPTION_STYLE_PRESETS: CaptionStylePreset[] = [
   { background: 'rgba(0,0,0,0.65)', color: '#FFFFFF', description: 'Word-by-word pop: each word lights up in teal as it is spoken.', fontSize: 32, highlight: '#062A2A', highlightBackground: '#00D9D9', id: 'word-pop', category: 'Word', name: 'Word Pop', position: 'bottom' },
   { background: 'transparent', color: '#FFFFFF', description: 'Karaoke words: big centred text, active word in yellow.', fontSize: 44, highlight: '#18181B', highlightBackground: '#FDE68A', id: 'word-karaoke', category: 'Word', name: 'Word Karaoke', position: 'center' },
   { background: 'rgba(0,0,0,0.8)', color: '#FCA5A5', description: 'Word bounce: active word jumps out in pink on black.', fontSize: 30, highlight: '#FFFFFF', highlightBackground: '#EC4899', id: 'word-bounce', category: 'Word', name: 'Word Bounce', position: 'bottom' },
+  // ---- v1.0.41: evidenced caption style groups (Glow/Frame/Aesthetic/Monoline/Multiline), originals. ----
+  { background: 'transparent', color: '#FFFFFF', description: 'White glow caption, bottom.', fontSize: 30, highlight: '#062A2A', highlightBackground: '#00D9D9', id: 'glow-white', category: 'Glow', name: 'Glow White', position: 'bottom' },
+  { background: 'transparent', color: '#F9A8D4', description: 'Pink glow caption, bottom.', fontSize: 30, highlight: '#FFFFFF', highlightBackground: '#EC4899', id: 'glow-pink', category: 'Glow', name: 'Glow Pink', position: 'bottom' },
+  { background: 'transparent', color: '#67E8F9', description: 'Cyan glow caption, centre.', fontSize: 34, highlight: '#082F49', highlightBackground: '#67E8F9', id: 'glow-cyan', category: 'Glow', name: 'Glow Cyan', position: 'center' },
+  { background: 'transparent', color: '#FDE68A', description: 'Gold glow caption, bottom.', fontSize: 30, highlight: '#18181B', highlightBackground: '#FDE68A', id: 'glow-gold', category: 'Glow', name: 'Glow Gold', position: 'bottom' },
+  { background: 'rgba(0,0,0,0.85)', color: '#FFFFFF', description: 'Framed caption box, bottom.', fontSize: 26, highlight: '#062A2A', highlightBackground: '#00D9D9', id: 'frame-dark', category: 'Frame', name: 'Frame Dark', position: 'bottom' },
+  { background: 'rgba(255,255,255,0.95)', color: '#18181B', description: 'White frame caption, bottom.', fontSize: 26, highlight: '#FFFFFF', highlightBackground: '#18181B', id: 'frame-light', category: 'Frame', name: 'Frame Light', position: 'bottom' },
+  { background: 'rgba(124,58,237,0.9)', color: '#FFFFFF', description: 'Violet frame caption, bottom.', fontSize: 26, highlight: '#FFFFFF', highlightBackground: '#06B6D4', id: 'frame-violet', category: 'Frame', name: 'Frame Violet', position: 'bottom' },
+  { background: 'rgba(0,0,0,0.7)', color: '#FDE68A', description: 'Gold frame caption, top.', fontSize: 26, highlight: '#18181B', highlightBackground: '#FDE68A', id: 'frame-gold', category: 'Frame', name: 'Frame Gold', position: 'top' },
+  { background: 'rgba(255,241,242,0.92)', color: '#881337', description: 'Soft aesthetic caption, bottom.', fontSize: 26, highlight: '#FFFFFF', highlightBackground: '#E11D48', id: 'aesthetic-rose', category: 'Aesthetic', name: 'Aesthetic Rose', position: 'bottom' },
+  { background: 'rgba(254,243,199,0.92)', color: '#78350F', description: 'Cream aesthetic caption, bottom.', fontSize: 26, highlight: '#FFFFFF', highlightBackground: '#D97706', id: 'aesthetic-cream', category: 'Aesthetic', name: 'Aesthetic Cream', position: 'bottom' },
+  { background: 'rgba(224,242,254,0.92)', color: '#0C4A6E', description: 'Sky aesthetic caption, bottom.', fontSize: 26, highlight: '#FFFFFF', highlightBackground: '#0284C7', id: 'aesthetic-sky', category: 'Aesthetic', name: 'Aesthetic Sky', position: 'bottom' },
+  { background: 'rgba(220,252,231,0.92)', color: '#14532D', description: 'Mint aesthetic caption, bottom.', fontSize: 26, highlight: '#FFFFFF', highlightBackground: '#16A34A', id: 'aesthetic-mint', category: 'Aesthetic', name: 'Aesthetic Mint', position: 'bottom' },
+  { background: 'transparent', color: '#FFFFFF', description: 'Single-line mono caption, bottom.', fontSize: 24, highlight: '#062A2A', highlightBackground: '#00D9D9', id: 'monoline-white', category: 'Monoline', name: 'Monoline White', position: 'bottom' },
+  { background: 'transparent', color: '#FDE68A', description: 'Single-line gold caption, bottom.', fontSize: 24, highlight: '#18181B', highlightBackground: '#FDE68A', id: 'monoline-gold', category: 'Monoline', name: 'Monoline Gold', position: 'bottom' },
+  { background: 'rgba(0,0,0,0.6)', color: '#FFFFFF', description: 'Two-line caption box, bottom.', fontSize: 26, highlight: '#062A2A', highlightBackground: '#00D9D9', id: 'multiline-dark', category: 'Multiline', name: 'Multiline Dark', position: 'bottom' },
+  { background: 'rgba(255,255,255,0.92)', color: '#18181B', description: 'Two-line light caption, bottom.', fontSize: 26, highlight: '#FFFFFF', highlightBackground: '#18181B', id: 'multiline-light', category: 'Multiline', name: 'Multiline Light', position: 'bottom' },
+  { background: 'transparent', color: '#FFFFFF', description: 'Word highlight teal, centre.', fontSize: 36, highlight: '#062A2A', highlightBackground: '#00D9D9', id: 'word-teal', category: 'Word', name: 'Word Teal', position: 'center' },
+  { background: 'rgba(0,0,0,0.75)', color: '#FFFFFF', description: 'Word highlight gold, bottom.', fontSize: 30, highlight: '#18181B', highlightBackground: '#FBBF24', id: 'word-gold', category: 'Word', name: 'Word Gold', position: 'bottom' },
+
 ];
 
 export function captionStyleById(id: string | undefined): CaptionStylePreset {

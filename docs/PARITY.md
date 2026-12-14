@@ -155,6 +155,17 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 > Counts unchanged: **102 rows = 84 MATCH + 16 INTENTIONAL-DIFF +
 > 2 NEEDS-SCREENSHOT**.
 
+> **Tiles-exact round (v1.0.41, 2026-12-14, P23):** every tile
+> panel matched to desktop CapCut category rails/order/layout from
+> the user screenshot + YouTube desktop evidence
+> (`docs/reference/capcut/TILES-CHECK-2026-12-14.md`), original
+> tiles in the same slots: Effects 152→360, Transitions 95→189 (Cartoon slot),
+> Filters 39→183, Text 78→134 (Basic/WordArt/Social Media/Sports/
+> Technology/Vlog/Aesthetic), Stickers 392→1,288 tiles (full rail,
+> Featured first), Captions 23→41 (Glow/Frame/Aesthetic/Monoline/
+> Multiline), Animation search + Cam Motion. Counts unchanged:
+> **102 rows = 84 MATCH + 16 INTENTIONAL-DIFF + 2 NEEDS-SCREENSHOT**.
+
 | Feature (card) | Layout | Controls | Behavior | Shortcut | Workflow | Evidence | Status |
 |---|---|---|---|---|---|---|---|
 | Branding & theme (P0-BRAND) | ✓ | ✓ | ✓ | — | ✓ | `design/tokens.json`, `public/logo.svg` · v1.0.26 (user orders 2026-12-09): app renamed Vidora → **Vexora** (display name only; appId/repo/keys unchanged), final logo artwork supplied by owner Muhammad Aamir (generated via ChatGPT at owner's request; neon violet/blue glass V + play triangle) applied to all logo slots + desktop icon; owner name added (Home footer, Help About, owner panel). App name/logo stay our own per the corrected CapCut rule — this row's status is unchanged | MATCH |

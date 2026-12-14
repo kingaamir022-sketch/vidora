@@ -44,7 +44,7 @@ import PanelShell, { PanelSearch, PRO_NOTE, ProDiamond, SectionHeading, SubNavGr
  * shape/motion editing lives where the selected clip is inspected.
  * "Sale" is renamed "Black Friday" (CF-106).
  */
-export const STICKER_NAV = ['Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Animal Meme', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes'] as const;
+export const STICKER_NAV = ['Featured', 'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Animal Meme', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes', 'Basic', 'Love', 'Emoji', 'Reaction', 'Arrow', 'Comic Style', 'Speech Bubble', 'Countdown', 'Overlay', 'Shape', 'Cute', 'Bling', 'Social', 'Decoration', 'Music', 'Sport', '3D', 'Cartoon', 'Animals', 'Birthday', 'Weather', 'Travel', 'Retro', 'Neon', 'Frames', 'Interface', 'Gaming'] as const;
 
 function downloadSvg(svg: string, name: string) {
   const blob = new Blob([svg], { type: 'image/svg+xml' });

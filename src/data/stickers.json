@@ -553,6 +553,1154 @@
         "Cyber"
       ],
       "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M18 62 a42 34 0 0 1 84 0 Z\" fill=\"{c1}\"/><circle cx=\"42\" cy=\"44\" r=\"6\" fill=\"#FFFFFF\"/><circle cx=\"66\" cy=\"34\" r=\"5\" fill=\"#FFFFFF\"/><circle cx=\"80\" cy=\"50\" r=\"4\" fill=\"#FFFFFF\"/><rect x=\"48\" y=\"62\" width=\"24\" height=\"34\" rx=\"9\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-featured-star-1",
+      "name": "Featured Star 1",
+      "pro": false,
+      "rows": [
+        "Featured",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-featured-heart-2",
+      "name": "Featured Heart 2",
+      "pro": false,
+      "rows": [
+        "Featured"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-featured-crown-3",
+      "name": "Featured Crown 3",
+      "pro": false,
+      "rows": [
+        "Featured"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M16 92 L10 36 L40 58 L60 24 L80 58 L110 36 L104 92 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/><rect x=\"16\" y=\"92\" width=\"88\" height=\"12\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-featured-bolt-4",
+      "name": "Featured Bolt 4",
+      "pro": false,
+      "rows": [
+        "Featured"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-basic-star-1",
+      "name": "Basic Star 1",
+      "pro": false,
+      "rows": [
+        "Basic",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-basic-heart-2",
+      "name": "Basic Heart 2",
+      "pro": false,
+      "rows": [
+        "Basic"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-basic-arrow-3",
+      "name": "Basic Arrow 3",
+      "pro": false,
+      "rows": [
+        "Basic"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M14 60 L74 60 L74 34 L110 60 L74 86 L74 60\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-basic-badge-4",
+      "name": "Basic Badge 4",
+      "pro": false,
+      "rows": [
+        "Basic"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-love-heart-1",
+      "name": "Love Heart 1",
+      "pro": false,
+      "rows": [
+        "Love",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-love-flower-2",
+      "name": "Love Flower 2",
+      "pro": false,
+      "rows": [
+        "Love"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"94\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"60\" r=\"18\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-love-star-3",
+      "name": "Love Star 3",
+      "pro": false,
+      "rows": [
+        "Love"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-love-bubble-4",
+      "name": "Love Bubble 4",
+      "pro": false,
+      "rows": [
+        "Love"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect x=\"12\" y=\"22\" width=\"96\" height=\"62\" rx=\"18\" fill=\"{c1}\"/><path d=\"M38 84 L34 108 L62 84 Z\" fill=\"{c1}\"/><circle cx=\"38\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"60\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"82\" cy=\"53\" r=\"6\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-emoji-sun-1",
+      "name": "Emoji Sun 1",
+      "pro": false,
+      "rows": [
+        "Emoji",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c1}\"/><g stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"><line x1=\"100\" y1=\"60\" x2=\"112\" y2=\"60\"/><line x1=\"88\" y1=\"88\" x2=\"97\" y2=\"97\"/><line x1=\"60\" y1=\"100\" x2=\"60\" y2=\"112\"/><line x1=\"32\" y1=\"88\" x2=\"23\" y2=\"97\"/><line x1=\"20\" y1=\"60\" x2=\"8\" y2=\"60\"/><line x1=\"32\" y1=\"32\" x2=\"23\" y2=\"23\"/><line x1=\"60\" y1=\"20\" x2=\"60\" y2=\"8\"/><line x1=\"88\" y1=\"32\" x2=\"97\" y2=\"23\"/></g></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-emoji-star-2",
+      "name": "Emoji Star 2",
+      "pro": false,
+      "rows": [
+        "Emoji"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-emoji-heart-3",
+      "name": "Emoji Heart 3",
+      "pro": false,
+      "rows": [
+        "Emoji"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-emoji-moon-4",
+      "name": "Emoji Moon 4",
+      "pro": false,
+      "rows": [
+        "Emoji"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M82 14 A48 48 0 1 0 106 82 A38 38 0 1 1 82 14 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-reaction-bolt-1",
+      "name": "Reaction Bolt 1",
+      "pro": false,
+      "rows": [
+        "Reaction",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-reaction-star-2",
+      "name": "Reaction Star 2",
+      "pro": false,
+      "rows": [
+        "Reaction"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-reaction-bubble-3",
+      "name": "Reaction Bubble 3",
+      "pro": false,
+      "rows": [
+        "Reaction"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect x=\"12\" y=\"22\" width=\"96\" height=\"62\" rx=\"18\" fill=\"{c1}\"/><path d=\"M38 84 L34 108 L62 84 Z\" fill=\"{c1}\"/><circle cx=\"38\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"60\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"82\" cy=\"53\" r=\"6\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-reaction-badge-4",
+      "name": "Reaction Badge 4",
+      "pro": false,
+      "rows": [
+        "Reaction"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-arrow-arrow-1",
+      "name": "Arrow Arrow 1",
+      "pro": false,
+      "rows": [
+        "Arrow",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M14 60 L74 60 L74 34 L110 60 L74 86 L74 60\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-arrow-bolt-2",
+      "name": "Arrow Bolt 2",
+      "pro": false,
+      "rows": [
+        "Arrow"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-arrow-star-3",
+      "name": "Arrow Star 3",
+      "pro": false,
+      "rows": [
+        "Arrow"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-arrow-badge-4",
+      "name": "Arrow Badge 4",
+      "pro": false,
+      "rows": [
+        "Arrow"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-comic-style-bubble-1",
+      "name": "Comic Style Bubble 1",
+      "pro": false,
+      "rows": [
+        "Comic Style",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect x=\"12\" y=\"22\" width=\"96\" height=\"62\" rx=\"18\" fill=\"{c1}\"/><path d=\"M38 84 L34 108 L62 84 Z\" fill=\"{c1}\"/><circle cx=\"38\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"60\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"82\" cy=\"53\" r=\"6\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-comic-style-bolt-2",
+      "name": "Comic Style Bolt 2",
+      "pro": false,
+      "rows": [
+        "Comic Style"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-comic-style-star-3",
+      "name": "Comic Style Star 3",
+      "pro": false,
+      "rows": [
+        "Comic Style"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-comic-style-badge-4",
+      "name": "Comic Style Badge 4",
+      "pro": false,
+      "rows": [
+        "Comic Style"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-speech-bubble-bubble-1",
+      "name": "Speech Bubble Bubble 1",
+      "pro": false,
+      "rows": [
+        "Speech Bubble",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect x=\"12\" y=\"22\" width=\"96\" height=\"62\" rx=\"18\" fill=\"{c1}\"/><path d=\"M38 84 L34 108 L62 84 Z\" fill=\"{c1}\"/><circle cx=\"38\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"60\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"82\" cy=\"53\" r=\"6\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-speech-bubble-badge-2",
+      "name": "Speech Bubble Badge 2",
+      "pro": false,
+      "rows": [
+        "Speech Bubble"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-speech-bubble-heart-3",
+      "name": "Speech Bubble Heart 3",
+      "pro": false,
+      "rows": [
+        "Speech Bubble"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-speech-bubble-star-4",
+      "name": "Speech Bubble Star 4",
+      "pro": false,
+      "rows": [
+        "Speech Bubble"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-countdown-badge-1",
+      "name": "Countdown Badge 1",
+      "pro": false,
+      "rows": [
+        "Countdown",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-countdown-star-2",
+      "name": "Countdown Star 2",
+      "pro": false,
+      "rows": [
+        "Countdown"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-countdown-bolt-3",
+      "name": "Countdown Bolt 3",
+      "pro": false,
+      "rows": [
+        "Countdown"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-countdown-crown-4",
+      "name": "Countdown Crown 4",
+      "pro": false,
+      "rows": [
+        "Countdown"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M16 92 L10 36 L40 58 L60 24 L80 58 L110 36 L104 92 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/><rect x=\"16\" y=\"92\" width=\"88\" height=\"12\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-overlay-star-1",
+      "name": "Overlay Star 1",
+      "pro": false,
+      "rows": [
+        "Overlay",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-overlay-moon-2",
+      "name": "Overlay Moon 2",
+      "pro": false,
+      "rows": [
+        "Overlay"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M82 14 A48 48 0 1 0 106 82 A38 38 0 1 1 82 14 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-overlay-sun-3",
+      "name": "Overlay Sun 3",
+      "pro": false,
+      "rows": [
+        "Overlay"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c1}\"/><g stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"><line x1=\"100\" y1=\"60\" x2=\"112\" y2=\"60\"/><line x1=\"88\" y1=\"88\" x2=\"97\" y2=\"97\"/><line x1=\"60\" y1=\"100\" x2=\"60\" y2=\"112\"/><line x1=\"32\" y1=\"88\" x2=\"23\" y2=\"97\"/><line x1=\"20\" y1=\"60\" x2=\"8\" y2=\"60\"/><line x1=\"32\" y1=\"32\" x2=\"23\" y2=\"23\"/><line x1=\"60\" y1=\"20\" x2=\"60\" y2=\"8\"/><line x1=\"88\" y1=\"32\" x2=\"97\" y2=\"23\"/></g></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-overlay-flower-4",
+      "name": "Overlay Flower 4",
+      "pro": false,
+      "rows": [
+        "Overlay"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"94\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"60\" r=\"18\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-shape-star-1",
+      "name": "Shape Star 1",
+      "pro": false,
+      "rows": [
+        "Shape",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-shape-heart-2",
+      "name": "Shape Heart 2",
+      "pro": false,
+      "rows": [
+        "Shape"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-shape-badge-3",
+      "name": "Shape Badge 3",
+      "pro": false,
+      "rows": [
+        "Shape"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-shape-moon-4",
+      "name": "Shape Moon 4",
+      "pro": false,
+      "rows": [
+        "Shape"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M82 14 A48 48 0 1 0 106 82 A38 38 0 1 1 82 14 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-cute-heart-1",
+      "name": "Cute Heart 1",
+      "pro": false,
+      "rows": [
+        "Cute",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-cute-flower-2",
+      "name": "Cute Flower 2",
+      "pro": false,
+      "rows": [
+        "Cute"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"94\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"60\" r=\"18\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-cute-sun-3",
+      "name": "Cute Sun 3",
+      "pro": false,
+      "rows": [
+        "Cute"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c1}\"/><g stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"><line x1=\"100\" y1=\"60\" x2=\"112\" y2=\"60\"/><line x1=\"88\" y1=\"88\" x2=\"97\" y2=\"97\"/><line x1=\"60\" y1=\"100\" x2=\"60\" y2=\"112\"/><line x1=\"32\" y1=\"88\" x2=\"23\" y2=\"97\"/><line x1=\"20\" y1=\"60\" x2=\"8\" y2=\"60\"/><line x1=\"32\" y1=\"32\" x2=\"23\" y2=\"23\"/><line x1=\"60\" y1=\"20\" x2=\"60\" y2=\"8\"/><line x1=\"88\" y1=\"32\" x2=\"97\" y2=\"23\"/></g></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-cute-star-4",
+      "name": "Cute Star 4",
+      "pro": false,
+      "rows": [
+        "Cute"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-bling-crown-1",
+      "name": "Bling Crown 1",
+      "pro": false,
+      "rows": [
+        "Bling",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M16 92 L10 36 L40 58 L60 24 L80 58 L110 36 L104 92 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/><rect x=\"16\" y=\"92\" width=\"88\" height=\"12\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-bling-star-2",
+      "name": "Bling Star 2",
+      "pro": false,
+      "rows": [
+        "Bling"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-bling-bolt-3",
+      "name": "Bling Bolt 3",
+      "pro": false,
+      "rows": [
+        "Bling"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-bling-badge-4",
+      "name": "Bling Badge 4",
+      "pro": false,
+      "rows": [
+        "Bling"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-social-badge-1",
+      "name": "Social Badge 1",
+      "pro": false,
+      "rows": [
+        "Social",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-social-bubble-2",
+      "name": "Social Bubble 2",
+      "pro": false,
+      "rows": [
+        "Social"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect x=\"12\" y=\"22\" width=\"96\" height=\"62\" rx=\"18\" fill=\"{c1}\"/><path d=\"M38 84 L34 108 L62 84 Z\" fill=\"{c1}\"/><circle cx=\"38\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"60\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"82\" cy=\"53\" r=\"6\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-social-heart-3",
+      "name": "Social Heart 3",
+      "pro": false,
+      "rows": [
+        "Social"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-social-star-4",
+      "name": "Social Star 4",
+      "pro": false,
+      "rows": [
+        "Social"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-decoration-flower-1",
+      "name": "Decoration Flower 1",
+      "pro": false,
+      "rows": [
+        "Decoration",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"94\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"60\" r=\"18\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-decoration-star-2",
+      "name": "Decoration Star 2",
+      "pro": false,
+      "rows": [
+        "Decoration"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-decoration-moon-3",
+      "name": "Decoration Moon 3",
+      "pro": false,
+      "rows": [
+        "Decoration"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M82 14 A48 48 0 1 0 106 82 A38 38 0 1 1 82 14 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-decoration-heart-4",
+      "name": "Decoration Heart 4",
+      "pro": false,
+      "rows": [
+        "Decoration"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-music-bolt-1",
+      "name": "Music Bolt 1",
+      "pro": false,
+      "rows": [
+        "Music",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-music-star-2",
+      "name": "Music Star 2",
+      "pro": false,
+      "rows": [
+        "Music"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-music-badge-3",
+      "name": "Music Badge 3",
+      "pro": false,
+      "rows": [
+        "Music"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-music-bubble-4",
+      "name": "Music Bubble 4",
+      "pro": false,
+      "rows": [
+        "Music"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect x=\"12\" y=\"22\" width=\"96\" height=\"62\" rx=\"18\" fill=\"{c1}\"/><path d=\"M38 84 L34 108 L62 84 Z\" fill=\"{c1}\"/><circle cx=\"38\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"60\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"82\" cy=\"53\" r=\"6\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-sport-bolt-1",
+      "name": "Sport Bolt 1",
+      "pro": false,
+      "rows": [
+        "Sport",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-sport-crown-2",
+      "name": "Sport Crown 2",
+      "pro": false,
+      "rows": [
+        "Sport"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M16 92 L10 36 L40 58 L60 24 L80 58 L110 36 L104 92 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/><rect x=\"16\" y=\"92\" width=\"88\" height=\"12\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-sport-star-3",
+      "name": "Sport Star 3",
+      "pro": false,
+      "rows": [
+        "Sport"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-sport-badge-4",
+      "name": "Sport Badge 4",
+      "pro": false,
+      "rows": [
+        "Sport"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-3d-badge-1",
+      "name": "3D Badge 1",
+      "pro": false,
+      "rows": [
+        "3D",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-3d-star-2",
+      "name": "3D Star 2",
+      "pro": false,
+      "rows": [
+        "3D"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-3d-crown-3",
+      "name": "3D Crown 3",
+      "pro": false,
+      "rows": [
+        "3D"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M16 92 L10 36 L40 58 L60 24 L80 58 L110 36 L104 92 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/><rect x=\"16\" y=\"92\" width=\"88\" height=\"12\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-3d-heart-4",
+      "name": "3D Heart 4",
+      "pro": false,
+      "rows": [
+        "3D"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-cartoon-sun-1",
+      "name": "Cartoon Sun 1",
+      "pro": false,
+      "rows": [
+        "Cartoon",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c1}\"/><g stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"><line x1=\"100\" y1=\"60\" x2=\"112\" y2=\"60\"/><line x1=\"88\" y1=\"88\" x2=\"97\" y2=\"97\"/><line x1=\"60\" y1=\"100\" x2=\"60\" y2=\"112\"/><line x1=\"32\" y1=\"88\" x2=\"23\" y2=\"97\"/><line x1=\"20\" y1=\"60\" x2=\"8\" y2=\"60\"/><line x1=\"32\" y1=\"32\" x2=\"23\" y2=\"23\"/><line x1=\"60\" y1=\"20\" x2=\"60\" y2=\"8\"/><line x1=\"88\" y1=\"32\" x2=\"97\" y2=\"23\"/></g></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-cartoon-heart-2",
+      "name": "Cartoon Heart 2",
+      "pro": false,
+      "rows": [
+        "Cartoon"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-cartoon-star-3",
+      "name": "Cartoon Star 3",
+      "pro": false,
+      "rows": [
+        "Cartoon"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-cartoon-flower-4",
+      "name": "Cartoon Flower 4",
+      "pro": false,
+      "rows": [
+        "Cartoon"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"94\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"60\" r=\"18\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-animals-sun-1",
+      "name": "Animals Sun 1",
+      "pro": false,
+      "rows": [
+        "Animals",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c1}\"/><g stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"><line x1=\"100\" y1=\"60\" x2=\"112\" y2=\"60\"/><line x1=\"88\" y1=\"88\" x2=\"97\" y2=\"97\"/><line x1=\"60\" y1=\"100\" x2=\"60\" y2=\"112\"/><line x1=\"32\" y1=\"88\" x2=\"23\" y2=\"97\"/><line x1=\"20\" y1=\"60\" x2=\"8\" y2=\"60\"/><line x1=\"32\" y1=\"32\" x2=\"23\" y2=\"23\"/><line x1=\"60\" y1=\"20\" x2=\"60\" y2=\"8\"/><line x1=\"88\" y1=\"32\" x2=\"97\" y2=\"23\"/></g></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-animals-flower-2",
+      "name": "Animals Flower 2",
+      "pro": false,
+      "rows": [
+        "Animals"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"94\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"60\" r=\"18\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-animals-heart-3",
+      "name": "Animals Heart 3",
+      "pro": false,
+      "rows": [
+        "Animals"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-animals-star-4",
+      "name": "Animals Star 4",
+      "pro": false,
+      "rows": [
+        "Animals"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-birthday-crown-1",
+      "name": "Birthday Crown 1",
+      "pro": false,
+      "rows": [
+        "Birthday",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M16 92 L10 36 L40 58 L60 24 L80 58 L110 36 L104 92 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/><rect x=\"16\" y=\"92\" width=\"88\" height=\"12\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-birthday-star-2",
+      "name": "Birthday Star 2",
+      "pro": false,
+      "rows": [
+        "Birthday"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-birthday-heart-3",
+      "name": "Birthday Heart 3",
+      "pro": false,
+      "rows": [
+        "Birthday"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-birthday-flower-4",
+      "name": "Birthday Flower 4",
+      "pro": false,
+      "rows": [
+        "Birthday"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"94\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"60\" r=\"18\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-weather-sun-1",
+      "name": "Weather Sun 1",
+      "pro": false,
+      "rows": [
+        "Weather",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c1}\"/><g stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"><line x1=\"100\" y1=\"60\" x2=\"112\" y2=\"60\"/><line x1=\"88\" y1=\"88\" x2=\"97\" y2=\"97\"/><line x1=\"60\" y1=\"100\" x2=\"60\" y2=\"112\"/><line x1=\"32\" y1=\"88\" x2=\"23\" y2=\"97\"/><line x1=\"20\" y1=\"60\" x2=\"8\" y2=\"60\"/><line x1=\"32\" y1=\"32\" x2=\"23\" y2=\"23\"/><line x1=\"60\" y1=\"20\" x2=\"60\" y2=\"8\"/><line x1=\"88\" y1=\"32\" x2=\"97\" y2=\"23\"/></g></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-weather-moon-2",
+      "name": "Weather Moon 2",
+      "pro": false,
+      "rows": [
+        "Weather"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M82 14 A48 48 0 1 0 106 82 A38 38 0 1 1 82 14 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-weather-flower-3",
+      "name": "Weather Flower 3",
+      "pro": false,
+      "rows": [
+        "Weather"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"94\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"60\" r=\"18\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-weather-star-4",
+      "name": "Weather Star 4",
+      "pro": false,
+      "rows": [
+        "Weather"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-travel-arrow-1",
+      "name": "Travel Arrow 1",
+      "pro": false,
+      "rows": [
+        "Travel",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M14 60 L74 60 L74 34 L110 60 L74 86 L74 60\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-travel-sun-2",
+      "name": "Travel Sun 2",
+      "pro": false,
+      "rows": [
+        "Travel"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c1}\"/><g stroke=\"{c2}\" stroke-width=\"7\" stroke-linecap=\"round\"><line x1=\"100\" y1=\"60\" x2=\"112\" y2=\"60\"/><line x1=\"88\" y1=\"88\" x2=\"97\" y2=\"97\"/><line x1=\"60\" y1=\"100\" x2=\"60\" y2=\"112\"/><line x1=\"32\" y1=\"88\" x2=\"23\" y2=\"97\"/><line x1=\"20\" y1=\"60\" x2=\"8\" y2=\"60\"/><line x1=\"32\" y1=\"32\" x2=\"23\" y2=\"23\"/><line x1=\"60\" y1=\"20\" x2=\"60\" y2=\"8\"/><line x1=\"88\" y1=\"32\" x2=\"97\" y2=\"23\"/></g></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-travel-star-3",
+      "name": "Travel Star 3",
+      "pro": false,
+      "rows": [
+        "Travel"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-travel-badge-4",
+      "name": "Travel Badge 4",
+      "pro": false,
+      "rows": [
+        "Travel"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-retro-badge-1",
+      "name": "Retro Badge 1",
+      "pro": false,
+      "rows": [
+        "Retro",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-retro-star-2",
+      "name": "Retro Star 2",
+      "pro": false,
+      "rows": [
+        "Retro"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-retro-moon-3",
+      "name": "Retro Moon 3",
+      "pro": false,
+      "rows": [
+        "Retro"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M82 14 A48 48 0 1 0 106 82 A38 38 0 1 1 82 14 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-retro-bolt-4",
+      "name": "Retro Bolt 4",
+      "pro": false,
+      "rows": [
+        "Retro"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-neon-bolt-1",
+      "name": "Neon Bolt 1",
+      "pro": false,
+      "rows": [
+        "Neon",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-neon-star-2",
+      "name": "Neon Star 2",
+      "pro": false,
+      "rows": [
+        "Neon"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-neon-heart-3",
+      "name": "Neon Heart 3",
+      "pro": false,
+      "rows": [
+        "Neon"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-neon-moon-4",
+      "name": "Neon Moon 4",
+      "pro": false,
+      "rows": [
+        "Neon"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M82 14 A48 48 0 1 0 106 82 A38 38 0 1 1 82 14 Z\" fill=\"{c1}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-frames-badge-1",
+      "name": "Frames Badge 1",
+      "pro": false,
+      "rows": [
+        "Frames",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-frames-star-2",
+      "name": "Frames Star 2",
+      "pro": false,
+      "rows": [
+        "Frames"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-frames-flower-3",
+      "name": "Frames Flower 3",
+      "pro": false,
+      "rows": [
+        "Frames"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"94\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"89\" r=\"22\" fill=\"{c1}\"/><circle cx=\"26\" cy=\"60\" r=\"22\" fill=\"{c1}\"/><circle cx=\"43\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"77\" cy=\"31\" r=\"22\" fill=\"{c1}\"/><circle cx=\"60\" cy=\"60\" r=\"18\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-frames-heart-4",
+      "name": "Frames Heart 4",
+      "pro": false,
+      "rows": [
+        "Frames"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 104 C20 72 14 44 32 28 C46 16 60 26 60 40 C60 26 74 16 88 28 C106 44 100 72 60 104 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-interface-badge-1",
+      "name": "Interface Badge 1",
+      "pro": false,
+      "rows": [
+        "Interface",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-interface-arrow-2",
+      "name": "Interface Arrow 2",
+      "pro": false,
+      "rows": [
+        "Interface"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M14 60 L74 60 L74 34 L110 60 L74 86 L74 60\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-interface-bubble-3",
+      "name": "Interface Bubble 3",
+      "pro": false,
+      "rows": [
+        "Interface"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><rect x=\"12\" y=\"22\" width=\"96\" height=\"62\" rx=\"18\" fill=\"{c1}\"/><path d=\"M38 84 L34 108 L62 84 Z\" fill=\"{c1}\"/><circle cx=\"38\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"60\" cy=\"53\" r=\"6\" fill=\"{c2}\"/><circle cx=\"82\" cy=\"53\" r=\"6\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-interface-star-4",
+      "name": "Interface Star 4",
+      "pro": false,
+      "rows": [
+        "Interface"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-gaming-bolt-1",
+      "name": "Gaming Bolt 1",
+      "pro": false,
+      "rows": [
+        "Gaming",
+        "Trending"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M68 6 L26 68 L54 68 L44 114 L94 48 L64 48 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-gaming-crown-2",
+      "name": "Gaming Crown 2",
+      "pro": false,
+      "rows": [
+        "Gaming"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M16 92 L10 36 L40 58 L60 24 L80 58 L110 36 L104 92 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/><rect x=\"16\" y=\"92\" width=\"88\" height=\"12\" fill=\"{c2}\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-gaming-star-3",
+      "name": "Gaming Star 3",
+      "pro": false,
+      "rows": [
+        "Gaming"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><path d=\"M60 10 L74 46 L112 48 L82 72 L92 110 L60 88 L28 110 L38 72 L8 48 L46 46 Z\" fill=\"{c1}\" stroke=\"{c3}\" stroke-width=\"4\"/></svg>"
+    },
+    {
+      "category": "Symbols",
+      "id": "vx-st-gaming-badge-4",
+      "name": "Gaming Badge 4",
+      "pro": false,
+      "rows": [
+        "Gaming"
+      ],
+      "svgTemplate": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"48\" fill=\"{c1}\" stroke=\"{c2}\" stroke-width=\"6\" stroke-dasharray=\"10 8\"/><circle cx=\"60\" cy=\"60\" r=\"30\" fill=\"{c2}\"/></svg>"
     }
   ],
   "gifs": [

@@ -321,7 +321,7 @@ export function PanelCard({
       onClick={onClick}
       title={title ?? name}
       aria-pressed={selected}
-      className={`group relative overflow-hidden rounded-lg border text-left ${
+      className={`group relative overflow-hidden rounded-lg border text-left transition hover:-translate-y-0.5 hover:shadow-lg ${
         selected ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'
       } bg-[#242424]`}
     >
