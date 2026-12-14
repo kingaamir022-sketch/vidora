@@ -2,6 +2,15 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.43] — 2026-12-14 — Mobile app round
+
+Trigger: user 2026-12-14 "yaar mobile wala bi bnana". Record: `docs/behavior/P25-MOBILE-APP.md`, sources `docs/reference/capcut/MOBILE-CHECK-2026-12-14.md`. Desktop app unchanged at desktop widths.
+
+### Added
+- Capacitor Android app (appId com.vidora.app, name Vexora, existing logo icon) wrapping the same build; mobile shell at phone widths / native: bottom tabs Home/Templates/Create/Projects/Me, mobile home (New project, AI tools row, projects, templates feed), templates search/grid, Me with same account/login, PKR plans, JazzCash/Easypaisa/bank payment submission and Owner Panel for the owner.
+- Mobile editor: preview top, timeline, bottom tool rail (Edit/Audio/Text/Stickers/Effects/Transitions/Filters/Captions/Animation/Adjust/Media/Templates) opening existing panels as sheets; same store/engine/catalogs.
+- `build-apk.yml` GitHub Actions workflow building debug-signed `Vexora-Mobile-1.0.43.apk` artifact. Native FFmpeg/offline AI remain desktop-only, labelled in app. Version 1.0.43 everywhere.
+
 ## [1.0.42] — 2026-12-14 — Complete Owner Panel round
 
 Trigger: user 21-module Owner Panel spec, plan approved 2026-12-14. Record: `docs/behavior/P24-OWNER-PANEL.md`, checklist `docs/OWNER-PANEL-CHECKLIST.md`. Existing app not rebuilt; panel connected to existing accounts/templates/plans; owner kingaamir022@gmail.com lifetime Ultra.

@@ -28,6 +28,8 @@ import { projectDuration } from './lib/timeline';
 import { getUpdaterBridge } from './lib/updater';
 import { actionForCombo, eventToCombo } from './lib/shortcuts';
 import { isRtl } from './lib/i18n';
+import MobileShell from './components/MobileShell';
+import { MOBILE_EDITOR_TOOLS, useIsMobile, type MobileEditorTool } from './lib/mobile';
 
 /**
  * Vexora editor shell (CapCut-fix 2026-11-25, v1.0.1).
@@ -58,6 +60,8 @@ export default function App() {
   const setSettingsOpen = useProjectStore((s) => s.setSettingsOpen);
   const setActiveTab = useProjectStore((s) => s.setActiveTab);
 
+  const isMobile = useIsMobile();
+  const [mobileTool, setMobileTool] = useState<MobileEditorTool | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [featureUsageOpen, setFeatureUsageOpen] = useState(false);
   const [exportMenu, setExportMenu] = useState<'main' | 'share' | null>(null);
@@ -214,6 +218,16 @@ export default function App() {
   }, [dir, locale]);
 
   if (view === 'dashboard') {
+    if (isMobile) {
+      return (
+        <div data-theme={theme} dir={dir} lang={locale}>
+          <MobileShell />
+          <SettingsDialog />
+          <ShortcutsPanel />
+          {helpOpen && <HelpCenter onClose={() => setHelpOpen(false)} />}
+        </div>
+      );
+    }
     return (
       <div data-theme={theme} dir={dir} lang={locale}>
         <Dashboard updateAvailable={updateAvailable} onShowUpdates={() => setHelpOpen(true)} />
@@ -247,6 +261,99 @@ export default function App() {
           </button>
           <span className="text-xs text-zinc-500">Presentation — watch only, no editing.</span>
         </div>
+      </div>
+    );
+  }
+
+  // v1.0.43 mobile editor: preview top, timeline middle, tool rail
+  // bottom (CapCut-mobile order); tools open existing panels as sheets.
+  if (isMobile) {
+    const project = useProjectStore.getState().project;
+    return (
+      <div
+        data-theme={theme}
+        dir={dir}
+        lang={locale}
+        data-testid="mobile-editor"
+        className="flex h-[100dvh] flex-col overflow-hidden bg-[#141414] text-[#F2F2F2]"
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
+      >
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
+          <button
+            type="button"
+            aria-label="Back to home"
+            onClick={() => useProjectStore.getState().openDashboard()}
+            className="min-h-11 rounded-lg border border-[#3D3D3D] px-3 text-sm"
+          >
+            ←
+          </button>
+          <span className="min-w-0 flex-1 truncate text-center text-sm font-semibold">
+            {project?.name ?? 'Untitled Project'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setExportMenu(exportMenu === 'main' ? null : 'main')}
+            className="min-h-11 rounded-lg bg-[#00D9D9] px-4 text-sm font-bold text-black"
+          >
+            Export
+          </button>
+        </div>
+        {exportMenu && <ExportMenu section={exportMenu} onClose={() => setExportMenu(null)} />}
+        <div className="flex min-h-0 flex-1">
+          <PreviewArea />
+        </div>
+        <TimelineShell />
+        {mobileTool && (
+          <div
+            role="dialog"
+            aria-label={`${mobileTool} panel`}
+            className="max-h-[45dvh] shrink-0 overflow-y-auto border-t border-[#2E2E2E] bg-[#141414]"
+          >
+            <div className="sticky top-0 flex items-center justify-between bg-[#141414] px-3 py-2">
+              <span className="text-sm font-semibold">{mobileTool}</span>
+              <button
+                type="button"
+                aria-label="Close panel"
+                onClick={() => setMobileTool(null)}
+                className="min-h-11 rounded-md border border-[#3D3D3D] px-3"
+              >
+                ×
+              </button>
+            </div>
+            {(mobileTool === 'Edit' || mobileTool === 'Animation') && <PropertiesPanel />}
+            {mobileTool === 'Audio' && <AudioPanel />}
+            {mobileTool === 'Text' && <TextPanel />}
+            {mobileTool === 'Stickers' && <StickersPanel />}
+            {mobileTool === 'Effects' && <EffectsPanel />}
+            {mobileTool === 'Transitions' && <TransitionsPanel />}
+            {mobileTool === 'Filters' && <FiltersPanel />}
+            {mobileTool === 'Captions' && <CaptionsPanel />}
+            {mobileTool === 'Adjust' && <AdjustmentPanel />}
+            {mobileTool === 'Media' && <MediaBrowser onSelectTab={setActiveTab} />}
+            {mobileTool === 'Templates' && <TemplatesPanel />}
+          </div>
+        )}
+        <nav
+          aria-label="Editor tools"
+          className="flex shrink-0 gap-1 overflow-x-auto border-t border-[#2E2E2E] bg-[#101010] px-2"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        >
+          {MOBILE_EDITOR_TOOLS.map((tool) => (
+            <button
+              key={tool}
+              type="button"
+              aria-pressed={mobileTool === tool}
+              onClick={() => setMobileTool(mobileTool === tool ? null : tool)}
+              className={`min-h-14 shrink-0 px-3 text-xs ${mobileTool === tool ? 'font-bold text-[#00D9D9]' : 'text-[#A8A8A8]'}`}
+            >
+              {tool}
+            </button>
+          ))}
+        </nav>
+        <ExportPanel />
+        <ShortcutsPanel />
+        <SettingsDialog />
+        {helpOpen && <HelpCenter onClose={() => setHelpOpen(false)} />}
       </div>
     );
   }

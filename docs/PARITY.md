@@ -867,3 +867,9 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
   the videos; the Download section follows the signed-in Web
   walkthrough) and the Animation Out/Combo grids (videos showed In
   only; Out/Combo reuse the In grid).
+
+- v1.0.43 mobile app: Capacitor Android shell (Home/Templates/Create/
+  Projects/Me, mobile editor tool rail) reusing desktop store/auth/
+  templates/owner config; desktop parity counts unchanged
+  (102 = 84 MATCH + 16 INTENTIONAL-DIFF + 2 NEEDS-SCREENSHOT).
+  Record: docs/behavior/P25-MOBILE-APP.md.

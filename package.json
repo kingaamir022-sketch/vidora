@@ -1,6 +1,8 @@
 {
   "author": "Muhammad Aamir",
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "@mediapipe/selfie_segmentation": "^0.1.1675465747",
     "electron-updater": "^6.8.11",
     "gifenc": "^1.0.3",
@@ -17,6 +19,7 @@
   },
   "description": "Vexora — Create. Cut. Shine. A professional video editor. Phase 3 (text, stickers, captions).",
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@tailwindcss/vite": "^4.1.11",
     "@types/node": "^26.6.6",
     "@types/react": "^19.1.0",
@@ -63,7 +66,7 @@
     "audit:phase9": "npm run build && node audit/run-audit-phase9.mjs"
   },
   "type": "module",
-  "version": "1.0.42",
+  "version": "1.0.43",
   "build": {
     "appId": "com.vidora.app",
     "productName": "Vexora",

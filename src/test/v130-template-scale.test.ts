@@ -300,12 +300,12 @@ describe('v1.0.30 template scale — 7 videos per effect & feature', () => {
     expect(preview.match(/setImgTick\(\(t\) => t \+ 1\)/g)?.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('version pins agree on 1.0.42', () => {
-    expect(pkg.version).toBe('1.0.42');
-    expect(APP_VERSION).toBe('1.0.42');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.42'");
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.42');
+  it('version pins agree on 1.0.43', () => {
+    expect(pkg.version).toBe('1.0.43');
+    expect(APP_VERSION).toBe('1.0.43');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.43'");
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.43');
     expect(read('src/components/HelpCenter.tsx')).not.toContain('Vexora-Setup-');
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.42');
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.43');
   });
 });
