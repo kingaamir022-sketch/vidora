@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import UpdatesPanel from './UpdatesPanel';
 import { currentUser } from '../lib/auth';
+import { loadOwnerState, subscribeOwnerState, type OwnerState } from '../lib/ownerPanel';
 
 /**
  * Help Center (CapCut-fix 2026-11-25, B5). Replaces the 10-step user
@@ -37,6 +38,11 @@ const TOPICS: { body: string; title: string }[] = [
 
 export default function HelpCenter({ onClose, feedback = false }: { feedback?: boolean; onClose: () => void }) {
   const [topic, setTopic] = useState<string | null>(null);
+  // v1.0.42: owner-managed pages (privacy/terms/about/contact) + FAQs.
+  const [ownerState, setOwnerState] = useState<OwnerState>(() => loadOwnerState());
+  useEffect(() => subscribeOwnerState(setOwnerState), []);
+  const [openPage, setOpenPage] = useState<string | null>(null);
+  const [openFaq, setOpenFaq] = useState<string | null>(null);
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackCopied, setFeedbackCopied] = useState(false);
   useEffect(() => {
@@ -82,10 +88,10 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.41</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.42</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
-          <li>Tiles exactly like desktop CapCut: Effects, Transitions, Filters, Text, Stickers and Captions now carry the full category rails and many more original tiles in every category — every tile applies when you click + or drag it.</li>
-          <li>New categories: Effects Christmas / Retro / Glitch / Distortion / Decor; Text Basic / WordArt / Social Media / Sports / Technology / Vlog / Aesthetic; Captions Glow / Frame / Aesthetic / Monoline / Multiline; Stickers Featured, Love, Emoji, Reaction, Arrow, Comic Style and more; Animation search + Cam Motion.</li>
+          <li>Complete Owner Panel: dashboard, users, team roles, templates, media, home, plans in PKR, Easypaisa/JazzCash/bank payment approval, limits, AI tools, moderation, notifications, support, marketing, analytics, pages, settings, security, backup and reports — owner changes apply in the app live.</li>
+          <li>Pay for premium by JazzCash/Easypaisa/bank: send payment, submit screenshot and transaction ID, owner approves and premium activates.</li>
         </ul>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
@@ -104,6 +110,36 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </div>
           ))}
         </div>
+        {ownerState.faqs.length > 0 && (
+          <>
+            <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Frequently asked questions</h3>
+            <div className="mt-1 space-y-1">
+              {ownerState.faqs.map((f) => (
+                <div key={f.id} className="rounded-md border border-[#2E2E2E]">
+                  <button type="button" onClick={() => setOpenFaq(openFaq === f.id ? null : f.id)} aria-expanded={openFaq === f.id} className="block w-full px-3 py-2 text-left font-semibold">
+                    {f.q}
+                  </button>
+                  {openFaq === f.id && <p className="whitespace-pre-line px-3 pb-2 text-[13px] leading-relaxed text-[#A8A8A8]">{f.a}</p>}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {ownerState.pages.length > 0 && (
+          <>
+            <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Pages</h3>
+            <div className="mt-1 space-y-1">
+              {ownerState.pages.map((page) => (
+                <div key={page.slug} className="rounded-md border border-[#2E2E2E]">
+                  <button type="button" onClick={() => setOpenPage(openPage === page.slug ? null : page.slug)} aria-expanded={openPage === page.slug} className="block w-full px-3 py-2 text-left font-semibold">
+                    {page.title}
+                  </button>
+                  {openPage === page.slug && <p className="whitespace-pre-line px-3 pb-2 text-[13px] leading-relaxed text-[#A8A8A8]">{page.body}</p>}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
         <div className="mt-4 flex justify-end">
           <button type="button" onClick={onClose} className="rounded-md bg-[#00D9D9] px-4 py-1.5 font-semibold text-[#062A2A]">Close</button>
         </div>

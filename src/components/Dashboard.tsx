@@ -2,7 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { tileSceneDataUrl } from '../lib/tileScene';
 import { useProjectStore } from '../store/projectStore';
 import { formatDate, t } from '../lib/i18n';
-import { getAppVersion } from '../lib/updater';
+import { APP_VERSION, getAppVersion } from '../lib/updater';
+import {
+  applyCoupon,
+  loadOwnerState,
+  saveOwnerState,
+  submitPayment,
+  subscribeOwnerState,
+  type OwnerState,
+  type PaymentMethod,
+} from '../lib/ownerPanel';
+import { templateDef } from '../lib/templates';
 import { AI_CLIPS, withBase } from '../lib/aiLibrary';
 import type { VidoraProject } from '../schema/project';
 import TemplatesPage from './home/TemplatesPage';
@@ -75,6 +85,34 @@ function formatClock(totalSeconds: number): string {
 
 const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2';
 
+/* ---- v1.0.42 Owner Panel live config wiring ---- */
+/** True when dotted version `a` is older than `b` (force-update gate). */
+function versionOlder(a: string, b: string): boolean {
+  const pa = a.replace(/^v/i, '').split('.').map((n) => Number(n) || 0);
+  const pb = b.replace(/^v/i, '').split('.').map((n) => Number(n) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i += 1) {
+    if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) < (pb[i] ?? 0);
+  }
+  return false;
+}
+/** Owner home-section lookup with the alias ids the panel may use. */
+function ownerSection(state: OwnerState, aliases: string[]) {
+  return state.home.sections.find((s) => aliases.includes(s.id.toLowerCase()));
+}
+function sectionHidden(state: OwnerState, aliases: string[]): boolean {
+  const section = ownerSection(state, aliases);
+  return Boolean(section && !section.enabled);
+}
+function sectionOrder(state: OwnerState, aliases: string[], fallback: number): number {
+  const section = ownerSection(state, aliases);
+  return section ? section.order : fallback;
+}
+const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
+  bank: 'Bank transfer',
+  easypaisa: 'Easypaisa',
+  jazzcash: 'JazzCash',
+};
+
 export default function Dashboard({
   updateAvailable,
   onShowUpdates,
@@ -104,6 +142,28 @@ export default function Dashboard({
   const [note, setNote] = useState<{ body: string; title: string } | null>(null);
   const [authTab, setAuthTab] = useState<'login' | 'signup' | 'plans' | null>(null);
   const [accountUser, setAccountUser] = useState<CurrentUser | null>(() => currentUser());
+  // v1.0.42: live Owner Panel config (home banners/sections, settings,
+  // notifications, plans, payment accounts) — subscribes so owner
+  // changes apply without restarting the app.
+  const [ownerState, setOwnerState] = useState<OwnerState>(() => loadOwnerState());
+  useEffect(() => subscribeOwnerState(setOwnerState), []);
+  const [showPay, setShowPay] = useState(false);
+  const [dismissedNotifs, setDismissedNotifs] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('vexora.dismissedNotifications.v1') ?? '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
+  const dismissNotif = (id: string) => {
+    setDismissedNotifs((prev) => {
+      const next = [...prev, id];
+      try {
+        localStorage.setItem('vexora.dismissedNotifications.v1', JSON.stringify(next));
+      } catch { /* session-only */ }
+      return next;
+    });
+  };
   // v1.0.31: the saved login is restored before first paint (main.tsx),
   // but if hydration was still running, re-read once it finishes — never
   // show "Sign in" to a user who is actually signed in.
@@ -401,6 +461,75 @@ export default function Dashboard({
 
   const isStudioView = view === 'video-studio' || view === 'design-studio' || view === 'create-ai';
 
+  /* v1.0.42 owner config, derived once per render. */
+  const ownerSettings = ownerState.settings;
+  const appDisplayName =
+    ownerSettings.logoText && ownerSettings.logoText !== 'Vexora'
+      ? ownerSettings.logoText
+      : ownerSettings.appName && ownerSettings.appName !== 'Vexora'
+        ? ownerSettings.appName
+        : 'Vexora';
+  const homeBanners = ownerState.home.banners
+    .filter((b) => b.enabled && b.title.trim())
+    .sort((a, b) => a.order - b.order);
+  const featuredTemplates = sectionHidden(ownerState, ['featured-templates', 'featured'])
+    ? []
+    : ownerState.home.featuredTemplateIds.flatMap((id) => {
+        const def = templateDef(id);
+        if (def) return [{ category: def.category as string, duration: def.duration, id: def.id, name: def.name }];
+        const own = ownerState.ownerTemplates.find((t) => t.id === id && !t.hidden);
+        return own ? [{ category: own.category, duration: 5, id: own.id, name: own.title }] : [];
+      });
+  const ownerMedia = sectionHidden(ownerState, ['new-media', 'media', 'owner-media'])
+    ? []
+    : ownerState.media.filter((m) => !m.hidden);
+  const inAppNotifications = ownerState.notifications
+    .filter(
+      (n) =>
+        n.channel === 'in-app' &&
+        n.status === 'sent' &&
+        (n.sentAt ?? n.scheduledAt) <= Date.now() &&
+        (n.audience === 'all' ||
+          (accountUser !== null &&
+            n.emails.some((e) => e.toLowerCase() === accountUser.email.toLowerCase()))) &&
+        !dismissedNotifs.includes(n.id),
+    )
+    .sort((a, b) => (b.sentAt ?? b.scheduledAt) - (a.sentAt ?? a.scheduledAt))
+    .slice(0, 3);
+  const hideAiTiles = sectionHidden(ownerState, ['ai-tools', 'ai-tiles', 'tools']);
+  const hideSuite = sectionHidden(ownerState, ['suite', 'ai-suite', 'creative-suite']);
+  const hideProjects = sectionHidden(ownerState, ['projects', 'my-projects', 'recent-projects']);
+  const hideShowroom = sectionHidden(ownerState, ['showroom', 'trending-templates', 'trending']);
+  const isOwnerUser = Boolean(accountUser?.isOwner);
+
+  // Maintenance / force-update gates (owner always gets in, and the
+  // owner can still sign in from these screens).
+  if (!isOwnerUser && (ownerSettings.maintenance || (ownerSettings.forceUpdateMinVersion && versionOlder(APP_VERSION, ownerSettings.forceUpdateMinVersion)))) {
+    const maintenance = ownerSettings.maintenance;
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0A0A0A] px-6 text-center text-[#F2F2F2]">
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Vexora logo" className="h-12 w-12" />
+        <h1 className="mt-4 text-2xl font-bold">{maintenance ? `${appDisplayName} is under maintenance` : 'Update required'}</h1>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-[#A8A8A8]">
+          {maintenance
+            ? 'The owner has turned on maintenance mode. Please try again later — your projects stay on this computer.'
+            : `This version (v${APP_VERSION}) is too old. Please update to v${ownerSettings.forceUpdateMinVersion} or newer to keep using ${appDisplayName}.`}
+        </p>
+        <button
+          type="button"
+          onClick={() => setAuthTab('login')}
+          className="mt-6 rounded-lg px-6 py-2.5 text-sm font-semibold"
+          style={{ background: TEAL, color: '#062A2A' }}
+        >
+          Owner sign in
+        </button>
+        {authTab && (
+          <AuthDialog initialTab={authTab} onClose={() => setAuthTab(null)} onUserChange={setAccountUser} />
+        )}
+      </div>
+    );
+  }
+
   if (termsState === 'declined') {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#0A0A0A] px-6 text-center text-[#F2F2F2]">
@@ -438,8 +567,15 @@ export default function Dashboard({
       <aside className="flex w-[clamp(232px,22vw,290px)] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[#2E2E2E] bg-[#141414] px-3 py-4">
         <div className="mb-2 flex items-center gap-2 px-2">
           <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Vexora logo" className="h-8 w-8" />
-          <span className="bg-gradient-to-r from-violet-500 to-cyan-400 bg-clip-text text-xl font-bold text-transparent">
-            Vexora
+          <span
+            className="bg-gradient-to-r from-violet-500 to-cyan-400 bg-clip-text text-xl font-bold text-transparent"
+            style={
+              ownerSettings.primaryColor && ownerSettings.primaryColor !== '#8b5cf6'
+                ? { backgroundImage: 'none', color: ownerSettings.primaryColor }
+                : undefined
+            }
+          >
+            {appDisplayName}
           </span>
         </div>
 
@@ -491,6 +627,15 @@ export default function Dashboard({
             style={{ background: 'linear-gradient(90deg,#F9A8D4 0%,#67E8F9 100%)' }}
           >
             {accountUser ? `${accountUser.plan.toUpperCase()} plan` : t(locale, 'nav.joinPro')}
+          </button>
+          {/* v1.0.42: manual PKR payment (Easypaisa/JazzCash/Bank) —
+              shows the owner's enabled receiving accounts. */}
+          <button
+            type="button"
+            onClick={() => setShowPay(true)}
+            className={`mt-2 w-full rounded-lg border border-[#00D9D9]/50 py-2 text-sm font-semibold text-[#00D9D9] hover:bg-[#00D9D9]/10 ${FOCUS_RING}`}
+          >
+            Pay via Easypaisa/JazzCash/Bank
           </button>
           {accountUser && (
             <button
@@ -795,7 +940,7 @@ export default function Dashboard({
             </div>
 
             {/* ---- Dark top: banner + AI tiles + creative suite ---- */}
-            <div className="px-4 pt-4 pb-8 xl:px-8">
+            <div className="flex flex-col px-4 pt-4 pb-8 xl:px-8">
               {recoveredNotice && (
                 <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#00D9D9]/50 bg-[#00D9D9]/10 px-4 py-3 text-sm" role="status">
                   <span>{recoveredNotice}</span>
@@ -804,6 +949,25 @@ export default function Dashboard({
                   </button>
                 </div>
               )}
+
+              {/* v1.0.42: owner in-app notifications + home banners. */}
+              {inAppNotifications.map((n) => (
+                <div key={n.id} className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-[#00D9D9]/50 bg-[#00D9D9]/10 px-4 py-3" role="status" style={{ order: -3 }}>
+                  <span className="text-sm">
+                    <span className="block font-semibold">{n.title}</span>
+                    {n.body && <span className="mt-0.5 block text-[#A8A8A8]">{n.body}</span>}
+                  </span>
+                  <button type="button" onClick={() => dismissNotif(n.id)} aria-label={`Dismiss notification ${n.title}`} className="shrink-0 rounded-md border border-[#2E2E2E] px-2 py-1 text-xs">
+                    Dismiss
+                  </button>
+                </div>
+              ))}
+              {homeBanners.map((b) => (
+                <div key={b.id} className="mb-3 rounded-xl bg-gradient-to-r from-violet-600/40 to-cyan-500/30 px-5 py-4" style={{ order: -2 }}>
+                  <p className="text-lg font-bold">{b.title}</p>
+                  {b.subtitle && <p className="mt-0.5 text-sm text-[#D8D8D8]">{b.subtitle}</p>}
+                </div>
+              ))}
 
               {/* v1.0.15 (BUG-CF-174/175/176/177): CapCut Home banner,
                   measured from the v13/v14 videos (72 px of a 336 px
@@ -820,6 +984,7 @@ export default function Dashboard({
                 onClick={() => createProject()}
                 className={`flex w-full items-center justify-center rounded-2xl ${FOCUS_RING}`}
                 style={{
+                  order: sectionOrder(ownerState, ['create', 'create-project'], 0),
                   background: 'linear-gradient(90deg,#69E3E2 0%,#39C9CA 100%)',
                   gap: 'calc(21.4vh * 0.144)',
                   height: '21.4vh',
@@ -841,7 +1006,8 @@ export default function Dashboard({
               </button>
 
               {/* v1.0.37: six AI tiles, v21/v22 order. */}
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {!hideAiTiles && (
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" style={{ order: sectionOrder(ownerState, ['ai-tools', 'ai-tiles', 'tools'], 1) }}>
                 {aiTiles.map((t) => (
                   <button
                     key={t.title}
@@ -864,8 +1030,11 @@ export default function Dashboard({
                   </button>
                 ))}
               </div>
+              )}
 
               {/* v1.0.14 (BUG-CF-081/082): creative suite carousel. */}
+              {!hideSuite && (
+              <div style={{ order: sectionOrder(ownerState, ['suite', 'ai-suite', 'creative-suite'], 2) }}>
               <h2 className="mt-8 text-xl font-bold">{t(locale, 'home.suite')}</h2>
               <div className="relative mt-4">
                 <div
@@ -909,10 +1078,53 @@ export default function Dashboard({
                   ›
                 </button>
               </div>
+              </div>
+              )}
+
+              {/* v1.0.42: owner Featured templates row. */}
+              {featuredTemplates.length > 0 && (
+                <div style={{ order: sectionOrder(ownerState, ['featured-templates', 'featured'], 3) }}>
+                  <h2 className="mt-8 text-xl font-bold">Featured</h2>
+                  <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+                    {featuredTemplates.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => setView('templates')}
+                        className={`w-44 shrink-0 rounded-2xl bg-[#1E1E1E] p-4 text-left ring-1 ring-[#2E2E2E] transition hover:ring-[#00D9D9] ${FOCUS_RING}`}
+                      >
+                        <span className="block truncate text-[15px] font-bold text-white">{tpl.name}</span>
+                        <span className="mt-1 block text-[13px] text-[#A8A8A8]">{tpl.category} · {tpl.duration}s</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {/* v1.0.42: owner-added media row. */}
+              {ownerMedia.length > 0 && (
+                <div style={{ order: sectionOrder(ownerState, ['new-media', 'media', 'owner-media'], 4) }}>
+                  <h2 className="mt-8 text-xl font-bold">{ownerSection(ownerState, ['new-media', 'media', 'owner-media'])?.title ?? 'New Music & Effects'}</h2>
+                  <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+                    {ownerMedia.map((m) => (
+                      <div key={m.id} className="w-44 shrink-0 rounded-2xl bg-[#1E1E1E] p-4 ring-1 ring-[#2E2E2E]">
+                        <p className="truncate text-[15px] font-bold text-white">{m.title}</p>
+                        <p className="mt-1 text-[13px] capitalize text-[#A8A8A8]">{m.kind.replace('-', ' ')}{m.premium ? ' · Premium' : ''}{m.featured ? ' · Featured' : ''}</p>
+                        {m.url && (
+                          <a href={m.url} target="_blank" rel="noreferrer" className="mt-2 block text-[13px] font-semibold text-[#00D9D9]">
+                            Open
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* ---- Light below the fold: My projects + Showroom (#08) ---- */}
-            <div className="bg-white px-4 py-6 text-[#111111] pb-28 xl:px-8">
+            <div className="flex flex-col bg-white px-4 py-6 text-[#111111] pb-28 xl:px-8">
+              {!hideProjects && (
+              <div style={{ order: sectionOrder(ownerState, ['projects', 'my-projects', 'recent-projects'], 0) }}>
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-xl font-bold">{t(locale, 'home.myProjects')}</h2>
                 <span className="relative ml-auto w-full max-w-xs">
@@ -1060,11 +1272,15 @@ export default function Dashboard({
                   </article>
                 ))}
               </div>
+              </div>
+              )}
 
               {/* v1.0.14 (BUG-CF-086): Showroom as TWO rows (Short films +
                   AI drama), 16:9 cards, creator under title, clip-count
                   badge, ">" chevron — reusing AIStudios' ShowroomRow —
                   plus the floating prompt bar. */}
+              {!hideShowroom && (
+              <div style={{ order: sectionOrder(ownerState, ['showroom', 'trending-templates', 'trending'], 1) }}>
               <h2 className="mt-10 text-xl font-bold">{t(locale, 'home.showroom')}</h2>
               <p className="mt-1 text-sm text-[#6E6E6E]">Original Vexora templates — open one to start editing.</p>
               <ShowroomRow heading="Short films" items={SHOWROOM_SHORT} posters={showroomPosters} />
@@ -1074,8 +1290,10 @@ export default function Dashboard({
                 placeholder="Describe a video to create…"
                 onGenerate={(prompt) => openCreate('video', prompt)}
               />
+              </div>
+              )}
               {/* v1.0.26: owner credit in the Home footer. */}
-              <p className="mt-10 pb-2 text-center text-xs text-[#6E6E6E]">
+              <p className="mt-10 pb-2 text-center text-xs text-[#6E6E6E]" style={{ order: 99 }}>
                 Vexora — Create. Cut. Shine.{accountUser?.isOwner ? ' · Owner: Muhammad Aamir' : ''}
               </p>
             </div>
@@ -1143,6 +1361,13 @@ export default function Dashboard({
 
       {authTab && (
         <AuthDialog initialTab={authTab} onClose={() => setAuthTab(null)} onUserChange={setAccountUser} />
+      )}
+      {showPay && (
+        <PaymentDialog
+          ownerState={ownerState}
+          userEmail={accountUser?.email ?? ''}
+          onClose={() => setShowPay(false)}
+        />
       )}
       {/* ---- First-run dialogs: strictly sequential (B18) —
           environment check (desktop) → Terms → updates → splash.
@@ -1216,6 +1441,210 @@ export default function Dashboard({
           }}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * v1.0.42 manual PKR payment form: pay the owner's enabled receiving
+ * account (Easypaisa / JazzCash / Bank transfer), then submit the
+ * transaction ID + screenshot for owner approval. Plans, prices,
+ * coupons and receiving accounts all come from Owner Panel state.
+ */
+function PaymentDialog({
+  ownerState,
+  userEmail,
+  onClose,
+}: {
+  ownerState: OwnerState;
+  userEmail: string;
+  onClose: () => void;
+}) {
+  const accounts = ownerState.paymentAccounts.filter((a) => a.enabled && a.number.trim());
+  const plans = ownerState.plans.filter((p) => p.enabled && p.pricePkr > 0);
+  const [email, setEmail] = useState(userEmail);
+  const [planId, setPlanId] = useState(plans[0]?.id ?? '');
+  const [method, setMethod] = useState<PaymentMethod>(accounts[0]?.method ?? 'jazzcash');
+  const [txnId, setTxnId] = useState('');
+  const [screenshot, setScreenshot] = useState<{ dataUrl?: string; name: string } | null>(null);
+  const [couponCode, setCouponCode] = useState('');
+  const [discountPct, setDiscountPct] = useState(0);
+  const [couponNote, setCouponNote] = useState('');
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+
+  const plan = plans.find((p) => p.id === planId) ?? plans[0];
+  const amountPkr = plan ? Math.round(plan.pricePkr * (1 - discountPct / 100)) : 0;
+  const inputClass =
+    'w-full rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] px-3 py-2 text-sm text-[#F2F2F2] outline-none focus:border-[#00D9D9]';
+
+  const onScreenshot = (file: File | undefined) => {
+    if (!file) {
+      setScreenshot(null);
+      return;
+    }
+    // Store the image itself only when small (<2MB); bigger files keep
+    // just the name so local storage never blows up.
+    if (file.size >= 2 * 1024 * 1024) {
+      setScreenshot({ name: file.name });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setScreenshot({ dataUrl: String(reader.result), name: file.name });
+    reader.onerror = () => setScreenshot({ name: file.name });
+    reader.readAsDataURL(file);
+  };
+
+  const applyCouponCode = () => {
+    setCouponNote('');
+    try {
+      // Preview on a fresh copy: applyCoupon consumes a use in the
+      // draft it is given, and this copy is not saved — the use is
+      // only consumed when the payment is actually submitted.
+      const { discountPct: pct } = applyCoupon(loadOwnerState(), couponCode);
+      setDiscountPct(pct);
+      setCouponNote(`Coupon applied: ${pct}% off.`);
+    } catch (err) {
+      setDiscountPct(0);
+      setCouponNote(err instanceof Error ? err.message : 'This coupon code is not valid.');
+    }
+  };
+
+  const submit = () => {
+    setError('');
+    if (!email.trim() || !email.includes('@')) return setError('Enter your account email.');
+    if (!plan) return setError('No paid plan is available right now.');
+    if (accounts.length === 0) return setError('No payment account is enabled right now. Please contact the owner.');
+    if (!txnId.trim()) return setError('Enter the transaction ID from your payment receipt.');
+    try {
+      // Re-validate the coupon at submit time before recording.
+      if (discountPct > 0 && couponCode.trim()) applyCoupon(loadOwnerState(), couponCode);
+      const payment = submitPayment({
+        amountPkr,
+        email: email.trim(),
+        method,
+        planId: plan.id,
+        screenshotDataUrl: screenshot?.dataUrl,
+        screenshotName: screenshot?.name,
+        txnId: txnId.trim(),
+      });
+      if (discountPct > 0 && couponCode.trim()) {
+        // Consume one coupon use now that the payment is recorded.
+        const fresh = loadOwnerState();
+        try {
+          applyCoupon(fresh, couponCode);
+          saveOwnerState(fresh, email.trim(), 'coupon.apply', couponCode.trim().toUpperCase());
+        } catch { /* payment already recorded; coupon note is best-effort */ }
+      }
+      setDone(
+        `Payment submitted — pending approval. Invoice ${payment.invoiceNo}. The owner will verify your transaction ID${screenshot ? ' and screenshot' : ''} and activate your ${plan.name} plan.`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Payment could not be submitted.');
+    }
+    return undefined;
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-label="Pay via Easypaisa/JazzCash/Bank">
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#2E2E2E] bg-[#141414] p-5 text-[#F2F2F2]">
+        <div className="mb-3 flex items-start justify-between">
+          <div>
+            <h2 className="text-lg font-bold">Pay via Easypaisa/JazzCash/Bank</h2>
+            <p className="text-xs text-[#A8A8A8]">Send the plan amount, then submit your transaction ID and screenshot for approval.</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close payment form" className="rounded-lg border border-[#2E2E2E] px-3 py-2 text-sm text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2]">
+            ✕
+          </button>
+        </div>
+
+        {done ? (
+          <>
+            <p className="rounded-lg bg-emerald-950 px-3 py-2 text-sm text-emerald-200" role="status">{done}</p>
+            <button type="button" onClick={onClose} className="mt-4 w-full rounded-lg bg-[#00D9D9] py-2 text-sm font-semibold text-[#062A2A]">
+              Done
+            </button>
+          </>
+        ) : (
+          <div className="space-y-3">
+            {error && <p className="rounded-lg bg-red-950 px-3 py-2 text-sm text-red-200">{error}</p>}
+            <div className="rounded-xl bg-[#1E1E1E] p-3">
+              <p className="text-sm font-semibold">Send payment to</p>
+              {accounts.length === 0 ? (
+                <p className="mt-1 text-xs text-[#A8A8A8]">No receiving account is enabled yet. Please contact the owner.</p>
+              ) : (
+                accounts.map((a) => (
+                  <p key={a.method} className="mt-1 text-sm text-[#D8D8D8]">
+                    {PAYMENT_METHOD_LABEL[a.method]}: <span className="font-bold text-[#00D9D9]">{a.number}</span>
+                    {a.accountName ? ` — ${a.accountName}` : ''}
+                  </p>
+                ))
+              )}
+            </div>
+            <label className="block text-xs text-[#A8A8A8]">
+              Plan
+              <select aria-label="Plan" value={plan?.id ?? ''} onChange={(e) => setPlanId(e.target.value)} className={`${inputClass} mt-1`}>
+                {plans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} — PKR {p.pricePkr.toLocaleString()}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {plan && plan.features.length > 0 && (
+              <p className="text-[11px] leading-snug text-[#A8A8A8]">{plan.features.join(' · ')}</p>
+            )}
+            <label className="block text-xs text-[#A8A8A8]">
+              Payment method
+              <select aria-label="Payment method" value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)} className={`${inputClass} mt-1`}>
+                {accounts.map((a) => (
+                  <option key={a.method} value={a.method}>
+                    {PAYMENT_METHOD_LABEL[a.method]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-xs text-[#A8A8A8]">
+              Your account email
+              <input aria-label="Your account email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className={`${inputClass} mt-1`} />
+            </label>
+            <label className="block text-xs text-[#A8A8A8]">
+              Transaction ID
+              <input aria-label="Transaction ID" value={txnId} onChange={(e) => setTxnId(e.target.value)} placeholder="e.g. 12345678901" className={`${inputClass} mt-1`} />
+            </label>
+            <label className="block text-xs text-[#A8A8A8]">
+              Payment screenshot
+              <input
+                aria-label="Payment screenshot"
+                type="file"
+                accept="image/*"
+                onChange={(e) => onScreenshot(e.target.files?.[0])}
+                className={`${inputClass} mt-1`}
+              />
+            </label>
+            {screenshot && (
+              <p className="text-[11px] text-[#A8A8A8]">
+                {screenshot.name}
+                {screenshot.dataUrl ? '' : ' (over 2MB — only the file name is saved; keep the screenshot ready)'}
+              </p>
+            )}
+            <div className="flex gap-2">
+              <input aria-label="Coupon code" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} placeholder="Coupon code" className={inputClass} />
+              <button type="button" onClick={applyCouponCode} className="shrink-0 rounded-lg border border-[#2E2E2E] px-3 py-2 text-sm text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2]">
+                Apply coupon
+              </button>
+            </div>
+            {couponNote && <p className="text-xs text-[#A8A8A8]">{couponNote}</p>}
+            <p className="text-sm">
+              Amount to pay: <span className="font-bold text-[#00D9D9]">PKR {amountPkr.toLocaleString()}</span>
+              {discountPct > 0 && plan ? ` (${discountPct}% off PKR ${plan.pricePkr.toLocaleString()})` : ''}
+            </p>
+            <button type="button" onClick={submit} className="w-full rounded-lg bg-[#00D9D9] py-2 text-sm font-semibold text-[#062A2A] hover:brightness-110">
+              Submit payment for approval
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

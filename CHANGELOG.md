@@ -2,6 +2,15 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.42] — 2026-12-14 — Complete Owner Panel round
+
+Trigger: user 21-module Owner Panel spec, plan approved 2026-12-14. Record: `docs/behavior/P24-OWNER-PANEL.md`, checklist `docs/OWNER-PANEL-CHECKLIST.md`. Existing app not rebuilt; panel connected to existing accounts/templates/plans; owner kingaamir022@gmail.com lifetime Ultra.
+
+### Added
+- Owner Panel with all 21 modules: Dashboard, Users, Team/roles, Templates, Media library, Home screen, Plans (PKR), Payments (Easypaisa/JazzCash/bank screenshot approval), Limits, Exports/storage, AI tools, Moderation, Notifications, Support, Marketing, Analytics, Pages, Settings, Security (TOTP), System (backup/restore), Reports (PDF/Excel).
+- Permission matrix enforced on every owner action; backup snapshot before destructive ops; confirm before delete/restore; owner config applies live in home/templates/help/export without new code.
+- Honest labels where a paid server is required (push, true presence, cross-device enforcement, gateway automation, cloud AI). Version 1.0.42 everywhere.
+
 ## [1.0.41] — 2026-12-14 — Tiles exactly like CapCut round
 
 Trigger: user screenshot of the Effects panel — tiles in Text, Stickers, Effects, Transitions, Captions, Filters etc. must be exactly as in desktop CapCut, built from YouTube desktop evidence, nothing left out. Record: `docs/behavior/P23-TILES-EXACT.md`, sources `docs/reference/capcut/TILES-CHECK-2026-12-14.md`. Original artwork/names in the same slots; no proprietary tiles copied.

@@ -1,6 +1,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../../store/projectStore';
-import { FEATURED_TEMPLATE_IDS, searchTemplates, type TemplateDef } from '../../lib/templates';
+import {
+  FEATURED_TEMPLATE_IDS,
+  registerRuntimeTemplates,
+  searchTemplates,
+  type TemplateCategory,
+  type TemplateDef,
+} from '../../lib/templates';
+import { loadOwnerState, recordEvent, subscribeOwnerState, type OwnerState } from '../../lib/ownerPanel';
 import { hoverPopupGeometry } from '../../lib/templateHover';
 import TemplateThumb from '../TemplateThumb';
 import { currentUser } from '../../lib/auth';
@@ -185,6 +192,9 @@ export default function TemplatesPage() {
   // the owner's Drive registry (when its URL is configured) merges in
   // so other users see owner-published templates.
   const [ownerTick, setOwnerTick] = useState(0);
+  // v1.0.42: Owner Panel template overrides + owner templates, live.
+  const [ownerState, setOwnerState] = useState<OwnerState>(() => loadOwnerState());
+  useEffect(() => subscribeOwnerState(setOwnerState), []);
   const [uploadName, setUploadName] = useState('');
   const [uploadNote, setUploadNote] = useState('');
   const [registryJson, setRegistryJson] = useState('');
@@ -206,8 +216,78 @@ export default function TemplatesPage() {
   const [page, setPage] = useState(1);
   useEffect(() => { setPage(1); }, [query, chip, orientation, clips, duration]);
 
+  const trendingIds = useMemo(
+    () =>
+      new Set([
+        ...ownerState.templateOverrides.filter((o) => o.trending).map((o) => o.id),
+        ...ownerState.ownerTemplates.filter((t) => t.trending).map((t) => t.id),
+      ]),
+    [ownerState],
+  );
+  const premiumIds = useMemo(
+    () =>
+      new Set([
+        ...ownerState.templateOverrides.filter((o) => o.premium).map((o) => o.id),
+        ...ownerState.ownerTemplates.filter((t) => t.premium).map((t) => t.id),
+      ]),
+    [ownerState],
+  );
+  const ownerThumbs = useMemo(
+    () => new Map(ownerState.ownerTemplates.filter((t) => t.dataUrl).map((t) => [t.id, t.dataUrl as string])),
+    [ownerState],
+  );
+
   const shown = useMemo(() => {
-    let list = searchTemplates(query).filter((t) => chipMatches(t, chip));
+    // v1.0.42: owner-added templates join the gallery (visible once
+    // their schedule passes), registered so Use template really works.
+    const now = Date.now();
+    const ownerDefs: TemplateDef[] = ownerState.ownerTemplates
+      .filter((t) => !t.hidden && (t.scheduledAt === null || t.scheduledAt <= now))
+      .map((t) => ({
+        category: (t.category || 'Social') as TemplateCategory,
+        description: `Owner template by Muhammad Aamir.`,
+        duration: 5,
+        featured: t.featured,
+        id: t.id,
+        items: [{ content: t.title, duration: 5, kind: 'text' as const, start: 0 }],
+        name: t.title,
+        ownerName: 'Muhammad Aamir',
+        pro: t.premium,
+        ratio: '9:16' as const,
+        rows: [t.category || 'Social'],
+        slots: [{ duration: 5, id: 'slot-1', label: 'Your video', start: 0 }],
+        source: 'owner-upload' as const,
+      }));
+    registerRuntimeTemplates(ownerDefs);
+    const q = query.trim().toLowerCase();
+    const ownerMatches = q
+      ? ownerDefs.filter((t) => `${t.name} ${t.category}`.toLowerCase().includes(q))
+      : ownerDefs;
+    const ownerIds = new Set(ownerDefs.map((t) => t.id));
+    // v1.0.42: apply owner overrides — hidden/deleted/scheduled-future
+    // templates leave the gallery; title/category/featured/premium
+    // (Pro) overrides win over the catalog values.
+    const overrides = new Map(ownerState.templateOverrides.map((o) => [o.id, o]));
+    const applyOverrides = (list: TemplateDef[]): TemplateDef[] =>
+      list.flatMap((t) => {
+        const o = overrides.get(t.id);
+        if (!o) return [t];
+        if (o.hidden || o.deleted || (o.scheduledAt != null && o.scheduledAt > now)) return [];
+        return [
+          {
+            ...t,
+            category: (o.category || t.category) as TemplateCategory,
+            featured: o.featured || t.featured,
+            name: o.title || t.name,
+            pro: o.premium || t.pro,
+            rows: o.category ? [...t.rows, o.category] : t.rows,
+          },
+        ];
+      });
+    let list = applyOverrides([
+      ...ownerMatches,
+      ...searchTemplates(query).filter((t) => !ownerIds.has(t.id)),
+    ]).filter((t) => chipMatches(t, chip));
     if (orientation !== 'All') list = list.filter((t) => t.ratio === orientation);
     if (clips !== 'No limit') {
       list = list.filter((t) => {
@@ -224,10 +304,16 @@ export default function TemplatesPage() {
       // Velocity = fast edits first, so it never mirrors "For you".
       list = [...list].sort((a, b) => a.duration - b.duration || clipCountOf(b) - clipCountOf(a));
     }
+    // v1.0.42: owner-marked trending templates surface first.
+    if (trendingIds.size > 0) {
+      list = [...list].sort(
+        (a, b) => Number(trendingIds.has(b.id)) - Number(trendingIds.has(a.id)),
+      );
+    }
     return list;
     // ownerTick: re-run after owner uploads / Drive registry merge.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, chip, orientation, clips, duration, ownerTick]);
+  }, [query, chip, orientation, clips, duration, ownerTick, ownerState, trendingIds]);
 
   // v1.0.35 (B7): page change starts at the top of the new page.
   const goToPage = (next: number) => {
@@ -266,6 +352,10 @@ export default function TemplatesPage() {
 
   const openInEditor = (t: TemplateDef) => {
     recordUse(t.id);
+    // v1.0.42: owner analytics event for template use.
+    try {
+      recordEvent('template-use', account?.email, t.id);
+    } catch { /* analytics must never block using a template */ }
     setHovered(null);
     useTemplate(t.id);
   };
@@ -455,10 +545,24 @@ export default function TemplatesPage() {
               onMouseLeave={() => setHovered(null)}
             >
               <div className="relative block aspect-[9/16] w-full overflow-hidden rounded-xl text-left">
-                <TemplateThumb def={t} className="absolute inset-0" />
-                {FEATURED_IDS.has(t.id) && (
+                {ownerThumbs.has(t.id) ? (
+                  <img src={ownerThumbs.get(t.id)} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+                ) : (
+                  <TemplateThumb def={t} className="absolute inset-0" />
+                )}
+                {(FEATURED_IDS.has(t.id) || t.featured) && (
                   <span className="absolute left-2 top-2 rounded bg-black/50 px-2 py-0.5 text-xs font-medium text-white">
                     Featured
+                  </span>
+                )}
+                {premiumIds.has(t.id) && (
+                  <span className="absolute bottom-8 left-2 rounded bg-[#7C3AED] px-2 py-0.5 text-xs font-medium text-white">
+                    Premium
+                  </span>
+                )}
+                {trendingIds.has(t.id) && (
+                  <span className="absolute right-2 top-2 rounded bg-black/50 px-2 py-0.5 text-xs font-medium text-white">
+                    Trending
                   </span>
                 )}
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-6 text-xs text-white">

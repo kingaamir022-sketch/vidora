@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { projectDuration } from '../lib/timeline';
 import {
@@ -17,6 +17,7 @@ import { loadJobs, newExportJob, pickEngine, runQueue, saveJobs, type ExportJob 
 import { probeNativeExport, type NativeExportProbe } from '../lib/nativeExport';
 import { canUsePro, currentUser } from '../lib/auth';
 import { proContentUsed } from '../lib/proContent';
+import { checkLimits, loadOwnerState, recordExport } from '../lib/ownerPanel';
 
 /**
  * Export settings dialog (Download in the Export drawer).
@@ -153,11 +154,30 @@ export default function ExportPanel() {
 
   if (!exportOpen || !project) return null;
 
+  // v1.0.42: video jobs started here, recorded to Owner Panel
+  // analytics exactly once when they finish or fail.
+  const pendingRecords = useRef(new Map<string, { email: string; title: string }>());
   const runJobs = () => {
     void runQueue(
       (id) => (useProjectStore.getState().project?.id === id ? useProjectStore.getState().project : null),
       caps ?? { aac: false, h264: false, mediaRecorder: false, notes: [], opus: false, videoEncoder: false, vp8: false, vp9: false },
-      setJobs,
+      (next) => {
+        setJobs(next);
+        for (const job of next) {
+          const meta = pendingRecords.current.get(job.id);
+          if (!meta || (job.status !== 'done' && job.status !== 'failed')) continue;
+          pendingRecords.current.delete(job.id);
+          try {
+            recordExport({
+              email: meta.email,
+              error: job.status === 'failed' ? job.error : undefined,
+              sizeMb: job.size ? job.size / (1024 * 1024) : undefined,
+              status: job.status,
+              title: job.fileName ?? meta.title,
+            });
+          } catch { /* analytics must never break exporting */ }
+        }
+      },
     );
   };
 
@@ -172,6 +192,25 @@ export default function ExportPanel() {
         `This project uses Pro content (${proUsed.slice(0, 3).join(', ')}). Sign in with a Pro or Ultra plan to export it, or remove the Pro content.`,
       );
       return;
+    }
+    // v1.0.42: Owner Panel limits (daily exports / export quality /
+    // video length). The owner bypasses them so a tight limit can
+    // never lock the owner out of their own app.
+    const exportUser = currentUser();
+    if (!exportUser?.isOwner) {
+      const ownerState = loadOwnerState();
+      const email = exportUser?.email;
+      const qualityValue =
+        options.resolution >= 2160 ? '4k' : options.resolution >= 1440 ? '2k' : `${options.resolution}p`;
+      const lengthSec = exportRange ? Math.max(0, exportRange.end - exportRange.start) : duration;
+      const blocked =
+        [checkLimits(ownerState, 'dailyExports', 1, email),
+         checkLimits(ownerState, 'exportQuality', qualityValue, email),
+         checkLimits(ownerState, 'videoLength', lengthSec, email)].find((r) => !r.ok);
+      if (blocked) {
+        setStatus(blocked.reason);
+        return;
+      }
     }
     const base: ExportOptions = {
       ...options,
@@ -196,6 +235,10 @@ export default function ExportPanel() {
       const audioOpts: ExportOptions = { ...base, audioFormat, kind: 'audio' };
       queued.push(newExportJob(project, 'audio', audioOpts, pickEngine('audio', audioOpts, native)));
     }
+    pendingRecords.current.set(videoJob.id, {
+      email: currentUser()?.email ?? '',
+      title: base.fileName ?? project.name,
+    });
     const all = [...queued, ...loadJobs()];
     saveJobs(all);
     setJobs(all);

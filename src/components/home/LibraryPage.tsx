@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AI_CLIPS, AI_IMAGES, AI_MUSIC_TRACKS, AI_SFX, withBase } from '../../lib/aiLibrary';
 import { GrayButton, TealButton } from './HomeDialogs';
+import { loadOwnerState, subscribeOwnerState, type OwnerState } from '../../lib/ownerPanel';
 
 /**
  * Library page (CapCut desktop shot 17).
@@ -124,6 +125,10 @@ export default function LibraryPage({
     try { localStorage.setItem('vidora.libraryTip.v1', '0'); } catch { /* session-only */ }
   };
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // v1.0.42: owner-added media items (hidden ones stay hidden).
+  const [ownerState, setOwnerState] = useState<OwnerState>(() => loadOwnerState());
+  useEffect(() => subscribeOwnerState(setOwnerState), []);
+  const ownerMedia = ownerState.media.filter((m) => !m.hidden);
 
   const assets = useMemo(() => {
     void refreshKey;
@@ -457,6 +462,32 @@ export default function LibraryPage({
           ))}
           <GrayButton onClick={onStartCreating}>Start creating</GrayButton>
         </div>
+      )}
+      {ownerMedia.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-base font-semibold text-[#F2F2F2]">
+            Owner media <span className="ml-1 text-sm font-normal text-[#6E6E6E]">({ownerMedia.length})</span>
+          </h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {ownerMedia.map((m) => (
+              <div key={m.id} className="rounded-xl bg-[#1E1E1E] p-4 ring-1 ring-[#2E2E2E]">
+                <p className="truncate text-sm font-bold text-[#F2F2F2]">{m.title}</p>
+                <p className="mt-1 text-xs capitalize text-[#A8A8A8]">
+                  {m.kind.replace('-', ' ')}{m.premium ? ' · Premium' : ''}{m.featured ? ' · Featured' : ''}
+                </p>
+                {m.url && (
+                  <button
+                    type="button"
+                    onClick={() => window.open(m.url, '_blank', 'noopener')}
+                    className="mt-2 text-xs font-semibold text-[#00D9D9]"
+                  >
+                    Open
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

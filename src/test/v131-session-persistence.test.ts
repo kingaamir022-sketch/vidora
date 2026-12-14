@@ -138,14 +138,14 @@ describe('v1.0.31 session persistence', () => {
     expect(bridge.data['vidora.session.v1']).toBeUndefined();
   });
 
-  it('version pins agree on 1.0.41', () => {
-    expect(pkg.version).toBe('1.0.41');
+  it('version pins agree on 1.0.42', () => {
+    expect(pkg.version).toBe('1.0.42');
     const updater = readFileSync(new URL('../lib/updater.ts', import.meta.url), 'utf8');
-    expect(updater).toContain("APP_VERSION = '1.0.41'");
+    expect(updater).toContain("APP_VERSION = '1.0.42'");
     const help = readFileSync(new URL('../components/HelpCenter.tsx', import.meta.url), 'utf8');
-    expect(help).toContain('What’s new in v1.0.41');
+    expect(help).toContain('What’s new in v1.0.42');
     expect(help).not.toContain('Vexora-Setup-');
     const audit = readFileSync(new URL('../../audit/run-audit-phase9.mjs', import.meta.url), 'utf8');
-    expect(audit).toContain("pkg.version === '1.0.41'");
+    expect(audit).toContain("pkg.version === '1.0.42'");
   });
 });
