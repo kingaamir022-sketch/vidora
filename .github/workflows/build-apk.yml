@@ -37,8 +37,10 @@ jobs:
           node scripts/make-icon.mjs
           python3 - <<'PY'
           from PIL import Image
+          import os
           src = Image.open('build/icon.png').convert('RGBA')
           for d, s in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
+              os.makedirs(f'android/app/src/main/res/mipmap-{d}', exist_ok=True)
               img = src.resize((s, s), Image.LANCZOS)
               for name in ['ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png']:
                   img.save(f'android/app/src/main/res/mipmap-{d}/{name}')
