@@ -33,6 +33,7 @@ jobs:
         run: npx cap sync android
       - name: Generate launcher icons from existing logo
         run: |
+          pip install Pillow
           python3 - <<'PY'
           from PIL import Image
           src = Image.open('build/icon.png').convert('RGBA')
