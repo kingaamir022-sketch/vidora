@@ -22,6 +22,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AI_CLIPS, AI_IMAGES, withBase } from '../../lib/aiLibrary';
+import { tileSceneDataUrl } from '../../lib/tileScene';
 import { generateClip, generateImage, generateMusic } from '../../lib/aiGenerate';
 import { useProjectStore } from '../../store/projectStore';
 import {
@@ -347,7 +348,20 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
   const [showTip, setShowTip] = useState(true);
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<GenResult[]>([]);
-  const [chip, setChip] = useState('Try AI Video');
+  const [chip, setChip] = useState('Try Vexora Video 2.5');
+  const [showroomTab, setShowroomTab] = useState<'short' | 'drama'>('short');
+  const [studioTab, setStudioTab] = useState<'skills' | 'inspiration' | 'projects'>('skills');
+  // v1.0.39 (P21): rotating prompt placeholder (original model copy).
+  const placeholders = [
+    'Create with Vexora Video 2.5 Mini with lower credit cost',
+    'Vexora Video: Create native 45-second videos with up to 45 seconds of reference clips.',
+  ];
+  const [placeholderIdx, setPlaceholderIdx] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setPlaceholderIdx((i) => (i + 1) % placeholders.length), 5000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const scrollRef = useRef<HTMLDivElement>(null);
   // v1.0.14 (BUG-CF-170/171, CapCut v17): Skills section state.
   // The "📖 Skills" button in the prompt row was dead (no onClick) and
@@ -363,6 +377,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
   const [skillUses, setSkillUses] = useState<Record<string, number>>(readSkillUses);
   const filteredSkills = useMemo(() => filterSkills(VIDEO_SKILLS, skillChip, skillQuery), [skillChip, skillQuery]);
   const createProject = useProjectStore((s) => s.createProject);
+  const buildScriptProject = useProjectStore((s) => s.buildScriptProject);
   const posters = useMemo(() => AI_CLIPS.slice(0, 12).map((c) => withBase(c.poster)), []);
   const hero = posters.slice(0, 3);
 
@@ -401,7 +416,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
     onOpenEditor?.();
   };
 
-  const chips = ['Try AI Video', 'AI drama', 'Knowledge', 'Marketing', 'Character design', 'TikTok trends'];
+  const chips = ['Try Vexora Video 2.5', 'AI drama', 'Knowledge', 'Marketing', 'Character design', 'TikTok trends'];
 
   return (
     <div ref={scrollRef} className="h-full overflow-y-auto bg-[#F2F6F8] text-[#111111]">
@@ -423,13 +438,14 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
         </div>
         <div className="mt-3 flex justify-center">
           <button type="button" onClick={() => generate('A cinematic opening shot')} className="rounded-full bg-[#9AA5AD] px-5 py-2 text-sm font-medium text-white shadow hover:bg-[#8A959D]">
-            Try AI Video ›
+            Try Vexora Video 2.5 ›
           </button>
         </div>
 
         <h1 className="mt-12 text-center text-[52px] leading-tight text-[#111111]" style={SERIF}>
-          Make videos with AI Video
+          Direct your videos, all in one canvas.
         </h1>
+        <p className="mt-3 text-center text-[15px] text-gray-500">Brainstorm with Vexora AI</p>
 
         {/* Prompt box */}
         <div className="relative mx-auto mt-8 max-w-3xl rounded-[28px] bg-white p-5 shadow-[0_10px_40px_rgba(0,0,0,0.08)]">
@@ -438,7 +454,7 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void generate(prompt); } }}
             rows={3}
-            placeholder="Describe a video to create…"
+            placeholder={placeholders[placeholderIdx]}
             className="w-full resize-none bg-transparent text-[17px] text-gray-900 outline-none placeholder:text-gray-400"
           />
           <div className="mt-4 flex items-center gap-6">
@@ -459,7 +475,14 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
               >
                 {mode} ⌄
               </button>
-              <SendButton disabled={!prompt.trim() || busy} onClick={() => void generate(prompt)} />
+              <SendButton
+                disabled={!prompt.trim() || busy}
+                onClick={() =>
+                  buildScriptProject(prompt.trim().slice(0, 80), [
+                    { duration: 5, imageDataUrl: tileSceneDataUrl(prompt, 1280, 720), line: prompt.trim() },
+                  ], false)
+                }
+              />
             </div>
           </div>
           {showTip && (
@@ -518,18 +541,42 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
             creator + count, and a detail overlay. The Inspiration tab goes
             to the Inspiration page (its own rail view in Vexora). */}
         <section ref={skillsRef} className="mt-12 scroll-mt-4">
-          <div className="flex items-baseline gap-6 border-b border-gray-200">
-            <button type="button" className="border-b-[3px] border-[#00D9D9] pb-2 text-[22px] font-medium text-gray-900">
-              Skills
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate?.('inspiration')}
-              className="pb-2 text-[22px] text-gray-400 hover:text-gray-700"
-            >
-              Inspiration
-            </button>
+          <div className="flex flex-wrap items-baseline gap-6 border-b border-gray-200">
+            {(
+              [
+                ['skills', 'Skills'],
+                ['inspiration', 'Inspiration'],
+                ['projects', 'Projects'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={studioTab === key}
+                onClick={() => {
+                  if (key === 'inspiration') onNavigate?.('inspiration');
+                  else setStudioTab(key);
+                }}
+                className={`pb-2 text-[22px] ${studioTab === key ? 'border-b-[3px] border-[#00D9D9] font-medium text-gray-900' : 'text-gray-400 hover:text-gray-700'}`}
+              >
+                {label}
+              </button>
+            ))}
+            <span className="ml-auto pb-2 text-sm text-gray-400">Standard mode</span>
           </div>
+          {studioTab === 'projects' && (
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={newProject}
+                className="flex h-44 w-64 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-300 bg-transparent transition hover:border-gray-400 hover:bg-white/60"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black text-2xl text-white">+</span>
+                <span className="text-[15px] text-gray-800">Create new project</span>
+              </button>
+              <p className="mt-3 text-sm text-gray-500">Your projects live under My projects above and on Home.</p>
+            </div>
+          )}
           <div className="mt-5 flex flex-wrap gap-2">
             {SKILL_CATEGORIES.map((c) => (
               <button
@@ -588,9 +635,30 @@ function VideoStudioPage({ onOpenEditor, onNavigate }: { onOpenEditor?: () => vo
         </section>
 
         <section className="mt-12">
-          <h2 className="text-2xl font-semibold text-gray-900">Showroom</h2>
-          <ShowroomRow heading="Short films" items={SHOWROOM_SHORT} posters={posters} />
-          <ShowroomRow heading="AI drama" items={SHOWROOM_DRAMA} posters={posters.slice(4)} />
+          <h2 className="text-2xl font-semibold text-gray-900">Vexora Showroom</h2>
+          <div className="mt-3 flex gap-2">
+            {(
+              [
+                ['short', 'Short films'],
+                ['drama', 'AI drama'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={showroomTab === key}
+                onClick={() => setShowroomTab(key)}
+                className={`rounded-full px-4 py-2 text-sm ${showroomTab === key ? 'bg-gray-900 font-medium text-white' : 'bg-white/70 text-gray-700 hover:bg-white'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {showroomTab === 'short' ? (
+            <ShowroomRow heading="Short films" items={SHOWROOM_SHORT} posters={posters} />
+          ) : (
+            <ShowroomRow heading="AI drama" items={SHOWROOM_DRAMA} posters={posters.slice(4)} />
+          )}
         </section>
 
         <FloatingPromptBar placeholder="Describe a video to create…" busy={busy} onGenerate={(p) => void generate(p)} />
@@ -790,13 +858,13 @@ function InspirationPage() {
 
 function DesignStudioPage({ onOpenEditor }: { onOpenEditor?: () => void }) {
   const [prompt, setPrompt] = useState('');
-  const [model, setModel] = useState('AI Image');
+  const [model, setModel] = useState('Vexora Image 5.0 Pro');
   const [filter, setFilter] = useState('All');
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<GenResult[]>([]);
   const hero = useMemo(() => AI_IMAGES.find((i) => i.kind === 'texture') ?? AI_IMAGES[0], []);
   const grid = useMemo(() => AI_IMAGES.filter((i) => i.kind === 'texture').slice(0, 24), []);
-  const models = ['AI Image', 'Presentation', 'Social media', 'Branding'];
+  const models = ['Vexora Image 5.0 Pro', 'Vexora Image 2', 'Presentation', 'Social media', 'Branding', 'Product', 'Vexora Banana Pro', 'Promotion', 'E-commerce', 'Graphics'];
   const filters = ['All', 'Social media', 'Posters', 'Recap', 'Brand', 'Pets', 'Business', 'Work', 'Photos', 'Graduation'];
   // v1.0.14 (BUG-CF-172, CapCut v17 f025): the Recents section — a
   // "Create new" dashed card plus the user's recent projects. CapCut
@@ -837,7 +905,7 @@ function DesignStudioPage({ onOpenEditor }: { onOpenEditor?: () => void }) {
         </div>
         <div className="mt-3 flex justify-center">
           <button type="button" onClick={() => generate('A bold poster design')} className="rounded-full bg-[#9AA5AD] px-5 py-2 text-sm font-medium text-white shadow hover:bg-[#8A959D]">
-            AI Image. Draw your edit. Try now ›
+            Vexora Image 2. Try now! ›
           </button>
         </div>
         <h1 className="mt-10 text-center text-[52px] leading-tight text-[#111111]" style={SERIF}>
@@ -953,73 +1021,141 @@ interface DarkNavProps {
 }
 
 function DarkLeftNav({ active, onNavigate }: DarkNavProps) {
-  // v1.0.14 (BUG-CF-144…149): rail order/badges match the v16 reference rail.
-  // "Drama Studio" (New) sits between Motion Studio and AI Image; Canvas
-  // carries Pro; Marketing/Influencer/Motion carry no badge; AI Audio
-  // carries New; Generative sessions + Canvases carry the sign-in subtext.
+  // v1.0.39 (P21, desktop home tour): exact evidenced menu order —
+  // Create, Explore, Marketing Studio, Drama Studio (New), All
+  // studios (New), AI Image, AI Video, Vexora Audio 1.5 (New),
+  // Vexora Image 5.5 (New), Video recreator (New), Canvas (Hot),
+  // All tools, MCP & CLI (Hot), Assets & Elements, Generative
+  // sessions / Canvases ("Sign in to start creating"). Model/tool
+  // names are Vexora-original equivalents in the same slots.
+  // Hover flyouts: All studios, MCP & CLI, Video recreator,
+  // Vexora Audio models, AI Video tools+models.
+  const [flyout, setFlyout] = useState<{ id: string; left: number; top: number } | null>(null);
   const items: { badge?: string; icon: string; id: string; label: string; sub?: string }[] = [
     { icon: '✦', id: 'create', label: 'Create' },
     { icon: '◎', id: 'explore', label: 'Explore' },
     { icon: '🛒', id: 'marketing', label: 'Marketing Studio' },
-    { icon: '◉', id: 'influencer', label: 'Influencer Studio' },
-    { icon: '〰', id: 'motion', label: 'Motion Studio' },
     { badge: 'New', icon: '🎭', id: 'drama', label: 'Drama Studio' },
+    { badge: 'New', icon: '▦', id: 'all-studios', label: 'All studios' },
     { icon: '🖼', id: 'ai-image', label: 'AI Image' },
     { icon: '▶', id: 'ai-video', label: 'AI Video' },
-    { badge: 'New', icon: '♪', id: 'ai-audio', label: 'AI Audio' },
-    { badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vexora Image' },
+    { badge: 'New', icon: '♪', id: 'ai-audio', label: 'Vexora Audio 1.5' },
+    { badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vexora Image 5.5' },
     { badge: 'New', icon: '⧉', id: 'recreator', label: 'Video recreator' },
-    { badge: 'Pro', icon: '▦', id: 'canvas', label: 'Canvas' },
+    { badge: 'Hot', icon: '▦', id: 'canvas', label: 'Canvas' },
     { icon: '⊞', id: 'all-tools', label: 'All tools' },
+    { badge: 'Hot', icon: '⌘', id: 'mcp', label: 'MCP & CLI' },
     { icon: '▤', id: 'assets', label: 'Assets & Elements' },
     { icon: '◷', id: 'sessions', label: 'Generative sessions', sub: 'Sign in to start creating' },
     { icon: '▦', id: 'canvases', label: 'Canvases', sub: 'Sign in to start creating' },
   ];
+  const go = (id: string) => {
+    if (id === 'create') onNavigate('create');
+    else if (id === 'explore') onNavigate('explore');
+    else if (id === 'marketing') onNavigate('marketing');
+    else if (id === 'canvas') onNavigate('canvas');
+    else if (id === 'ai-image' || id === 'vidora-image') onNavigate('create', 'image');
+    else if (id === 'ai-video') onNavigate('create', 'video');
+    else if (id === 'ai-audio') onNavigate('create', 'audio');
+    else if (id === 'drama') onNavigate('drama');
+    else if (id === 'influencer') onNavigate('influencer');
+    else if (id === 'motion') onNavigate('motion');
+    else if (id === 'recreator') onNavigate('recreator');
+    else if (id === 'all-tools' || id === 'all-studios' || id === 'mcp') onNavigate('all-tools');
+    else if (id === 'assets') onNavigate('assets');
+    else if (id === 'sessions') onNavigate('sessions');
+    else if (id === 'canvases') onNavigate('canvases');
+    else onNavigate('create', 'agent');
+  };
+  const flyouts: Record<string, { desc?: string; go: () => void; label: string }[]> = {
+    'ai-video': [
+      'Create', 'Edit', 'Edit segment', 'Video upscale', 'Extend', 'Visual to prompt',
+      'Video recreator', 'Reframe', 'Video dubbing', 'Create avatar', 'Clay renderer',
+    ].map((label): { desc?: string; go: () => void; label: string } => ({ go: () => (label === 'Video recreator' ? go('recreator') : onNavigate('create', 'video')), label }))
+      .concat([
+        { desc: 'Model', go: () => onNavigate('create', 'video'), label: 'Vexora Video 2.5' },
+        { desc: 'Model', go: () => onNavigate('create', 'video'), label: 'Vexora Video 2.5 Mini' },
+      ]),
+    'ai-audio': [
+      { desc: 'New voices', go: () => onNavigate('create', 'audio'), label: 'Vexora Audio 1.5' },
+      { desc: 'Music', go: () => onNavigate('create', 'music'), label: 'Vexora Music 1.0' },
+      { desc: 'Speech', go: () => onNavigate('create', 'audio'), label: 'Vexora Voice 1.0' },
+    ],
+    'all-studios': [
+      { desc: 'Vlogs and routines', go: () => go('influencer'), label: 'Influencer Studio' },
+      { desc: 'Camera moves', go: () => go('motion'), label: 'Motion Studio' },
+      { desc: 'Ads that sell', go: () => go('marketing'), label: 'Marketing Studio' },
+      { desc: 'Short dramas', go: () => go('drama'), label: 'Drama Studio' },
+    ],
+    mcp: [
+      { desc: 'Coming soon — needs a server', go: () => go('all-tools'), label: 'Vexora Code' },
+      { desc: 'Coming soon — needs a server', go: () => go('all-tools'), label: 'Vexora Agent CLI' },
+      { desc: 'Coming soon — needs a server', go: () => go('all-tools'), label: 'CLI' },
+    ],
+    recreator: [
+      { desc: 'Remix a clip creatively', go: () => go('recreator'), label: 'Creative remix' },
+      { desc: 'Copy motion to a new clip', go: () => go('recreator'), label: 'Motion transfer' },
+      { desc: 'Swap an object in frame', go: () => go('recreator'), label: 'Object swap' },
+      { desc: 'Model', go: () => go('recreator'), label: 'Vexora Video 2.5' },
+    ],
+  };
   return (
-    <aside className="flex w-64 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-[#2E2E2E] bg-[#141414] px-3 py-4">
+    <aside className="relative flex w-64 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-[#2E2E2E] bg-[#141414] px-3 py-4">
       <p className="mb-3 px-2 text-xl font-bold tracking-tight text-[#F2F2F2]">
-        <span className="text-[#00D9D9]">✦</span> Vexora Create
+        <span className="text-[#00D9D9]">✦</span> Vexora AI
       </p>
       {items.map((it) => (
-        <button
+        <div
           key={it.id}
-          type="button"
-          onClick={() => {
-            // v1.0.14 (BUG-CF-150): every rail item has its own destination —
-            // none falls through to the Create agent tab any more.
-            if (it.id === 'create') onNavigate('create');
-            else if (it.id === 'explore') onNavigate('explore');
-            else if (it.id === 'marketing') onNavigate('marketing');
-            else if (it.id === 'canvas') onNavigate('canvas');
-            else if (it.id === 'ai-image') onNavigate('create', 'image');
-            else if (it.id === 'ai-video') onNavigate('create', 'video');
-            else if (it.id === 'ai-audio') onNavigate('create', 'audio');
-            else if (it.id === 'vidora-image') onNavigate('create', 'image');
-            else if (it.id === 'drama') onNavigate('drama');
-            else if (it.id === 'influencer') onNavigate('influencer');
-            else if (it.id === 'motion') onNavigate('motion');
-            else if (it.id === 'recreator') onNavigate('recreator');
-            else if (it.id === 'all-tools') onNavigate('all-tools');
-            else if (it.id === 'assets') onNavigate('assets');
-            else if (it.id === 'sessions') onNavigate('sessions');
-            else if (it.id === 'canvases') onNavigate('canvases');
-            else onNavigate('create', 'agent');
+          className="relative"
+          onMouseEnter={(e) => {
+            if (!flyouts[it.id]) { setFlyout(null); return; }
+            const r = e.currentTarget.getBoundingClientRect();
+            setFlyout({ id: it.id, left: r.right + 4, top: Math.max(8, Math.min(r.top, window.innerHeight - 420)) });
           }}
-          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] transition ${
-            active === it.id ? 'bg-[#242424] font-medium text-white' : 'text-[#C9C9C9] hover:bg-[#1E1E1E] hover:text-white'
-          }`}
+          onMouseLeave={() => setFlyout((f) => (f?.id === it.id ? null : f))}
         >
-          <span className="w-5 shrink-0 text-center text-base">{it.icon}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate">{it.label}</span>
-            {it.sub && <span className="block text-[11px] text-[#6E6E6E]">{it.sub}</span>}
-          </span>
-          {it.badge && (
-            <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${it.badge === 'New' ? 'bg-[#00D9D9]/20 text-[#00D9D9]' : it.badge === 'Pro' ? 'bg-[#7C3AED]/25 text-[#C4B5FD]' : 'bg-[#2E2E2E] text-[#A8A8A8]'}`}>
-              {it.badge === 'Pro' ? '◆ Pro' : it.badge}
+          <button
+            type="button"
+            onClick={() => go(it.id)}
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] transition ${
+              active === it.id ? 'bg-[#242424] font-medium text-white' : 'text-[#C9C9C9] hover:bg-[#1E1E1E] hover:text-white'
+            }`}
+          >
+            <span className="w-5 shrink-0 text-center text-base">{it.icon}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{it.label}</span>
+              {it.sub && <span className="block text-[11px] text-[#6E6E6E]">{it.sub}</span>}
             </span>
+            {it.badge && (
+              <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${it.badge === 'Hot' ? 'bg-orange-500/20 text-orange-400' : 'bg-[#00D9D9]/20 text-[#00D9D9]'}`}>
+                {it.badge}
+              </span>
+            )}
+            {flyouts[it.id] && <span className="shrink-0 text-xs text-[#6E6E6E]">›</span>}
+          </button>
+          {flyout?.id === it.id && flyouts[it.id] && (
+            <div
+              className="fixed z-50 max-h-[70vh] w-64 overflow-y-auto rounded-2xl bg-[#1E1E1E] p-2 shadow-2xl ring-1 ring-[#3A3A3A]"
+              style={{ left: flyout.left, top: flyout.top }}
+              role="menu"
+              aria-label={`${it.label} menu`}
+            >
+              {flyouts[it.id].map((f) => (
+                <button
+                  key={f.label}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setFlyout(null); f.go(); }}
+                  className="block w-full rounded-xl px-3 py-2 text-left hover:bg-[#2A2A2A]"
+                >
+                  <span className="block text-sm font-medium text-white">{f.label}</span>
+                  {f.desc && <span className="block text-xs text-[#A8A8A8]">{f.desc}</span>}
+                </button>
+              ))}
+            </div>
           )}
-        </button>
+        </div>
       ))}
     </aside>
   );
@@ -1034,7 +1170,7 @@ function DarkHeader({ tagline }: { tagline: string }) {
   return (
     <div className="relative flex items-center justify-between gap-4">
       <p className="min-w-0 truncate text-[15px] text-[#A8A8A8]">
-        <span className="font-bold text-white">✦ Vexora Create</span>
+        <span className="font-bold text-white">✦ Vexora AI</span>
         <span className="mx-2 text-[#3A3A3A]">·</span>
         <span>{tagline}</span>
       </p>
@@ -1066,7 +1202,7 @@ function GenerateCanvasToggle({ mode, onChange }: { mode: 'generate' | 'canvas';
 /* 4. CREATE PAGE (dark)                                               */
 /* ------------------------------------------------------------------ */
 
-type CreateTab = 'agent' | 'image' | 'video' | 'audio' | 'music';
+type CreateTab = 'agent' | 'image' | 'video' | 'audio' | 'music' | '3d';
 
 function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?: string; initialTab?: string; onNavigate: (view: AIStudioView, tab?: string) => void }) {
   const [tab, setTab] = useState<CreateTab>((initialTab as CreateTab) || 'agent');
@@ -1081,13 +1217,22 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
   useEffect(() => {
     if (initialPrompt) setPrompt(initialPrompt);
   }, [initialPrompt]);
-  const [model, setModel] = useState('AI Agent');
+  const [model, setModel] = useState('Vexora Seed 2.0 Lite');
+  const [moreSkills, setMoreSkills] = useState(false);
+  const [promo, setPromo] = useState(() => {
+    try { return localStorage.getItem('vidora.createPromo.v1') !== '0'; } catch { return true; }
+  });
+  const [promoLeft, setPromoLeft] = useState(2 * 24 * 3600 + 14 * 3600);
+  useEffect(() => {
+    const id = window.setInterval(() => setPromoLeft((v) => Math.max(0, v - 1)), 1000);
+    return () => window.clearInterval(id);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState<GenResult[]>([]);
   const [note, setNote] = useState('');
   const recent = useMemo(() => AI_CLIPS.slice(0, 4), []);
 
-  const kindForTab = (t: CreateTab): GenKind => (t === 'image' ? 'image' : t === 'audio' || t === 'music' ? 'music' : 'video');
+  const kindForTab = (t: CreateTab): GenKind => (t === 'image' || t === '3d' ? 'image' : t === 'audio' || t === 'music' ? 'music' : 'video');
 
   const generate = async (text: string, skill?: string) => {
     const full = skill ? `${skill}: ${text}` : text;
@@ -1099,7 +1244,7 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
       const out = await runLocalGeneration(full, kind);
       setResults(out);
       if (kind === 'video') setNote('Local video: a 3-second procedural clip. Full AI video rendering is not in this build.');
-      if (kind === 'image') setNote('Local image: procedural artwork painted on this computer.');
+      if (kind === 'image') setNote(tab === '3d' ? 'Local preview: procedural artwork. Full 3D model generation needs a server — coming soon.' : 'Local image: procedural artwork painted on this computer.');
       if (kind === 'music') setNote('Local audio: a synthesised track rendered in your browser.');
     } finally {
       setBusy(false);
@@ -1109,20 +1254,50 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
   const tabs: { id: CreateTab; label: string }[] = [
     { id: 'agent', label: 'AI Agent' },
     { id: 'image', label: 'AI Image' },
-    { id: 'video', label: 'AI video' },
+    { id: 'video', label: 'AI Video' },
     { id: 'audio', label: 'AI Audio' },
     { id: 'music', label: 'AI Music' },
+    { id: '3d', label: '3D Model' },
   ];
   const skills = [
-    { badge: 'New', label: '/ Cinematic film style' },
-    { badge: 'New', label: '/ Cinematic long take' },
-    { badge: 'Hot', label: '/ Film storyboard' },
+    { badge: 'New', label: '/Iconic film style' },
+    { badge: 'New', label: '/Cinematic long take' },
+    { badge: 'Hot', label: '/Film storyboard' },
+    ...(moreSkills
+      ? [
+          { badge: 'New', label: '/Product hero shot' },
+          { badge: 'Hot', label: '/Travel montage' },
+          { badge: 'New', label: '/Portrait glow' },
+        ]
+      : []),
   ];
 
   return (
     <div className="flex h-full bg-[#141414] text-[#F2F2F2]">
       <DarkLeftNav active="create" onNavigate={onNavigate} />
       <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-5 pb-16">
+        {promo && (
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-violet-700 via-fuchsia-600 to-cyan-500 px-4 py-2.5 text-sm font-medium text-white">
+            <span>
+              Vexora AI offer ends in {Math.floor(promoLeft / 86400)}d {String(Math.floor((promoLeft % 86400) / 3600)).padStart(2, '0')}:
+              {String(Math.floor((promoLeft % 3600) / 60)).padStart(2, '0')}:{String(promoLeft % 60).padStart(2, '0')} — extra local generations, free.
+            </span>
+            <button type="button" onClick={() => setTab('video')} className="rounded-full bg-white px-3 py-0.5 text-xs font-bold text-violet-700 hover:bg-violet-50">
+              Get offer
+            </button>
+            <button
+              type="button"
+              aria-label="Dismiss offer"
+              onClick={() => {
+                setPromo(false);
+                try { localStorage.setItem('vidora.createPromo.v1', '0'); } catch { /* session-only */ }
+              }}
+              className="text-white/80 hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+        )}
         <DarkHeader tagline="Create anything you imagine" />
         <h1 className="mt-10 text-center text-[40px] font-medium text-white">
           Create <span style={SERIF}>anything</span> you imagine
@@ -1157,11 +1332,11 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
             />
           </div>
           <div className="flex items-center gap-6 px-5 pb-5">
-            <button type="button" title="Auto picks the model for your prompt" onClick={() => setModel('AI Agent')} className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">⚙ Auto</button>
+            <button type="button" title="Auto picks the model for your prompt" onClick={() => setModel('Vexora Seed 2.0 Lite')} className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">Auto</button>
             <button type="button" title="Jump to skills" onClick={() => document.getElementById('create-skills')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className="flex items-center gap-1.5 text-[15px] text-gray-200 hover:text-white">✦ Skills</button>
             <button type="button" aria-label="Mention" title="Mention an element in the prompt" onClick={() => setPrompt((v) => `${v}@`)} className="text-[15px] text-gray-200 hover:text-white">@</button>
             <div className="ml-auto flex items-center gap-3">
-              <button type="button" onClick={() => setModel(model === 'AI Agent' ? tabs.find((t) => t.id === tab)?.label ?? 'AI Agent' : 'AI Agent')} className="text-[15px] text-gray-200 hover:text-white">
+              <button type="button" onClick={() => setModel(model === 'Vexora Seed 2.0 Lite' ? 'Vexora Video 2.5' : 'Vexora Seed 2.0 Lite')} className="text-[15px] text-gray-200 hover:text-white">
                 {model} ⌄
               </button>
               <SendButton dark disabled={!prompt.trim() || busy} onClick={() => void generate(prompt)} />
@@ -1182,7 +1357,7 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
               <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${s.badge === 'Hot' ? 'bg-orange-500/20 text-orange-400' : 'bg-[#00D9D9]/20 text-[#00D9D9]'}`}>{s.badge}</span>
             </button>
           ))}
-          <button type="button" className="rounded-full bg-[#1E1E1E] px-4 py-2.5 text-sm text-gray-200 ring-1 ring-[#2E2E2E] hover:bg-[#242424]">
+          <button type="button" onClick={() => setMoreSkills((v) => !v)} aria-expanded={moreSkills} className="rounded-full bg-[#1E1E1E] px-4 py-2.5 text-sm text-gray-200 ring-1 ring-[#2E2E2E] hover:bg-[#242424]">
             More skills ›
           </button>
         </div>
@@ -1301,13 +1476,57 @@ function HotTemplatesGrid({ limit, names, creators, onNavigate }: {
 /* ------------------------------------------------------------------ */
 
 function ExplorePage({ onNavigate }: { onNavigate: (view: AIStudioView, tab?: string) => void }) {
+  // v1.0.39 (P21): Explore tabs + sub-tabs + Post video (evidenced).
+  const [tab, setTab] = useState('Hot templates');
+  const [sub, setSub] = useState('Short Films');
+  const [posted, setPosted] = useState(false);
+  const tabs = ['Hot templates', 'Films', 'Marketing', 'Design', 'E-Commerce', 'Cartoon'];
+  const subs = ['Short Films', 'Short Dramas', 'Music Videos', 'Concept Art'];
   return (
     <div className="flex h-full bg-[#141414] text-[#F2F2F2]">
       <DarkLeftNav active="explore" onNavigate={onNavigate} />
       <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-5 pb-16">
         <DarkHeader tagline="Hot templates" />
-        <h1 className="mt-8 text-[28px] font-medium text-white">Hot templates</h1>
-        <HotTemplatesGrid onNavigate={onNavigate} />
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {tabs.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={tab === t}
+              onClick={() => setTab(t)}
+              className={`rounded-full px-4 py-2 text-sm ${tab === t ? 'bg-white font-medium text-black' : 'bg-[#1E1E1E] text-gray-300 ring-1 ring-[#2E2E2E] hover:text-white'}`}
+            >
+              {t}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setPosted(true)}
+            className="ml-auto rounded-full bg-[#00D9D9] px-5 py-2 text-sm font-semibold text-[#062A2A] hover:brightness-110"
+          >
+            Post video
+          </button>
+        </div>
+        {posted && (
+          <p className="mt-3 text-sm text-[#A8A8A8]" role="status">
+            Posting to the public feed needs a server — coming soon. Nothing was posted. Your videos stay in your projects.
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {subs.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={sub === t}
+              onClick={() => setSub(t)}
+              className={`rounded-full px-3.5 py-1.5 text-[13px] ${sub === t ? 'bg-[#242424] font-medium text-white ring-1 ring-[#00D9D9]' : 'text-[#A8A8A8] hover:text-white'}`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <h1 className="mt-6 text-[28px] font-medium text-white">{tab}</h1>
+        <HotTemplatesGrid key={`${tab}:${sub}`} onNavigate={onNavigate} />
         <p className="mt-6 text-sm text-[#A8A8A8]">Templates use Vexora&apos;s own AI clips. Opening one starts a video generation from its prompt.</p>
       </div>
     </div>
@@ -1343,8 +1562,8 @@ function CanvasPage({ onNavigate, onOpenEditor }: { onNavigate: (view: AIStudioV
     <div className="flex h-full bg-[#141414] text-[#F2F2F2]">
       <DarkLeftNav active="canvas" onNavigate={onNavigate} />
       <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-5 pb-16">
-        <DarkHeader tagline="Your creative work…" />
-        <h1 className="mt-10 text-center text-[40px] font-medium text-white">Your creative work…</h1>
+        <DarkHeader tagline="Your creative workspace" />
+        <h1 className="mt-10 text-center text-[40px] font-medium text-white">Your creative workspace</h1>
         <div className="mt-8">
           <GenerateCanvasToggle mode="canvas" onChange={(m) => { if (m === 'generate') onNavigate('create'); }} />
         </div>
@@ -1359,8 +1578,8 @@ function CanvasPage({ onNavigate, onOpenEditor }: { onNavigate: (view: AIStudioV
             <span className="text-[15px] font-medium text-white">New canvas</span>
           </button>
           {[
-            { grad: 'from-sky-500 to-cyan-400', name: 'Video playground', poster: posters[4] },
-            { grad: 'from-blue-600 to-sky-400', name: 'Image showcase', poster: posters[5] },
+            { grad: 'from-sky-500 to-cyan-400', name: 'Template: Video playground', poster: posters[4] },
+            { grad: 'from-blue-600 to-sky-400', name: 'Template: Image showcase', poster: posters[5] },
           ].map((t) => (
             <button
               key={t.name}
@@ -1457,10 +1676,115 @@ function GatedEmptyState({ icon, onNavigate }: { icon: string; onNavigate: (view
   );
 }
 
-function DramaStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, tab?: string) => void }) {
+function DramaStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, tab?: string, prompt?: string) => void }) {
+  // v1.0.39 (P21): "Create better stories your way" — tabs Upload
+  // script / AI scriptwriter (New) / Remake / Creative canvas (New),
+  // Docx upload, "Describe your script ideas", Style / Aspect ratio /
+  // Episodes: 10. Local: script text becomes an editor project.
+  const [tab, setTab] = useState('Upload script');
+  const [idea, setIdea] = useState('');
+  const [style, setStyle] = useState('Realistic');
+  const [aspect, setAspect] = useState('9:16');
+  const [episodes, setEpisodes] = useState(10);
+  const [fileName, setFileName] = useState('');
+  const buildScriptProject = useProjectStore((s) => s.buildScriptProject);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const tabs = [
+    { badge: '', label: 'Upload script' },
+    { badge: 'New', label: 'AI scriptwriter' },
+    { badge: '', label: 'Remake' },
+    { badge: 'New', label: 'Creative canvas' },
+  ];
+  const create = () => {
+    const title = (idea.trim() || fileName || 'Untitled drama').slice(0, 80);
+    buildScriptProject(title, [
+      { duration: 5, imageDataUrl: tileSceneDataUrl(title, 720, 1280), line: `${title} — ${style}, ${aspect}, ${episodes} episodes` },
+    ], false);
+  };
   return (
-    <DarkStudioPage active="drama" title="Drama Studio" tagline="Short dramas" onNavigate={onNavigate}>
-      <p className="mt-3 text-sm text-[#A8A8A8]">Original short-drama templates — pick one to start a video generation from its story.</p>
+    <DarkStudioPage active="drama" title="Drama Studio" tagline="Create better stories your way" onNavigate={onNavigate}>
+      <h2 className="mt-4 text-[32px] font-medium text-white">Create better stories <span style={SERIF}>your way</span></h2>
+      <div className="mt-6 flex flex-wrap gap-2">
+        {tabs.map((t) => (
+          <button
+            key={t.label}
+            type="button"
+            aria-pressed={tab === t.label}
+            onClick={() => (t.label === 'Creative canvas' ? onNavigate('canvas') : setTab(t.label))}
+            className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm ${tab === t.label ? 'bg-white font-medium text-black' : 'bg-[#1E1E1E] text-gray-300 ring-1 ring-[#2E2E2E] hover:text-white'}`}
+          >
+            {t.label}
+            {t.badge && <span className="rounded bg-[#00D9D9]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#00D9D9]">{t.badge}</span>}
+          </button>
+        ))}
+      </div>
+      <div className="mt-6 max-w-3xl rounded-[24px] bg-[#1E1E1E] p-5 ring-1 ring-[#2E2E2E]">
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#3A3A3A] px-4 py-8 text-center hover:border-[#00D9D9]"
+        >
+          <span className="text-2xl">⬆</span>
+          <span className="text-[15px] font-medium text-white">Upload reference script</span>
+          <span className="text-xs text-[#A8A8A8]">{fileName || 'Docx file'}</span>
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".docx,.txt"
+          className="hidden"
+          aria-label="Upload reference script, Docx file"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) setFileName(f.name);
+            e.target.value = '';
+          }}
+        />
+        <textarea
+          value={idea}
+          onChange={(e) => setIdea(e.target.value)}
+          rows={3}
+          placeholder="Describe your script ideas"
+          aria-label="Describe your script ideas"
+          className="mt-4 w-full resize-none rounded-2xl bg-[#141414] p-4 text-[15px] leading-relaxed text-white outline-none placeholder:text-[#8A8A8A] ring-1 ring-[#2E2E2E] focus:ring-[#00D9D9]"
+        />
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+          <label className="flex items-center gap-2 text-[#A8A8A8]">
+            Style
+            <select value={style} onChange={(e) => setStyle(e.target.value)} aria-label="Style" className="rounded-lg bg-[#242424] px-2.5 py-1.5 text-white outline-none">
+              {['Realistic', 'Cinematic', 'Anime', 'Vintage'].map((o) => <option key={o}>{o}</option>)}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[#A8A8A8]">
+            Aspect ratio
+            <select value={aspect} onChange={(e) => setAspect(e.target.value)} aria-label="Aspect ratio" className="rounded-lg bg-[#242424] px-2.5 py-1.5 text-white outline-none">
+              {['9:16', '16:9', '1:1', '4:5'].map((o) => <option key={o}>{o}</option>)}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-[#A8A8A8]">
+            Episodes:
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={episodes}
+              onChange={(e) => setEpisodes(Math.max(1, Math.min(100, Number(e.target.value) || 10)))}
+              aria-label="Episodes"
+              className="w-16 rounded-lg bg-[#242424] px-2.5 py-1.5 text-white outline-none"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={create}
+            className="ml-auto rounded-full bg-[#00D9D9] px-6 py-2.5 font-semibold text-[#062A2A] hover:brightness-110"
+          >
+            Create drama
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-[#8A8A8A]">
+          Local: your script idea opens as an editor project. Full AI episode rendering needs a server — coming soon.
+        </p>
+      </div>
       <HotTemplatesGrid
         limit={6}
         names={['Midnight Verdict', 'The Last Letter', 'Crossroads', 'Her Second Chance', 'The Long Drive', 'Salt & Smoke']}
@@ -1627,127 +1951,172 @@ function CanvasesPage({ onNavigate }: { onNavigate: (view: AIStudioView, tab?: s
 /* ------------------------------------------------------------------ */
 
 function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, tab?: string, prompt?: string) => void }) {
-  // v1.0.14 (BUG-CF-159…163): scrolling ticker banner, rotating hero
-  // tagline, distinct idea cards with a visible prompt box + per-card
-  // CTAs, working pill-nav dropdowns, brief dark loading state on
-  // navigation. All copy is original.
-  const [taglineIdx, setTaglineIdx] = useState(0);
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [navLoading, setNavLoading] = useState(false);
-  const navTimer = useRef<number | null>(null);
-  useEffect(() => {
-    const t = window.setInterval(() => setTaglineIdx((i) => (i + 1) % 2), 6000);
-    return () => window.clearInterval(t);
-  }, []);
-  useEffect(() => () => {
-    if (navTimer.current !== null) window.clearTimeout(navTimer.current);
-  }, []);
-  const go = (v: AIStudioView, tab?: string, prompt?: string) => {
-    setOpenMenu(null);
-    setNavLoading(true);
-    navTimer.current = window.setTimeout(() => onNavigate(v, tab, prompt), 300);
+  // v1.0.39 (P21): Marketing Studio inside Create with AI — tabs
+  // AI Video / AI Image / AI Agent; Style cards General Video /
+  // Product / Avatar; prompt with Reference, 16:9, 720P, 15s;
+  // My generations; Listing images / Short drama ad cards; chips
+  // All / Social Media / Product Showcases / Creative Ads /
+  // Marketplace / Posters / Branding. Generate is local: it opens
+  // an editor project seeded with a procedural scene.
+  const [tab, setTab] = useState('AI Video');
+  const [style, setStyle] = useState('General Video');
+  const [prompt, setPrompt] = useState('A 15-second product ad: bright studio light, close-up, upbeat music.');
+  const [aspect, setAspect] = useState('16:9');
+  const [quality, setQuality] = useState('720P');
+  const [seconds, setSeconds] = useState('15s');
+  const [chip, setChip] = useState('All');
+  const [refName, setRefName] = useState('');
+  const buildScriptProject = useProjectStore((s) => s.buildScriptProject);
+  const projects = useProjectStore((s) => s.projects);
+  const refFile = useRef<HTMLInputElement>(null);
+  const posters = useMemo(() => AI_CLIPS.slice(0, 6).map((c) => withBase(c.poster)), []);
+  const generate = (text: string) => {
+    const title = (text.trim() || 'Marketing video').slice(0, 80);
+    buildScriptProject(title, [
+      { duration: 5, imageDataUrl: tileSceneDataUrl(title, 1280, 720), line: `${title} — ${style}, ${aspect}, ${quality}, ${seconds}` },
+    ], false);
   };
-  const ideas = useMemo(() => {
-    const imgs = AI_IMAGES.filter((i) => i.kind === 'texture').slice(0, 5);
-    return [
-      { cta: 'Use this prompt', img: imgs[0], prompt: 'A product spotlight for a new lipstick shade: close-up, soft light, 15 seconds.', text: 'A product spotlight for a new lipstick shade' },
-      { cta: 'Try it now', img: imgs[1], prompt: 'Summer sale teaser for a small clothing shop: bright, fast cuts, 15 seconds.', text: 'Summer sale teaser for a small clothing shop' },
-      { cta: 'Create similar', img: imgs[2], prompt: 'A cosy coffee shop story in 15 seconds: warm light, slow shots.', text: 'A cosy coffee shop story in 15 seconds' },
-      { cta: 'Try it now', img: imgs[3], prompt: 'Launch film for a fitness app: energetic, bold type, 15 seconds.', text: 'Launch film for a fitness app' },
-      { cta: 'Try it now', img: imgs[4], prompt: 'Travel reel for a weekend getaway: golden hour, quick cuts.', text: 'Travel reel for a weekend getaway' },
-    ];
-  }, []);
-  const nav = ['Home', 'Solutions', 'Products', 'Templates', 'AI Video'];
-  const menus: Record<string, { go: () => void; label: string }[]> = {
-    Solutions: [
-      { go: () => go('create', 'video'), label: 'For small shops' },
-      { go: () => go('create', 'video'), label: 'For creators' },
-      { go: () => go('create', 'agent'), label: 'For agencies' },
-    ],
-    Products: [
-      { go: () => go('video'), label: 'AI Video' },
-      { go: () => go('create', 'image'), label: 'AI Image' },
-      { go: () => go('create', 'audio'), label: 'AI Audio' },
-    ],
-  };
-  const taglines = ['✦ The Simplest Video Agent', '✦ Ideas in, videos out'];
-
+  const styles = [
+    { desc: 'Everyday promo clips', name: 'General Video', poster: posters[0] },
+    { desc: 'Product hero shots', name: 'Product', poster: posters[1] },
+    { desc: 'Presenter-led ads', name: 'Avatar', poster: posters[2] },
+  ];
+  const chips = ['All', 'Social Media', 'Product Showcases', 'Creative Ads', 'Marketplace', 'Posters', 'Branding'];
   return (
-    <div className="relative flex h-full flex-col overflow-y-auto bg-black text-[#F2F2F2]">
-      {/* Pill nav */}
-      <div className="flex shrink-0 items-center gap-6 px-8 pt-5">
-        <p className="text-2xl font-bold text-white"><span className="text-[#00D9D9]">✦</span> Vexora</p>
-        <nav className="mx-auto flex items-center gap-1 rounded-full bg-[#1E1E1E] px-2 py-1.5 ring-1 ring-[#2E2E2E]">
-          {nav.map((n) => (
+    <div className="flex h-full bg-[#141414] text-[#F2F2F2]">
+      <DarkLeftNav active="marketing" onNavigate={onNavigate} />
+      <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-5 pb-16">
+        <DarkHeader tagline="Marketing Studio" />
+        <h1 className="mt-8 text-[28px] font-medium text-white">Marketing Studio</h1>
+        <div className="mt-5 flex gap-2">
+          {['AI Video', 'AI Image', 'AI Agent'].map((t) => (
             <button
-              key={n}
+              key={t}
               type="button"
-              onClick={() => {
-                if (n === 'Home' || n === 'AI Video') go('video');
-                else if (n === 'Templates') go('explore');
-                else setOpenMenu((m) => (m === n ? null : n));
-              }}
-              aria-expanded={openMenu === n}
-              className="rounded-full px-4 py-1.5 text-sm text-gray-300 hover:bg-[#2E2E2E] hover:text-white"
+              aria-pressed={tab === t}
+              onClick={() => setTab(t)}
+              className={`rounded-full px-4 py-2 text-sm ${tab === t ? 'bg-white font-medium text-black' : 'bg-[#1E1E1E] text-gray-300 ring-1 ring-[#2E2E2E] hover:text-white'}`}
             >
-              {n}{n === 'Solutions' || n === 'Products' ? ' ⌃' : ''}
+              {t}
             </button>
           ))}
-        </nav>
-        <button type="button" onClick={() => go('create')} className="rounded-full bg-[#242424] px-5 py-2.5 text-sm font-medium text-white ring-1 ring-[#2E2E2E] hover:bg-[#2E2E2E]">
-          Start creating
-        </button>
-      </div>
-      {openMenu && menus[openMenu] && (
-        <div className="mx-auto mt-2 flex shrink-0 gap-2 rounded-full bg-[#1E1E1E] p-1.5 ring-1 ring-[#2E2E2E]">
-          {menus[openMenu].map((m) => (
-            <button key={m.label} type="button" onClick={m.go} className="rounded-full px-4 py-1.5 text-sm text-gray-200 hover:bg-[#2E2E2E] hover:text-white">
-              {m.label}
-            </button>
-          ))}
-          <button type="button" aria-label="Close menu" onClick={() => setOpenMenu(null)} className="rounded-full px-3 py-1.5 text-sm text-[#A8A8A8] hover:text-white">✕</button>
         </div>
-      )}
 
-      <div className="flex flex-1 flex-col items-center px-8 pt-24 pb-10 text-center">
-        <p className="flex items-center gap-2 text-[17px] text-gray-300">{taglines[taglineIdx]}</p>
-        <h1 className="mt-6 text-[88px] leading-none text-white" style={SERIF}>Vexora Ads</h1>
-        <p className="mt-4 max-w-xl text-[15px] text-[#A8A8A8]">
-          Describe your product and Vexora Ads drafts a short marketing video for you.
-        </p>
-        <button
-          type="button"
-          onClick={() => go('create')}
-          className="mt-10 flex items-center gap-2 rounded-full bg-[#A78BFA] px-8 py-4 text-lg font-medium text-black shadow-lg transition hover:brightness-110"
-        >
-          Start creating ↗
-        </button>
-        <p className="mt-24 text-[15px] text-[#A8A8A8]">Try the following ideas</p>
-        <div className="mt-6 flex items-end justify-center gap-4">
-          {ideas.map((idea, i) => (
-            <div
-              key={idea.text}
-              className={`overflow-hidden rounded-2xl bg-[#1E1E1E] text-left shadow-xl ring-1 ring-[#2E2E2E] ${i === 0 ? 'w-56' : 'w-44'}`}
-              style={{ transform: `rotate(${[-8, -4, 0, 4, 8][i]}deg)` }}
+        <p className="mt-7 text-sm font-medium text-[#A8A8A8]">Style</p>
+        <div className="mt-3 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
+          {styles.map((st) => (
+            <button
+              key={st.name}
+              type="button"
+              aria-pressed={style === st.name}
+              onClick={() => setStyle(st.name)}
+              className={`overflow-hidden rounded-2xl text-left ring-2 transition ${style === st.name ? 'ring-[#00D9D9]' : 'ring-[#2E2E2E] hover:ring-[#3A3A3A]'}`}
             >
-              <img src={withBase(idea.img.file)} alt={idea.text} loading="lazy" className="h-40 w-full object-cover" />
-              <div className="px-3 py-2.5">
-                <p className="text-[13px] leading-snug text-gray-200">{idea.text}</p>
-                {i === 0 && <p className="mt-2 rounded-lg bg-[#242424] px-2.5 py-2 text-xs leading-relaxed text-[#A8A8A8]">{idea.prompt}</p>}
-                <button type="button" onClick={() => go('create', 'video', idea.prompt)} className="mt-2.5 w-full rounded-full bg-[#00D9D9] px-3 py-1.5 text-xs font-semibold text-[#062A2A] hover:brightness-110">
-                  {idea.cta}
-                </button>
-              </div>
-            </div>
+              <img src={st.poster} alt="" loading="lazy" className="h-28 w-full object-cover" />
+              <span className="block bg-[#1E1E1E] px-3.5 py-2.5">
+                <span className="block text-sm font-medium text-white">{st.name}</span>
+                <span className="block text-xs text-[#A8A8A8]">{st.desc}</span>
+              </span>
+            </button>
           ))}
         </div>
-      </div>
-      {navLoading && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black">
-          <span className="text-3xl text-[#00D9D9]">✦</span>
-          <span className="text-sm text-[#A8A8A8]">Loading...</span>
+
+        <div className="mt-6 max-w-3xl rounded-[24px] bg-[#1E1E1E] p-5 ring-1 ring-[#2E2E2E]">
+          <textarea
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            rows={3}
+            aria-label="Marketing prompt"
+            className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-white outline-none placeholder:text-[#8A8A8A]"
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-2.5 text-sm">
+            <button type="button" onClick={() => refFile.current?.click()} className="rounded-full bg-[#242424] px-4 py-2 text-gray-200 hover:bg-[#2E2E2E]">
+              Reference{refName ? `: ${refName}` : ''}
+            </button>
+            <input
+              ref={refFile}
+              type="file"
+              accept="video/*,image/*"
+              className="hidden"
+              aria-label="Choose a reference file"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) setRefName(f.name);
+                e.target.value = '';
+              }}
+            />
+            {[
+              { label: 'Aspect ratio', options: ['16:9', '9:16', '1:1'], set: setAspect, value: aspect },
+              { label: 'Quality', options: ['720P', '1080P', '480P'], set: setQuality, value: quality },
+              { label: 'Duration', options: ['15s', '30s', '60s'], set: setSeconds, value: seconds },
+            ].map((sel) => (
+              <label key={sel.label} className="flex items-center gap-1.5 text-[#A8A8A8]">
+                <select
+                  value={sel.value}
+                  onChange={(e) => sel.set(e.target.value)}
+                  aria-label={sel.label}
+                  className="rounded-full bg-[#242424] px-3 py-2 text-gray-200 outline-none"
+                >
+                  {sel.options.map((o) => <option key={o}>{o}</option>)}
+                </select>
+              </label>
+            ))}
+            <button
+              type="button"
+              onClick={() => generate(prompt)}
+              className="ml-auto rounded-full bg-[#00D9D9] px-6 py-2.5 font-semibold text-[#062A2A] hover:brightness-110"
+            >
+              Generate
+            </button>
+          </div>
         </div>
-      )}
+
+        <h2 className="mt-10 text-lg font-medium text-white">My generations</h2>
+        {projects.length === 0 ? (
+          <p className="mt-2 text-sm text-[#A8A8A8]">No generations yet — your marketing projects will appear here.</p>
+        ) : (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {projects.slice(0, 6).map((pr) => (
+              <span key={pr.id} className="rounded-full bg-[#1E1E1E] px-3.5 py-1.5 text-sm text-gray-200 ring-1 ring-[#2E2E2E]">{pr.name}</span>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-8 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
+          {[
+            { desc: 'Clean product photos for your shop listing.', name: 'Listing images', poster: posters[3] },
+            { desc: 'A short drama that sells your product.', name: 'Short drama ad', poster: posters[4] },
+          ].map((card) => (
+            <button
+              key={card.name}
+              type="button"
+              onClick={() => generate(`${card.name}: ${prompt}`)}
+              className="overflow-hidden rounded-2xl text-left ring-1 ring-[#2E2E2E] transition hover:ring-[#00D9D9]"
+            >
+              <img src={card.poster} alt="" loading="lazy" className="h-36 w-full object-cover" />
+              <span className="block bg-[#1E1E1E] px-4 py-3">
+                <span className="block font-medium text-white">{card.name}</span>
+                <span className="block text-sm text-[#A8A8A8]">{card.desc}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-8 flex flex-wrap gap-2">
+          {chips.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={chip === c}
+              onClick={() => setChip(c)}
+              className={`rounded-full px-4 py-2 text-sm ${chip === c ? 'bg-white font-medium text-black' : 'bg-[#1E1E1E] text-gray-300 ring-1 ring-[#2E2E2E] hover:text-white'}`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <HotTemplatesGrid key={chip} limit={6} onNavigate={onNavigate} />
+      </div>
     </div>
   );
 }

@@ -64,7 +64,7 @@ interface SpaceMedia extends MediaItem {
   projectName: string;
 }
 
-export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
+export default function SpacesPage({ onProNote, userName }: { onProNote: () => void; userName?: string | null }) {
   const projects = useProjectStore((s) => s.projects);
   const openProject = useProjectStore((s) => s.openProject);
   const addMediaFiles = useProjectStore((s) => s.addMediaFiles);
@@ -91,6 +91,17 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
   const [backupNotice, setBackupNotice] = useState('');
   const [openFolder, setOpenFolder] = useState<string | null>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
+  // v1.0.39 (P21): Brand kit colours/fonts, saved locally.
+  const [brandColors, setBrandColors] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('vidora.brandColors.v1') ?? '[]') as string[]; } catch { return []; }
+  });
+  const [brandFont, setBrandFont] = useState(() => {
+    try { return localStorage.getItem('vidora.brandFont.v1') ?? 'Default'; } catch { return 'Default'; }
+  });
+  const saveBrandColors = (next: string[]) => {
+    setBrandColors(next);
+    try { localStorage.setItem('vidora.brandColors.v1', JSON.stringify(next)); } catch { /* session-only */ }
+  };
   const restoreRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -181,10 +192,17 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
     <div>
       {/* Space header card */}
       <div className="flex items-center gap-5 rounded-xl bg-[#242424] px-6 py-5">
-        <Donut used={usedBytes} total={quotaBytes} />
+        <span className="relative shrink-0">
+          <Donut used={usedBytes} total={quotaBytes} />
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-base font-bold text-white">
+              {(userName ?? 'M').charAt(0).toUpperCase()}
+            </span>
+          </span>
+        </span>
         <div className="min-w-0 flex-1">
           <p className="text-lg font-semibold text-[#F2F2F2]">
-            My space{' '}
+            {userName ? `${userName}'s space` : 'My space'}{' '}
             <button type="button" onClick={onProNote} className="ml-1 text-sm font-medium text-[#00D9D9] hover:underline">
               Upgrade ↗
             </button>
@@ -196,8 +214,13 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
             </span>
           </p>
         </div>
-        <span className="hidden text-xs text-[#6E6E6E] sm:block">
-          {usage?.usage === undefined ? 'Storage estimate unavailable in this browser.' : 'Browser storage estimate'}
+        <span className="hidden shrink-0 items-center sm:flex" aria-label="Space members">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-bold text-white ring-2 ring-[#242424]">
+            {(userName ?? 'M').charAt(0).toUpperCase()}
+          </span>
+          <span className="ml-2 hidden text-xs text-[#6E6E6E] lg:block">
+            {usage?.usage === undefined ? 'Storage estimate unavailable in this browser.' : 'Browser storage estimate'}
+          </span>
         </span>
       </div>
 
@@ -490,6 +513,53 @@ export default function SpacesPage({ onProNote }: { onProNote: () => void }) {
         </>
       ) : (
         <div className="mt-6 space-y-8">
+          <section>
+            <h2 className="text-base font-semibold text-[#F2F2F2]">Brand colours</h2>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {brandColors.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  title={`${c} — click to remove`}
+                  aria-label={`Remove brand colour ${c}`}
+                  onClick={() => saveBrandColors(brandColors.filter((x) => x !== c))}
+                  className="h-10 w-10 rounded-lg ring-1 ring-[#3A3A3A]"
+                  style={{ background: c }}
+                />
+              ))}
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#242424] px-3 py-2 text-sm text-[#F2F2F2] hover:bg-[#2E2E2E]">
+                ＋ Add colour
+                <input
+                  type="color"
+                  aria-label="Pick a brand colour"
+                  className="h-6 w-8 cursor-pointer bg-transparent"
+                  onChange={(e) => {
+                    if (!brandColors.includes(e.target.value)) saveBrandColors([...brandColors, e.target.value]);
+                  }}
+                />
+              </label>
+              {brandColors.length === 0 && <span className="text-sm text-[#6E6E6E]">No brand colours yet.</span>}
+            </div>
+          </section>
+          <section>
+            <h2 className="text-base font-semibold text-[#F2F2F2]">Brand font</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {['Default', 'Sans', 'Serif', 'Display', 'Mono', 'Handwriting'].map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={brandFont === f}
+                  onClick={() => {
+                    setBrandFont(f);
+                    try { localStorage.setItem('vidora.brandFont.v1', f); } catch { /* session-only */ }
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-sm ${brandFont === f ? 'bg-[#00D9D9] font-semibold text-[#062A2A]' : 'bg-[#242424] text-[#F2F2F2] hover:bg-[#2E2E2E]'}`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </section>
           <section>
             <h2 className="text-base font-semibold text-[#F2F2F2]">Text presets</h2>
             <div className="mt-3 flex flex-wrap gap-2">

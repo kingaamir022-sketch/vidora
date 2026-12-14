@@ -63,7 +63,7 @@
     "audit:phase9": "npm run build && node audit/run-audit-phase9.mjs"
   },
   "type": "module",
-  "version": "1.0.38",
+  "version": "1.0.39",
   "build": {
     "appId": "com.vidora.app",
     "productName": "Vexora",

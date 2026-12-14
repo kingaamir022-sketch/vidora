@@ -16,6 +16,7 @@ import AIStudios, {
   type AIStudioView,
 } from './home/AIStudios';
 import MoreToolsPage, { type MoreToolsTarget } from './home/MoreToolsPage';
+import MarketingToolsPage from './home/MarketingToolsPage';
 import { EnvCheckDialog, InviteDialog, NoteDialog, ScriptDialog, TermsDialog, UpdatesDialog } from './home/HomeDialogs';
 import HelpCenter from './HelpCenter';
 import AuthDialog from './AuthDialog';
@@ -52,11 +53,10 @@ type DashboardView =
 const TEAL = '#00D9D9';
 
 const STUDIO_INITIAL: Record<
-  Exclude<DashboardView, 'home' | 'templates' | 'library' | 'spaces' | 'more-tools' | 'owner'>,
+  Exclude<DashboardView, 'home' | 'templates' | 'library' | 'spaces' | 'more-tools' | 'marketing' | 'owner'>,
   AIStudioView
 > = {
   'design-studio': 'design',
-  marketing: 'marketing',
   'video-studio': 'video',
   'create-ai': 'create',
 };
@@ -85,6 +85,14 @@ export default function Dashboard({
 }) {
   const [view, setView] = useState<DashboardView>('home');
   const [moreToolsOpen, setMoreToolsOpen] = useState(true);
+  const [spacesOpen, setSpacesOpen] = useState(false);
+  // v1.0.39 (P21): bottom rail promo rotates between two original
+  // cards (evidenced rotating slot; copy/art are Vexora's own).
+  const [promoIdx, setPromoIdx] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setPromoIdx((i) => (i + 1) % 2), 6000);
+    return () => window.clearInterval(id);
+  }, []);
   const [termsState, setTermsState] = useState<'pending' | 'declined' | 'done'>(() => {
     try {
       return localStorage.getItem('vidora.terms.v1') === '1' ? 'done' : 'pending';
@@ -378,7 +386,7 @@ export default function Dashboard({
       onClick: () => openCreate('video'),
       sub: 'Turn a long video into short clips',
       seed: 'suite-shorts',
-      title: 'Long video to shorts…',
+      title: 'Long video to shorts',
     },
     {
       grad: 'linear-gradient(135deg,#EA580C,#7C2D12)',
@@ -390,7 +398,7 @@ export default function Dashboard({
     },
   ];
 
-  const isStudioView = view === 'video-studio' || view === 'design-studio' || view === 'marketing' || view === 'create-ai';
+  const isStudioView = view === 'video-studio' || view === 'design-studio' || view === 'create-ai';
 
   if (termsState === 'declined') {
     return (
@@ -414,7 +422,7 @@ export default function Dashboard({
   }
 
   const studio =
-    view === 'video-studio' || view === 'design-studio' || view === 'marketing' || view === 'create-ai'
+    view === 'video-studio' || view === 'design-studio' || view === 'create-ai'
       ? STUDIO_INITIAL[view]
       : null;
 
@@ -452,6 +460,11 @@ export default function Dashboard({
             </span>
             <span className="min-w-0 flex-1 text-[15px]">
               <span className="block truncate">{accountUser ? accountUser.email : authReady ? t(locale, 'auth.signIn') : 'Signing you in…'}</span>
+              {accountUser && (
+                <span className="block truncate text-xs text-[#6E6E6E]">
+                  ID {[...accountUser.email].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString().padStart(10, '0').slice(0, 10)}
+                </span>
+              )}
               {accountUser?.isOwner && (
                 <span className="mt-0.5 inline-block rounded bg-[#00D9D9] px-1.5 py-0.5 text-[10px] font-bold text-[#062A2A]">
                   OWNER
@@ -459,6 +472,17 @@ export default function Dashboard({
               )}
             </span>
           </button>
+          {accountUser && (
+            <button
+              type="button"
+              aria-label="Switch account"
+              title="Switch account"
+              onClick={() => setAuthTab('login')}
+              className={`mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-[#3D3D3D] py-1.5 text-xs text-[#A8A8A8] hover:text-[#F2F2F2] ${FOCUS_RING}`}
+            >
+              ⇅ Switch account
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setAuthTab('plans')}
@@ -548,7 +572,56 @@ export default function Dashboard({
           </button>
         )}
         {navItem('library', t(locale, 'nav.library'), '▤')}
-        {navItem('spaces', t(locale, 'nav.spaces'), '☁')}
+        {/* v1.0.39 (P21): Spaces expands to the user's space, Invite
+            member and Create or join (evidenced rail shape). */}
+        <div
+          className={`flex w-full items-center rounded-lg text-[15px] text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2] ${
+            view === 'spaces' ? 'bg-[#242424] font-medium text-[#F2F2F2]' : ''
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setView('spaces')}
+            className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-left ${FOCUS_RING}`}
+          >
+            <span className="w-5 text-center text-base">☁</span>
+            {t(locale, 'nav.spaces')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSpacesOpen((v) => !v)}
+            aria-expanded={spacesOpen}
+            aria-label={spacesOpen ? 'Collapse Spaces' : 'Expand Spaces'}
+            className={`mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs hover:bg-[#242424] ${FOCUS_RING}`}
+          >
+            {spacesOpen ? '▴' : '▾'}
+          </button>
+        </div>
+        {spacesOpen && (
+          <div className="ml-5 border-l border-[#2E2E2E] pl-2">
+            <button type="button" onClick={() => setView('spaces')} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2] ${FOCUS_RING}`}>
+              <span className="w-5 text-center">◉</span>
+              {accountUser ? `${accountUser.email.split('@')[0]}'s space` : 'My space'}
+            </button>
+            <button type="button" onClick={() => setShowInvite(true)} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2] ${FOCUS_RING}`}>
+              <span className="w-5 text-center">➕</span>
+              Invite member
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setNote({
+                  body: 'Spaces live on this computer in this build. Creating or joining a shared space needs a server — coming soon. Your local space, folders and media work now.',
+                  title: 'Create or join',
+                })
+              }
+              className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-[#A8A8A8] hover:bg-[#1E1E1E] hover:text-[#F2F2F2] ${FOCUS_RING}`}
+            >
+              <span className="w-5 text-center">⊞</span>
+              Create or join
+            </button>
+          </div>
+        )}
         {/* v1.0.13 (BUG-CF-076): only when the startup check found an update — click opens Help Center → Updates. */}
         {updateAvailable && onShowUpdates && (
           <button
@@ -573,20 +646,48 @@ export default function Dashboard({
         </button>
 
         <div className="mt-auto pt-3">
-          <button
-            type="button"
-            onClick={() => setView('video-studio')}
-            className={`block w-full rounded-xl p-4 text-left ${FOCUS_RING}`}
-            style={{ background: 'linear-gradient(160deg,#0E7490 0%,#083344 100%)' }}
-          >
-            <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">▶</span>
-            <span className="block text-base font-bold" style={{ color: '#00D9D9' }}>
-              Try Video Studio
-            </span>
-            <span className="mt-0.5 block text-sm" style={{ color: '#00D9D9' }}>
-              Generate videos
-            </span>
-          </button>
+          {[
+            {
+              grad: 'linear-gradient(160deg,#7C3AED 0%,#312E81 100%)',
+              icon: '♪',
+              onClick: () => openCreate('audio'),
+              sub: 'New models. More voices',
+              title: 'Vexora Audio',
+            },
+            {
+              grad: 'linear-gradient(160deg,#0E7490 0%,#083344 100%)',
+              icon: '✦',
+              onClick: () => setView('video-studio'),
+              sub: 'For your browser',
+              title: 'Vexora plugin',
+            },
+          ].map((promo, i) =>
+            i === promoIdx ? (
+              <button
+                key={promo.title}
+                type="button"
+                onClick={promo.onClick}
+                aria-label={`${promo.title} — ${promo.sub}`}
+                className={`block w-full rounded-xl p-4 text-left ${FOCUS_RING}`}
+                style={{ background: promo.grad }}
+              >
+                <span className="mb-2 flex h-16 items-center justify-center rounded-lg bg-black/25 text-3xl">{promo.icon}</span>
+                <span className="block text-base font-bold text-white">{promo.title}</span>
+                <span className="mt-0.5 block text-sm text-white/85">{promo.sub}</span>
+              </button>
+            ) : null,
+          )}
+          <div className="mt-2 flex justify-center gap-1.5">
+            {[0, 1].map((i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Promo ${i + 1}`}
+                onClick={() => setPromoIdx(i)}
+                className={`h-1.5 rounded-full transition-all ${promoIdx === i ? 'w-5 bg-[#00D9D9]' : 'w-1.5 bg-[#3A3A3A]'}`}
+              />
+            ))}
+          </div>
         </div>
       </aside>
 
@@ -792,6 +893,14 @@ export default function Dashboard({
                 </div>
                 <button
                   type="button"
+                  aria-label="Scroll creative suite back"
+                  onClick={() => suiteRef.current?.scrollBy({ behavior: 'smooth', left: -320 })}
+                  className="absolute top-1/2 -left-2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-2xl text-gray-700 shadow-lg ring-1 ring-black/5 hover:bg-gray-50"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
                   aria-label="Scroll creative suite"
                   onClick={() => suiteRef.current?.scrollBy({ behavior: 'smooth', left: 320 })}
                   className="absolute top-1/2 -right-2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-2xl text-gray-700 shadow-lg ring-1 ring-black/5 hover:bg-gray-50"
@@ -989,9 +1098,16 @@ export default function Dashboard({
               </button>
             </div>
           ))}
-        {view === 'library' && <LibraryPage onStartCreating={() => setView('video-studio')} />}
+        {view === 'library' && (
+          <LibraryPage
+            user={accountUser}
+            onSignIn={() => setAuthTab('login')}
+            onStartCreating={() => setView('video-studio')}
+          />
+        )}
         {view === 'spaces' && (
           <SpacesPage
+            userName={accountUser ? accountUser.email.split('@')[0] : null}
             onProNote={() =>
               setNote({
                 body: 'Join Pro to export projects that use Pro features.',
@@ -1002,6 +1118,14 @@ export default function Dashboard({
         )}
         {view === 'more-tools' && (
           <MoreToolsPage onOpen={openMoreToolsTarget} />
+        )}
+        {view === 'marketing' && (
+          <div className="-mx-4 -my-6 xl:-mx-8">
+            <MarketingToolsPage
+              onOpenTemplates={() => setView('templates')}
+              onPricing={() => setAuthTab('plans')}
+            />
+          </div>
         )}
         {studio && (
           <div className="h-screen">

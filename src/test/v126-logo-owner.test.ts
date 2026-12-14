@@ -70,10 +70,10 @@ describe('v1.0.26 tiles (CapCut-style picture previews)', () => {
 });
 
 describe('v1.0.26 logo + owner name', () => {
-  it('version pins agree on 1.0.38', () => {
-    expect(pkg.version).toBe('1.0.38');
-    expect(APP_VERSION).toBe('1.0.38');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.38'");
+  it('version pins agree on 1.0.39', () => {
+    expect(pkg.version).toBe('1.0.39');
+    expect(APP_VERSION).toBe('1.0.39');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.39'");
   });
 
   it('every logo slot embeds the owner-supplied Vexora artwork', () => {

@@ -11,9 +11,9 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
   it('CF-144: rail carries every v16 item in order, including Drama Studio and Canvases', () => {
     const s = src();
     for (const label of [
-      'Create', 'Explore', 'Marketing Studio', 'Influencer Studio', 'Motion Studio', 'Drama Studio',
-      'AI Image', 'AI Video', 'AI Audio', 'Vexora Image', 'Video recreator', 'Canvas',
-      'All tools', 'Assets & Elements', 'Generative sessions', 'Canvases',
+      'Create', 'Explore', 'Marketing Studio', 'Drama Studio', 'All studios',
+      'AI Image', 'AI Video', 'Vexora Audio 1.5', 'Vexora Image 5.5', 'Video recreator', 'Canvas',
+      'All tools', 'MCP & CLI', 'Assets & Elements', 'Generative sessions', 'Canvases',
     ]) {
       expect(s).toContain(`label: '${label}'`);
     }
@@ -21,12 +21,12 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
 
   it('CF-145: badges corrected — Canvas Pro, AI Audio New, Vexora Image New; Marketing / Influencer / Motion carry no badge', () => {
     const s = src();
-    expect(s).toContain("{ badge: 'Pro', icon: '▦', id: 'canvas', label: 'Canvas' }");
-    expect(s).toContain("{ badge: 'New', icon: '♪', id: 'ai-audio', label: 'AI Audio' }");
-    expect(s).toContain("{ badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vexora Image' }");
+    expect(s).toContain("{ badge: 'Hot', icon: '▦', id: 'canvas', label: 'Canvas' }");
+    expect(s).toContain("{ badge: 'New', icon: '♪', id: 'ai-audio', label: 'Vexora Audio 1.5' }");
+    expect(s).toContain("{ badge: 'New', icon: '🖼', id: 'vidora-image', label: 'Vexora Image 5.5' }");
     expect(s).toContain("{ icon: '🛒', id: 'marketing', label: 'Marketing Studio' }");
-    expect(s).toContain("{ icon: '◉', id: 'influencer', label: 'Influencer Studio' }");
-    expect(s).toContain("{ icon: '〰', id: 'motion', label: 'Motion Studio' }");
+    expect(s).toContain("label: 'Influencer Studio'");
+    expect(s).toContain("label: 'Motion Studio'");
     expect(s).not.toContain("badge: 'Beta'");
   });
 
@@ -76,13 +76,13 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
   it('CF-153: dark pages carry the product header — name + tagline + avatar, no fake pills/notifications', () => {
     const s = src();
     expect(s).toContain('function DarkHeader');
-    expect(s).toContain('✦ Vexora Create');
+    expect(s).toContain('✦ Vexora AI');
     expect(s).not.toContain('Pro included');
     expect(s).not.toContain('Local · no credits');
     expect(s).not.toContain('aria-label="Notifications"');
     expect(s).toContain('Create anything you imagine');
     expect(s).toContain('tagline="Hot templates"');
-    expect(s).toContain('Your creative work…');
+    expect(s).toContain('Your creative workspace');
     expect(s).not.toContain('DarkTopRight');
   });
 
@@ -108,40 +108,18 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(src()).not.toContain('Dismiss announcement');
   });
 
-  it('CF-160: hero tagline rotates between the two original taglines, never Pippit copy', () => {
+  it('CF-160 SUPERSEDED v1.0.39 (P21): Marketing Studio is the evidenced dark studio; Marketing tools is its own page', () => {
     const s = src();
-    expect(s).toContain('✦ The Simplest Video Agent');
-    expect(s).toContain('✦ Ideas in, videos out');
-    expect(s).not.toContain('Your Intelligent Content Engine');
-    // 'Pippit AI' appears nowhere as copy; the file header comment only
-    // names the forbidden brands for the originality rule.
+    expect(s).toContain('function MarketingStudioPage');
+    expect(s).toContain("'General Video'");
+    expect(s).toContain('My generations');
+    expect(s).toContain('Listing images');
     expect(s).not.toContain('Pippit AI');
-  });
-
-  it('CF-161: idea cards are distinct, the first shows its prompt box, each has its own CTA', () => {
-    const s = src();
-    expect(s).toContain('Use this prompt');
-    expect(s).toContain('Create similar');
-    expect(s).toContain('A product spotlight for a new lipstick shade: close-up, soft light, 15 seconds.');
-    expect(s).toContain("go('create', 'video', idea.prompt)");
-  });
-
-  it('CF-162: pill-nav dropdowns work — Solutions / Products lists, Templates → Explore, no fake model/pricing claims', () => {
-    const s = src();
-    expect(s).toContain('For small shops');
-    expect(s).toContain('For creators');
-    expect(s).toContain('For agencies');
-    expect(s).toContain("label: 'AI Video'");
-    expect(s).not.toContain('Vexora Video 2.5');
-    expect(s).toContain("go('explore')");
-    expect(s).not.toContain('no paid plans');
-  });
-
-  it('CF-163: navigation shows a brief dark loading overlay', () => {
-    const s = src();
-    expect(s).toContain('setNavLoading(true)');
-    expect(s).toContain('window.setTimeout(() => onNavigate(v, tab, prompt), 300)');
-    expect(s).toContain('Loading...</span>');
+    const m = read('src/components/home/MarketingToolsPage.tsx');
+    expect(m).toContain('Vexora Marketing AI');
+    expect(m).toContain('Start for free');
+    expect(m).toContain('Anything to Video');
+    expect(m).toContain('Try It Now ↗');
   });
 
   it('CF-164: Dashboard shell is a fixed-height app (h-screen + overflow-hidden) so the sidebar scrolls on its own', () => {
@@ -150,12 +128,12 @@ describe('v1.0.14 v16 — Dreamina / Pippit-shape parity (BUG-CF-144…167)', ()
     expect(d).not.toContain("flex min-h-screen bg-[#0A0A0A]");
   });
 
-  it('CF-165: sidebar has a single Video Studio promo card, no rotating offers (v1.0.36)', () => {
+  it('CF-165 SUPERSEDED v1.0.39 (P21): sidebar promo card rotates between two original cards', () => {
     const d = dash();
-    expect(d).not.toContain('(i + 1) % 3');
-    expect(d).toContain('Try Video Studio');
-    expect(d).not.toContain('Try Marketing Studio');
-    expect(d).not.toContain('Create ads that sell');
+    expect(d).toContain('(i + 1) % 2');
+    expect(d).toContain('Vexora Audio');
+    expect(d).toContain('New models. More voices');
+    expect(d).toContain('Vexora plugin');
   });
 
   it('CF-166 SUPERSEDED v1.0.35 (B8): no fake app-level "Loading... N%" screen blocking navigation', () => {

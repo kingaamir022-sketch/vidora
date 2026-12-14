@@ -90,7 +90,15 @@ function EmptyState({ onStartCreating }: { onStartCreating: () => void }) {
   );
 }
 
-export default function LibraryPage({ onStartCreating }: { onStartCreating: () => void }) {
+export default function LibraryPage({
+  onSignIn,
+  onStartCreating,
+  user,
+}: {
+  onSignIn?: () => void;
+  onStartCreating: () => void;
+  user?: { email: string } | null;
+}) {
   const [tab, setTab] = useState<'generated' | 'elements'>('generated');
   const [filter, setFilter] = useState<LibFilter>('All');
   const [favOnly, setFavOnly] = useState(false);
@@ -107,6 +115,14 @@ export default function LibraryPage({ onStartCreating }: { onStartCreating: () =
     }
   });
   const [playingId, setPlayingId] = useState<string | null>(null);
+  // v1.0.39 (P21): yellow Elements tooltip, dismissed once (Skip/Got it).
+  const [showElementsTip, setShowElementsTip] = useState(() => {
+    try { return localStorage.getItem('vidora.libraryTip.v1') !== '0'; } catch { return true; }
+  });
+  const dismissTip = () => {
+    setShowElementsTip(false);
+    try { localStorage.setItem('vidora.libraryTip.v1', '0'); } catch { /* session-only */ }
+  };
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const assets = useMemo(() => {
@@ -171,6 +187,25 @@ export default function LibraryPage({ onStartCreating }: { onStartCreating: () =
       { items: AI_IMAGES.filter((i) => i.kind === 'texture' || i.kind === 'frame'), title: 'Styles' },
     ];
   }, []);
+
+  // v1.0.39 (P21): signed-out Library is the evidenced empty state —
+  // film icon, one line, teal Sign in. Assets appear after sign-in.
+  if (!user) {
+    return (
+      <div className="flex flex-col items-center py-24 text-center">
+        <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#3A3A3A" strokeWidth="1.2" strokeLinecap="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="3" />
+          <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5" />
+        </svg>
+        <p className="mt-6 max-w-md text-sm leading-relaxed text-[#A8A8A8]">
+          Your AI-generated assets and elements live here. Sign in to manage and reuse them.
+        </p>
+        <TealButton className="mt-5" onClick={() => onSignIn?.()}>
+          Sign in
+        </TealButton>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -247,10 +282,10 @@ export default function LibraryPage({ onStartCreating }: { onStartCreating: () =
                 onClick={() => setViewMode((v) => (v === 'grid' ? 'list' : 'grid'))}
                 className="rounded-lg px-2 py-1.5 text-sm text-[#A8A8A8] hover:text-[#F2F2F2]"
               >
-                ▦ Grid
+                ▦ Grid ▾
               </button>
               <label className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-[#A8A8A8]">
-                Sort
+                Sort ▾
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as 'Newest' | 'Name' | 'Duration')}
@@ -276,7 +311,7 @@ export default function LibraryPage({ onStartCreating }: { onStartCreating: () =
 
           <div className="mt-4 flex items-center gap-2 rounded-lg bg-[#1E1E1E] px-4 py-3 text-sm text-[#A8A8A8]">
             <span className="text-[#00D9D9]">✦</span>
-            Your generated assets live on this computer.
+            Your generated assets sync across Vexora web, mobile, and desktop. In this build they live on this computer.
           </div>
 
           {assets.length === 0 ? (
@@ -372,6 +407,21 @@ export default function LibraryPage({ onStartCreating }: { onStartCreating: () =
         </>
       ) : (
         <div className="mt-6 space-y-8">
+          {showElementsTip && (
+            <div className="relative max-w-md rounded-2xl bg-[#FFE45E] p-4 text-left shadow-lg" role="note">
+              <p className="text-sm leading-snug text-gray-900">
+                Create characters, locations, props, and styles to keep generations consistent.
+              </p>
+              <div className="mt-3 flex justify-end gap-2">
+                <button type="button" onClick={dismissTip} className="rounded-full px-4 py-1.5 text-sm font-medium text-gray-800 hover:bg-black/5">
+                  Skip
+                </button>
+                <button type="button" onClick={dismissTip} className="rounded-full bg-gray-900 px-4 py-1.5 text-sm font-semibold text-white hover:bg-black">
+                  Got it
+                </button>
+              </div>
+            </div>
+          )}
           {elementGroups.map((g) => (
             <section key={g.title}>
               <h2 className="text-base font-semibold text-[#F2F2F2]">

@@ -2,6 +2,22 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.39] — 2026-12-13 — Desktop home tour round
+
+Trigger: user's 736 s desktop CapCut recording (signed-out then signed-in home tour), built surface by surface under the no-invention rule. Full record: `docs/behavior/P21-DESKTOP-HOME-TOUR.md`. Third-party model/product names replaced with Vexora-original equivalents in the same slots; cloud generation/shared spaces/public posting/MCP labelled coming soon, local prompt→editor-project generation real.
+
+### Changed
+- **Rail**: Spaces expandable (user's space / Invite member / Create or join), signed-in avatar + name + ID + switch account, rotating original promo card (Vexora Audio ↔ Vexora plugin).
+- **Home**: six AI tiles + suite carousel arrows both ways, "Long video to shorts".
+- **Video Studio / Design Studio**: evidenced headlines, rotating placeholder, model chips, Skills/Inspiration/Projects tabs, Vexora Showroom tabs; send opens an editor project with a local scene clip.
+- **Create with AI (Vexora AI)**: exact menu order + hover flyouts (All studios / MCP & CLI / Video recreator / Vexora Audio / AI Video tools), 3D Model tab, model "Vexora Seed 2.0 Lite", skill chips + More skills, dismissible offer banner; Explore tabs/sub-tabs/Post video; Marketing Studio style cards/prompt/My generations; Drama Studio script upload/Style/Aspect/Episodes; Canvas "Your creative workspace".
+- **Marketing tools**: new Vexora Marketing AI page (nav, serif name, prompt card, Anything to Video / Reference Video / Video Translation, Try It Now).
+- **Library**: signed-out empty state + Sign in, sync info bar, yellow Elements tooltip (Skip / Got it). **Spaces**: named space header with storage ring/members, brand colours + brand font.
+- PARITY counts unchanged 102 = 84 MATCH + 16 INTENTIONAL-DIFF + 2 NEEDS-SCREENSHOT. Version 1.0.39 everywhere.
+
+### Tests
+- New `src/test/v139-desktop-home-tour.test.ts`; superseded pins updated (v114 promo/marketing, v136 model names). Full suite **1058 passed, 2 skipped (80 files)**; `npx tsc --noEmit` clean; production build passes; Playwright 1920×1080 walk 14/14 checks, 0 page errors, screenshots in `audit/capcut-fix/v139/`.
+
 ## [1.0.38] — 2026-12-13 — Live-check round
 
 Trigger: live CapCut Web check signed in (observation only; nothing published/exported/deleted/changed), recorded in `docs/reference/capcut/LIVE-CHECK-2026-12-13.md`, built against desktop evidence with desktop winning conflicts. Full record: `docs/behavior/P20-LIVE-CHECK.md`.

@@ -88,7 +88,7 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
       ['Video Studio', 'Create sounds, voiceovers, dubbing, and more.'],
       ['Design Studio', 'Bring your imagination to life in the easiest way.'],
       ['AI ad maker', 'Create winning ads, scale fast with variants'],
-      ['Long video to shorts…', 'Turn a long video into short clips'],
+      ['Long video to shorts', 'Turn a long video into short clips'],
       ['Text to speech', 'Turn text into natural speech'],
     ]) {
       expect(src).toContain(title);
@@ -152,15 +152,13 @@ describe('v1.0.14 Home / Dashboard (BUG-CF-077…093)', () => {
     expect(src).not.toContain('aspect-[9/16]');
   });
 
-  it('CF-087: bottom sidebar has one promo card (Video Studio), no rotating fake offers', () => {
+  it('CF-087 SUPERSEDED v1.0.39 (P21): bottom sidebar promo rotates between two original cards', () => {
     const src = dash();
-    expect(src).not.toContain('promoIndex');
-    expect(src).toContain('Try Video Studio');
-    expect(src).toContain('Generate videos');
-    expect(src).not.toContain('Generate 4K videos');
-    expect(src).not.toContain('Try Vexora Voice');
-    // The rendered promo cards carry original names only ("Seed Audio"
-    // appears solely in the code comment naming the slot it replaces).
+    expect(src).toContain('promoIdx');
+    expect(src).toContain('Vexora Audio');
+    expect(src).toContain('New models. More voices');
+    expect(src).toContain('Vexora plugin');
+    expect(src).toContain('For your browser');
     expect(src).not.toContain('>Seed Audio<');
   });
 

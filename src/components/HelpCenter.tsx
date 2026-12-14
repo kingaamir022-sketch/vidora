@@ -82,11 +82,12 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.38</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.39</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
-          <li>Sign-in now follows the live-checked order — Google, email, TikTok, Facebook, then Continue with Vexora Mobile — under “Welcome to Vexora”, with the Terms of Service and Privacy Policy footer.</li>
-          <li>Export opens a drawer with Share for review, Share as presentation and the Share on social entries (honestly labelled Coming soon), and Download opens Export settings: Video cover, Name, Resolution, Quality, Frame rate and Format, with the desktop Bit rate and Codec kept.</li>
-          <li>The font dropdown is a flat list under “Vexora preset” with a Commercial use toggle, Audio has Music / Sound effects with the live-checked sections, and timeline tooltips match the live check (Split Ctrl B, Attach N, zoom, full screen, Download clip when a clip is selected).</li>
+          <li>Home matches the desktop tour: the left rail expands Spaces (your space, Invite member, Create or join), shows your account ID and Switch account when signed in, and the bottom promo card rotates; the creative suite carousel scrolls both ways.</li>
+          <li>Video Studio (“Direct your videos, all in one canvas.”) and Design Studio carry the evidenced headlines, model chips and tabs; sending a prompt opens an editor project with a local scene clip.</li>
+          <li>Create with AI (Vexora AI) has the full evidenced menu with hover flyouts, Explore and Marketing Studio tabs, Drama Studio script upload, and a dismissible offer banner; Marketing tools opens the Vexora Marketing AI page.</li>
+          <li>Library shows the signed-out empty state with Sign in, and Spaces shows your named space with storage ring, members, brand colours and brand font.</li>
         </ul>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />
