@@ -142,6 +142,19 @@ Layout / Controls / Behavior / Shortcut / Workflow-steps columns use:
 > **NEEDS-SCREENSHOT**. Counts unchanged: **102 rows = 84 MATCH +
 > 16 INTENTIONAL-DIFF + 2 NEEDS-SCREENSHOT**.
 
+> **Complete video + YouTube round (v1.0.40, 2026-12-14, P22):**
+> full 736 s video re-audited frame by frame (92 frames) — offer
+> banner, Create header, Marketing Studio, Drama Popular features,
+> Home help icon fixed. Full YouTube desktop audit (partA/B/C in
+> `docs/reference/capcut/YOUTUBE-DESKTOP-CHECK-2026-12-14*.md`):
+> Export Title/AAC, Settings Save to/Proxy Resolution/Image
+> duration, Create/Undo compound clip, Auto/Custom removal, Chroma
+> Color picker/Strength/Shadow, Jump out, Reduce noise, Normalize
+> loudness. CF-143 still unidentified by any public source;
+> M-SETTINGS/X-EXPORT exact interiors still NEEDS-SCREENSHOT.
+> Counts unchanged: **102 rows = 84 MATCH + 16 INTENTIONAL-DIFF +
+> 2 NEEDS-SCREENSHOT**.
+
 | Feature (card) | Layout | Controls | Behavior | Shortcut | Workflow | Evidence | Status |
 |---|---|---|---|---|---|---|---|
 | Branding & theme (P0-BRAND) | ✓ | ✓ | ✓ | — | ✓ | `design/tokens.json`, `public/logo.svg` · v1.0.26 (user orders 2026-12-09): app renamed Vidora → **Vexora** (display name only; appId/repo/keys unchanged), final logo artwork supplied by owner Muhammad Aamir (generated via ChatGPT at owner's request; neon violet/blue glass V + play triangle) applied to all logo slots + desktop icon; owner name added (Home footer, Help About, owner panel). App name/logo stay our own per the corrected CapCut rule — this row's status is unchanged | MATCH |

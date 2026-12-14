@@ -67,7 +67,7 @@ import { proContentUsed } from '../lib/proContent';
  */
 type BitRateTier = 'lower' | 'recommended' | 'higher' | 'custom';
 type CodecChoice = 'h264' | 'hevc' | 'av1';
-type AudioChoice = 'mp3' | 'wav' | 'flac';
+type AudioChoice = 'mp3' | 'wav' | 'aac' | 'flac';
 
 const TIER_QUALITY = { higher: 'high', lower: 'fast', recommended: 'recommended' } as const;
 const QUALITY_TIER: Record<ExportQuality, BitRateTier> = { fast: 'lower', high: 'higher', recommended: 'recommended' };
@@ -146,7 +146,7 @@ export default function ExportPanel() {
         : null;
   const audioBlocked =
     exportAudio && audioFormat === 'flac'
-      ? 'FLAC is not available in this build — choose MP3 or WAV.'
+      ? 'FLAC/AAC is not available in this build — choose MP3 or WAV.'
       : exportAudio && audioFormat === 'mp3' && !native?.available
         ? 'MP3 is not available here — choose WAV.'
         : null;
@@ -240,10 +240,10 @@ export default function ExportPanel() {
               )}
             </div>
             <label className="block min-w-0 flex-1 text-xs text-zinc-400">
-              Name
+              Title
               <input
                 value={options.fileName ?? project.name}
-                aria-label="Name"
+                aria-label="Title"
                 className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm text-zinc-100"
                 onChange={(e) => setOptions({ ...options, fileName: e.target.value })}
               />
@@ -357,6 +357,7 @@ export default function ExportPanel() {
                 <select value={audioFormat} onChange={(e) => setAudioFormat(e.target.value as AudioChoice)} className={selectClass} aria-label="Audio format">
                   <option value="mp3">MP3</option>
                   <option value="wav">WAV</option>
+                  <option value="aac">AAC</option>
                   <option value="flac">FLAC</option>
                 </select>
               </label>

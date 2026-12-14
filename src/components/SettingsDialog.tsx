@@ -90,6 +90,9 @@ export default function SettingsDialog() {
   const [cacheNote, setCacheNote] = useState<string | null>(null);
   // Performance edits are staged and applied on Save (official flow).
   const [draftProxy, setDraftProxy] = useState(proxyEnabled);
+  const [proxyResolution, setProxyResolution] = useState(() => { try { return localStorage.getItem('vidora.proxyResolution.v1') || '720P'; } catch { return '720P'; } });
+  const [saveTo, setSaveTo] = useState(() => { try { return localStorage.getItem('vidora.draftSaveTo.v1') || ''; } catch { return ''; } });
+  const [imageDuration, setImageDuration] = useState(() => { try { return Number(localStorage.getItem('vidora.imageDuration.v1')) || 5; } catch { return 5; } });
   const [draftEncoding, setDraftEncoding] = useState(hardwareEncoding);
   const [draftDecoding, setDraftDecoding] = useState(hardwareDecoding);
 
@@ -231,6 +234,17 @@ export default function SettingsDialog() {
           {tab === 'draft' && (
             <div className="space-y-4">
               <div className={rowCls}>
+                <span className={labelCls}>Save to</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <input value={saveTo} onChange={(e) => { setSaveTo(e.target.value); try { localStorage.setItem('vidora.draftSaveTo.v1', e.target.value); } catch { /* session */ } }} placeholder="Draft folder path" aria-label="Save to" className="w-56 rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-sm" />
+                  <button type="button" className="rounded-md border border-zinc-700 px-2 py-1.5 text-sm hover:border-[#00D9D9]" onClick={async () => { const w = window as unknown as { showDirectoryPicker?: () => Promise<{ name: string }> }; if (w.showDirectoryPicker) { try { const d = await w.showDirectoryPicker(); setSaveTo(d.name); try { localStorage.setItem('vidora.draftSaveTo.v1', d.name); } catch { /* session */ } } catch { /* cancelled */ } } }}>Choose folder</button>
+                </span>
+              </div>
+              <div className={rowCls}>
+                <span className={labelCls}>Image duration (s)</span>
+                <input type="number" min={1} max={60} value={imageDuration} aria-label="Image duration" onChange={(e) => { const v = Math.max(1, Math.min(60, Number(e.target.value) || 5)); setImageDuration(v); try { localStorage.setItem('vidora.imageDuration.v1', String(v)); } catch { /* session */ } }} className="w-24 rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-sm" />
+              </div>
+              <div className={rowCls}>
                 <span className={labelCls}>Cache Size</span>
                 <span className="flex items-center gap-2">
                   <span className="text-sm text-zinc-400">{cacheCount}</span>
@@ -259,6 +273,13 @@ export default function SettingsDialog() {
                 <span className={labelCls}>{t(locale, 'settings.proxy')}</span>
                 <input type="checkbox" checked={draftProxy} onChange={(e) => setDraftProxy(e.target.checked)} aria-label="Proxy" />
               </label>
+              <div className={rowCls}>
+                <span className={labelCls}>Proxy Resolution</span>
+                <select value={proxyResolution} onChange={(e) => { setProxyResolution(e.target.value); try { localStorage.setItem('vidora.proxyResolution.v1', e.target.value); } catch { /* session */ } }} aria-label="Proxy Resolution" className={selectCls}>
+                  <option>720P</option>
+                  <option>540P</option>
+                </select>
+              </div>
               <label className={rowCls}>
                 <span className={labelCls}>Hardware-accelerated encoding</span>
                 <input type="checkbox" checked={draftEncoding} onChange={(e) => setDraftEncoding(e.target.checked)} aria-label="Hardware-accelerated encoding" />

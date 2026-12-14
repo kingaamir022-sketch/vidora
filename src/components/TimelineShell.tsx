@@ -1924,7 +1924,7 @@ export default function TimelineShell() {
                     className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
                     onClick={() => { makeCompoundSelected(); closeMenus(); }}
                   >
-                    Make compound clip
+                    Create compound clip
                   </button>
                   <button
                     type="button"
@@ -1934,7 +1934,7 @@ export default function TimelineShell() {
                     className="block w-full px-3 py-1.5 text-left hover:bg-[#2E2E2E] disabled:opacity-40 disabled:hover:bg-transparent"
                     onClick={() => { breakApartSelected(); closeMenus(); }}
                   >
-                    Break apart (Alt+Shift+G)
+                    Undo compound clip (Alt+Shift+G)
                   </button>
                   <button
                     type="button"

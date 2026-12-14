@@ -82,12 +82,10 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.39</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.40</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
-          <li>Home matches the desktop tour: the left rail expands Spaces (your space, Invite member, Create or join), shows your account ID and Switch account when signed in, and the bottom promo card rotates; the creative suite carousel scrolls both ways.</li>
-          <li>Video Studio (“Direct your videos, all in one canvas.”) and Design Studio carry the evidenced headlines, model chips and tabs; sending a prompt opens an editor project with a local scene clip.</li>
-          <li>Create with AI (Vexora AI) has the full evidenced menu with hover flyouts, Explore and Marketing Studio tabs, Drama Studio script upload, and a dismissible offer banner; Marketing tools opens the Vexora Marketing AI page.</li>
-          <li>Library shows the signed-out empty state with Sign in, and Spaces shows your named space with storage ring, members, brand colours and brand font.</li>
+          <li>Complete-video audit: the offer banner, Create-with-AI header (Unlimited / Upgrade / Sign in), Marketing Studio (“Make a hit with Marketing Studio”, model selector, My generations slots, Video recreator card), Drama Studio “Popular features”, and the Home help/feedback/settings icons now match the desktop recording.</li>
+          <li>YouTube desktop check: editor labels aligned — Auto removal / Custom removal, Chroma key Color picker with Strength and Shadow, Speed curve “Jump out”, “Reduce noise” and “Normalize loudness”.</li>
         </ul>
         <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">Updates</h3>
         <UpdatesPanel />

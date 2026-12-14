@@ -10,14 +10,14 @@ const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 const dash = () => read('src/components/Dashboard.tsx');
 const studios = () => read('src/components/home/AIStudios.tsx');
 
-describe('v1.0.39 desktop home tour (P21)', () => {
-  it('version pins agree on 1.0.39', () => {
+describe('v1.0.40 desktop home tour (P21)', () => {
+  it('version pins agree on 1.0.40', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
-    expect(pkg.version).toBe('1.0.39');
-    expect(APP_VERSION).toBe('1.0.39');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.39');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.39'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.39');
+    expect(pkg.version).toBe('1.0.40');
+    expect(APP_VERSION).toBe('1.0.40');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.40');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.40'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.40');
   });
 
   it('rail: Spaces expandable, signed-in ID + switch account, rotating original promo', () => {

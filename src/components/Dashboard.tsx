@@ -156,6 +156,7 @@ export default function Dashboard({
   const suiteRef = useRef<HTMLDivElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [projectQuery, setProjectQuery] = useState('');
   // v1.0.35 (G18/B18): desktop-only environment check runs first,
   // once, before Terms — dialogs are strictly sequential.
@@ -738,12 +739,12 @@ export default function Dashboard({
               <div className="flex items-center gap-1 text-lg text-[#A8A8A8]">
                 <button
                   type="button"
-                  aria-label="Upload media"
-                  title="Upload media — new project in the editor"
-                  onClick={() => uploadRef.current?.click()}
+                  aria-label="Help"
+                  title="Help"
+                  onClick={() => setShowHelp(true)}
                   className={`flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#242424] hover:text-[#F2F2F2] ${FOCUS_RING}`}
                 >
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4" /><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 115 .2c-.7.8-2 1.1-2 2.3" /><circle cx="12" cy="17.5" r="0.5" fill="currentColor" /></svg>
                 </button>
                 <input
                   ref={uploadRef}
@@ -1204,6 +1205,7 @@ export default function Dashboard({
       )}
       {note && <NoteDialog title={note.title} body={note.body} onClose={() => setNote(null)} />}
       {showFeedback && <HelpCenter feedback onClose={() => setShowFeedback(false)} />}
+      {showHelp && <HelpCenter onClose={() => setShowHelp(false)} />}
       {showInvite && <InviteDialog onClose={() => setShowInvite(false)} />}
       {showScript && (
         <ScriptDialog

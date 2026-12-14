@@ -1174,8 +1174,13 @@ function DarkHeader({ tagline }: { tagline: string }) {
         <span className="mx-2 text-[#3A3A3A]">·</span>
         <span>{tagline}</span>
       </p>
-      <div className="flex shrink-0 items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 text-sm font-bold text-white">V</span>
+      <div className="flex shrink-0 items-center gap-4">
+        <span className="relative pt-2">
+          <span className="absolute -top-0.5 right-0 rounded bg-gradient-to-r from-amber-400 to-cyan-400 px-1.5 py-px text-[9px] font-bold text-black">Unlimited</span>
+          <span className="flex items-center gap-1.5 text-sm font-medium text-white" title="Plans are in the left rail — Join Pro">⚡ Upgrade</span>
+        </span>
+        <span className="text-lg text-gray-300" title="Settings" aria-label="Settings">⚙</span>
+        <span className="text-sm font-medium text-white">Sign in</span>
       </div>
     </div>
   );
@@ -1277,13 +1282,14 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
       <DarkLeftNav active="create" onNavigate={onNavigate} />
       <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-5 pb-16">
         {promo && (
-          <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-violet-700 via-fuchsia-600 to-cyan-500 px-4 py-2.5 text-sm font-medium text-white">
-            <span>
-              Vexora AI offer ends in {Math.floor(promoLeft / 86400)}d {String(Math.floor((promoLeft % 86400) / 3600)).padStart(2, '0')}:
-              {String(Math.floor((promoLeft % 3600) / 60)).padStart(2, '0')}:{String(promoLeft % 60).padStart(2, '0')} — extra local generations, free.
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#F7E8C3] via-[#FBEFD2] to-[#F3DFAE] px-4 py-2 text-sm font-medium text-[#7A5A12]">
+            <span className="rounded-full bg-black px-3 py-1 text-xs font-bold text-white">
+              ⏱ {Math.floor(promoLeft / 3600)} h {String(Math.floor((promoLeft % 3600) / 60)).padStart(2, '0')} m {String(promoLeft % 60).padStart(2, '0')} s
             </span>
-            <button type="button" onClick={() => setTab('video')} className="rounded-full bg-white px-3 py-0.5 text-xs font-bold text-violet-700 hover:bg-violet-50">
-              Get offer
+            <span className="rounded bg-[#F97316] px-2 py-0.5 text-[11px] font-extrabold italic text-white">BEST DEAL</span>
+            <span>🔥 Try Vexora Video, Vexora Audio and more. Extra local generations, free.</span>
+            <button type="button" onClick={() => setTab('video')} className="rounded-full bg-white px-3.5 py-1 text-xs font-bold text-black shadow hover:bg-amber-50">
+              Get offer ↗
             </button>
             <button
               type="button"
@@ -1292,7 +1298,7 @@ function CreatePage({ initialPrompt, onNavigate, initialTab }: { initialPrompt?:
                 setPromo(false);
                 try { localStorage.setItem('vidora.createPromo.v1', '0'); } catch { /* session-only */ }
               }}
-              className="text-white/80 hover:text-white"
+              className="ml-auto text-[#7A5A12]/70 hover:text-[#7A5A12]"
             >
               ✕
             </button>
@@ -1703,7 +1709,7 @@ function DramaStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, tab?
   };
   return (
     <DarkStudioPage active="drama" title="Drama Studio" tagline="Create better stories your way" onNavigate={onNavigate}>
-      <h2 className="mt-4 text-[32px] font-medium text-white">Create better stories <span style={SERIF}>your way</span></h2>
+      <h2 className="mt-4 text-center text-[32px] font-medium text-white">Create <span style={SERIF}>better stories</span> your way</h2>
       <div className="mt-6 flex flex-wrap gap-2">
         {tabs.map((t) => (
           <button
@@ -1785,6 +1791,7 @@ function DramaStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, tab?
           Local: your script idea opens as an editor project. Full AI episode rendering needs a server — coming soon.
         </p>
       </div>
+      <h3 className="mt-10 text-base font-medium text-white">Popular features</h3>
       <HotTemplatesGrid
         limit={6}
         names={['Midnight Verdict', 'The Last Letter', 'Crossroads', 'Her Second Chance', 'The Long Drive', 'Salt & Smoke']}
@@ -1960,7 +1967,7 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
   // an editor project seeded with a procedural scene.
   const [tab, setTab] = useState('AI Video');
   const [style, setStyle] = useState('General Video');
-  const [prompt, setPrompt] = useState('A 15-second product ad: bright studio light, close-up, upbeat music.');
+  const [prompt, setPrompt] = useState('');
   const [aspect, setAspect] = useState('16:9');
   const [quality, setQuality] = useState('720P');
   const [seconds, setSeconds] = useState('15s');
@@ -1987,7 +1994,7 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
       <DarkLeftNav active="marketing" onNavigate={onNavigate} />
       <div className="min-w-0 flex-1 overflow-y-auto px-8 pt-5 pb-16">
         <DarkHeader tagline="Marketing Studio" />
-        <h1 className="mt-8 text-[28px] font-medium text-white">Marketing Studio</h1>
+        <h1 className="mt-8 text-center text-[30px] font-medium text-white">Make a hit with <span style={SERIF} className="text-[#F5C518]">Marketing Studio</span></h1>
         <div className="mt-5 flex gap-2">
           {['AI Video', 'AI Image', 'AI Agent'].map((t) => (
             <button
@@ -2027,11 +2034,12 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
             onChange={(e) => setPrompt(e.target.value)}
             rows={3}
             aria-label="Marketing prompt"
+            placeholder="Describe your video. Example: Unbox the product and show it off in a 15-second video."
             className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-white outline-none placeholder:text-[#8A8A8A]"
           />
           <div className="mt-3 flex flex-wrap items-center gap-2.5 text-sm">
             <button type="button" onClick={() => refFile.current?.click()} className="rounded-full bg-[#242424] px-4 py-2 text-gray-200 hover:bg-[#2E2E2E]">
-              Reference{refName ? `: ${refName}` : ''}
+              + Reference{refName ? `: ${refName}` : ''}
             </button>
             <input
               ref={refFile}
@@ -2061,19 +2069,27 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
                 </select>
               </label>
             ))}
+            <label className="ml-auto flex items-center gap-1 text-sm text-gray-200">
+              <select aria-label="Marketing model" className="bg-transparent font-medium outline-none" defaultValue="Vexora Marketing">
+                {['Vexora Marketing', 'Vexora Marketing Lite'].map((o) => <option key={o} className="bg-[#242424]">{o}</option>)}
+              </select>
+              <span aria-hidden="true">▾</span>
+            </label>
             <button
               type="button"
               onClick={() => generate(prompt)}
-              className="ml-auto rounded-full bg-[#00D9D9] px-6 py-2.5 font-semibold text-[#062A2A] hover:brightness-110"
+              className="rounded-2xl bg-white px-8 py-4 font-semibold text-black hover:bg-gray-100"
             >
               Generate
             </button>
           </div>
         </div>
 
-        <h2 className="mt-10 text-lg font-medium text-white">My generations</h2>
+        <h2 className="mt-10 text-lg font-medium text-white">My generations <span aria-hidden="true">›</span></h2>
         {projects.length === 0 ? (
-          <p className="mt-2 text-sm text-[#A8A8A8]">No generations yet — your marketing projects will appear here.</p>
+          <div className="mt-3 flex gap-3" aria-label="No generations yet">
+            {[0, 1, 2, 3].map((i) => <span key={i} className="h-24 w-32 rounded-2xl bg-[#242424] ring-1 ring-[#2E2E2E]" />)}
+          </div>
         ) : (
           <div className="mt-3 flex flex-wrap gap-2">
             {projects.slice(0, 6).map((pr) => (
@@ -2082,10 +2098,11 @@ function MarketingStudioPage({ onNavigate }: { onNavigate: (view: AIStudioView, 
           </div>
         )}
 
-        <div className="mt-8 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="mt-8 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
           {[
-            { desc: 'Clean product photos for your shop listing.', name: 'Listing images', poster: posters[3] },
-            { desc: 'A short drama that sells your product.', name: 'Short drama ad', poster: posters[4] },
+            { desc: 'Ready-to-list product images.', name: 'Listing images', poster: posters[3] },
+            { desc: 'Feature products in drama scenes.', name: 'Short drama ad', poster: posters[4] },
+            { desc: 'Create a similar video from a reference.', name: 'Video recreator', poster: posters[5] },
           ].map((card) => (
             <button
               key={card.name}

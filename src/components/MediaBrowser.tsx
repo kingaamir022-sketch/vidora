@@ -559,7 +559,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
           </p>
           {compoundClips.length === 0 ? (
             <p className="mt-3 text-xs leading-relaxed text-[#A8A8A8]">
-              No compound clips yet. Select 2 or more clips on the timeline, right-click and choose “Make compound clip” — it will appear here as a subproject.
+              No compound clips yet. Select 2 or more clips on the timeline, right-click and choose “Create compound clip” — it will appear here as a subproject.
             </p>
           ) : (
             <div className="mt-3 space-y-2">

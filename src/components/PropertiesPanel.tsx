@@ -88,7 +88,7 @@ const SPEED_CURVE_PRESETS = [
   { id: 'montage', label: 'Montage' },
   { id: 'hero', label: 'Hero' },
   { id: 'bullet', label: 'Bullet' },
-  { id: 'jump-cut', label: 'Jump Cut' },
+  { id: 'jump-cut', label: 'Jump out' },
   { id: 'flash-in', label: 'Flash In' },
   { id: 'flash-out', label: 'Flash Out' },
 ] as const;
@@ -1324,29 +1324,29 @@ export default function PropertiesPanel() {
                   <h3 className="text-xs font-semibold text-[#D8D8D8]">Chroma key</h3>
                   <label className="flex items-center gap-2 text-xs">
                     <input type="checkbox" checked={clip.chromaKey.enabled} onChange={(e) => updateChromaKey({ enabled: e.target.checked })} /> Enable
-                    <input type="color" value={clip.chromaKey.color} onChange={(e) => updateChromaKey({ color: e.target.value })} aria-label="Key colour" className="h-6 w-8 rounded border border-[#2E2E2E] bg-[#242424]" />
+                    <input type="color" value={clip.chromaKey.color} onChange={(e) => updateChromaKey({ color: e.target.value })} aria-label="Color picker" className="h-6 w-8 rounded border border-[#2E2E2E] bg-[#242424]" />
                     <span className="font-mono">{clip.chromaKey.color}</span>
                   </label>
                   <label className="flex items-center gap-2 text-xs">
-                    Tolerance
+                    Strength
                     <input type="range" min={0} max={1} step={0.05} value={clip.chromaKey.tolerance} onChange={(e) => updateChromaKey({ tolerance: Number(e.target.value) })} className="flex-1" aria-label="Chroma tolerance" />
                     <span className="w-10 text-right font-mono">{Math.round(clip.chromaKey.tolerance * 100)}%</span>
                   </label>
                   <label className="flex items-center gap-2 text-xs">
-                    Smoothness
+                    Shadow
                     <input type="range" min={0} max={1} step={0.05} value={clip.chromaKey.smoothness} onChange={(e) => updateChromaKey({ smoothness: Number(e.target.value) })} className="flex-1" aria-label="Chroma smoothness" />
                     <span className="w-10 text-right font-mono">{Math.round(clip.chromaKey.smoothness * 100)}%</span>
                   </label>
                 </section>
                 <section className="space-y-2 border-t pt-3" style={{ borderColor: BORDER }}>
-                  <h3 className="text-xs font-semibold text-[#D8D8D8]">Remove background</h3>
+                  <h3 className="text-xs font-semibold text-[#D8D8D8]">Auto removal</h3>
                   <label className="flex items-center gap-2 text-xs">
                     <input type="checkbox" checked={clip.aiBgRemove} onChange={(e) => updateSelectedClip({ aiBgRemove: e.target.checked })} />
-                    Remove background (heuristic)
+                    Auto removal (heuristic)
                   </label>
                   {clip.aiBgRemove && (
                     <label className="flex items-center gap-2 text-xs">
-                      Edge tolerance
+                      Custom removal
                       <input type="range" min={5} max={80} step={1} value={clip.aiBgThreshold} onChange={(e) => updateSelectedClip({ aiBgThreshold: Number(e.target.value) })} className="flex-1" aria-label="Background removal tolerance" />
                       <span className="w-10 text-right font-mono">{clip.aiBgThreshold}</span>
                     </label>
@@ -1438,7 +1438,7 @@ export default function PropertiesPanel() {
                     {num('Fade out (s)', clip.fadeOut, 0, 10, 0.1, (v) => updateSelectedClip({ fadeOut: Math.min(10, Math.max(0, v)) }))}
                   </div>
                 </div>
-                {toggle('Noise reduction', clip.noiseReduction, (v) => updateSelectedClip({ noiseReduction: v }), 'Noise reduction removes low rumble and evens out loud peaks. It does not remove background voices or room noise.')}
+                {toggle('Reduce noise', clip.noiseReduction, (v) => updateSelectedClip({ noiseReduction: v }), 'Noise reduction removes low rumble and evens out loud peaks. It does not remove background voices or room noise.')}
                 {isAudioClip && (
                   <>
                     <label className="flex items-center justify-between gap-2 text-xs">
@@ -1481,7 +1481,7 @@ export default function PropertiesPanel() {
                       }}
                       className={`w-full rounded-md border px-2 py-1.5 text-xs ${inactiveCls}`}
                     >
-                      Normalize volume
+                      Normalize loudness
                     </button>
                     {normalizeNote && <p className="text-[11px] text-[#8A8A8A]">{normalizeNote}</p>}
                   </>

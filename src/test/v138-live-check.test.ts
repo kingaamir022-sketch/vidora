@@ -1,5 +1,5 @@
 /**
- * v1.0.39 — live-check round (P20). Pins the surfaces aligned to the
+ * v1.0.40 — live-check round (P20). Pins the surfaces aligned to the
  * live CapCut Web check of 2026-12-13
  * (docs/reference/capcut/LIVE-CHECK-2026-12-13.md), with desktop
  * evidence winning conflicts: login order/heading/footer, Export
@@ -30,7 +30,7 @@ const inOrder = (src: string, labels: string[]) => {
   expect([...at].sort((a, b) => a - b)).toEqual(at);
 };
 
-describe('v1.0.39 login (live web order; desktop exact still NEEDS USER SCREENSHOT)', () => {
+describe('v1.0.40 login (live web order; desktop exact still NEEDS USER SCREENSHOT)', () => {
   const auth = ui('src/components/AuthDialog.tsx');
 
   it('methods are Google, email, TikTok, Facebook, Continue with Vexora Mobile — in that order', () => {
@@ -52,7 +52,7 @@ describe('v1.0.39 login (live web order; desktop exact still NEEDS USER SCREENSH
   });
 });
 
-describe('v1.0.39 Export drawer (live web, honest Coming soon)', () => {
+describe('v1.0.40 Export drawer (live web, honest Coming soon)', () => {
   const menu = ui('src/components/ExportMenu.tsx');
 
   it('entries: Share for review, Share as presentation, Share on social grid, Download', () => {
@@ -79,13 +79,13 @@ describe('v1.0.39 Export drawer (live web, honest Coming soon)', () => {
   });
 });
 
-describe('v1.0.39 Export settings (live web fields + desktop Bit rate/Codec)', () => {
+describe('v1.0.40 Export settings (live web fields + desktop Bit rate/Codec)', () => {
   const panel = ui('src/components/ExportPanel.tsx');
 
-  it('fields in order: Video cover, Name, Destination, Resolution, Quality, Frame rate, Format, Bit rate, Codec', () => {
+  it('fields in order: Video cover, Title (desktop, supersedes web Name v1.0.40), Destination, Resolution, Quality, Frame rate, Format, Bit rate, Codec', () => {
     inOrder(panel, [
       'Video cover',
-      'aria-label="Name"',
+      'aria-label="Title"',
       'Destination',
       'aria-label="Resolution"',
       'aria-label="Quality"',
@@ -126,7 +126,7 @@ describe('v1.0.39 Export settings (live web fields + desktop Bit rate/Codec)', (
   });
 });
 
-describe('v1.0.39 font dropdown (live web shape, original catalogue)', () => {
+describe('v1.0.40 font dropdown (live web shape, original catalogue)', () => {
   const props = ui('src/components/PropertiesPanel.tsx');
   const text = ui('src/components/TextPanel.tsx');
 
@@ -151,7 +151,7 @@ describe('v1.0.39 font dropdown (live web shape, original catalogue)', () => {
   });
 });
 
-describe('v1.0.39 Audio (live web sections; Trending omitted honestly)', () => {
+describe('v1.0.40 Audio (live web sections; Trending omitted honestly)', () => {
   const audio = ui('src/components/AudioPanel.tsx');
 
   it('Music / Sound effects tabs with search, chips, Favorites, Categories, Recommended', () => {
@@ -182,7 +182,7 @@ describe('v1.0.39 Audio (live web sections; Trending omitted honestly)', () => {
   });
 });
 
-describe('v1.0.39 timeline toolbar (live web tooltips, desktop volume binding kept)', () => {
+describe('v1.0.40 timeline toolbar (live web tooltips, desktop volume binding kept)', () => {
   const shell = ui('src/components/TimelineShell.tsx');
 
   it('tooltips: Split Ctrl B, Turn off Attach N, Zoom out/in Ctrl -/+, Full screen Shift Ctrl F, Hide/Show timeline', () => {
@@ -209,7 +209,7 @@ describe('v1.0.39 timeline toolbar (live web tooltips, desktop volume binding ke
   });
 });
 
-describe('v1.0.39 Settings unchanged (desktop wins over web account settings)', () => {
+describe('v1.0.40 Settings unchanged (desktop wins over web account settings)', () => {
   it('tabs stay General, Draft, Performance, Version, Shortcuts — web tabs not adopted', () => {
     const settings = ui('src/components/SettingsDialog.tsx');
     inOrder(settings, ["id: 'general'", "id: 'draft'", "id: 'performance'", "id: 'version'", "id: 'shortcuts'"]);
@@ -218,13 +218,13 @@ describe('v1.0.39 Settings unchanged (desktop wins over web account settings)', 
   });
 });
 
-describe('v1.0.39 version pins', () => {
-  it('version pins agree on 1.0.39', () => {
-    expect(pkg.version).toBe('1.0.39');
-    expect(APP_VERSION).toBe('1.0.39');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.39');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.39'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.39');
-    expect(read('CHANGELOG.md')).toContain('## [1.0.39]');
+describe('v1.0.40 version pins', () => {
+  it('version pins agree on 1.0.40', () => {
+    expect(pkg.version).toBe('1.0.40');
+    expect(APP_VERSION).toBe('1.0.40');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.40');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.40'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.40');
+    expect(read('CHANGELOG.md')).toContain('## [1.0.40]');
   });
 });

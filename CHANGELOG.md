@@ -2,6 +2,15 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.40] — 2026-12-14 — Complete video + YouTube desktop audit round
+
+Trigger: user order to watch the complete video and build everything in it, and watch YouTube videos of the complete desktop CapCut for everything else. Record: `docs/behavior/P22-COMPLETE-VIDEO-YOUTUBE.md`, sources `docs/reference/capcut/YOUTUBE-DESKTOP-CHECK-2026-12-14*.md`.
+
+### Changed
+- **Video audit fixes**: cream offer banner (countdown pill, BEST DEAL, Get offer ↗), Create header Unlimited/Upgrade/Sign in, Marketing Studio headline/placeholder/model selector/My generations slots/Video recreator card, Drama "Popular features", Home help/feedback/settings icons.
+- **YouTube desktop fixes**: Export Title + AAC audio format; Settings Draft Save to + Image duration, Performance Proxy Resolution 720P/540P; Create/Undo compound clip labels; Auto removal/Custom removal; Chroma key Color picker + Strength/Shadow; Speed curve "Jump out"; "Reduce noise", "Normalize loudness".
+- PARITY counts unchanged 102 = 84 MATCH + 16 INTENTIONAL-DIFF + 2 NEEDS-SCREENSHOT (CF-143 still unidentified). Version 1.0.40 everywhere.
+
 ## [1.0.39] — 2026-12-13 — Desktop home tour round
 
 Trigger: user's 736 s desktop CapCut recording (signed-out then signed-in home tour), built surface by surface under the no-invention rule. Full record: `docs/behavior/P21-DESKTOP-HOME-TOUR.md`. Third-party model/product names replaced with Vexora-original equivalents in the same slots; cloud generation/shared spaces/public posting/MCP labelled coming soon, local prompt→editor-project generation real.
