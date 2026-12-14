@@ -52,7 +52,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         working-directory: android
-        run: gradle assembleDebug -x extractDebugAnnotations
+        run: |
+          mkdir -p ../node_modules/@capacitor/android/capacitor/build/intermediates/annotations_typedef_file/debug/extractDebugAnnotations
+          touch ../node_modules/@capacitor/android/capacitor/build/intermediates/annotations_typedef_file/debug/extractDebugAnnotations/typedefs.txt
+          gradle assembleDebug -x extractDebugAnnotations
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Vexora-Mobile-1.0.43.apk
       - name: Upload APK artifact
