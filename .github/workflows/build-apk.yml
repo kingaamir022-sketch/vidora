@@ -39,6 +39,8 @@ jobs:
           from PIL import Image
           import os
           src = Image.open('build/icon.png').convert('RGBA')
+          os.makedirs('android/app/src/main/res/drawable', exist_ok=True)
+          src.resize((512, 512), Image.LANCZOS).save('android/app/src/main/res/drawable/splash.png')
           for d, s in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
               os.makedirs(f'android/app/src/main/res/mipmap-{d}', exist_ok=True)
               img = src.resize((s, s), Image.LANCZOS)
