@@ -12,7 +12,7 @@
 // a check result) ever notifies the user — the quiet startup check in the
 // main process stays silent when there is nothing new.
 
-export const APP_VERSION = '1.0.43';
+export const APP_VERSION = '1.0.44';
 
 export type UpdaterStatus =
   | 'idle'
@@ -21,6 +21,7 @@ export type UpdaterStatus =
   | 'available'
   | 'downloading'
   | 'downloaded'
+  | 'installing'
   | 'error'
   | 'unavailable';
 
@@ -87,6 +88,8 @@ export function initialUpdaterState(): UpdaterState {
 
 export type UpdaterAction =
   | { type: 'check-start' }
+  | { type: 'download-start' }
+  | { type: 'install-start' }
   | { type: 'event'; event: UpdaterEvent }
   | { type: 'check-result'; result: UpdaterCheckResult }
   | { type: 'unavailable'; message?: string }
@@ -95,7 +98,16 @@ export type UpdaterAction =
 export function updaterReducer(state: UpdaterState, action: UpdaterAction): UpdaterState {
   switch (action.type) {
     case 'check-start':
+      if (state.status === 'checking' || state.status === 'downloading' || state.status === 'installing') return state;
       return { status: 'checking', percent: 0 };
+    case 'download-start':
+      // v1.0.44: immediate busy state on the FIRST click (before any
+      // await) so one click visibly works and a second click is a no-op.
+      if (state.status !== 'available') return state;
+      return { ...state, status: 'downloading', percent: 0 };
+    case 'install-start':
+      if (state.status !== 'downloaded') return state;
+      return { ...state, status: 'installing', percent: 100 };
     case 'check-result': {
       const r = action.result;
       if (r.status === 'available') return { status: 'available', availableVersion: r.version, percent: 0 };
@@ -114,6 +126,7 @@ export function updaterReducer(state: UpdaterState, action: UpdaterAction): Upda
       if (e.type === 'downloaded') {
         return { status: 'downloaded', availableVersion: e.version ?? state.availableVersion, percent: 100 };
       }
+      if (state.status === 'installing') return state;
       return { status: 'error', percent: 0, message: e.message ?? 'Update failed.' };
     }
     case 'unavailable':
@@ -139,9 +152,57 @@ export function updaterStatusText(state: UpdaterState, version: string): string 
       return `Downloading update… ${state.percent}%`;
     case 'downloaded':
       return `Update v${state.availableVersion ?? ''} downloaded — restart Vexora to install it.`;
+    case 'installing':
+      return 'Installing update… Vexora will restart by itself. Please wait.';
     case 'error':
       return `Update check failed: ${state.message ?? 'unknown error'}`;
     case 'unavailable':
       return state.message ?? 'Updates work in the desktop app.';
   }
+}
+
+/**
+ * v1.0.44 (user PC report: one click = nothing, double-click = freeze):
+ * the updater state now lives in ONE module-level store shared by every
+ * UpdatesPanel mount (Help Center, Settings, top bar). Before, each
+ * mount reset to 'idle', so reopening Help Center after a download
+ * showed "Check for updates" again and the first click looked dead.
+ * The bridge event listener is registered once for the whole session,
+ * so progress/downloaded events are never missed while a panel is
+ * closed.
+ */
+let sharedState: UpdaterState = initialUpdaterState();
+const sharedListeners = new Set<() => void>();
+let bridgeWired = false;
+
+export function getSharedUpdaterState(): UpdaterState {
+  return sharedState;
+}
+
+export function dispatchUpdater(action: UpdaterAction): UpdaterState {
+  const next = updaterReducer(sharedState, action);
+  if (next !== sharedState) {
+    sharedState = next;
+    sharedListeners.forEach((fn) => fn());
+  }
+  return sharedState;
+}
+
+export function subscribeUpdater(fn: () => void): () => void {
+  sharedListeners.add(fn);
+  return () => sharedListeners.delete(fn);
+}
+
+export function wireUpdaterBridge(): void {
+  if (bridgeWired) return;
+  const bridge = getUpdaterBridge();
+  if (!bridge) return;
+  bridgeWired = true;
+  bridge.onEvent((event) => dispatchUpdater({ type: 'event', event }));
+}
+
+/** Test hook: reset the shared store between cases. */
+export function resetSharedUpdaterForTest(): void {
+  sharedState = initialUpdaterState();
+  bridgeWired = false;
 }

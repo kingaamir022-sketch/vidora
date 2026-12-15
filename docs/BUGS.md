@@ -14,6 +14,18 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
 
 ## Fixed
 
+- BUG-V144 | v1.0.44 | Updater/install click freeze | FIXED
+  2026-12-14 — user PC report: one click on update/install did
+  nothing visible, double-click froze Vexora "(Not Responding)".
+  Causes: no single-instance lock (second Electron instance per
+  double-click), no immediate busy feedback + no double-click guard
+  in UpdatesPanel, updater state reset on panel remount,
+  quitAndInstall synchronous before paint, synchronous Home card
+  scene rendering (981 ms long task measured). Fixes + evidence:
+  `docs/behavior/P26-UPDATE-CLICK-FIX.md`, tests
+  `src/test/v144-update-click-fix.test.ts`. Real Windows
+  install/quitAndInstall unverifiable on Linux — user PC test pending.
+
 - BUG-CF-008 | CapCut-fix v1.0.1 | Asset manifest | FIXED
   2026-11-25 — `assets/manifest.json` was stale: it still listed 20
   caption presets after the Word category added 3 (word-pop,

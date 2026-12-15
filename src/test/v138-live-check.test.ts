@@ -219,12 +219,12 @@ describe('v1.0.41 Settings unchanged (desktop wins over web account settings)', 
 });
 
 describe('v1.0.41 version pins', () => {
-  it('version pins agree on 1.0.43', () => {
-    expect(pkg.version).toBe('1.0.43');
-    expect(APP_VERSION).toBe('1.0.43');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.43');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.43'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.43');
+  it('version pins agree on 1.0.44', () => {
+    expect(pkg.version).toBe('1.0.44');
+    expect(APP_VERSION).toBe('1.0.44');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.44');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.44'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.44');
     expect(read('CHANGELOG.md')).toContain('## [1.0.41]');
   });
 });

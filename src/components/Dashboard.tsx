@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { tileSceneDataUrl } from '../lib/tileScene';
+import DeferredSceneImg from './DeferredSceneImg';
 import { useProjectStore } from '../store/projectStore';
 import { formatDate, t } from '../lib/i18n';
 import { APP_VERSION, getAppVersion } from '../lib/updater';
@@ -1051,7 +1051,7 @@ export default function Dashboard({
                       {/* v1.0.35 (B23): photo-style scene thumb, title
                           and subtitle below the image. */}
                       <span className="relative block aspect-[16/10] w-full overflow-hidden" style={{ background: c.grad }}>
-                        <img src={tileSceneDataUrl(c.seed, 576, 360)} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+                        <DeferredSceneImg seed={c.seed} width={576} height={360} className="absolute inset-0 h-full w-full object-cover" />
                         <span className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-xl bg-black/45 text-xl text-white">{c.icon}</span>
                       </span>
                       <span className="block p-4">
@@ -1185,7 +1185,7 @@ export default function Dashboard({
                       className="relative block aspect-video w-full overflow-hidden rounded-xl text-left"
                     >
                       {/* v1.0.26: scene cover instead of gradient + letter tile. */}
-                      <img src={tileSceneDataUrl(p.id, 480, 270)} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+                      <DeferredSceneImg seed={p.id} width={480} height={270} className="absolute inset-0 h-full w-full object-cover" />
                       <span className="absolute bottom-2 right-2 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white">
                         {formatClock(projectDuration(p))}
                       </span>

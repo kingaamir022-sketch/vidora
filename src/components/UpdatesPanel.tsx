@@ -1,11 +1,13 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   APP_VERSION,
+  dispatchUpdater,
   getAppVersion,
+  getSharedUpdaterState,
   getUpdaterBridge,
-  initialUpdaterState,
-  updaterReducer,
+  subscribeUpdater,
   updaterStatusText,
+  wireUpdaterBridge,
 } from '../lib/updater';
 
 /**
@@ -18,7 +20,11 @@ import {
 export default function UpdatesPanel({ onClose }: { onClose?: () => void } = {}) {
   const bridge = getUpdaterBridge();
   const [version, setVersion] = useState(APP_VERSION);
-  const [state, dispatch] = useReducer(updaterReducer, initialUpdaterState());
+  // v1.0.44: shared store — downloaded/available state survives
+  // Help Center close/reopen instead of resetting to idle.
+  const state = useSyncExternalStore(subscribeUpdater, getSharedUpdaterState, getSharedUpdaterState);
+  const dispatch = dispatchUpdater;
+  const busyRef = useRef(false);
 
   // v1.0.35: Escape closes the Updates dialog (when the host passes
   // onClose); capture phase so App's global Escape does not also fire.
@@ -39,15 +45,14 @@ export default function UpdatesPanel({ onClose }: { onClose?: () => void } = {})
     getAppVersion().then((v) => {
       if (alive) setVersion(v);
     });
-    if (!bridge) return undefined;
-    const off = bridge.onEvent((event) => dispatch({ type: 'event', event }));
+    wireUpdaterBridge();
     return () => {
       alive = false;
-      off();
     };
   }, [bridge]);
 
   const onCheck = async () => {
+    if (busyRef.current) return;
     if (!bridge) {
       dispatch({
         type: 'unavailable',
@@ -65,16 +70,27 @@ export default function UpdatesPanel({ onClose }: { onClose?: () => void } = {})
   };
 
   const onDownload = async () => {
-    if (!bridge) return;
+    if (!bridge || busyRef.current || getSharedUpdaterState().status !== 'available') return;
+    busyRef.current = true;
+    // Immediate feedback BEFORE the await: button flips to
+    // "Downloading… 0%" on the first click (v1.0.44).
+    dispatch({ type: 'download-start' });
     try {
       await bridge.download();
     } catch (err) {
       dispatch({ type: 'event', event: { type: 'error', message: String((err as Error)?.message ?? err) } });
+    } finally {
+      busyRef.current = false;
     }
   };
 
   const onInstall = async () => {
-    if (!bridge) return;
+    if (!bridge || busyRef.current || getSharedUpdaterState().status !== 'downloaded') return;
+    busyRef.current = true;
+    // Show "Installing…" and let it PAINT before quitAndInstall
+    // freezes/closes the window (v1.0.44).
+    dispatch({ type: 'install-start' });
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)));
     try {
       await bridge.install();
     } catch (err) {
@@ -132,6 +148,11 @@ export default function UpdatesPanel({ onClose }: { onClose?: () => void } = {})
         {state.status === 'downloading' && (
           <button type="button" disabled data-testid="updates-downloading" className="rounded-md bg-[#2E2E2E] px-3 py-1.5 text-[13px] font-semibold text-[#A8A8A8]">
             Downloading… {state.percent}%
+          </button>
+        )}
+        {state.status === 'installing' && (
+          <button type="button" disabled data-testid="updates-installing" className="rounded-md bg-[#2E2E2E] px-3 py-1.5 text-[13px] font-semibold text-[#A8A8A8]">
+            Installing… Vexora will restart
           </button>
         )}
         {state.status === 'downloaded' && (

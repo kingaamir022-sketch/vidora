@@ -88,8 +88,9 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.43</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.44</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
+          <li>Update and install clicks fixed: one click now shows Downloading/Installing right away, double-clicking the app icon no longer freezes Vexora, and a downloaded update stays ready when you reopen Help Center.</li>
           <li>Vexora mobile app for Android: Home, Templates, Create, Projects and Me tabs, mobile editor with bottom tool rail — same account, templates, plans and JazzCash payment.</li>
           <li>Complete Owner Panel (v1.0.42): dashboard, users, plans in PKR, Easypaisa/JazzCash/bank payment approval, and all 21 modules — owner changes apply in the app live.</li>
         </ul>

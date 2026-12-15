@@ -6,13 +6,13 @@ import { APP_VERSION } from '../lib/updater';
 const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 
 describe('v1.0.41 complete video + YouTube desktop audit (P22)', () => {
-  it('version pins agree on 1.0.43', () => {
+  it('version pins agree on 1.0.44', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
-    expect(pkg.version).toBe('1.0.43');
-    expect(APP_VERSION).toBe('1.0.43');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.43');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.43'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.43');
+    expect(pkg.version).toBe('1.0.44');
+    expect(APP_VERSION).toBe('1.0.44');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.44');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.44'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.44');
   });
 
   it('video: cream offer banner with countdown pill + BEST DEAL + Get offer', () => {

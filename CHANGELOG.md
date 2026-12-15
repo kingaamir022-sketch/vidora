@@ -2,6 +2,16 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.44] — 2026-12-14 — Update/install click freeze fix
+
+Trigger: user PC screenshot 2026-12-14 "(Not Responding)" + "ek click karty hin to kuch nhi huta, double click karty hin to istrha huta hy". Record: `docs/behavior/P26-UPDATE-CLICK-FIX.md`, `docs/BUGS.md`.
+
+### Fixed
+- Single-instance lock in Electron main: second launch focuses the existing window instead of spawning a second heavy instance fighting over the pinned port/auth store.
+- UpdatesPanel immediate busy states: Update Now flips to "Downloading… 0%" and Restart to install flips to "Installing… Vexora will restart" on the first click, before any await; ref + shared-state guards make double-clicks no-ops; main process also guards double download/quitAndInstall and defers quitAndInstall 250 ms so the installing state paints.
+- Updater state in one shared module store (bridge wired once): downloaded/available state survives Help Center/Settings close-reopen instead of resetting to idle.
+- Home suite/project card scenes render on idle (gradient first) instead of synchronous canvas+PNG during first paint. NSIS stays assisted (oneClick false) so installer progress is visible; electron-updater flow unchanged. Version 1.0.44 everywhere.
+
 ## [1.0.43] — 2026-12-14 — Mobile app round
 
 Trigger: user 2026-12-14 "yaar mobile wala bi bnana". Record: `docs/behavior/P25-MOBILE-APP.md`, sources `docs/reference/capcut/MOBILE-CHECK-2026-12-14.md`. Desktop app unchanged at desktop widths.

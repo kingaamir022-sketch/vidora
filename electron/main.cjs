@@ -216,6 +216,10 @@ function createWindow(url) {
 // download ever starts behind her back.
 let mainWin = null;
 let startupCheckDone = false;
+// v1.0.44: re-entry guards — a double-click must never start a second
+// download or a second quitAndInstall.
+let updateDownloadInFlight = false;
+let updateInstallStarted = false;
 
 function sendUpdateEvent(payload) {
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('vidora:update-event', payload);
@@ -246,12 +250,23 @@ function setupUpdater() {
   });
 
   ipcMain.handle('vidora:update-download', async () => {
-    await autoUpdater.downloadUpdate();
+    if (updateDownloadInFlight) return true;
+    updateDownloadInFlight = true;
+    try {
+      await autoUpdater.downloadUpdate();
+    } finally {
+      updateDownloadInFlight = false;
+    }
     return true;
   });
 
   ipcMain.handle('vidora:update-install', () => {
-    autoUpdater.quitAndInstall(false, true);
+    if (updateInstallStarted) return true;
+    updateInstallStarted = true;
+    // Let the renderer paint its "Installing…" state first; calling
+    // quitAndInstall synchronously froze the window on "(Not
+    // Responding)" with no feedback (v1.0.44 user report).
+    setTimeout(() => autoUpdater.quitAndInstall(false, true), 250);
     return true;
   });
 }
@@ -791,7 +806,27 @@ function setupAiEngines() {
   });
 }
 
+// v1.0.44 (user PC report: double-click = "(Not Responding)" freeze):
+// single-instance lock. Before, every double-click on the desktop icon
+// spawned a SECOND full Electron instance fighting over the pinned
+// localhost port + auth store. Now the second launch just brings the
+// existing window to front and exits. quitAndInstall relaunch is
+// unaffected: the old process quits before the new one starts.
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWin && !mainWin.isDestroyed()) {
+      if (mainWin.isMinimized()) mainWin.restore();
+      mainWin.show();
+      mainWin.focus();
+    }
+  });
+}
+
 app.whenReady().then(async () => {
+  if (!gotSingleInstanceLock) return;
   // CapCut-desktop feel: no browser menu bar — Vexora has its own top bar.
   Menu.setApplicationMenu(null);
   setupAuthStore();
