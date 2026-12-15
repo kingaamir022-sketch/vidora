@@ -11,13 +11,13 @@ const dash = () => read('src/components/Dashboard.tsx');
 const studios = () => read('src/components/home/AIStudios.tsx');
 
 describe('v1.0.41 desktop home tour (P21)', () => {
-  it('version pins agree on 1.0.44', () => {
+  it('version pins agree on 1.0.45', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
-    expect(pkg.version).toBe('1.0.44');
-    expect(APP_VERSION).toBe('1.0.44');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.44');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.44'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.44');
+    expect(pkg.version).toBe('1.0.45');
+    expect(APP_VERSION).toBe('1.0.45');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.45');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.45'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.45');
   });
 
   it('rail: Spaces expandable, signed-in ID + switch account, rotating original promo', () => {

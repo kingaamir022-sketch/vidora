@@ -14,18 +14,18 @@ import {
 const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 const pkg = JSON.parse(read('package.json')) as { version: string; build?: { nsis?: { oneClick?: boolean } } };
 
-describe('v1.0.44 update/install click freeze fix (user PC report 2026-12-14)', () => {
+describe('v1.0.45 update/install click freeze fix (user PC report 2026-12-14)', () => {
   beforeEach(() => resetSharedUpdaterForTest());
 
-  it('version pins agree on 1.0.44', () => {
-    expect(pkg.version).toBe('1.0.44');
-    expect(APP_VERSION).toBe('1.0.44');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.44');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.44'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.44');
-    expect(read('.github/workflows/build-apk.yml')).toContain('Vexora-Mobile-1.0.44.apk');
-    expect(read('android/app/build.gradle')).toContain('versionCode 144');
-    expect(read('android/app/build.gradle')).toContain('versionName "1.0.44"');
+  it('version pins agree on 1.0.45', () => {
+    expect(pkg.version).toBe('1.0.45');
+    expect(APP_VERSION).toBe('1.0.45');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.45');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.45'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.45');
+    expect(read('.github/workflows/build-apk.yml')).toContain('Vexora-Mobile-1.0.45.apk');
+    expect(read('android/app/build.gradle')).toContain('versionCode 145');
+    expect(read('android/app/build.gradle')).toContain('versionName "1.0.45"');
   });
 
   it('single-instance lock: second launch focuses existing window', () => {
@@ -62,7 +62,7 @@ describe('v1.0.44 update/install click freeze fix (user PC report 2026-12-14)', 
     });
     const installing = updaterReducer(downloaded, { type: 'install-start' });
     expect(installing.status).toBe('installing');
-    expect(updaterStatusText(installing, '1.0.44')).toContain('Installing update');
+    expect(updaterStatusText(installing, '1.0.45')).toContain('Installing update');
     expect(updaterReducer(installing, { type: 'install-start' })).toBe(installing);
     // a late error event must not wipe the installing state
     expect(

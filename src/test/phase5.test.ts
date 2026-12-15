@@ -25,14 +25,14 @@ describe('Phase 5 catalog floors (SPEC N)', () => {
     expect(GLSL_EFFECT_CATALOG.length).toBe(346);
     expect(TRANSITION_TYPES.length).toBe(189);
     expect(BUILTIN_LUTS.length).toBe(183);
-    expect(STICKER_CATALOG.length).toBe(1288);
+    expect(STICKER_CATALOG.length).toBe(2816);
     expect(FONT_CATALOG.length).toBe(40);
   });
 
   it('ships 78 text presets, 23 caption presets, 60 templates, 30 loops, 100 SFX, 30 backgrounds', () => {
     expect(TEXT_STYLE_PRESETS.length).toBe(134);
     // CapCut-fix (2026-11-25, K5): 20 + 3 word-by-word highlight styles.
-    expect(CAPTION_STYLE_PRESETS.length).toBe(41);
+    expect(CAPTION_STYLE_PRESETS.length).toBe(81);
     expect(TEMPLATE_CATALOG.length).toBe(60);
     expect(ORIGINAL_LOOPS.length).toBe(30);
     expect(ORIGINAL_SFX.length).toBe(100);

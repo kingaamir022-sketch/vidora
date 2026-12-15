@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
-import { CAPTION_LANGUAGES, allCaptionStyles, countFillerWords, generateAiFontStyle, registerCustomCaptionStyle } from '../lib/captions';
+import { CAPTION_LANGUAGES, allCaptionStyles, countFillerWords, cueAt, generateAiFontStyle, registerCustomCaptionStyle, type CaptionStylePreset } from '../lib/captions';
 import { clampTtsRatePitch, pickVoice, voiceInfos, type TtsVoiceInfo } from '../lib/tts';
 import { findClip } from '../lib/timeline';
 import { probeAi, transcribeAudio, type AiProbe } from '../lib/aiEngines';
+import { tileIsPro } from '../lib/tileLibrary';
+import CapCutTile from './CapCutTile';
 import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
 
 /**
@@ -17,9 +19,17 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavGroup, SubNavItem, panel
  * captions also has CapCut's "Bilingual captions" dropdown and
  * "Identify filler words" toggle (v03).
  * Templates view: search "People are searching Basic" + filter, a
- * "Trending" heading, a 2-col grid of caption style cards (dark, styled
- * text preview) with star + download icons, and a bottom bar —
- * "Delete current captions" + "Generate captions" (K3). Auto captions:
+ * "Trending" heading, a 2-col grid of caption style tiles and a bottom
+ * bar — "Delete current captions" + "Generate captions" (K3).
+ * v1.0.45 tiles round (audit + behavior/placement research
+ * 2026-12-14): square dark CapCutTile with the big styled caption
+ * word (active word highlighted), NO name/meta under the tile, Pro
+ * diamond ~82% (tileIsPro), heart favourite, download-to-library
+ * circle (the old sample-SRT file download is gone; SRT export lives
+ * in Local captions). Click applies the style immediately (inspector
+ * semantics, no "+" / no drag); "Apply to all captions" tick carries
+ * it to every cue, unticked restyles only the cue at the playhead;
+ * Reset returns to the default style. Auto captions:
  * language dropdown + Generate. Auto lyrics: the same flow for lyrics.
  * Manual captions + .srt/.vtt/.ass/.lrc upload (K4 — .lrc import added
  * 2026-11-25). CapCut's "1 use/month" limit does NOT apply — generation
@@ -50,6 +60,8 @@ export default function CaptionsPanel() {
 
   const [capSection, setCapSection] = useState<'auto' | 'templates' | 'lyrics' | 'local' | 'aifont' | 'manual'>('templates');
   const [templateCategory, setTemplateCategory] = useState<string>('Trending');
+  const [applyToAll, setApplyToAll] = useState(true);
+  const [styleNote, setStyleNote] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [captionFilter, setCaptionFilter] = useState<PanelFilter>('all');
   const [generateNote, setGenerateNote] = useState<string | null>(null);
@@ -144,11 +156,46 @@ export default function CaptionsPanel() {
   };
 
   const cues = project?.captions ?? [];
-  const activeStyleId = project?.captionStyleId ?? 'classic-box';
+  const cueHere = cueAt(cues, playhead);
+  const activeStyleId = (!applyToAll && cueHere?.styleId) || project?.captionStyleId || 'classic-box';
+
+  /**
+   * Placement research §7: click a template applies its style to the
+   * selected caption; the Apply-to-all tick carries it to every
+   * caption, unticked = single caption (here: the cue at the
+   * playhead, our selected-caption equivalent). No new clip, timing
+   * unchanged.
+   */
+  const applyCaptionStyle = (style: CaptionStylePreset) => {
+    if (applyToAll) {
+      setCaptionStyle(style.id);
+      for (const cue of cues) {
+        if (cue.styleId && cue.styleId !== style.id) updateCaptionCue(cue.id, { styleId: style.id });
+      }
+      setStyleNote(
+        cues.length > 0
+          ? `“${style.name}” applied to all ${cues.length} caption${cues.length === 1 ? '' : 's'}.`
+          : `“${style.name}” will style your captions — generate captions first (Auto captions).`,
+      );
+    } else if (cueHere) {
+      updateCaptionCue(cueHere.id, { styleId: style.id });
+      setStyleNote(`“${style.name}” applied to the caption at the playhead only. Tick “Apply to all captions” to carry it to every caption.`);
+    } else {
+      setStyleNote('No caption at the playhead — move the playhead onto a caption, or tick “Apply to all captions”.');
+    }
+  };
+
+  const resetCaptionStyle = () => {
+    setCaptionStyle('classic-box');
+    for (const cue of cues) {
+      if (cue.styleId && cue.styleId !== 'classic-box') updateCaptionCue(cue.id, { styleId: 'classic-box' });
+    }
+    setStyleNote('Caption style reset to the default (Classic Box).');
+  };
 
   const templateStyles = allCaptionStyles().filter((s) => {
     if (query && !`${s.name} ${s.description}`.toLowerCase().includes(query.toLowerCase())) return false;
-    if (!panelFilterMatches(captionFilter, { favorite: favorites.includes(s.id), pro: false })) return false;
+    if (!panelFilterMatches(captionFilter, { favorite: favorites.includes(s.id), pro: tileIsPro(`caption:${s.id}`) })) return false;
     if (templateCategory === 'Favorites') return favorites.includes(s.id);
     return s.category === templateCategory;
   });
@@ -240,20 +287,96 @@ export default function CaptionsPanel() {
         <>
           <PanelSearch value={query} onChange={setQuery} placeholder="People are searching Basic" filter={captionFilter} onFilterChange={setCaptionFilter} />
           <SectionHeading>{query ? `Results for "${query}"` : templateCategory}</SectionHeading>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-xs text-zinc-300">
+              <input
+                type="checkbox"
+                checked={applyToAll}
+                onChange={(e) => setApplyToAll(e.target.checked)}
+                aria-label="Apply to all captions"
+              />
+              Apply to all captions
+            </label>
+            <button
+              type="button"
+              onClick={resetCaptionStyle}
+              className="rounded-md border border-zinc-700 px-2 py-1 text-[11px] text-zinc-300 hover:border-zinc-500"
+              title="Reset caption style to the default"
+            >
+              Reset style
+            </button>
+          </div>
+          {styleNote && <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500" role="status">{styleNote}</p>}
           <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
-            {templateStyles.map((style) => (
-              <div key={style.id} className={`relative overflow-hidden rounded-lg border ${activeStyleId === style.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}>
-                <button type="button" onClick={() => setCaptionStyle(style.id)} title={style.description} className="block w-full text-left">
-                  <span className="block px-2 py-3 text-center text-sm font-semibold" style={{ background: style.background, color: style.color, fontFamily: style.fontFamily ?? 'sans-serif' }}>
-                    {style.name}
+            {templateStyles.map((style) => {
+              const glow = style.category === 'Glow';
+              const frame = style.category === 'Frame';
+              const multiline = style.category === 'Multiline';
+              const wordStyle = {
+                color: style.color,
+                fontFamily: style.fontFamily ?? 'sans-serif',
+                fontSize: Math.max(15, Math.min(24, Math.round(style.fontSize * 0.62))),
+                fontWeight: 800,
+                lineHeight: 1.15,
+                textShadow: glow
+                  ? `0 0 10px ${style.color}, 0 0 22px ${style.color}`
+                  : '0 1px 5px rgba(0,0,0,0.7)',
+              } as const;
+              return (
+                <CapCutTile
+                  key={style.id}
+                  testId={`caption-tile-${style.id}`}
+                  title={`${style.name} — ${style.description}`}
+                  pro={tileIsPro(`caption:${style.id}`)}
+                  selected={activeStyleId === style.id}
+                  favorite={favorites.includes(style.id)}
+                  onFavorite={() => toggleFavorite(style.id)}
+                  downloadKey={`caption:${style.id}`}
+                  onClick={() => applyCaptionStyle(style)}
+                >
+                  <span className="flex h-full w-full items-center justify-center bg-[#161616] p-2.5">
+                    <span
+                      className="max-w-full text-center"
+                      style={{
+                        background: style.background,
+                        border: frame ? `2px solid ${style.color}` : undefined,
+                        borderRadius: 8,
+                        padding: style.background === 'transparent' && !frame ? '2px 4px' : '6px 9px',
+                      }}
+                    >
+                      <span style={wordStyle}>
+                        Your{' '}
+                        <span
+                          style={{
+                            background: style.highlightBackground ?? '#7C3AED',
+                            borderRadius: 5,
+                            color: style.highlight ?? '#FFFFFF',
+                            padding: '0 5px',
+                          }}
+                        >
+                          caption
+                        </span>
+                        {multiline && (
+                          <>
+                            <br />
+                            <span style={{ ...wordStyle, fontSize: Math.max(12, Math.min(18, Math.round(style.fontSize * 0.48))) }}>
+                              second line
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </span>
                   </span>
-                  <span className="block px-2 py-1 text-[11px] text-zinc-500">{style.position} · {style.fontSize}px</span>
-                </button>
-                <button type="button" onClick={() => toggleFavorite(style.id)} aria-pressed={favorites.includes(style.id)} aria-label={`Favorite ${style.name}`} className={`absolute bottom-1 right-8 rounded bg-black/50 px-1 text-[13px] ${favorites.includes(style.id) ? 'text-[#FFD34D]' : 'text-zinc-300 hover:text-white'}`}>★</button>
-                <button type="button" onClick={() => download('srt')} aria-label={`Download ${style.name} sample as SRT`} title="Download sample" className="absolute bottom-1 right-1 rounded bg-black/50 px-1 text-[11px] text-zinc-300 hover:text-white">⭳</button>
-              </div>
-            ))}
-            {templateStyles.length === 0 && <p className="col-span-2 text-[11px] text-zinc-500">No caption styles match.</p>}
+                </CapCutTile>
+              );
+            })}
+            {templateStyles.length === 0 && (
+              <p className="col-span-2 text-[11px] text-zinc-500">
+                {templateCategory === 'Favorites' && !query
+                  ? 'No favorites yet — tap the heart on a caption style to pin it here.'
+                  : 'No caption styles match.'}
+              </p>
+            )}
           </div>
           <div className="mt-4 flex items-center justify-between gap-2 border-t border-zinc-800 pt-3">
             <button type="button" onClick={deleteAllCaptions} disabled={cues.length === 0} className="rounded-md border border-zinc-700 px-2 py-1.5 text-xs text-red-300 disabled:opacity-40">

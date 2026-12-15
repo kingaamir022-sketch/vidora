@@ -366,7 +366,7 @@ interface ProjectState {
   applyBackgroundToAll: (background: ClipBackground) => void;
   // editing
   addMediaFiles: (files: FileList | File[], folderId?: string) => Promise<void>;
-  addMediaToTimeline: (mediaId: string) => void;
+  addMediaToTimeline: (mediaId: string, atTime?: number) => void;
   addTrack: (kind: TrackKind) => void;
   copySelected: () => void;
   deleteSelected: () => void;
@@ -518,7 +518,9 @@ interface ProjectState {
    * spans the same range) an amber adjustment clip on the adjustment
    * track above the video track, spanning the selected clip. Returns
    * the clip id, or null when there is no project. */
-  addAdjustmentClip: () => string | null;
+  addAdjustmentClip: (startTime?: number, duration?: number) => string | null;
+  /** v1.0.45: filter layer (adjustment clip carrying a LUT) above clips. */
+  addFilterLayer: (lutName: string, startTime?: number) => string | null;
   // Phase 2 — colour & adjustment
   updateAdjustment: (patch: Partial<Adjustment>) => void;
   // Phase 2 — masks / chroma / layout / background
@@ -967,7 +969,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       if (!project) return;
       applyProject({ ...project, media: [...project.media, ...items] });
     },
-    addMediaToTimeline: (mediaId) => {
+    addMediaToTimeline: (mediaId, atTime) => {
       const s = get();
       if (!s.project) return;
       const media = s.project.media.find((m) => m.id === mediaId);
@@ -980,7 +982,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
         tracks = [...tracks, track];
       }
       const duration = media.kind === 'image' || media.kind === 'gif' ? 5 : media.duration && media.duration > 0 ? media.duration : 5;
-      const start = Math.max(0, ...track.clips.map((c) => c.start + c.duration));
+      const start = atTime !== undefined ? Math.max(0, atTime) : Math.max(0, ...track.clips.map((c) => c.start + c.duration));
       const clip: Clip = {
         adjustment: defaultAdjustment(),
         animationIn: { duration: 0.5, kind: 'none' },
@@ -2088,14 +2090,14 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       );
       return null;
     },
-    addAdjustmentClip: () => {
+    addAdjustmentClip: (startTime, duration) => {
       const s = get();
       if (!s.project) return null;
       const project = s.project;
-      // Span: the selected clip when there is one, else the whole project.
+      // Span: explicit drop span, else selected clip, else whole project.
       const selected = s.selectedClipIds.length > 0 ? findClip(project, s.selectedClipIds[0])?.clip ?? null : null;
-      const spanStart = selected ? selected.start : 0;
-      const spanDuration = selected ? selected.duration : Math.max(1, projectDuration(project));
+      const spanStart = startTime !== undefined ? Math.max(0, startTime) : selected ? selected.start : 0;
+      const spanDuration = duration ?? (selected && startTime === undefined ? selected.duration : Math.max(1, projectDuration(project) - spanStart));
       // Re-select an adjustment clip that already spans this exact range.
       const existing = project.tracks
         .flatMap((t) => t.clips)
@@ -2122,6 +2124,15 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       });
       set({ selectedClipIds: [clip.id], selectedTrackId: track.id });
       return clip.id;
+    },
+
+    addFilterLayer: (lutName, startTime) => {
+      const found = BUILTIN_LUTS.find((l) => l.name === lutName || l.id === lutName);
+      if (!found) return null;
+      const id = get().addAdjustmentClip(startTime);
+      if (!id) return null;
+      commit((p) => updateClip(p, id, { lut: { data: found.data, intensity: 1, name: found.name, size: found.size, source: 'builtin' }, name: found.name }));
+      return id;
     },
 
     // ---- Phase 2: colour & adjustment ----

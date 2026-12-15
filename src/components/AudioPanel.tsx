@@ -13,10 +13,12 @@ import {
   type VoiceoverRecorder,
 } from '../lib/audio';
 import { formatDuration } from '../lib/media';
-import { newId } from '../schema/project';
 import type { MediaItem } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
+import { DeferredTileImg, useTileDownloaded } from './CapCutTile';
+import { downloadTile, tilePreviewSeed } from '../lib/tileLibrary';
 import { tileSceneDataUrl } from '../lib/tileScene';
+import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 
 /**
  * Audio panel (v1.0.36, evidence: audit/capcut-fix/v136/
@@ -85,10 +87,124 @@ const SFX_SECTIONS: { label: string; match: (o: OriginalRecipe, favorites: strin
 
 // v1.0.26: track covers are original procedural scenes (tileScene)
 // seeded per track, like CapCut's music cover art — not flat colour
-// squares with a note on them.
+// squares with a note on them. v1.0.45: each cover is a distinct
+// seeded photo-style scene (tilePreviewSeed), rows drag to the
+// timeline, click row = preview, star favourite (evidenced for
+// audio), and a not-downloaded track shows the download arrow
+// first — "+" appears only after download (research: "If it shows
+// a download arrow instead, click that first" then "+"). Tracks are
+// original loops/SFX in CapCut's slots; licensed songs are never
+// copied, and durations shown are the catalog's real durations.
+function AudioRow({
+  adding,
+  author,
+  duration,
+  favorite,
+  id,
+  index,
+  name,
+  onAdd,
+  onDownload,
+  onHoverEnsure,
+  onPlay,
+  onToggleFavorite,
+  playing,
+}: {
+  adding?: boolean;
+  author: string;
+  duration: number | undefined;
+  favorite: boolean;
+  id: string;
+  index: number;
+  name: string;
+  onAdd: () => void;
+  onDownload: () => void;
+  onHoverEnsure: () => void;
+  onPlay: () => void;
+  onToggleFavorite: () => void;
+  playing: boolean;
+}) {
+  const downloadKey = `audio:${id}`;
+  const { downloaded, progress } = useTileDownloaded(downloadKey);
+  return (
+    <li
+      draggable={downloaded}
+      onDragStart={(e) => {
+        if (!downloaded) {
+          e.preventDefault();
+          return;
+        }
+        e.dataTransfer.setData(PANEL_DRAG_MIME, encodePanelDrag({ id, kind: 'audio' }));
+        e.dataTransfer.setData('text/plain', encodePanelDrag({ id, kind: 'audio' }));
+        e.dataTransfer.effectAllowed = 'copy';
+      }}
+      onClick={onPlay}
+      onMouseEnter={() => { if (downloaded) onHoverEnsure(); }}
+      title={`${name} — click to preview${downloaded ? ', drag to the timeline' : ''}`}
+      className="group flex cursor-pointer items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 hover:border-zinc-700"
+    >
+      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded" aria-hidden="true">
+        <DeferredTileImg
+          cacheKey={`audio-cover:${id}`}
+          make={() => tileSceneDataUrl(tilePreviewSeed('audio', id, index), 160, 160)}
+        />
+        <span className="absolute bottom-0 right-0.5 text-[10px] font-bold text-white drop-shadow">♪</span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-xs font-medium">{name}</span>
+        <span className="block text-[10px] text-zinc-500">
+          {duration !== undefined ? formatDuration(duration) : '—'} · {author}
+        </span>
+      </span>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); onPlay(); }}
+        aria-label={playing ? `Stop preview ${name}` : `Preview ${name}`}
+        className="rounded border border-zinc-700 px-1.5 py-0.5 text-[11px]"
+        title={playing ? 'Stop preview' : 'Preview'}
+      >
+        {playing ? '■' : '▶'}
+      </button>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); onToggleFavorite(); }}
+        aria-pressed={favorite}
+        aria-label={`Favorite ${name}`}
+        title={favorite ? 'Remove from favorites' : 'Add to favorites'}
+        className={`rounded px-1 text-[13px] ${favorite ? 'text-[#FFD34D]' : 'text-zinc-500 hover:text-zinc-200'}`}
+      >
+        ★
+      </button>
+      {downloaded ? (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onAdd(); }}
+          disabled={adding}
+          aria-label={`Add ${name} to timeline`}
+          className="flex h-6 w-6 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold text-[#062A2A] disabled:opacity-50"
+          title="Add to timeline at the playhead"
+        >
+          {adding ? '…' : '+'}
+        </button>
+      ) : (
+        <button
+          type="button"
+          data-audio-download
+          onClick={(e) => { e.stopPropagation(); void downloadTile(downloadKey); onDownload(); }}
+          aria-label={`Download ${name} to library`}
+          className="flex h-6 min-w-6 items-center justify-center rounded-full bg-black/60 px-1 text-[11px] font-semibold text-white ring-1 ring-white/40 hover:bg-black/80"
+          title="Download to library"
+        >
+          {progress !== null ? `${progress}%` : '↓'}
+        </button>
+      )}
+    </li>
+  );
+}
 
 export default function AudioPanel() {
   const addMediaItem = useProjectStore((s) => s.addMediaItem);
+  const projectMedia = useProjectStore((s) => s.project?.media);
   const addAudioClip = useProjectStore((s) => s.addAudioClip);
   const addVoiceoverClip = useProjectStore((s) => s.addVoiceoverClip);
   const playing = useProjectStore((s) => s.playing);
@@ -250,15 +366,22 @@ export default function AudioPanel() {
     }
   };
 
-  const addOriginal = async (recipe: OriginalRecipe) => {
-    setRenderingId(recipe.id);
+  // Placement alignment: a downloaded track is rendered into
+  // project media under its OWN track id, so the row drag payload
+  // {kind:'audio', id: trackId} resolves through the store's
+  // addAudioClip(mediaId, at) drop route with no translation.
+  const ensuringRef = useRef(new Set<string>());
+  const ensureAudioMedia = async (recipe: OriginalRecipe): Promise<boolean> => {
+    if ((projectMedia ?? []).some((m) => m.id === recipe.id)) return true;
+    if (ensuringRef.current.has(recipe.id)) return false;
+    ensuringRef.current.add(recipe.id);
     try {
       const rendered = await renderOriginal(recipe);
       const item: MediaItem = {
         createdAt: new Date().toISOString(),
         duration: rendered.duration,
         folderId: 'folder-all',
-        id: newId('media'),
+        id: recipe.id,
         kind: 'audio',
         mime: 'audio/wav',
         name: recipe.name,
@@ -268,9 +391,18 @@ export default function AudioPanel() {
         src: rendered.url,
       };
       addMediaItem(item);
-      addAudioClip(item.id);
+      return true;
     } catch {
-      // OfflineAudioContext unavailable (e.g. headless test env) — the row stays usable.
+      return false;
+    } finally {
+      ensuringRef.current.delete(recipe.id);
+    }
+  };
+
+  const addOriginal = async (recipe: OriginalRecipe) => {
+    setRenderingId(recipe.id);
+    try {
+      if (await ensureAudioMedia(recipe)) addAudioClip(recipe.id);
     } finally {
       setRenderingId(null);
     }
@@ -364,43 +496,28 @@ export default function AudioPanel() {
     await addVoiceoverClip(take, `Voiceover ${stamp}`, Math.max(1, seconds));
   };
 
-  const row = (
-    id: string,
-    name: string,
-    duration: number | undefined,
-    author: string,
-    onPlay: () => void,
-    onAdd: () => void,
-    adding?: boolean,
-  ) => (
-    <li key={id} className="flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5">
-      <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded" aria-hidden="true">
-        <img src={tileSceneDataUrl(id, 96, 96)} alt="" className="h-full w-full object-cover" />
-        <span className="absolute right-0.5 bottom-0 text-[10px] font-bold text-white drop-shadow">♪</span>
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-xs font-medium">{name}</span>
-        <span className="block text-[10px] text-zinc-500">
-          {duration !== undefined ? formatDuration(duration) : '—'} · {author}
-        </span>
-      </span>
-      <button type="button" onClick={onPlay} aria-label={playingId === id ? `Stop preview ${name}` : `Preview ${name}`} className="rounded border border-zinc-700 px-1.5 py-0.5 text-[11px]" title={playingId === id ? 'Stop preview' : 'Preview'}>
-        {playingId === id ? '■' : '▶'}
-      </button>
-      <button type="button" onClick={() => toggleFavorite(id)} aria-pressed={favorites.includes(id)} aria-label={`Favorite ${name}`} className={`rounded px-1 text-[13px] ${favorites.includes(id) ? 'text-[#FFD34D]' : 'text-zinc-500 hover:text-zinc-200'}`}>★</button>
-      <button type="button" onClick={onAdd} disabled={adding} aria-label={`Add ${name} to timeline`} className="rounded border border-zinc-700 px-1.5 py-0.5 text-[11px] disabled:opacity-50" title="Add to timeline">
-        {adding ? '…' : '+'}
-      </button>
-    </li>
-  );
-
   const chipCls = (active: boolean) =>
     `shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] ${active ? 'border-[#00D9D9] bg-[#00D9D9]/10 text-[#00D9D9]' : 'border-[#3D3D3D] text-[#A8A8A8] hover:text-zinc-100'}`;
   const trackList = (items: OriginalRecipe[]) => (
     <ul className="mt-2 space-y-1.5">
-      {items.map((o) =>
-        row(o.id, o.name, o.duration, o.category, () => previewOriginal(o), () => addOriginal(o), renderingId === o.id),
-      )}
+      {items.map((o, i) => (
+        <AudioRow
+          key={o.id}
+          id={o.id}
+          index={i}
+          name={o.name}
+          duration={o.duration}
+          author={o.category}
+          playing={playingId === o.id}
+          favorite={favorites.includes(o.id)}
+          adding={renderingId === o.id}
+          onPlay={() => void previewOriginal(o)}
+          onAdd={() => void addOriginal(o)}
+          onDownload={() => void ensureAudioMedia(o)}
+          onHoverEnsure={() => void ensureAudioMedia(o)}
+          onToggleFavorite={() => toggleFavorite(o.id)}
+        />
+      ))}
     </ul>
   );
   const emptyNote = (

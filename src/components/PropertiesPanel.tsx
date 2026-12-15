@@ -8,6 +8,9 @@ import { FONT_CATALOG } from '../lib/fonts';
 import { BACKGROUND_CATALOG, BACKGROUND_CATEGORIES, backgroundThumbnail } from '../lib/backgrounds';
 import type { AnimationKind, AspectRatio, BlendMode, Clip, LoopAnimationKind, TextStyle, VidoraProject } from '../schema/project';
 import { formatDb, VOICE_PRESETS } from '../lib/audio';
+import CapCutTile, { DeferredTileImg } from './CapCutTile';
+import { downloadTile, isTileDownloaded, tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
+import { tileSceneDataUrl } from '../lib/tileScene';
 import KeyframesPanel from './KeyframesPanel';
 import MaskPanel from './MaskPanel';
 import ColorPanel from './ColorPanel';
@@ -69,6 +72,21 @@ export const ANIM_BY_CATEGORY: Record<AnimCategory, AnimationKind[]> = {
 };
 const animLabel = (k: AnimationKind) =>
   k === 'none' ? 'None' : k.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+
+/** v1.0.45 animation tile preview glyph (motion family at a glance;
+ * the tile scene behind it animates on hover via CapCutTile). */
+const animGlyph = (k: AnimationKind): string => {
+  if (k === 'none') return '∅';
+  if (k.includes('letters')) return 'Aa';
+  if (k.includes('slide') || k.includes('wipe') || k.includes('curtain')) return '→';
+  if (k.includes('zoom') || k.includes('scale') || k.includes('stretch') || k.includes('squash')) return '◎';
+  if (k.includes('spin') || k.includes('rotate') || k.includes('roll') || k.includes('spiral') || k.includes('flip')) return '↻';
+  if (k.includes('bounce') || k.includes('pop') || k.includes('drop') || k.includes('rise') || k.includes('float')) return '⤒';
+  if (k.includes('blur') || k.includes('fade')) return '◐';
+  if (k.includes('glitch') || k.includes('rgb') || k.includes('jitter') || k.includes('shake') || k.includes('vibrate') || k.includes('wobble')) return '▦';
+  if (k.includes('mask') || k.includes('fold')) return '◧';
+  return '✦';
+};
 
 const BLEND_OPTIONS: { label: string; value: BlendMode }[] = [
   { label: 'Normal', value: 'normal' },
@@ -1617,25 +1635,48 @@ export default function PropertiesPanel() {
             <input type="search" value={animQuery} onChange={(e) => setAnimQuery(e.target.value)} placeholder="Search animations" aria-label="Search animations" className="w-full rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1.5 text-xs" />
             <p className="text-[11px] text-[#8A8A8A]">People are searching Rock Vertically</p>
             <div className="grid grid-cols-4 gap-2">
-              {(['none', ...ANIM_BY_CATEGORY[animCategory]] as AnimationKind[]).filter((kind) => !animQuery || animLabel(kind).toLowerCase().includes(animQuery.toLowerCase())).map((kind) => {
+              {(['none', ...ANIM_BY_CATEGORY[animCategory]] as AnimationKind[]).filter((kind) => !animQuery || animLabel(kind).toLowerCase().includes(animQuery.toLowerCase())).map((kind, i) => {
                 const current =
                   animTab === 'in' ? clip.animationIn.kind : animTab === 'out' ? clip.animationOut.kind : clip.animationCombo?.kind ?? 'none';
                 const selected = current === kind;
+                const downloadKey = kind === 'none' ? undefined : `animation:${kind}`;
                 return (
-                  <button
+                  <CapCutTile
                     key={`${animTab}-${kind}`}
-                    type="button"
-                    aria-pressed={selected}
+                    name={animLabel(kind)}
+                    pro={kind !== 'none' && tileIsPro(`animation:${kind}`)}
+                    selected={selected}
+                    downloadKey={downloadKey}
+                    testId={`animation-tile-${kind}`}
                     onClick={() => {
+                      // Evidenced: a preset downloads the first time
+                      // it is used — wait, then click again to apply.
+                      // Download never auto-applies.
+                      if (downloadKey && !isTileDownloaded(downloadKey)) {
+                        void downloadTile(downloadKey);
+                        return;
+                      }
                       if (animTab === 'in') updateSelectedClip({ animationIn: { duration: clip.animationIn.duration, kind } });
                       else if (animTab === 'out') updateSelectedClip({ animationOut: { duration: clip.animationOut.duration, kind } });
                       else updateSelectedClip({ animationCombo: { duration: clip.animationCombo?.duration ?? 0.5, kind } });
                     }}
-                    className={`flex h-16 flex-col items-center justify-center rounded-md border px-1 py-2 text-center text-[11px] leading-tight ${selected ? activeCls : inactiveCls}`}
                   >
-                    <span className="text-base leading-none">{kind === 'none' ? '∅' : '✦'}</span>
-                    <span className="mt-1">{animLabel(kind)}</span>
-                  </button>
+                    <span className="relative block h-full w-full">
+                      {kind === 'none' ? (
+                        <span className="flex h-full w-full items-center justify-center bg-[#242424] text-lg text-[#8A8A8A]">∅</span>
+                      ) : (
+                        <>
+                          <DeferredTileImg
+                            cacheKey={`animation:${kind}`}
+                            make={() => tileSceneDataUrl(tilePreviewSeed('animation', kind, i), 160, 160)}
+                          />
+                          <span className="absolute inset-0 flex items-center justify-center text-base font-bold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] transition-transform duration-500 group-hover:scale-125">
+                            {animGlyph(kind)}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </CapCutTile>
                 );
               })}
             </div>
@@ -1657,9 +1698,6 @@ export default function PropertiesPanel() {
                 className="w-20 rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-xs"
               />
             </label>
-            <p className="text-[11px] leading-relaxed text-[#8A8A8A]">
-              Animation names are Vexora originals. In and Out play in the preview; a Combo preset is saved with the clip and the preview plays its In and Out animations.
-            </p>
           </div>
         )}
 

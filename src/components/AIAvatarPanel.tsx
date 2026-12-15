@@ -6,7 +6,10 @@ import { AI_VOICES } from '../lib/voices';
 import { generateImage } from '../lib/aiGenerate';
 import { newId, type MediaItem } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShell';
-import { IconPlus, IconPro } from './icons';
+import { IconPlus } from './icons';
+import CapCutTile, { DeferredTileImg } from './CapCutTile';
+import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
+import { tileSceneDataUrl } from '../lib/tileScene';
 
 /**
  * AI avatar tab (CapCut-fix 2026-11-25, O1/O2). Replaces the old
@@ -235,22 +238,43 @@ export default function AIAvatarPanel() {
     setNotice(`Added as narration in the ${voice.lang} voice. The words were not translated — translation needs a server and is not available yet.`);
   };
 
-  const avatarCard = (card: { id: string; name: string; src: string }, pro = false) => (
-    <div
+  // v1.0.45: square CapCut tile — distinct seeded photo-style scene
+  // behind the original avatar illustration, name below, purple Pro
+  // diamond (not a "◆ Pro" pill), download-to-library circle (the
+  // old file-download anchor had the wrong meaning), click =
+  // select/preview, hover "+" uses the avatar (library: straight to
+  // step 2; the Next button flow is preserved too).
+  const avatarCard = (
+    card: { id: string; name: string; src: string },
+    opts: { index?: number; library?: boolean; onUse?: () => void } = {},
+  ) => (
+    <CapCutTile
       key={card.id}
-      className={`relative overflow-hidden rounded-lg border ${selectedAvatar?.id === card.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
+      name={card.name}
+      pro={opts.library ? tileIsPro(`avatar:${card.id}`) : false}
+      selected={selectedAvatar?.id === card.id}
+      downloadKey={opts.library ? `avatar:${card.id}` : undefined}
+      onClick={() => void pickAvatar(card)}
+      onApply={opts.onUse ?? (() => void pickAvatar(card))}
+      applyLabel={`Use avatar ${card.name}`}
+      testId={`avatar-tile-${card.id}`}
     >
-      <button type="button" onClick={() => void pickAvatar(card)} title={card.name} className="block w-full text-left">
-        <img src={card.src} alt={card.name} className="h-28 w-full object-cover" loading="lazy" />
-        <span className="block truncate px-2 py-1 text-[11px]">{card.name}</span>
-      </button>
-      {pro && (
-        <span className="absolute left-1 top-1 flex items-center gap-0.5 rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white" title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports.">
-          <IconPro size={10} /> Pro
-        </span>
-      )}
-      <a href={card.src} download={`${card.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.${card.src.startsWith('data:') ? 'svg' : 'png'}`} aria-label={`Download ${card.name}`} title="Download" className="absolute bottom-1 right-1 rounded bg-black/50 px-1.5 py-0.5 text-[11px] text-zinc-200 hover:text-white">⭳</a>
-    </div>
+      <span className="relative block h-full w-full">
+        <DeferredTileImg
+          cacheKey={`avatar-scene:${card.id}`}
+          make={() => tileSceneDataUrl(tilePreviewSeed('avatar', card.id, opts.index ?? 0), 256, 256)}
+        />
+        <img
+          src={card.src}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          draggable={false}
+          onError={(e) => { e.currentTarget.style.display = 'none'; }}
+          className="absolute inset-0 h-full w-full object-contain"
+        />
+      </span>
+    </CapCutTile>
   );
 
   return (
@@ -316,12 +340,14 @@ export default function AIAvatarPanel() {
             ))}
           </div>
           <PanelSearch value={query} onChange={setQuery} placeholder="People are searching avatars" />
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setChip('mine')} className="flex h-28 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[#3D3D3D] bg-[#242424] text-[#A8A8A8] hover:border-[#00D9D9] hover:text-[#00D9D9]" title="Create a new avatar from a prompt">
-              <IconPlus size={22} />
-              <span className="text-[11px] font-semibold">Create</span>
-            </button>
-            {libraryCards.map((c) => avatarCard(c, chip !== 'mine'))}
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+            <div className="min-w-0">
+              <button type="button" onClick={() => setChip('mine')} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[#3D3D3D] bg-[#242424] text-[#A8A8A8] hover:border-[#00D9D9] hover:text-[#00D9D9]" title="Create a new avatar from a prompt">
+                <IconPlus size={22} />
+              </button>
+              <p className="mt-1 truncate text-[11px] leading-tight text-[#A8A8A8]">Create</p>
+            </div>
+            {libraryCards.map((c, i) => avatarCard(c, { index: i, library: chip !== 'mine', onUse: () => { void pickAvatar(c); setStep(2); } }))}
           </div>
           {libraryCards.length === 0 && (
             <p className="mt-2 text-[11px] text-zinc-500">
@@ -398,8 +424,8 @@ export default function AIAvatarPanel() {
         <>
           <SectionHeading>Fashion model</SectionHeading>
           <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">Avatars in fashion poses — original Vexora renders. Pick one to use it as your avatar.</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {fashion.map((i) => avatarCard(i, true))}
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+            {fashion.map((c, i) => avatarCard(c, { index: i, library: true }))}
           </div>
         </>
       )}

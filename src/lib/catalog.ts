@@ -172,8 +172,10 @@ export const STICKER_ROWS = [
   'Shape', 'Cute', 'Bling', 'Social', 'Decoration', 'Music', 'Sport', '3D', 'Cartoon', 'Animals',
   'Birthday', 'Weather', 'Travel', 'Retro', 'Neon', 'Frames', 'Interface', 'Gaming',
 ] as const;
-/** Filters top-level nav (CapCut rail + Mono, added v1.0.18). */
-export const FILTER_ROWS = ['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait', 'Mono', 'Photo Booth', 'Pet', 'Movies', 'Retro', 'Night', 'Alternative', 'Food'] as const;
+/** Filters top-level nav. v1.0.45 (tiles audit vs CapCut ref rail):
+ * Featured / NEW / Hits / Life / Landscape / Portrait / Mono first,
+ * the extra rows (Christmas, Photo Booth, …) after them. */
+export const FILTER_ROWS = ['Featured', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait', 'Mono', 'Christmas', 'Photo Booth', 'Pet', 'Movies', 'Retro', 'Night', 'Alternative', 'Food'] as const;
 /** Templates editor nav (CapCut chips; 'For you' is the panel's
  *  show-all view, not a data row — it is never in `rows`). */
 export const TEMPLATE_ROWS = [

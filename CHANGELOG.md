@@ -2,6 +2,14 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.45] — 2026-12-14 — Tiles exact 2: look + behavior, all panels
+
+Trigger: user 2026-12-14 "yaar apny tiles abi bi jis trha kaha tha wasi nhi bnai" + "Sab panels ki tiles" + how tiles apply (download/favourite/drag/plus) + which tile goes where. Record: `docs/behavior/P27-TILES-EXACT-2.md`.
+
+### Fixed
+- One shared CapCut tile in every panel: square picture tile, name below, purple Pro diamond on nearly every tile, download-to-library circle, heart favourite, "+" only on hover, grey pill category rail, hint boxes gone. Every tile has a distinct original preview with the effect/filter/transition applied; Text and Captions are visual tiles; Stickers 352 distinct artworks (2,816 tiles); Captions 81 styles; Filters photo-first with reference rail order.
+- Tile behavior like desktop CapCut: hover animates preview; library click previews, "+" applies at playhead, drag lands at drop position (clip = that clip, empty track above = layer over everything below, cut = transition, one per cut, replace on re-pick); download downloads into the library first (no file saved to PC, no auto-apply); Animation/Captions click applies; Apply-to-all captions; Pro tiles apply free with export-time Pro banner. Filter/adjustment layers now grade everything below in preview and export. Version 1.0.45 everywhere.
+
 ## [1.0.44] — 2026-12-14 — Update/install click freeze fix
 
 Trigger: user PC screenshot 2026-12-14 "(Not Responding)" + "ek click karty hin to kuch nhi huta, double click karty hin to istrha huta hy". Record: `docs/behavior/P26-UPDATE-CLICK-FIX.md`, `docs/BUGS.md`.

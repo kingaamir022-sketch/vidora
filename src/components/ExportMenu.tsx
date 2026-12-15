@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
+import { canUsePro, currentUser } from '../lib/auth';
+import { proContentUsed } from '../lib/proContent';
 
 /**
  * Export drawer (v1.0.38, evidence: docs/reference/capcut/
@@ -42,6 +44,9 @@ export default function ExportMenu({
 }) {
   const setExportOpen = useProjectStore((s) => s.setExportOpen);
   const setExportTab = useProjectStore((s) => s.setExportTab);
+  const project = useProjectStore((s) => s.project);
+  const proUsed = project ? proContentUsed(project) : [];
+  const proBlocked = proUsed.length > 0 && !canUsePro(currentUser());
   const menuRef = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState('');
   // Close on outside click and Escape. Clicks on the top-bar
@@ -130,6 +135,15 @@ export default function ExportMenu({
           </p>
         )}
       </div>
+
+      {proBlocked && (
+        <div role="alert" className="mx-3 mb-2 rounded-lg border border-[#7C3AED]/60 bg-[#7C3AED]/15 px-3 py-2 text-xs leading-relaxed">
+          <span className="font-semibold text-[#C4B5FD]">◆ This content requires Pro</span>
+          <span className="mt-0.5 block text-[#D4D4D8]">
+            {proUsed.join(', ')}. Upgrade to Pro or Ultra to export, or remove the Pro content.
+          </span>
+        </div>
+      )}
 
       <div className="shrink-0 border-t border-[#3D3D3D] p-3">
         <button

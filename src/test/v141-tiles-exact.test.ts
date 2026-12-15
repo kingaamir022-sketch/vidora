@@ -19,13 +19,13 @@ import { transitionTypeSchema } from '../schema/project';
 const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 
 describe('v1.0.41 tiles exactly like CapCut (P23)', () => {
-  it('version pins agree on 1.0.44', () => {
+  it('version pins agree on 1.0.45', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
-    expect(pkg.version).toBe('1.0.44');
-    expect(APP_VERSION).toBe('1.0.44');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.44');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.44'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.44');
+    expect(pkg.version).toBe('1.0.45');
+    expect(APP_VERSION).toBe('1.0.45');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.45');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.45'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.45');
   });
 
   it('effects rail: screenshot order first, then evidenced desktop rows', () => {
@@ -55,7 +55,7 @@ describe('v1.0.41 tiles exactly like CapCut (P23)', () => {
   });
 
   it('filters: 183 LUTs, rows filled, Christmas Pro', () => {
-    expect([...FILTER_NAV]).toEqual(['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Mono', 'Portrait', 'Photo Booth', 'Pet', 'Movies', 'Retro', 'Night', 'Alternative', 'Food']);
+    expect([...FILTER_NAV]).toEqual(['Featured', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait', 'Mono', 'Christmas', 'Photo Booth', 'Pet', 'Movies', 'Retro', 'Night', 'Alternative', 'Food']);
     expect(BUILTIN_LUTS.length).toBe(183);
     for (const row of ['Christmas', 'NEW', 'Hits', 'Landscape', 'Portrait', 'Mono']) {
       expect(BUILTIN_LUTS.filter((l) => l.rows.includes(row)).length, row).toBeGreaterThanOrEqual(12);
@@ -75,10 +75,11 @@ describe('v1.0.41 tiles exactly like CapCut (P23)', () => {
   });
 
   it('stickers: full desktop rail, 161 bases / 1288 tiles, rows non-empty', () => {
-    expect(STICKER_NAV[0]).toBe('Featured');
+    expect(STICKER_NAV[0]).toBe('Trending');
+    expect(STICKER_NAV[1]).toBe('Featured');
     expect(STICKER_NAV.length).toBe(41);
-    expect(BASE_DESIGNS.length).toBe(161);
-    expect(STICKER_CATALOG.length).toBe(1288);
+    expect(BASE_DESIGNS.length).toBe(352);
+    expect(STICKER_CATALOG.length).toBe(2816);
     for (const row of STICKER_NAV) {
       expect(BASE_DESIGNS.some((b) => b.rows.includes(row)), `sticker row ${row}`).toBe(true);
     }
@@ -89,7 +90,7 @@ describe('v1.0.41 tiles exactly like CapCut (P23)', () => {
       'Favorites', 'Trending', 'Classic', 'NEW', 'Hits', 'Word',
       'Glow', 'Frame', 'Aesthetic', 'Monoline', 'Multiline',
     ]);
-    expect(CAPTION_STYLE_PRESETS.length).toBe(41);
+    expect(CAPTION_STYLE_PRESETS.length).toBe(81);
     for (const cat of ['Glow', 'Frame', 'Aesthetic', 'Monoline', 'Multiline', 'Word']) {
       expect(CAPTION_STYLE_PRESETS.filter((s) => s.category === cat).length, cat).toBeGreaterThanOrEqual(2);
     }

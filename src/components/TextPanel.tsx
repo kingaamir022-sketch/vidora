@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
 import { LOOP_ANIMATION_LABELS, TEXT_STYLE_PRESETS, aiTextFxVariants, type TextStylePreset } from '../lib/text';
-import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
-import { animationKindSchema, type LoopAnimationKind } from '../schema/project';
+import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
+import { tileSceneDataUrl } from '../lib/tileScene';
+import CapCutTile, { DeferredTileImg } from './CapCutTile';
+import { animationKindSchema, type LoopAnimationKind, type TextStyle } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
 import { FONT_CATALOG } from '../lib/fonts';
 
@@ -16,8 +18,17 @@ import { FONT_CATALOG } from '../lib/fonts';
  * Christmas, Titles+Subtitles+Retro+Minimal → Classic, Social+Titles
  * → Trending). Auto captions jumps to the Captions tab. AI text FX
  * (G5) lives at the top of Text effects: variants generated on-device
- * from the selected text's own words, click to apply. All style names
- * are ORIGINAL Vexora names.
+ * from the selected text's own words. All style names are ORIGINAL
+ * Vexora names.
+ *
+ * v1.0.45 tiles round (audit + behavior research 2026-12-14): the
+ * full-width list rows are gone — presets are 2-column CapCutTile
+ * visual tiles (styled sample text over a seeded original scene,
+ * name BELOW the tile, Pro diamond ~82% via tileIsPro, heart
+ * favourite, download-to-library circle, "+" hover-only). Click =
+ * preview/select (styled sample banner above the grid); "+" adds a
+ * clip at the playhead or applies to the selected text clip; drag
+ * (kind 'text') drops at the timeline position. No file download.
  */
 type TextSection =
   | 'add-text'
@@ -82,6 +93,40 @@ function presetsFor(section: TextSection): TextStylePreset[] {
   }
 }
 
+/** CSS for a preset's styled sample word on its tile / preview banner. */
+function sampleTextStyle(style: TextStyle, fontSize: number): CSSProperties {
+  const shadows: string[] = [];
+  if (style.shadow.enabled) {
+    shadows.push(`${style.shadow.offsetX}px ${style.shadow.offsetY}px ${style.shadow.blur}px ${style.shadow.color}`);
+  }
+  if (style.glow.enabled) shadows.push(`0 0 ${style.glow.blur}px ${style.glow.color}`);
+  const gradient = style.fillGradient
+    ? {
+        backgroundImage: style.fillGradient,
+        WebkitBackgroundClip: 'text' as const,
+        backgroundClip: 'text' as const,
+        color: 'transparent',
+      }
+    : { color: style.fill === 'transparent' ? '#FFFFFF' : style.fill };
+  return {
+    ...gradient,
+    fontFamily: style.fontFamily,
+    fontSize,
+    fontWeight: style.bold ? 800 : 500,
+    fontStyle: style.italic ? 'italic' : 'normal',
+    lineHeight: 1.15,
+    textAlign: 'center',
+    textDecoration: style.underline ? 'underline' : 'none',
+    textShadow: shadows.length ? shadows.join(', ') : '0 1px 6px rgba(0,0,0,0.65)',
+    WebkitTextStroke: style.strokeWidth > 0 ? `${Math.min(2, style.strokeWidth / 3)}px ${style.strokeColor}` : undefined,
+  };
+}
+
+function sampleWords(style: TextStyle, fallback: string): string {
+  const words = (style.content || fallback).trim().split(/\s+/).filter(Boolean);
+  return words.slice(0, 2).join(' ') || fallback;
+}
+
 export default function TextPanel() {
   const project = useProjectStore((s) => s.project);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
@@ -102,6 +147,7 @@ export default function TextPanel() {
     }
   });
   const [fxNote, setFxNote] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   // v1.0.36 fonts (EVIDENCE-WEB.md §5, official desktop help): font
   // gallery with search, "Commercial Use" filter and "My Favorites".
   // No category taxonomy (desktop category list NOT FOUND — invented
@@ -155,45 +201,50 @@ export default function TextPanel() {
   ).filter(
     (p) =>
       (!q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)) &&
-      panelFilterMatches(textFilter, { favorite: favorites.includes(p.id), pro: p.pro }),
+      panelFilterMatches(textFilter, {
+        favorite: favorites.includes(p.id),
+        pro: tileIsPro(`text:${p.id}`, p.pro ? true : undefined),
+      }),
   );
 
-  const presetRow = (preset: TextStylePreset) => (
-    <div
+  const previewPreset = TEXT_STYLE_PRESETS.find((p) => p.id === previewId) ?? null;
+
+  const presetTile = (preset: TextStylePreset, index: number) => (
+    <CapCutTile
       key={preset.id}
-      draggable
-      onDragStart={(e) => {
-        const payload = encodePanelDrag({ id: preset.id, kind: 'text' });
-        e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
-        e.dataTransfer.setData('text/plain', payload);
-        e.dataTransfer.effectAllowed = 'copy';
-      }}
-      className="flex items-stretch gap-1"
+      testId={`text-tile-${preset.id}`}
+      name={preset.name}
+      title={`${preset.name} — ${preset.description}`}
+      pro={tileIsPro(`text:${preset.id}`, preset.pro ? true : undefined)}
+      selected={previewId === preset.id}
+      favorite={favorites.includes(preset.id)}
+      onFavorite={() => toggleFavorite(preset.id)}
+      downloadKey={`text:${preset.id}`}
+      onClick={() => setPreviewId(preset.id)}
+      onApply={() => applyPreset(preset.id)}
+      applyLabel={isText ? `Apply ${preset.name} to selected text` : `Add text ${preset.name} at playhead`}
+      dragPayload={{ id: preset.id, kind: 'text' }}
     >
-      <button
-        type="button"
-        onClick={() => applyPreset(preset.id)}
-        title={preset.description}
-        className="block min-w-0 flex-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-left hover:border-zinc-600"
-      >
-        <span className="block text-xs font-semibold" style={{ color: preset.style.fill === 'transparent' ? '#fff' : preset.style.fill }}>
-          {preset.name}
-          {preset.pro && (
-            <span title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports." className="ml-1.5 rounded bg-[#7C3AED] px-1 py-0.5 align-middle text-[10px] leading-none text-white">◆ Pro</span>
-          )}
+      <span className="relative block h-full w-full">
+        <DeferredTileImg
+          cacheKey={`text:${preset.id}`}
+          make={() => tileSceneDataUrl(tilePreviewSeed('text', preset.id, index), 192, 192)}
+        />
+        <span className="absolute inset-0 flex items-center justify-center bg-black/25 p-2">
+          <span
+            className="max-w-full break-words transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110"
+            style={{
+              ...sampleTextStyle(preset.style, 19),
+              ...(preset.style.backgroundColor !== 'transparent'
+                ? { backgroundColor: preset.style.backgroundColor, borderRadius: 6, padding: '2px 8px' }
+                : {}),
+            }}
+          >
+            {sampleWords(preset.style, preset.name)}
+          </span>
         </span>
-        <span className="block text-[11px] text-zinc-500">{preset.description}</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => toggleFavorite(preset.id)}
-        aria-pressed={favorites.includes(preset.id)}
-        aria-label={`Favorite ${preset.name}`}
-        className={`shrink-0 rounded-md border border-zinc-800 px-1.5 ${favorites.includes(preset.id) ? 'text-[#FFD34D]' : 'text-zinc-500'}`}
-      >
-        ★
-      </button>
-    </div>
+      </span>
+    </CapCutTile>
   );
 
   const fxVariants = isText && clip?.text ? aiTextFxVariants(clip.text.content, clip.textPresetId) : [];
@@ -236,28 +287,40 @@ export default function TextPanel() {
           {isText && clip?.text ? (
             <>
               <p className="text-[11px] leading-relaxed text-zinc-500">
-                Style variants generated on this device from your text “{clip.text.content.slice(0, 40)}” — click one to apply it to the selected clip. No hosted AI model; the looks come from Vexora&apos;s own style engine.
+                Style variants generated on this device from your text “{clip.text.content.slice(0, 40)}” — hover a tile and tap + to apply it to the selected clip. No hosted AI model; the looks come from Vexora&apos;s own style engine.
               </p>
-              <div className="space-y-1">
-                {fxVariants.map((variant) => (
-                  <button
+              <div className="grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+                {fxVariants.map((variant, index) => (
+                  <CapCutTile
                     key={variant.id}
-                    type="button"
-                    onClick={() => {
+                    testId={`text-fx-tile-${variant.id}`}
+                    name={variant.name}
+                    title={`${variant.name} — ${variant.description}`}
+                    pro={tileIsPro(`text:${variant.id}`)}
+                    selected={previewId === variant.id}
+                    downloadKey={`text:${variant.id}`}
+                    onClick={() => setPreviewId(variant.id)}
+                    onApply={() => {
                       updateSelectedClip({
                         text: { ...clip.text!, style: { ...variant.style, content: clip.text!.style.content } },
                         textPresetId: variant.id.replace('ai-fx-', ''),
                       });
                       setFxNote(`Applied “${variant.name}” to the selected text.`);
                     }}
-                    title={variant.description}
-                    className="block w-full rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-left hover:border-[#00D9D9]"
+                    applyLabel={`Apply ${variant.name} to selected text`}
                   >
-                    <span className="block truncate text-xs font-semibold" style={{ color: variant.style.fill === 'transparent' ? '#fff' : variant.style.fill }}>
-                      {variant.style.content}
+                    <span className="relative block h-full w-full">
+                      <DeferredTileImg
+                        cacheKey={`text:${variant.id}`}
+                        make={() => tileSceneDataUrl(tilePreviewSeed('text', variant.id, index), 192, 192)}
+                      />
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/25 p-2">
+                        <span className="max-w-full break-words transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110" style={sampleTextStyle(variant.style, 17)}>
+                          {sampleWords(variant.style, variant.name)}
+                        </span>
+                      </span>
                     </span>
-                    <span className="block text-[11px] text-zinc-500">{variant.name} · {variant.description}</span>
-                  </button>
+                  </CapCutTile>
                 ))}
               </div>
               {fxNote && <p role="status" className="text-[11px] text-emerald-400">{fxNote}</p>}
@@ -272,17 +335,28 @@ export default function TextPanel() {
 
       <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
         <SectionHeading>{RAIL.find((r) => r.id === section)?.label}</SectionHeading>
+        {previewPreset && (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-[#2E2E2E] bg-[#1B1B1B] px-3 py-2.5" role="status">
+            <span className="min-w-0 truncate" style={sampleTextStyle(previewPreset.style, 20)}>
+              {isText && clip?.text ? clip.text.content : sampleWords(previewPreset.style, previewPreset.name)}
+            </span>
+            <span className="shrink-0 text-[11px] text-zinc-500">
+              {previewPreset.name} — tap + on its tile to {isText ? 'apply it to the selected text' : 'add it at the playhead'}, or drag the tile.
+            </span>
+          </div>
+        )}
         {section === 'yours' && favorites.length === 0 ? (
-          <p className="text-[11px] text-zinc-500">No favorites yet — star a style in any section to pin it here under Yours.</p>
+          <p className="text-[11px] text-zinc-500">No favorites yet — tap the heart on a style tile to pin it here under Yours.</p>
         ) : sectionPresets.length === 0 ? (
           <p className="text-[11px] text-zinc-500">
             No text styles match{q ? ` “${query}”` : ''}{textFilter !== 'all' ? ` with the ${textFilter} filter` : ''}.{' '}
             <button type="button" className="text-[#00D9D9]" onClick={() => { setQuery(''); setTextFilter('all'); }}>Clear</button>
           </p>
         ) : (
-          <div className="space-y-1">{sectionPresets.map(presetRow)}</div>
+          <div className="grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+            {sectionPresets.map(presetTile)}
+          </div>
         )}
-        <p className="text-[11px] text-zinc-500">Click a style to apply it to the selected text clip — or to add a new text clip at the playhead when nothing is selected. Drag a style onto the preview or the timeline to add it there. All styles are original Vexora designs.</p>
       </section>
 
       <section className="mt-4 space-y-2 border-t border-zinc-800 pt-3" aria-label="Fonts">

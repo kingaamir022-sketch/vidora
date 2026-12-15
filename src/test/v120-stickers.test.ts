@@ -49,9 +49,9 @@ const NEW_BASE_ROWS: Record<string, string[]> = {
 
 describe('Phase 5 stickers — 20 new bases (v1.0.20)', () => {
   it('loader accepts all 20 new bases; catalog is 49 bases x 8 palettes = 392 tiles', () => {
-    expect(BASE_DESIGNS.length).toBe(161);
+    expect(BASE_DESIGNS.length).toBe(352);
     expect(STICKER_PALETTES.length).toBe(8);
-    expect(STICKER_CATALOG.length).toBe(1288);
+    expect(STICKER_CATALOG.length).toBe(2816);
     expect(STICKER_CATALOG.length).toBe(BASE_DESIGNS.length * STICKER_PALETTES.length);
     for (const id of NEW_BASE_IDS) {
       expect(BASE_DESIGNS.some((b) => b.id === id), `missing base ${id}`).toBe(true);
@@ -108,14 +108,14 @@ describe('Phase 5 stickers — 20 new bases (v1.0.20)', () => {
     for (const id of NEW_BASE_IDS) {
       expect(BASE_DESIGNS.find((b) => b.id === id)!.pro).toBe(false);
     }
-    expect(BASE_DESIGNS.filter((b) => b.pro).length).toBe(14);
+    expect(BASE_DESIGNS.filter((b) => b.pro).length).toBe(20);
   });
 
   it('new row Animal Meme and new category Food exist', () => {
     expect(STICKER_ROWS).toContain('Animal Meme');
     expect(STICKER_CATEGORIES).toContain('Food');
-    expect(STICKER_CATALOG.filter((s) => s.category === 'Food').length).toBe(4 * 8);
-    expect(STICKER_CATALOG.filter((s) => s.rows.includes('Animal Meme')).length).toBe(6 * 8);
+    expect(STICKER_CATALOG.filter((s) => s.category === 'Food').length).toBe(7 * 8);
+    expect(STICKER_CATALOG.filter((s) => s.rows.includes('Animal Meme')).length).toBe(10 * 8);
   });
 
   it('giphySticker is gone — no base carries the dead field (loader, data, mapping)', () => {

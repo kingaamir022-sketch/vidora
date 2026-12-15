@@ -161,12 +161,12 @@ describe('v1.0.30 template video diversity', () => {
     expect(thumb).toContain('ownerName');
   });
 
-  it('version pins agree on 1.0.44', () => {
-    expect(pkg.version).toBe('1.0.44');
-    expect(APP_VERSION).toBe('1.0.44');
-    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.44');
+  it('version pins agree on 1.0.45', () => {
+    expect(pkg.version).toBe('1.0.45');
+    expect(APP_VERSION).toBe('1.0.45');
+    expect(read('components/HelpCenter.tsx')).toContain('What’s new in v1.0.45');
     expect(read('components/HelpCenter.tsx')).not.toContain('Vexora-Setup-');
-    expect(read('../audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.44'");
-    expect(read('../.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.44');
+    expect(read('../audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.45'");
+    expect(read('../.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.45');
   });
 });

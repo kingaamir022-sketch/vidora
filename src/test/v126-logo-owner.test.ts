@@ -45,24 +45,24 @@ describe('v1.0.26 tiles (CapCut-style picture previews)', () => {
   });
 
   it('effects, filters and transitions render scenes through the real effect', () => {
-    expect(read('src/components/EffectsPanel.tsx')).toContain('tileSceneCanvas(def.id');
+    expect(read('src/components/EffectsPanel.tsx')).toContain('tilePreviewSeed(');
     expect(read('src/components/EffectsPanel.tsx')).toContain('renderGlslFrame');
-    expect(read('src/components/FiltersPanel.tsx')).toContain('tileSceneCanvas(lut.id');
-    expect(read('src/components/TransitionsPanel.tsx')).toContain('tileSceneCanvas(`${type}-from`');
+    expect(read('src/components/FiltersPanel.tsx')).toContain('tilePreviewSeed(');
+    expect(read('src/components/TransitionsPanel.tsx')).toContain('tilePreviewSeed(');
     expect(read('src/lib/lut.ts')).toContain('tileSceneCanvas(lut.id');
   });
 
   it('music covers and project cards use scene art, not flat colour/letter tiles', () => {
-    expect(read('src/components/AudioPanel.tsx')).toContain('tileSceneDataUrl(id');
+    expect(read('src/components/AudioPanel.tsx')).toContain('tileSceneDataUrl(tilePreviewSeed(');
     expect(read('src/components/AudioPanel.tsx')).not.toContain('swatchFor');
-    // v1.0.44: scene art still used, rendered on idle via DeferredSceneImg
+    // v1.0.45: scene art still used, rendered on idle via DeferredSceneImg
     expect(read('src/components/Dashboard.tsx')).toContain('DeferredSceneImg seed={p.id}');
     expect(read('src/components/DeferredSceneImg.tsx')).toContain('tileSceneDataUrl(seed');
     expect(read('src/components/Dashboard.tsx')).not.toContain('gradientFor');
   });
 
   it('sticker rows interleave base designs', () => {
-    expect(read('src/components/StickersPanel.tsx')).toContain('interleave base designs');
+    expect(read('src/components/StickersPanel.tsx')).toContain('interleaves base');
   });
 
   it('scene generator is original procedural code with 7 realistic scene kinds', () => {
@@ -72,10 +72,10 @@ describe('v1.0.26 tiles (CapCut-style picture previews)', () => {
 });
 
 describe('v1.0.26 logo + owner name', () => {
-  it('version pins agree on 1.0.44', () => {
-    expect(pkg.version).toBe('1.0.44');
-    expect(APP_VERSION).toBe('1.0.44');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.44'");
+  it('version pins agree on 1.0.45', () => {
+    expect(pkg.version).toBe('1.0.45');
+    expect(APP_VERSION).toBe('1.0.45');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.45'");
   });
 
   it('every logo slot embeds the owner-supplied Vexora artwork', () => {

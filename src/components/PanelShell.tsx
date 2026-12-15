@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { IconFilter, IconPro, IconSearch } from './icons';
+import { IconFilter, IconSearch } from './icons';
 
 /**
  * CapCut-fix (2026-11-25, D1–D4): every editor tab is TWO columns —
@@ -58,10 +58,10 @@ export function SubNavItem({
       type="button"
       onClick={onClick}
       aria-current={active ? true : undefined}
-      className={`flex w-full items-center justify-between gap-1 rounded-md px-2.5 py-1.5 text-left text-xs ${
-        // v1.0.14 (BUG-CF-095): the selected item is teal text —
-        // CapCut shows no dark-grey pill behind it.
-        active ? 'text-[#00D9D9]' : 'text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]'
+      className={`flex w-full items-center justify-between gap-1 rounded-full px-2.5 py-1.5 text-left text-xs ${
+        // v1.0.45 (tiles audit): CapCut rail = grey pill behind the
+        // selected category, selected text teal.
+        active ? 'bg-[#333333] text-[#00D9D9]' : 'text-[#A8A8A8] hover:bg-[#242424] hover:text-[#F2F2F2]'
       }`}
     >
       <span className="min-w-0 whitespace-normal break-words leading-snug">{children}</span>
@@ -106,7 +106,7 @@ export function SubNavGroup({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[11px] font-semibold text-[#00D9D9] hover:text-[#00E5E5]"
+        className="flex w-full items-center justify-between rounded-full bg-[#2B2B2B] px-2.5 py-1.5 text-left text-[11px] font-semibold text-[#F2F2F2] hover:text-white"
       >
         <span>{title}</span>
         <span aria-hidden="true" className={open ? '' : 'inline-block rotate-180'}>
@@ -328,8 +328,8 @@ export function PanelCard({
       <span className="relative block">
         {children}
         {pro && (
-          <span className="absolute left-1 top-1 flex items-center gap-0.5 rounded bg-[#7C3AED] px-1 py-0.5 text-[10px] leading-none text-white" title="Pro feature — export needs a Pro or Ultra plan. Join Pro to use it in exports.">
-            <IconPro size={10} /> Pro
+          <span data-tile-pro className="absolute left-1 top-1 text-[13px] leading-none text-[#A78BFA] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]" title="Pro — preview and apply freely; export needs a Pro or Ultra plan.">
+            ◆
           </span>
         )}
         {badge}

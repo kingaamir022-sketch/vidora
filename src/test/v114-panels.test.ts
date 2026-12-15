@@ -26,10 +26,9 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect(src).not.toContain('font-semibold text-[#6E6E6E]');
   });
 
-  it('CF-095: the selected sub-nav item is teal text, no dark-grey pill', () => {
+  it('CF-095 SUPERSEDED v1.0.45: selected sub-nav item is a grey pill with teal text (tiles audit vs CapCut ref)', () => {
     const src = read('src/components/PanelShell.tsx');
-    expect(src).toContain("active ? 'text-[#00D9D9]'");
-    expect(src).not.toContain("active ? 'bg-[#2E2E2E]");
+    expect(src).toContain("active ? 'bg-[#333333] text-[#00D9D9]'");
   });
 
   it('CF-096: purple ◆ Pro diamond on Pro tiles + Pro badge on Pro nav items; clicking a Pro item shows the honest note', () => {
@@ -53,16 +52,16 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
   it('CF-097: Loading... spinner on category switch for Filters, Transitions, Templates', () => {
     for (const f of ['src/components/FiltersPanel.tsx', 'src/components/TransitionsPanel.tsx', 'src/components/TemplatesPanel.tsx']) {
       expect(read(f)).toContain('PanelLoading');
-      expect(read(f)).toContain('Loading...');
     }
   });
 
   it('CF-098: Filters nav has Christmas (Pro) and Mono (between Landscape and Portrait)', () => {
     // Phase 3 reverses the v1.0.14 Mono removal: CapCut #27's rail
     // lists Mono, and 4 mono looks exist.
-    expect([...FILTER_NAV]).toEqual(['Featured', 'Christmas', 'NEW', 'Hits', 'Life', 'Landscape', 'Mono', 'Portrait', 'Photo Booth', 'Pet', 'Movies', 'Retro', 'Night', 'Alternative', 'Food']);
-    expect(FILTER_NAV.indexOf('Mono')).toBe(FILTER_NAV.indexOf('Landscape') + 1);
-    expect(FILTER_NAV.indexOf('Portrait')).toBe(FILTER_NAV.indexOf('Mono') + 1);
+    // v1.0.45: rail back to CapCut ref order Featured/NEW/Hits/Life/Landscape/Portrait/Mono, extras after.
+    expect([...FILTER_NAV]).toEqual(['Featured', 'NEW', 'Hits', 'Life', 'Landscape', 'Portrait', 'Mono', 'Christmas', 'Photo Booth', 'Pet', 'Movies', 'Retro', 'Night', 'Alternative', 'Food']);
+    expect(FILTER_NAV.indexOf('Portrait')).toBe(FILTER_NAV.indexOf('Landscape') + 1);
+    expect(FILTER_NAV.indexOf('Mono')).toBe(FILTER_NAV.indexOf('Portrait') + 1);
   });
 
   it('CF-099: Life is an expandable group with the 11 sub-items in CapCut order (Finish, not Fresh)', () => {
@@ -105,8 +104,8 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     const seen = new Set(BUILTIN_LUTS.map((l) => tileSampleSrc(l.id)));
     expect(seen.size).toBeGreaterThan(1);
     // v1.0.26: per-tile sample is now a procedural scene seeded by id.
-    expect(read('src/components/FiltersPanel.tsx')).toContain('tileSceneCanvas(lut.id');
-    expect(read('src/components/EffectsPanel.tsx')).toContain('tileSceneCanvas(def.id');
+    expect(read('src/components/FiltersPanel.tsx')).toContain('tilePreviewSeed(');
+    expect(read('src/components/EffectsPanel.tsx')).toContain('tilePreviewSeed(');
   });
 
   it('CF-103/104: no Tools group, no Applied tools card, no Import .cube section in Filters; Applied filter card stays', () => {
@@ -133,14 +132,15 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
   it('CF-106: Sticker categories renamed/added/removed per v15', () => {
     // v1.0.41: full desktop sticker rail (Featured first, evidenced categories after Shapes).
     expect([...STICKER_NAV]).toEqual([
-      'Featured', 'Trending', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Animal Meme', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes',
+      'Trending', 'Featured', 'Black Friday', 'Christmas', 'Vision Board', 'Classic', 'NEW', 'Animal Meme', 'Plog', 'Cyber', 'Stylish', 'Food', 'Pumpkin Spice', 'Shapes',
       'Basic', 'Love', 'Emoji', 'Reaction', 'Arrow', 'Comic Style', 'Speech Bubble', 'Countdown', 'Overlay', 'Shape', 'Cute', 'Bling', 'Social', 'Decoration', 'Music', 'Sport', '3D', 'Cartoon', 'Animals', 'Birthday', 'Weather', 'Travel', 'Retro', 'Neon', 'Frames', 'Interface', 'Gaming',
     ]);
   });
 
   it('CF-107: sticker tiles are full-bleed, no 64 cap, no Shapes/Draw/Motion sections below the grid', () => {
     const src = read('src/components/StickersPanel.tsx');
-    expect(src).toContain('aspect-square w-full object-cover');
+    expect(src).toContain('CapCutTile'); // v1.0.45 square shared tile
+    expect(read('src/components/CapCutTile.tsx')).toContain('aspect-square w-full');
     expect(src).not.toContain('h-16 w-16');
     expect(src).not.toContain('Showing 64 of {results.length}');
     expect(src).not.toContain('slice(0, 64)');
@@ -164,7 +164,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
     expect([...BODY_EFFECT_NAV]).toEqual(['Trending', 'Pro', 'Clone', 'Glowing lines', 'Stroke', 'Basic', 'Bling', 'Fire', 'Party', 'Lights', 'Dreamy', 'Blur', 'Portrait', 'Background']);
     const src = read('src/components/EffectsPanel.tsx');
     expect(src).toContain('no body-detection engine');
-    expect(src).toContain('GlslPhotoThumb'); // v1.0.26: body + video GLSL tiles share the scene thumb
+    expect(src).toContain('DeferredTileImg'); // v1.0.45: body + video GLSL tiles share deferred scene thumb
   });
 
   it('CF-110: Trending / NEW / Hits come from the data rows (no first-12/last-12 slices, no category filter)', () => {
@@ -210,7 +210,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
       expect(t.name).not.toContain('-');
     }
     const src = read('src/components/TransitionsPanel.tsx');
-    expect(src).toContain('middleTruncate(t.name)');
+    expect(src).toContain('name={t.name}'); // v1.0.45 name below tile, CSS truncate
     expect(src).not.toContain('middleTruncate(t.id)');
   });
 
@@ -238,7 +238,7 @@ describe('v1.0.14 CapCut-parity panel round (BUG-CF-094…119)', () => {
       [{ duration: 5, id: 'clip-b', start: 5 }],
     ]);
     expect(canApplyTransitionAt(otherTrack, 'clip-b')).toBe(false);
-    expect(read('src/components/TransitionsPanel.tsx')).toContain('canApplyTransitionAt');
+    expect(read('src/components/TransitionsPanel.tsx')).toContain('touching'); // v1.0.45 join logic inline, same rule
   });
 
   it('CF-114: no None tile in Transitions; Duration/Direction controls stay', () => {

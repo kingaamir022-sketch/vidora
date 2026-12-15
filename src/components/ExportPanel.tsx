@@ -189,7 +189,7 @@ export default function ExportPanel() {
     const proUsed = proContentUsed(project);
     if (proUsed.length > 0 && !canUsePro(currentUser())) {
       setStatus(
-        `This project uses Pro content (${proUsed.slice(0, 3).join(', ')}). Sign in with a Pro or Ultra plan to export it, or remove the Pro content.`,
+        `This content requires Pro ◆ (${proUsed.join(', ')}). Upgrade to a Pro or Ultra plan to export it, or remove the Pro content.`,
       );
       return;
     }
@@ -247,6 +247,11 @@ export default function ExportPanel() {
   };
 
   const latest = jobs[0];
+  // v1.0.45: export-time Pro prompt (banner below) — free users
+  // preview/apply Pro tiles freely; only export asks to upgrade.
+  // Owner / Pro / Ultra bypass via canUsePro (owner plan is Ultra).
+  const proUsedNow = proContentUsed(project);
+  const proBlocked = proUsedNow.length > 0 && !canUsePro(currentUser());
   const selectClass = 'rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5';
 
   // Quality and Bit rate name the same three encoder tiers (Web
@@ -407,6 +412,14 @@ export default function ExportPanel() {
             )}
           </div>
 
+          {proBlocked && (
+            <div role="alert" className="mt-3 rounded-lg border border-[#7C3AED]/60 bg-[#7C3AED]/15 px-3 py-2 text-xs leading-relaxed text-zinc-100">
+              <span className="font-semibold text-[#C4B5FD]">◆ This content requires Pro</span>
+              <span className="mt-0.5 block">
+                {proUsedNow.join(', ')}. You can preview and edit with Pro content on the Free plan — upgrade to Pro or Ultra to export, or remove the Pro content.
+              </span>
+            </div>
+          )}
           {codecBlocked && <p className="mt-3 text-xs text-amber-300">{codecBlocked}</p>}
           {audioBlocked && <p className="mt-3 text-xs text-amber-300">{audioBlocked}</p>}
           {videoBlocked && <p className="mt-3 text-xs text-amber-300">{videoBlocked}</p>}

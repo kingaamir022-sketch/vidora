@@ -154,8 +154,8 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     expect(TOOL_EFFECT_DEFS.length).toBe(7);
     expect(GLSL_EFFECT_CATALOG.length).toBe(346);
     expect(TRANSITION_TYPES.length).toBe(189);
-    expect(STICKER_CATALOG.length).toBe(1288);
-    expect(BASE_DESIGNS.length).toBe(161);
+    expect(STICKER_CATALOG.length).toBe(2816);
+    expect(BASE_DESIGNS.length).toBe(352);
     // Every expanded SVG is a single <svg>…</svg> (no double wrap).
     for (const s of STICKER_CATALOG) {
       expect((s.svg.match(/<svg/g) || []).length, s.id).toBe(1);
@@ -215,7 +215,7 @@ describe('v1.0.18 Phase 3 — content data system (BUG-CF-203…)', () => {
     ]);
     // Vision Board / Pumpkin Spice bases are Pro; nothing else.
     expect(STICKER_PRO_ROWS).toEqual(['Vision Board', 'Pumpkin Spice']);
-    expect(BASE_DESIGNS.filter((b) => b.pro).length).toBe(14);
+    expect(BASE_DESIGNS.filter((b) => b.pro).length).toBe(20);
     // Featured templates are Pro, and the set is the curated 8.
     expect(FEATURED_TEMPLATE_IDS.size).toBe(8);
     expect(TEMPLATE_CATALOG.filter((t) => t.pro).map((t) => t.id).sort()).toEqual([...FEATURED_TEMPLATE_IDS].sort());

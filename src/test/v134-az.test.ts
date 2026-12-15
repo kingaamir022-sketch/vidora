@@ -16,6 +16,7 @@ import { ANIM_BY_CATEGORY } from '../components/PropertiesPanel';
 import { animationState } from '../lib/keyframes';
 import { PER_LETTER_KINDS, isPerLetterKind, letterAnimationState } from '../lib/textAnim';
 import { STEM_KINDS, separateStems, stemRms } from '../lib/stems';
+import { tileIsPro } from '../lib/tileLibrary';
 import { speedCurveMultiplier, speedCurveSourceOffset, type SpeedCurveKind } from '../lib/speedCurve';
 import { breakApartCompound, compoundInnerTracks, findClip, flattenSoundingClips, makeCompound } from '../lib/timeline';
 import { useProjectStore } from '../store/projectStore';
@@ -313,7 +314,7 @@ describe('v1.0.34 per-tile Pro rule (ASSUMED, consistent)', () => {
 
   it('proContentUsed detects Pro text preset, incl. inside a compound; free preset ignored', () => {
     const pro = TEXT_STYLE_PRESETS.find((p) => p.pro)!;
-    const free = TEXT_STYLE_PRESETS.find((p) => !p.pro)!;
+    const free = TEXT_STYLE_PRESETS.find((p) => !p.pro && !tileIsPro(`text:${p.id}`, p.pro || undefined))!;
     expect(proContentUsed(clipPatch(fakeProject(), { textPresetId: pro.id }))).toContain(pro.name);
     expect(proContentUsed(clipPatch(fakeProject(), { textPresetId: free.id }))).not.toContain(free.name);
     const p = fakeProject();
@@ -394,11 +395,11 @@ describe('v1.0.34 audio buffer size has a real consumer', () => {
 });
 
 describe('v1.0.34 version, templates, help copy', () => {
-  it('version pins agree on 1.0.44', () => {
-    expect(pkg.version).toBe('1.0.44');
-    expect(APP_VERSION).toBe('1.0.44');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.44'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.44');
+  it('version pins agree on 1.0.45', () => {
+    expect(pkg.version).toBe('1.0.45');
+    expect(APP_VERSION).toBe('1.0.45');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.45'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.45');
   });
 
   it('templates total 4,407 (73 text anims × 7 grew the generator)', () => {
@@ -407,7 +408,7 @@ describe('v1.0.34 version, templates, help copy', () => {
 
   it('HelpCenter: accounts described honestly, stale copy gone', () => {
     const src = read('src/components/HelpCenter.tsx');
-    expect(src).toContain('What’s new in v1.0.44');
+    expect(src).toContain('What’s new in v1.0.45');
     expect(src).not.toContain('Vexora-Setup-');
     expect(src).not.toContain('There are no accounts');
     expect(src).toContain('accounts are local to this PC');

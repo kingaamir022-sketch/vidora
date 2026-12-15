@@ -5,6 +5,9 @@ import { BUILTIN_LUTS, lutThumbnail } from '../lib/lut';
 import { deleteAdjustmentPreset, loadAdjustmentPresets, saveAdjustmentPreset } from '../lib/adjustmentPresets';
 import { newId } from '../schema/project';
 import PanelShell, { SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import CapCutTile, { DeferredTileImg } from './CapCutTile';
+import { downloadTile, isTileDownloaded, tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
+import { tileSceneDataUrl } from '../lib/tileScene';
 
 /**
  * Adjustment tab (v1.0.14, BUG-CF-121/122/123). CapCut behaviour:
@@ -32,6 +35,9 @@ export default function AdjustmentPanel() {
   const [lutNote, setLutNote] = useState<string | null>(null);
   const [adjustSettingsOpen, setAdjustSettingsOpen] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
+  // v1.0.45 tiles: click = preview/select, hover "+" creates the
+  // adjustment layer above (preset/LUT applied to that layer/clip).
+  const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const lutFileRef = useRef<HTMLInputElement>(null);
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
@@ -61,11 +67,24 @@ export default function AdjustmentPanel() {
     setLutNote(err ? null : `✓ Imported “${file.name}”${clip ? ` and applied it to “${clip.name}”` : ''}. Pick a clip and use the LUT list below to change it.`);
   };
 
-  const applyPreset = (id: string) => {
+  // "+" on a preset: create/select the adjustment layer above the
+  // clips, then put the preset's grade on that layer.
+  const addPresetLayer = (id: string) => {
     const preset = presets.find((p) => p.id === id);
-    if (!preset || !clip) return;
-    updateAdjustment(preset.adjustment);
+    if (!preset) return;
+    if (addAdjustmentClip()) updateAdjustment(preset.adjustment);
   };
+
+  // "+" on a built-in look: with a clip selected it applies there;
+  // otherwise it creates the adjustment layer first (the store
+  // redirects the LUT to the top video clip under the playhead).
+  const addLutLayer = (name: string) => {
+    if (!clip) addAdjustmentClip();
+    setBuiltinLut(name);
+  };
+
+  const presetGrade = (a: (typeof presets)[number]['adjustment']) =>
+    `brightness(${1 + (a.brightness ?? 0) * 0.6 + (a.exposure ?? 0) * 0.15}) contrast(${1 + (a.contrast ?? 0) * 0.6}) saturate(${1 + (a.saturation ?? 0) * 0.8}) hue-rotate(${a.hue ?? 0}deg)`;
 
   return (
     <PanelShell
@@ -118,18 +137,24 @@ export default function AdjustmentPanel() {
         </div>
       )}
 
-      {/* BUG-CF-121: the "Custom adjustment" tile is the FIRST content
-          tile — a grey tile with a teal + that opens the Adjust panel
-          and creates the timeline adjustment clip. */}
-      <button
-        type="button"
-        onClick={() => addAdjustmentClip()}
-        title="Open the Adjust panel and add an adjustment clip to the timeline"
-        className="mt-3 flex h-28 w-full flex-col items-center justify-center gap-2 rounded-lg bg-[#3D3D3D] text-[#A8A8A8] hover:bg-[#454545] hover:text-[#F2F2F2]"
-      >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00D9D9] text-xl font-bold text-[#062A2A]">+</span>
-        <span className="text-xs font-semibold">Custom adjustment</span>
-      </button>
+      {/* v1.0.45: Custom is a small square tile like CapCut's preset
+          tiles (was one huge grey card). Click / "+" creates the
+          adjustment layer; drag does the same at the drop point. */}
+      <div className="mt-3 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+        <CapCutTile
+          name="Custom adjustment"
+          selected={selectedTileId === 'custom'}
+          onClick={() => { setSelectedTileId('custom'); addAdjustmentClip(); }}
+          onApply={() => addAdjustmentClip()}
+          applyLabel="Add adjustment layer"
+          dragPayload={{ id: 'custom', kind: 'adjustment' }}
+          testId="adjustment-custom-tile"
+        >
+          <span className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#3D3D3D] text-[#A8A8A8]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00D9D9] text-xl font-bold text-[#062A2A]">+</span>
+          </span>
+        </CapCutTile>
+      </div>
 
       {saving && (
         <div className="mt-3 rounded-md border border-[#2E2E2E] bg-[#242424] p-2">
@@ -157,34 +182,36 @@ export default function AdjustmentPanel() {
           {visiblePresets.length === 0 ? (
             <p className="mt-2 text-xs text-zinc-500">No presets yet — tune a clip's colours, then save it here.</p>
           ) : (
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {visiblePresets.map((p) => (
-                <div key={p.id} className="relative overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424]">
-                  <button type="button" onClick={() => applyPreset(p.id)} disabled={!clip} title={clip ? `Apply “${p.name}” to “${clip.name}”` : 'Select a clip first'} className="block w-full text-left disabled:opacity-60">
-                    <span
-                      className="block h-14 w-full"
-                      style={{
-                        background: `linear-gradient(135deg, hsl(${Math.round(((p.adjustment.hue ?? 0) + 360) % 360)}, 60%, ${Math.round(30 + (p.adjustment.brightness ?? 0) * 30)}%), hsl(${Math.round(((p.adjustment.hue ?? 0) + 120) % 360)}, 55%, 35%))`,
-                      }}
-                    />
-                    <span className="block truncate px-2 py-1 text-[11px]" title={p.name}>{p.name}</span>
-                  </button>
-                  <button type="button" onClick={() => setPresets(deleteAdjustmentPreset(p.id))} aria-label={`Delete preset ${p.name}`} className="absolute right-1 top-1 rounded bg-black/50 px-1 text-[11px] text-zinc-300 hover:text-white">×</button>
+            <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+              {visiblePresets.map((preset, i) => (
+                <div key={preset.id} className="relative min-w-0">
+                  <CapCutTile
+                    name={preset.name}
+                    selected={selectedTileId === preset.id}
+                    onClick={() => setSelectedTileId(preset.id)}
+                    onApply={() => addPresetLayer(preset.id)}
+                    applyLabel={`Add ${preset.name} adjustment layer`}
+                    dragPayload={{ id: `preset:${preset.id}`, kind: 'adjustment' }}
+                    title={clip ? `${preset.name} — + adds an adjustment layer with this grade` : `${preset.name} — + adds an adjustment layer with this grade`}
+                  >
+                    <span className="block h-full w-full" style={{ filter: presetGrade(preset.adjustment) }}>
+                      <DeferredTileImg
+                        cacheKey={`adjustment-preset:${preset.id}`}
+                        make={() => tileSceneDataUrl(tilePreviewSeed('adjustment', preset.id, i), 256, 256)}
+                      />
+                    </span>
+                  </CapCutTile>
+                  <button type="button" onClick={() => setPresets(deleteAdjustmentPreset(preset.id))} aria-label={`Delete preset ${preset.name}`} title="Delete preset" className="absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-[11px] text-zinc-200 hover:text-white">×</button>
                 </div>
               ))}
             </div>
           )}
-          <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-            Brand presets from the Spaces page’s Brand kit appear here too. Colour sliders live in the inspector: select a clip → Adjust tab.
-          </p>
         </>
       )}
 
       {section === 'lut' && (
         <>
           <SectionHeading>LUT</SectionHeading>
-          <p className="mt-1 text-[11px] text-zinc-500">Import a .cube or .3dl file or pick a built-in Vexora look. Intensity blends the look in.</p>
-          {/* BUG-CF-123: the large grey Import tile, first in the LUT view. */}
           <input
             ref={lutFileRef}
             type="file"
@@ -197,41 +224,58 @@ export default function AdjustmentPanel() {
               e.target.value = '';
             }}
           />
-          <button
-            type="button"
-            onClick={() => lutFileRef.current?.click()}
-            title="Import a LUT file (.cube or .3dl)"
-            className="mt-2 flex h-28 w-full flex-col items-center justify-center gap-2 rounded-lg bg-[#3D3D3D] text-[#A8A8A8] hover:bg-[#454545] hover:text-[#F2F2F2]"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00D9D9] text-xl font-bold text-[#062A2A]">+</span>
-            <span className="text-xs font-semibold">Import</span>
-            <span className="text-[11px]">Supports .cube/.3dl</span>
-          </button>
           {lutError && <p role="alert" className="mt-2 text-[11px] text-red-400">{lutError}</p>}
           {lutNote && <p role="status" className="mt-2 text-[11px] text-emerald-400">{lutNote}</p>}
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {BUILTIN_LUTS.map((lut) => {
-              const thumb = lutThumbnail(lut);
-              return (
-                <button
-                  key={lut.id}
-                  type="button"
-                  onClick={() => clip && setBuiltinLut(lut.name)}
-                  disabled={!clip}
-                  title={lut.name}
-                  className={`overflow-hidden rounded-lg border text-left text-[11px] disabled:opacity-60 ${clip?.lut?.name === lut.name ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
-                >
-                  {thumb && <img src={thumb} alt="" className="h-12 w-full object-cover" />}
-                  <span className="block truncate px-2 py-1">{lut.name}</span>
-                </button>
-              );
-            })}
-            {clip?.lut && (
-              <button type="button" onClick={() => setLut(null)} className="rounded-lg border border-[#2E2E2E] px-2 py-1 text-[11px]">
-                Clear LUT
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+            <div className="min-w-0">
+              <button
+                type="button"
+                onClick={() => lutFileRef.current?.click()}
+                title="Import a LUT file (.cube or .3dl)"
+                className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#3D3D3D] bg-[#242424] text-[#A8A8A8] hover:border-[#00D9D9] hover:text-[#00D9D9]"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00D9D9] text-xl font-bold text-[#062A2A]">+</span>
+                <span className="text-[11px]">.cube/.3dl</span>
               </button>
-            )}
+              <p className="mt-1 truncate text-[11px] leading-tight text-[#A8A8A8]">Import</p>
+            </div>
+            {BUILTIN_LUTS.map((lut, i) => (
+              <div
+                key={lut.id}
+                className="min-w-0"
+                title={`${lut.name} — click previews, + adds a layer, double-click applies to the selected clip`}
+                onDoubleClick={() => {
+                  if (!isTileDownloaded(`filter:${lut.id}`)) {
+                    void downloadTile(`filter:${lut.id}`);
+                    return;
+                  }
+                  if (clip) setBuiltinLut(lut.name);
+                }}
+              >
+              <CapCutTile
+                name={lut.name}
+                pro={tileIsPro(`filter:${lut.id}`, lut.pro || undefined)}
+                selected={selectedTileId === lut.id || clip?.lut?.name === lut.name}
+                downloadKey={`filter:${lut.id}`}
+                onClick={() => setSelectedTileId(lut.id)}
+                onApply={() => addLutLayer(lut.name)}
+                applyLabel={`Add ${lut.name} adjustment layer`}
+                dragPayload={{ id: `lut:${lut.id}`, kind: 'adjustment' }}
+                testId={`adjustment-lut-${lut.id}`}
+              >
+                <DeferredTileImg
+                  cacheKey={`adjustment-lut:${lut.id}`}
+                  make={() => lutThumbnail(lut, 256, 256) || tileSceneDataUrl(tilePreviewSeed('adjustment', lut.id, i), 256, 256)}
+                />
+              </CapCutTile>
+              </div>
+            ))}
           </div>
+          {clip?.lut && (
+            <button type="button" onClick={() => setLut(null)} className="mt-2 rounded-lg border border-[#2E2E2E] px-2 py-1 text-[11px]">
+              Clear LUT
+            </button>
+          )}
           {clip?.lut && (
             <label className="mt-3 flex items-center gap-2 text-xs">
               LUT intensity
@@ -248,7 +292,6 @@ export default function AdjustmentPanel() {
               <span className="w-10 text-right font-mono">{clip.lut.name} · {Math.round(clip.lut.intensity * 100)}%</span>
             </label>
           )}
-          {!clip && <p className="mt-2 text-[11px] text-zinc-500">Select a clip on the timeline to apply a LUT.</p>}
         </>
       )}
     </PanelShell>

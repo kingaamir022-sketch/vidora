@@ -17,7 +17,7 @@
  */
 
 import { evaluateClipAt, fitRect, renderClipFrame, rectsForLayout } from './compositor';
-import { activeSegmentEffects } from './timeline';
+import { applyAdjustmentLayers, activeSegmentEffects } from './timeline';
 import { glslEffectInstances } from './effects';
 import { ensurePersonMask, maskToCanvas } from './personMask';
 import { drawTransition, transitionProgress } from './transitions';
@@ -702,7 +702,8 @@ export async function renderTimelineFrame(
     // for THIS frame only. This gates preview AND export, because the
     // export engine renders through renderTimelineFrame.
     const active = activeSegmentEffects(project, clip, time);
-    const gated: Clip = active.length > 0 ? { ...clip, effects: [...clip.effects, ...active] } : clip;
+    const layered = applyAdjustmentLayers(project, clip, time);
+    const gated: Clip = active.length > 0 ? { ...layered, effects: [...layered.effects, ...active] } : layered;
     // Phase 7: the ML person mask (MediaPipe) — only when the gated clip
     // has a body-only effect or ML background removal. The mask is
     // computed from the SOURCE frame (before effects) at the compositor's

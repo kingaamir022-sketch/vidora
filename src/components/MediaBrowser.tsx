@@ -18,6 +18,10 @@ import { BACKGROUND_CATALOG, BACKGROUND_CATEGORIES, backgroundThumbnail } from '
 import { newId, type MediaItem } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
 import { IconChevronDown, IconChevronRight, IconPlus, IconStar } from './icons';
+import CapCutTile, { DeferredTileImg, useTileDownloaded } from './CapCutTile';
+import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
+import { tileSceneDataUrl } from '../lib/tileScene';
+import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 
 type MediaSection =
   | 'import'
@@ -41,6 +45,18 @@ function loadFavorites(): string[] {
   } catch {
     return [];
   }
+}
+
+/** Registers a downloaded stock asset into project media (under
+ * its drag payload id) so timeline drops resolve via the store. */
+function RegisterWhenDownloaded({ downloadKey, register }: { downloadKey: string; register?: () => void }) {
+  const { downloaded } = useTileDownloaded(downloadKey);
+  const registerRef = useRef(register);
+  registerRef.current = register;
+  useEffect(() => {
+    if (downloaded) registerRef.current?.();
+  }, [downloaded]);
+  return null;
 }
 
 /**
@@ -96,6 +112,9 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   const [mediaFilter, setMediaFilter] = useState<PanelFilter>('all');
   // v1.0.37 (v20 frame 013): sort icon next to Import/Record/filter.
   const [mediaSort, setMediaSort] = useState<'added' | 'name'>('added');
+  // v1.0.45 tiles: stock/background click = preview/select (the "+"
+  // adds at the playhead), like CapCut library panels.
+  const [previewStockId, setPreviewStockId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -141,14 +160,16 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
   const addAiClip = (entryId: string) => {
     const entry = AI_CLIPS.find((c) => c.id === entryId);
     if (!entry) return;
-    const item = aiClipToMediaItem(entry, newId('media'));
+    // Deterministic id = drag payload id, so a timeline drop
+    // resolves through addMediaToTimeline(payload.id) directly.
+    const item = aiClipToMediaItem(entry, `ai-clip:${entry.id}`);
     addMediaItem(item);
     addMediaToTimeline(item.id);
   };
   const addAiImage = (entryId: string) => {
     const entry = AI_IMAGES.find((i) => i.id === entryId);
     if (!entry) return;
-    const item = aiImageToMediaItem(entry, newId('media'));
+    const item = aiImageToMediaItem(entry, `ai-image:${entry.id}`);
     addMediaItem(item);
     addAiMediaClip(item.id);
   };
@@ -290,12 +311,83 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
     addAiMediaClip(item.id);
   };
 
+  // v1.0.45: ONE shared CapCut tile for stock/backgrounds — square
+  // photo-style preview (distinct seeded original scene per tile,
+  // with the item's own artwork over it when it has one), name
+  // below, Pro diamond, download-to-library circle, heart
+  // favourite, click = preview/select, hover "+" adds at playhead.
+  // Stock is original Vexora content in CapCut's stock slots —
+  // licensed stock is never copied (labelled in the sections).
+  const stockTile = (opts: {
+    id: string;
+    name: string;
+    index: number;
+    artwork?: string;
+    badge?: string;
+    downloadKey: string;
+    dragId: string;
+    dragKind: 'background' | 'media';
+    onAdd: () => void;
+    /** Register the downloaded asset in project media under the
+     * drag payload id, so TimelineShell's addMediaToTimeline(id)
+     * drop resolves (placement research: stock downloads into the
+     * project on add). Backgrounds need none — their id resolves
+     * through addBackgroundClip(id, at). */
+    register?: () => void;
+  }) => (
+    <CapCutTile
+      key={opts.id}
+      name={opts.name}
+      pro={tileIsPro(opts.downloadKey)}
+      selected={previewStockId === opts.id}
+      favorite={favorites.includes(opts.id)}
+      onFavorite={() => toggleFavorite(opts.id)}
+      downloadKey={opts.downloadKey}
+      onClick={() => setPreviewStockId(opts.id)}
+      onApply={opts.onAdd}
+      applyLabel={`Add ${opts.name} to timeline`}
+      dragPayload={{ id: opts.dragId, kind: opts.dragKind }}
+      testId={`media-stock-${opts.id}`}
+    >
+      <span className="relative block h-full w-full">
+        <DeferredTileImg
+          cacheKey={`media-stock:${opts.id}`}
+          make={() => tileSceneDataUrl(tilePreviewSeed('media', opts.id, opts.index), 256, 256)}
+        />
+        {opts.artwork && (
+          <img
+            src={opts.artwork}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            draggable={false}
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            className="absolute inset-0 h-full w-full object-cover opacity-90"
+          />
+        )}
+        {opts.badge && (
+          <span className="absolute right-1 top-1 rounded bg-black/70 px-1 py-0.5 text-[10px] text-white">{opts.badge}</span>
+        )}
+      </span>
+      <RegisterWhenDownloaded downloadKey={opts.downloadKey} register={opts.register} />
+    </CapCutTile>
+  );
+
   // v1.0.37 (v20 frames 013-049): wide filmstrip thumbnail, plain
   // duration top-right, dark "Added" badge top-left once on the
   // timeline, teal "+" bottom-right adds it; clicking the thumbnail
   // previews it ("Previewing — video"); filename below the thumbnail.
   const mediaCard = (m: (typeof media)[number]) => (
-    <div key={m.id} className={`relative overflow-hidden rounded-lg border bg-[#242424] ${previewingMediaId === m.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E]'}`}>
+    <div
+      key={m.id}
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData(PANEL_DRAG_MIME, encodePanelDrag({ id: m.id, kind: 'media' }));
+        e.dataTransfer.setData('text/plain', encodePanelDrag({ id: m.id, kind: 'media' }));
+        e.dataTransfer.effectAllowed = 'copy';
+      }}
+      className={`relative overflow-hidden rounded-lg border bg-[#242424] ${previewingMediaId === m.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E]'}`}
+    >
       <button type="button" onClick={() => setPreviewingMediaId(m.id)} title={`${m.name} — click to preview`} className="relative block w-full text-left">
         {m.thumbnail ? (
           <img src={m.thumbnail} alt={m.name} className="h-20 w-full object-cover" />
@@ -477,17 +569,23 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
             <div className="mt-3 grid grid-cols-1 gap-2">{filtered.map(mediaCard)}</div>
           )}
           <SectionHeading>Backgrounds</SectionHeading>
-          <p className="mt-1 text-[11px] text-[#6E6E6E]">All 30 procedural full-frame backgrounds. Click one to add it as a 5-second clip.</p>
+          <p className="mt-1 text-[11px] text-[#6E6E6E]">Original full-frame backgrounds.</p>
           {BACKGROUND_CATEGORIES.map((cat) => (
             <div key={cat} className="mt-2">
               <p className="text-[11px] font-semibold text-[#A8A8A8]">{cat}</p>
-              <div className="mt-1 grid grid-cols-2 gap-2">
-                {BACKGROUND_CATALOG.filter((b) => b.category === cat).map((b) => (
-              <button key={b.id} type="button" onClick={() => addBackgroundClip(b.id)} title={`${b.name} — ${b.description}`} className="overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#3D3D3D]">
-                <img src={backgroundThumbnail(b)} alt={b.name} className="h-14 w-full object-cover" />
-                  <span className="block truncate px-2 py-1 text-[11px]">{b.name}</span>
-                </button>
-                ))}
+              <div className="mt-1 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+                {BACKGROUND_CATALOG.filter((b) => b.category === cat).map((b, i) =>
+                  stockTile({
+                    artwork: backgroundThumbnail(b),
+                    downloadKey: `background:${b.id}`,
+                    dragId: b.id,
+                    dragKind: 'background',
+                    id: `bg:${b.id}`,
+                    index: i,
+                    name: b.name,
+                    onAdd: () => addBackgroundClip(b.id),
+                  }),
+                )}
               </div>
             </div>
           ))}
@@ -497,18 +595,25 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
               <p className="mt-1 text-[11px] text-[#6E6E6E]">AI clips need the library files — they are not in this install.</p>
             ) : (
               <>
-                <p className="mt-1 text-[11px] text-[#6E6E6E]">100 original AI clips. Click one to add it to the timeline.</p>
+                <p className="mt-1 text-[11px] text-[#6E6E6E]">Original AI clips.</p>
                 {filteredAiClips.length === 0 ? (
                   <p className="mt-2 text-xs text-[#6E6E6E]">No AI clips match this search.</p>
                 ) : (
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {filteredAiClips.map((c) => (
-                      <button key={c.id} type="button" onClick={() => addAiClip(c.id)} title={`${c.name} — click to add to timeline`} className="relative overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#3D3D3D]">
-                        <img src={c.poster} alt={c.name} loading="lazy" className="h-14 w-full object-cover" />
-                        <span className="absolute right-1 top-1 rounded bg-black/70 px-1 py-0.5 text-[10px] text-white">{formatDuration(c.duration)}</span>
-                        <span className="block truncate px-2 py-1 text-[11px]">{c.name}</span>
-                      </button>
-                    ))}
+                  <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+                    {filteredAiClips.map((c, i) =>
+                      stockTile({
+                        artwork: c.poster,
+                        badge: formatDuration(c.duration),
+                        downloadKey: `media:ai-clip:${c.id}`,
+                        dragId: `ai-clip:${c.id}`,
+                        dragKind: 'media',
+                        id: `ai-clip:${c.id}`,
+                        index: i,
+                        name: c.name,
+                        onAdd: () => addAiClip(c.id),
+                        register: () => addMediaItem(aiClipToMediaItem(c, `ai-clip:${c.id}`)),
+                      }),
+                    )}
                   </div>
                 )}
               </>
@@ -520,17 +625,24 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
               <p className="mt-1 text-[11px] text-[#6E6E6E]">AI images need the library files — they are not in this install.</p>
             ) : (
               <>
-                <p className="mt-1 text-[11px] text-[#6E6E6E]">110 original AI images. Click one to add it to the timeline.</p>
+                <p className="mt-1 text-[11px] text-[#6E6E6E]">Original AI images.</p>
                 {filteredAiImages.length === 0 ? (
                   <p className="mt-2 text-xs text-[#6E6E6E]">No AI images match this search.</p>
                 ) : (
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {filteredAiImages.map((i) => (
-                      <button key={i.id} type="button" onClick={() => addAiImage(i.id)} title={`${i.name} — click to add to timeline`} className="overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#3D3D3D]">
-                        <img src={i.file} alt={i.name} loading="lazy" className="h-14 w-full object-cover" />
-                        <span className="block truncate px-2 py-1 text-[11px]">{i.name}</span>
-                      </button>
-                    ))}
+                  <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+                    {filteredAiImages.map((img, i) =>
+                      stockTile({
+                        artwork: img.file,
+                        downloadKey: `media:ai-image:${img.id}`,
+                        dragId: `ai-image:${img.id}`,
+                        dragKind: 'media',
+                        id: `ai-image:${img.id}`,
+                        index: i,
+                        name: img.name,
+                        onAdd: () => addAiImage(img.id),
+                        register: () => addMediaItem(aiImageToMediaItem(img, `ai-image:${img.id}`)),
+                      }),
+                    )}
                   </div>
                 )}
               </>
@@ -546,7 +658,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
           {usedMedia.length === 0 ? (
             <p className="mt-3 text-xs text-[#6E6E6E]">Nothing on the timeline yet. Add media from the Media section.</p>
           ) : (
-            <div className="mt-3 grid grid-cols-2 gap-2">{usedMedia.map(mediaCard)}</div>
+            <div className="mt-3 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">{usedMedia.map(mediaCard)}</div>
           )}
         </>
       )}
@@ -591,7 +703,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
         <>
           <SectionHeading>Spaces</SectionHeading>
           <p className="mt-1 text-[11px] leading-relaxed text-[#6E6E6E]">
-            Media from all your saved projects, right here in the editor. Click an item to add it to this timeline.
+            Media from all your saved projects. Hover a tile and use + to add it to this timeline.
           </p>
           <div className="mt-2 flex flex-wrap gap-1">
             {spaceFolders.map((f) => (
@@ -602,23 +714,34 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
           {spaceMedia.length === 0 ? (
             <p className="mt-3 text-xs text-[#6E6E6E]">No media in your space yet — import files in any project and they appear here.</p>
           ) : (
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {spaceMedia.slice(0, 60).map(({ item: m, projectName }) => (
-                <button
+            <div className="mt-3 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+              {spaceMedia.slice(0, 60).map(({ item: m, projectName }, i) => (
+                <CapCutTile
                   key={`${projectName}-${m.id}`}
-                  type="button"
-                  onClick={() => addSpaceMedia(m)}
-                  title={`${m.name} (${projectName}) — click to add to timeline`}
-                  className="relative overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#00D9D9]"
+                  name={m.name}
+                  selected={previewStockId === `space:${m.id}`}
+                  favorite={favorites.includes(m.id)}
+                  onFavorite={() => toggleFavorite(m.id)}
+                  onClick={() => {
+                    setPreviewStockId(`space:${m.id}`);
+                    if (!media.some((x) => x.id === m.id)) addMediaItem({ ...m, folderId: 'folder-all' });
+                  }}
+                  onApply={() => addSpaceMedia(m)}
+                  applyLabel={`Add ${m.name} to timeline`}
+                  dragPayload={{ id: m.id, kind: 'media' }}
+                  title={`${m.name} (${projectName})`}
                 >
-                  {m.thumbnail ? (
-                    <img src={m.thumbnail} alt={m.name} className="h-16 w-full object-cover" />
-                  ) : (
-                    <span className="flex h-16 w-full items-center justify-center bg-[#2E2E2E] text-xs uppercase text-[#A8A8A8]">{m.kind}</span>
-                  )}
-                  <span className="block truncate px-2 pt-1 text-[11px]">{m.name}</span>
-                  <span className="block truncate px-2 pb-1.5 text-[10px] text-[#6E6E6E]">{projectName}</span>
-                </button>
+                  <span className="relative block h-full w-full">
+                    <DeferredTileImg
+                      cacheKey={`media-space:${m.id}`}
+                      make={() => tileSceneDataUrl(tilePreviewSeed('media', m.id, i), 256, 256)}
+                    />
+                    {m.thumbnail && (
+                      <img src={m.thumbnail} alt="" aria-hidden loading="lazy" draggable={false} onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" />
+                    )}
+                    <span className="absolute bottom-1 left-1 max-w-[80%] truncate rounded bg-black/60 px-1 py-0.5 text-[10px] text-white">{projectName}</span>
+                  </span>
+                </CapCutTile>
               ))}
             </div>
           )}
@@ -631,27 +754,42 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
         <>
           <SectionHeading>Library</SectionHeading>
           <p className="mt-1 text-[11px] leading-relaxed text-[#6E6E6E]">
-            Generated assets, right here in the editor. Click an item to add it to this timeline.
+            Generated original assets. Hover a tile and use + to add it to this timeline.
           </p>
           <PanelSearch value={search} onChange={setSearch} placeholder="Search the library" showFilter={false} />
           <SectionHeading>AI clips</SectionHeading>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {filteredAiClips.slice(0, 24).map((c) => (
-              <button key={c.id} type="button" onClick={() => addAiClip(c.id)} title={`${c.name} — click to add to timeline`} className="relative overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#00D9D9]">
-                <img src={c.poster} alt={c.name} loading="lazy" className="h-14 w-full object-cover" />
-                <span className="block truncate px-2 py-1 text-[11px]">{c.name}</span>
-              </button>
-            ))}
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+            {filteredAiClips.slice(0, 24).map((c, i) =>
+              stockTile({
+                artwork: c.poster,
+                badge: formatDuration(c.duration),
+                downloadKey: `media:ai-clip:${c.id}`,
+                dragId: `ai-clip:${c.id}`,
+                dragKind: 'media',
+                id: `ai-clip:${c.id}`,
+                index: i,
+                name: c.name,
+                onAdd: () => addAiClip(c.id),
+                        register: () => addMediaItem(aiClipToMediaItem(c, `ai-clip:${c.id}`)),
+              }),
+            )}
           </div>
           {filteredAiClips.length === 0 && <p className="mt-2 text-xs text-[#6E6E6E]">No AI clips match this search.</p>}
           <SectionHeading>AI images</SectionHeading>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {filteredAiImages.slice(0, 24).map((i) => (
-              <button key={i.id} type="button" onClick={() => addAiImage(i.id)} title={`${i.name} — click to add to timeline`} className="overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#00D9D9]">
-                <img src={i.file} alt={i.name} loading="lazy" className="h-14 w-full object-cover" />
-                <span className="block truncate px-2 py-1 text-[11px]">{i.name}</span>
-              </button>
-            ))}
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+            {filteredAiImages.slice(0, 24).map((img, i) =>
+              stockTile({
+                artwork: img.file,
+                downloadKey: `media:ai-image:${img.id}`,
+                dragId: `ai-image:${img.id}`,
+                dragKind: 'media',
+                id: `ai-image:${img.id}`,
+                index: i,
+                name: img.name,
+                onAdd: () => addAiImage(img.id),
+                        register: () => addMediaItem(aiImageToMediaItem(img, `ai-image:${img.id}`)),
+              }),
+            )}
           </div>
           {filteredAiImages.length === 0 && <p className="mt-2 text-xs text-[#6E6E6E]">No AI images match this search.</p>}
           <SectionHeading>Music &amp; sound effects</SectionHeading>
@@ -693,7 +831,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
               <button type="button" onClick={openDashboard} className="mt-2 text-xs font-semibold text-[#00D9D9]">Go to Library</button>
             </div>
           ) : (
-            <div className="mt-3 grid grid-cols-2 gap-2">{favoriteMedia.map(mediaCard)}</div>
+            <div className="mt-3 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">{favoriteMedia.map(mediaCard)}</div>
           )}
         </>
       )}
@@ -745,7 +883,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
           {generated.length > 0 && (
             <>
               <SectionHeading>Results</SectionHeading>
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
                 {generated.map((g) => (
                   <button key={g.id} type="button" onClick={() => void addGenerated(g)} title="Click to add to the timeline" className="overflow-hidden rounded-lg border border-[#2E2E2E] bg-[#242424] text-left hover:border-[#00D9D9]">
                     {g.kind === 'video' ? (

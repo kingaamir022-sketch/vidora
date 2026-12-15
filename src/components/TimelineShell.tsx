@@ -1,10 +1,12 @@
+import { loadAdjustmentPresets } from '../lib/adjustmentPresets';
+import { BUILTIN_LUTS } from '../lib/lut';
 import { useEffect, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip, findSegment, findSyncSlips, projectDuration, snapTarget, snapTime, snapToFrame, snapTrimDelta } from '../lib/timeline';
 import type { Track } from '../schema/project';
 import { anyEffectDef } from '../lib/effects';
 import { formatTimecode } from '../lib/renderFrame';
-import { canShowEffects, decodePanelDrag } from '../lib/panelDrag';
+import { canShowEffects, decodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 import { formatCommentTime } from '../lib/collab';
 import { importFile } from '../lib/media';
 import { TEMPLATE_CATALOG } from '../lib/templates';
@@ -234,6 +236,11 @@ export default function TimelineShell() {
   const addGifClip = useProjectStore((s) => s.addGifClip);
   const addShapeClip = useProjectStore((s) => s.addShapeClip);
   const addTextClip = useProjectStore((s) => s.addTextClip);
+  const addAudioClip = useProjectStore((s) => s.addAudioClip);
+  const addBackgroundClip = useProjectStore((s) => s.addBackgroundClip);
+  const addAdjustmentClip = useProjectStore((s) => s.addAdjustmentClip);
+  const addFilterLayer = useProjectStore((s) => s.addFilterLayer);
+  const updateAdjustment = useProjectStore((s) => s.updateAdjustment);
   // v1.0.2 (W4, D15): HTML5 drop targets on clips + a transient hint
   // line (e.g. "can't apply here" when an effect is dropped on a
   // sticker/text clip — never a silent stack).
@@ -264,8 +271,127 @@ export default function TimelineShell() {
     return () => window.removeEventListener('vidora:zoom-to-fit', onZoomToFit);
   }, [project, setZoom]);
 
-  /** Handle a panel-tile drop on one timeline clip. Returns nothing;
-   * the outcome is reported in the hint line. */
+  /** v1.0.45 (tiles round): drop targeting per
+   * tiles-behavior-research-2026-12-14.md — drop position is where
+   * it lands. Effect/filter dropped on a clip applies to that clip
+   * (effect = segment starting at the drop point); dropped on empty
+   * track area it lands at the drop time on the clip below that
+   * point (effect segment above it; filter on that clip — the store
+   * has no filter-layer segment model yet). A transition drop snaps
+   * to the nearest cut point between two touching clips, never to
+   * the dropped clip's start. */
+  const dropTimeFromEvent = (e: React.DragEvent): number | null => {
+    const inner = lanesInnerRef.current;
+    if (!inner) return null;
+    const rect = inner.getBoundingClientRect();
+    return Math.max(0, (e.clientX - rect.left) / zoom);
+  };
+
+  /** Topmost video/image clip covering `time`. */
+  const videoClipAtTime = (time: number) => {
+    if (!project) return null;
+    for (const track of project.tracks) {
+      const hit = track.clips.find(
+        (c) => canShowEffects(c.type) && time >= c.start && time < c.start + c.duration,
+      );
+      if (hit) return hit;
+    }
+    return null;
+  };
+
+  /** Second clip of the touching pair whose cut is nearest `time`. */
+  const nearestCutClipAt = (time: number) => {
+    if (!project) return null;
+    let best: (typeof project.tracks)[number]['clips'][number] | null = null;
+    let bestDist = Infinity;
+    for (const track of project.tracks) {
+      const sorted = [...track.clips].sort((a, b) => a.start - b.start);
+      for (let i = 1; i < sorted.length; i += 1) {
+        const prev = sorted[i - 1];
+        const cur = sorted[i];
+        if (Math.abs(prev.start + prev.duration - cur.start) >= 1e-6) continue;
+        const dist = Math.abs(cur.start - time);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = cur;
+        }
+      }
+    }
+    return best;
+  };
+
+  const applyTransitionAtCut = (transitionId: string, time: number) => {
+    const cut = nearestCutClipAt(time);
+    if (!cut) {
+      setDropHint('A transition goes between two clips side by side — drop it near a cut between two touching clips.');
+      return;
+    }
+    const existing = cut.transitionIn;
+    setTransition(
+      { direction: existing?.direction ?? 'right', duration: existing?.duration ?? 0.5, type: transitionId as never },
+      cut.id,
+    );
+    selectClip(cut.id);
+    setDropHint(`Transition applied at the cut before “${cut.name}” (${cut.start.toFixed(2)}s).`);
+  };
+
+  const applyEffectAtTime = (effectId: string, time: number) => {
+    const target = videoClipAtTime(time);
+    if (!target) {
+      setDropHint('Drop the effect over a video or image clip — there is no clip under that point to put the segment above.');
+      return;
+    }
+    setPlayhead(Math.min(time, target.start + target.duration - 0.05));
+    const res = addEffectSegment(effectId, target.id);
+    setDropHint(
+      res.status === 'applied'
+        ? `Effect segment added above “${target.name}” at ${time.toFixed(2)}s.`
+        : res.status === 'already'
+          ? 'That effect already covers this time on this clip.'
+          : 'That effect could not be applied there.',
+    );
+  };
+
+  const applyFilterAtTime = (lutName: string, time: number) => {
+    // Placement §9: drop on empty track above = filter LAYER over
+    // everything below from the drop point; drop ON a clip (onClipDrop)
+    // applies to that clip only.
+    const id = addFilterLayer(lutName, time);
+    setDropHint(id ? `Filter layer added above the clips at ${time.toFixed(2)}s — drag its edges to change its span.` : 'That filter could not be applied there.');
+  };
+
+  /** Shared tail for kinds that simply land at a time. */
+  const addKindAtTime = (payload: { fill?: string; id: string; kind: string }, at: number): boolean => {
+    if (payload.kind === 'sticker') addStickerClip(payload.id, at);
+    else if (payload.kind === 'gif') addGifClip(payload.id, at);
+    else if (payload.kind === 'shape') addShapeClip(payload.id, payload.fill ?? '#7C3AED', at);
+    else if (payload.kind === 'text') addTextClip(payload.id, at);
+    else if (payload.kind === 'audio') addAudioClip(payload.id, at);
+    else if (payload.kind === 'background') addBackgroundClip(payload.id, at);
+    else if (payload.kind === 'adjustment') {
+      // Placement §11: preset/LUT drags carry their look onto the layer.
+      if (payload.id.startsWith('preset:')) {
+        const preset = loadAdjustmentPresets().find((x) => x.id === payload.id.slice(7));
+        if (addAdjustmentClip(at) && preset) updateAdjustment(preset.adjustment);
+      } else if (payload.id.startsWith('lut:')) {
+        const lut = BUILTIN_LUTS.find((x) => x.id === payload.id.slice(4));
+        if (lut) addFilterLayer(lut.name, at);
+        else addAdjustmentClip(at);
+      } else addAdjustmentClip(at);
+    }
+    else if (payload.kind === 'media') addMediaToTimeline(payload.id, at);
+    else return false;
+    setDropHint(
+      payload.kind === 'media'
+        ? 'Added to the timeline.'
+        : payload.kind === 'adjustment'
+          ? 'Adjustment layer added above the clips.'
+          : `Added at ${at.toFixed(2)}s.`,
+    );
+    return true;
+  };
+
+  /** Handle a panel-tile drop on one timeline clip. */
   const onClipDrop = (e: React.DragEvent, clipId: string) => {
     e.preventDefault();
     e.stopPropagation();
@@ -274,15 +400,20 @@ export default function TimelineShell() {
     if (!payload || !project) return;
     const target = findClip(project, clipId)?.clip;
     if (!target) return;
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const dropTime = Math.max(
+      target.start,
+      Math.min(target.start + target.duration, target.start + (e.clientX - rect.left) / zoom),
+    );
     if (payload.kind === 'effect') {
       if (!canShowEffects(target.type)) {
         setDropHint(`Effects can't apply to “${target.name}” (${target.type} clips don't show effects) — drop it on a video clip instead.`);
         return;
       }
-      // v1.0.16 (GAP-02): a drop creates a SEGMENT at the playhead on
-      // the track above the clip — never a whole-clip effect.
+      // Segment starts at the drop point, not the old playhead.
+      setPlayhead(Math.min(dropTime, target.start + target.duration - 0.05));
       const res = addEffectSegment(payload.id, clipId);
-      setDropHint(res.status === 'applied' ? `Effect segment added above “${target.name}”.` : res.status === 'already' ? 'That effect already covers this time on this clip.' : 'That effect is already on this clip.');
+      setDropHint(res.status === 'applied' ? `Effect segment added above “${target.name}” at ${dropTime.toFixed(2)}s.` : res.status === 'already' ? 'That effect already covers this time on this clip.' : 'That effect could not be applied there.');
     } else if (payload.kind === 'filter') {
       if (!canShowEffects(target.type)) {
         setDropHint(`Filters can't apply to “${target.name}” (${target.type} clips don't show filters) — drop it on a video clip instead.`);
@@ -291,18 +422,33 @@ export default function TimelineShell() {
       setBuiltinLut(payload.id, clipId);
       setDropHint(`Filter applied to “${target.name}”.`);
     } else if (payload.kind === 'transition') {
-      setTransition({ direction: 'right', duration: 0.5, type: payload.id as never }, clipId);
-      setDropHint(`Transition applied at the start of “${target.name}”.`);
+      applyTransitionAtCut(payload.id, dropTime);
     } else {
-      // sticker / shape / text: add at the drop position inside the clip.
-      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      const at = Math.max(target.start, Math.min(target.start + target.duration, target.start + (e.clientX - rect.left) / zoom));
-      if (payload.kind === 'sticker') addStickerClip(payload.id, at);
-      else if (payload.kind === 'gif') addGifClip(payload.id, at);
-      else if (payload.kind === 'shape') addShapeClip(payload.id, payload.fill ?? '#7C3AED', at);
-      else addTextClip(payload.id, at);
-      setDropHint('Added at the drop position.');
+      addKindAtTime(payload, dropTime);
     }
+  };
+
+  /** v1.0.45: drop on empty track area (lane background) — the tile
+   * lands at the drop time instead of being ignored. */
+  const onLaneDragOver = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes(PANEL_DRAG_MIME)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  };
+
+  const onLaneDrop = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes(PANEL_DRAG_MIME)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOverClipId(null);
+    const payload = decodePanelDrag(e.dataTransfer);
+    if (!payload || !project) return;
+    const time = dropTimeFromEvent(e);
+    if (time === null) return;
+    if (payload.kind === 'effect') applyEffectAtTime(payload.id, time);
+    else if (payload.kind === 'filter') applyFilterAtTime(payload.id, time);
+    else if (payload.kind === 'transition') applyTransitionAtCut(payload.id, time);
+    else addKindAtTime(payload, time);
   };
 
   const [, setDrag] = useState<Drag | null>(null);
@@ -1447,7 +1593,7 @@ export default function TimelineShell() {
             </div>
             {visibleTracks
                 .map((track) => (
-                  <div key={track.id} data-track-lane={track.name} className="relative border-b border-[#2E2E2E]" style={{ height: track.height ?? 56, opacity: track.hidden ? 0.35 : 1 }}>
+                  <div key={track.id} data-track-lane={track.name} onDragOver={onLaneDragOver} onDrop={onLaneDrop} className="relative border-b border-[#2E2E2E]" style={{ height: track.height ?? 56, opacity: track.hidden ? 0.35 : 1 }}>
                     {track.clips.length === 0 && (track.segments?.length ?? 0) === 0 && (
                       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-zinc-600">{track.name} — empty track</span>
                     )}

@@ -1,100 +1,80 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
-import { canApplyTransitionAt, searchTransitions } from '../lib/transitions';
-import type { TransitionType } from '../schema/project';
-import { downloadDataUrlFile, middleTruncate, transitionStillDataUrl } from '../lib/tileThumbs';
+import { searchTransitions } from '../lib/transitions';
+import type { Clip, TransitionType } from '../schema/project';
+import { transitionStillDataUrl } from '../lib/tileThumbs';
 import { tileSceneCanvas } from '../lib/tileScene';
-import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
-import PanelShell, { PanelLoading, PanelSearch, ProDiamond, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
+import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
+import CapCutTile, { DeferredTileImg } from './CapCutTile';
+import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 
-/** Transitions panel (Phase 2, SPEC E; Phase 5: 32 transitions with
- * search + category filter). CapCut-fix (2026-11-25, J1–J3): sub-nav
- * Favorites + Transitions (Trending, Classic, NEW, Hits,
- * Overlay, Light; v1.0.14 adds B.Duck between Hits and Overlay).
- * v1.0.3: "Pals" removed — it is not a CapCut
- * category (Web check 2026-11-25 §4 lists 14 real categories with no
- * Pals; desktop #25 rail also has no Pals). The old "Pals" slot mapped
- * to the 'Shape' transition family; those transitions stay reachable
- * via search and the Trending slice. v1.0.2 (D12.2): search on top,
- * then heading, then the 2-col tile grid — the grid renders even with
- * no clip selected (CapCut #25 shows tiles with an empty project).
- * No description paragraph, no hint banner, no "select a clip" text.
- * Tile click with no clip selected, or on the first clip of a track,
- * shows a note instead of applying (v1.0.14, CF-113 — a transition
- * sits between two consecutive clips). Duration/Direction show only
- * when a transition is applied to the selected clip. Transition names
- * stay Vexora Originals.
+/**
+ * Transitions panel. Rail: Favorites + Transitions (Trending,
+ * Classic, NEW, Hits, Cartoon, Overlay, Light, Camera, Blur, Basic,
+ * Mask, Slide, Glitch, Distortion) — rows come from the data.
  *
- * v1.0.14 (BUG-CF-111–114): "B.Duck" joins the nav between Hits and
- * Overlay; tiles render the display `name` (e.g. "Dip to Black") from
- * TRANSITION_TYPES instead of the raw hyphenated id; a tile click
- * validates that the selected clip sits between two consecutive clips
- * (CF-113, shared helper `canApplyTransitionAt` in lib/transitions.ts)
- * and shows a note otherwise; the "None" tile is REMOVED — the
- * v1.0.4 (desktop wins): tiles are desktop's larger 2-column photo
- * tiles — measured from CapCut #25: photo ~130×130, 2 columns, 24px
- * gap, name below (middle-truncated like CapCut). The grid is
- * `repeat(2, minmax(0, clamp(72px, 6.8vw, 130px)))` so tiles are 130px at 1920 and scale down with the viewport (v1.0.12, BUG-CF-057)
- * and shrink gracefully on narrow panels.
- *
- * v1.0.2 (W4, D15): every tile is draggable onto a timeline clip
- * (applies the transition at that clip's start) or the preview, and
- * carries a visible "+" apply button (whole-tile click still applies
- * to the selected clip).
- *
- * v1.0.2 (W4, D16): tiles show a REAL preview still — the transition
- * frozen mid-way between two sample photos, rendered through the
- * preview's own drawTransition — never a single big letter (CapCut #25
- * shows real photo thumbnails). The download icon is REAL: it
- * downloads that mid-transition still as a PNG.
- *
- * Phase 3 (v1.0.18): the rows come from the DATA — each transition
- * carries `rows` in src/data/transitions.json (the old
- * `transitionNavFilter` category switch and the first-12 Trending
- * slice are gone). The ◆ Pro diamond is per-item (`t.pro`); every
- * transition is pro: false today — v15 frames show diamonds but at
- * 640w they cannot be attributed to named tiles, so the exact set
- * stays ASSUMED for Phase 9 (see docs/behavior/P3-PRO.md). The
- * old explicit NO-Pro rule is reversed: when the data says a
- * transition is Pro, the diamond shows.
+ * v1.0.45 (tiles round, audit 2026-12-14): shared CapCutTile —
+ * square preview (the transition frozen mid-way between two distinct
+ * seeded scenes; dip/flash freeze earlier so they are not blank
+ * black/white squares), name BELOW, Pro diamond ~82%, heart
+ * favourite, download circle = download into the local library
+ * (never a PNG file), "+" hover-only after download. No hint boxes.
+ * Behaviour per tiles-behavior-research-2026-12-14.md: click =
+ * preview only (it used to APPLY — fixed); "+" applies at the join
+ * of two touching clips nearest the playhead; drag snaps to the
+ * nearest cut point (TimelineShell). Pro applies freely. Search /
+ * rail / panel stay open after apply.
  */
 export const TRANSITION_NAV = ['Trending', 'Classic', 'NEW', 'Hits', 'Cartoon', 'Overlay', 'Light', 'Camera', 'Blur', 'Basic', 'Mask', 'Slide', 'Glitch', 'Distortion'] as const;
 
-/** One tile's photo thumbnail: the transition frozen mid-way. The
- * still is computed once per tile and exposed for the download icon
- * via the onStill callback. */
-function TransitionThumb({ type, onStill }: { type: TransitionType; onStill?: (dataUrl: string) => void }) {
-  const [src, setSrc] = useState<string | null>(null);
+interface TilePreview {
+  cacheKey: string;
+  id: string;
+  make: () => string;
+  name: string;
+}
+
+/** Click-preview strip (store has no on-clip preview API — the
+ * tile's own mid-transition still, animated). */
+function TilePreviewStrip({ onClose, preview }: { onClose: () => void; preview: TilePreview }) {
+  const [zoomed, setZoomed] = useState(false);
   useEffect(() => {
-    // v1.0.26: two original procedural scenes (tileScene) as the
-    // from/to frames — the old posters were abstract waves.
-    const url = transitionStillDataUrl(
-      type,
-      tileSceneCanvas(`${type}-from`, 260, 260),
-      tileSceneCanvas(`${type}-to`, 260, 260),
-      260,
-      260,
-    );
-    setSrc(url);
-    onStill?.(url);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [type]);
-  if (!src) {
-    return <span className="flex aspect-square w-full items-center justify-center bg-[#1A1A1A] text-[11px] text-zinc-500">Loading photo…</span>;
-  }
-  return <img src={src} alt={`${type} preview`} className="aspect-square w-full object-cover" />;
+    const t = window.setInterval(() => setZoomed((z) => !z), 1400);
+    return () => window.clearInterval(t);
+  }, []);
+  return (
+    <div role="status" className="mt-2 flex items-center gap-3 rounded-lg border border-[#2E2E2E] bg-[#242424] p-2">
+      <div className="h-20 w-32 shrink-0 overflow-hidden rounded-md">
+        <div
+          className="h-full w-full transition-transform duration-[1400ms] ease-in-out"
+          style={{ transform: zoomed ? 'scale(1.18) translate(2%, -2%)' : 'scale(1)' }}
+        >
+          <DeferredTileImg cacheKey={preview.cacheKey} make={preview.make} />
+        </div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-semibold text-zinc-100">Previewing “{preview.name}”</p>
+        <p className="mt-0.5 text-[11px] leading-relaxed text-[#A8A8A8]">
+          Preview only — nothing applied yet. Hover the tile and press + to apply it at the cut nearest the playhead, or drag it onto a cut between two clips.
+        </p>
+      </div>
+      <button type="button" onClick={onClose} aria-label="Close preview" className="shrink-0 rounded border border-zinc-700 px-1.5 text-zinc-400">×</button>
+    </div>
+  );
 }
 
 export default function TransitionsPanel() {
   const project = useProjectStore((s) => s.project);
   const selectedClipIds = useProjectStore((s) => s.selectedClipIds);
+  const playhead = useProjectStore((s) => s.playhead);
   const setTransition = useProjectStore((s) => s.setTransition);
+  const selectClip = useProjectStore((s) => s.selectClip);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('Trending');
   const [loading, setLoading] = useState(false);
   const [transitionNote, setTransitionNote] = useState<string | null>(null);
-  const [stills, setStills] = useState<Record<string, string>>({});
+  const [preview, setPreview] = useState<TilePreview | null>(null);
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       return JSON.parse(localStorage.getItem('vidora.transition-favorites.v1') ?? '[]') as string[];
@@ -113,21 +93,7 @@ export default function TransitionsPanel() {
 
   const clip = project && selectedClipIds.length > 0 ? findClip(project, selectedClipIds[0])?.clip ?? null : null;
   const tr = clip?.transitionIn ?? null;
-  const mediaClipCount = (project?.tracks ?? [])
-    .flatMap((t) => t.clips)
-    .filter((c) => c.type === 'video' || c.type === 'image').length;
-  const canApply = Boolean(clip && project && canApplyTransitionAt(project, clip.id));
-  const applyHint = mediaClipCount < 2
-    ? 'Add at least two clips side by side on the timeline first — a transition goes between two clips.'
-    : !clip
-      ? 'Select the second of two side-by-side clips, then click a transition to apply it between them.'
-      : !canApply
-        ? `“${clip.name}” is the first clip on its track, so there is no clip before it — select a clip that follows another clip.`
-        : null;
 
-  /** v1.0.14 (CF-097): CapCut shows a Loading... spinner when the
-   *  Transitions tab is opened (v15/f020) — brief simulated load on a
-   *  category switch. */
   useEffect(() => {
     setLoading(true);
     const t = window.setTimeout(() => setLoading(false), 250);
@@ -138,26 +104,61 @@ export default function TransitionsPanel() {
     const found = searchTransitions(query);
     if (query) return found;
     if (category === 'Favorites') return found.filter((t) => favorites.includes(t.id));
-    // Phase 3: rows come from the data (`rows` on each def).
     return found.filter((t) => t.rows.includes(category));
   }, [query, category, favorites]);
 
-  /** v1.0.14 (CF-113): a transition sits BETWEEN two consecutive
-   *  clips. Applying to the first clip on a track (or with no clip
-   *  selected) is refused with a note, not applied silently. Drag
-   *  paths share the check via `canApplyTransitionAt` (lib). */
-  const applyTransition = (id: string) => {
-    if (!project || !clip) {
-      setTransitionNote('Select a clip on the timeline first — a transition goes between two clips side by side.');
+  /** The second clip of the touching pair whose cut is nearest the
+   * playhead — where "+" lands. */
+  const nearestCutClip = (): Clip | null => {
+    if (!project) return null;
+    let best: Clip | null = null;
+    let bestDist = Infinity;
+    for (const track of project.tracks) {
+      const sorted = [...track.clips].sort((a, b) => a.start - b.start);
+      for (let i = 1; i < sorted.length; i += 1) {
+        const prev = sorted[i - 1];
+        const cur = sorted[i];
+        if (Math.abs(prev.start + prev.duration - cur.start) >= 1e-6) continue;
+        const dist = Math.abs(cur.start - playhead);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = cur;
+        }
+      }
+    }
+    return best;
+  };
+
+  const applyTransition = (id: string, name: string) => {
+    const target = nearestCutClip();
+    if (!target) {
+      setTransitionNote('A transition goes between two clips side by side — add at least two touching clips on a track, move the playhead near their cut, then press + again.');
       return;
     }
-    if (!canApplyTransitionAt(project, clip.id)) {
-      setTransitionNote(`“${clip.name}” is the first clip on its track, so there is no clip before it — a transition goes between two clips side by side. Pick a clip that follows another clip.`);
-      return;
-    }
-    setTransition({ direction: tr?.direction ?? 'right', duration: tr?.duration ?? 0.5, type: id as TransitionType });
-    const appliedName = results.find((t) => t.id === id)?.name ?? id;
-    setTransitionNote(`✓ “${appliedName}” transition applied at the start of “${clip.name}” — look for the transition marker on the timeline clip, and adjust Duration / Direction below.`);
+    const existing = target.transitionIn ?? tr;
+    setTransition(
+      { direction: existing?.direction ?? 'right', duration: existing?.duration ?? 0.5, type: id as TransitionType },
+      target.id,
+    );
+    selectClip(target.id);
+    setTransitionNote(`✓ “${name}” transition applied at the cut before “${target.name}” (${target.start.toFixed(2)}s) — adjust Duration / Direction below.`);
+  };
+
+  const artFor = (t: { id: string; name: string }, index: number): TilePreview => {
+    const fromSeed = tilePreviewSeed('transition', t.id, index);
+    const toSeed = tilePreviewSeed('transition', `${t.id}-to`, index + 5);
+    return {
+      cacheKey: `transition:${t.id}:${fromSeed}:${toSeed}`,
+      id: t.id,
+      make: () => transitionStillDataUrl(
+        t.id as TransitionType,
+        tileSceneCanvas(fromSeed, 256, 256),
+        tileSceneCanvas(toSeed, 256, 256),
+        256,
+        256,
+      ),
+      name: t.name,
+    };
   };
 
   return (
@@ -173,66 +174,45 @@ export default function TransitionsPanel() {
     >
       <div className="mt-3 space-y-3">
         <PanelSearch value={query} onChange={setQuery} placeholder="People are searching terrible zoom" showFilter={false} />
-        {applyHint && !transitionNote && (
-          <p className="rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
-            {applyHint}
-          </p>
-        )}
+        {preview && <TilePreviewStrip preview={preview} onClose={() => setPreview(null)} />}
         {transitionNote && (
-          <p className="rounded-md border border-[#2E2E2E] bg-[#242424] px-2.5 py-2 text-[11px] leading-relaxed text-[#A8A8A8]" role="status">
-            {transitionNote}
-          </p>
+          <p className="text-[11px] leading-relaxed text-[#A8A8A8]" role="status">{transitionNote}</p>
         )}
         <SectionHeading>{query ? `Results for "${query}"` : category}</SectionHeading>
         {loading ? (
           <PanelLoading />
         ) : (
-        <div className="grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-6">
-          {results.map((t) => (
-            <div
-              key={t.id}
-              draggable
-              onDragStart={(e) => {
-                const payload = encodePanelDrag({ id: t.id, kind: 'transition' });
-                e.dataTransfer.setData(PANEL_DRAG_MIME, payload);
-                e.dataTransfer.setData('text/plain', payload);
-                e.dataTransfer.effectAllowed = 'copy';
-              }}
-              className={`group relative overflow-hidden rounded-lg border ${tr?.type === t.id ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#3D3D3D]'} bg-[#242424]`}
-            >
-              <button
-                type="button"
-                title={t.description}
-                onClick={() => applyTransition(t.id)}
-                className="block w-full text-left"
-              >
-                <TransitionThumb type={t.id as TransitionType} onStill={(url) => setStills((prev) => (prev[t.id] === url ? prev : { ...prev, [t.id]: url }))} />
-                <span className="block truncate py-1 pl-7 pr-2 text-[11px]" title={t.name}>{middleTruncate(t.name)}{tr?.type === t.id ? ' ✓ Applied' : ''}</span>
-              </button>
-              <button type="button" onClick={() => applyTransition(t.id)} disabled={!canApply} aria-label={`Apply transition ${t.name}`} title={canApply ? `Apply transition ${t.name}` : (applyHint ?? `Apply transition ${t.name}`)} className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#00D9D9] text-sm font-bold leading-none text-[#062A2A] hover:bg-[#00E5E5] disabled:cursor-not-allowed disabled:opacity-40">+</button>
-              {t.pro && (
-                <span className="absolute left-1 top-1">
-                  <ProDiamond />
-                </span>
-              )}
-              <button type="button" onClick={() => toggleFavorite(t.id)} aria-pressed={favorites.includes(t.id)} aria-label={`Favorite ${t.name}`} className={`absolute right-1 top-1 rounded bg-black/50 p-0.5 ${favorites.includes(t.id) ? 'text-[#FFD34D]' : 'text-[#A8A8A8] opacity-0 hover:text-[#F2F2F2] group-hover:opacity-100 focus-visible:opacity-100'}`}>★</button>
-              <button
-                type="button"
-                onClick={() => {
-                  const still = stills[t.id];
-                  if (still) downloadDataUrlFile(`${t.id}-transition.png`, still);
-                }}
-                disabled={!stills[t.id]}
-                aria-label={`Download ${t.name} preview still as PNG`}
-                title="Download preview still (PNG)"
-                className="absolute bottom-1 right-1 rounded bg-black/50 px-1 py-0.5 text-[13px] text-zinc-300 hover:text-white disabled:opacity-40"
-              >
-                ⭳
-              </button>
-            </div>
-          ))}
-          {results.length === 0 && <p className="col-span-full text-[11px] text-zinc-500">No transitions match “{query}”.</p>}
-        </div>
+          <div className="grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-x-6 gap-y-4">
+            {results.map((t, i) => {
+              const art = artFor(t, i);
+              return (
+                <CapCutTile
+                  key={t.id}
+                  name={t.name}
+                  title={`${t.name} — ${t.description}`}
+                  pro={tileIsPro(`transition:${t.id}`, t.pro || undefined)}
+                  selected={preview?.id === t.id || tr?.type === t.id}
+                  favorite={favorites.includes(t.id)}
+                  onFavorite={() => toggleFavorite(t.id)}
+                  downloadKey={`transition:${t.id}`}
+                  onApply={() => applyTransition(t.id, t.name)}
+                  applyLabel={`Apply transition ${t.name} at the cut nearest the playhead`}
+                  onClick={() => setPreview(art)}
+                  dragPayload={{ id: t.id, kind: 'transition' }}
+                  testId={`transition-tile-${t.id}`}
+                >
+                  <DeferredTileImg cacheKey={art.cacheKey} make={art.make} />
+                </CapCutTile>
+              );
+            })}
+            {results.length === 0 && (
+              <p className="col-span-full text-[11px] leading-relaxed text-zinc-500">
+                {category === 'Favorites' && favorites.length === 0 && !query
+                  ? 'No favorite transitions yet — tap the heart on a transition to pin it here.'
+                  : `No transitions match “${query}”.`}
+              </p>
+            )}
+          </div>
         )}
       </div>
       {tr && (

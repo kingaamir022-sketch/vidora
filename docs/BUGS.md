@@ -14,6 +14,20 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
 
 ## Fixed
 
+- BUG-V145 | v1.0.45 | Tiles look + behavior, all panels | FIXED
+  2026-12-14 — user: "yaar apny tiles abi bi jis trha kaha tha wasi
+  nhi bnai" + "Sab panels ki tiles" + try every tile (download/
+  favourite/drag/plus) + which tile goes where. Audit: v1.0.41
+  matched counts/names, not look (portrait recolored scenes, name/+
+  inside tile, hint boxes, flat purple stickers, Text list rows,
+  download icon saved files to PC, Transitions click applied).
+  Fix: shared CapCutTile system + tileLibrary download state,
+  distinct previews, click=preview library / click=apply inspector,
+  drag scope (clip vs layer vs cut), filter/adjustment layers
+  composited, heart favourites, Pro export banner. Record:
+  `docs/behavior/P27-TILES-EXACT-2.md`, tests
+  `src/test/v145-tiles-exact-2.test.ts`, shots `audit/v145/`.
+
 - BUG-V144 | v1.0.44 | Updater/install click freeze | FIXED
   2026-12-14 — user PC report: one click on update/install did
   nothing visible, double-click froze Vexora "(Not Responding)".

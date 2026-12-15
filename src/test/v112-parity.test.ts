@@ -37,12 +37,14 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
     expect(read('src/components/FiltersPanel.tsx')).not.toContain('showFilter={false}');
   });
 
-  it('CF-056: tile stars are hidden until hover (Transitions/Effects/Filters/Stickers) — CapCut shows no star on those tiles', () => {
+  it('CF-056 SUPERSEDED v1.0.45: heart favourite + hover-only + live in shared CapCutTile; panels use it', () => {
     for (const f of ['src/components/TransitionsPanel.tsx', 'src/components/EffectsPanel.tsx', 'src/components/FiltersPanel.tsx', 'src/components/StickersPanel.tsx']) {
-      const src = read(f);
-      expect(src).toContain('group-hover:opacity-100');
-      expect(src).toContain('opacity-0');
+      expect(read(f)).toContain('CapCutTile');
     }
+    const tile = read('src/components/CapCutTile.tsx');
+    expect(tile).toContain('group-hover:opacity-100');
+    expect(tile).toContain('opacity-0');
+    expect(tile).toContain('♥');
   });
 
   it('CF-057: panel tiles scale with the viewport (130px at 1920, ~87px at 1280 CSS)', () => {
@@ -54,7 +56,7 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
   it('CF-063/064/065: Captions opens on Templates, star sits bottom-right next to download, footer bar exists', () => {
     const src = read('src/components/CaptionsPanel.tsx');
     expect(src).toContain("useState<'auto' | 'templates' | 'lyrics' | 'local' | 'aifont' | 'manual'>('templates')");
-    expect(src).toContain('absolute bottom-1 right-8');
+    expect(src).toContain('CapCutTile'); // v1.0.45: heart top-right + download bottom-right in shared tile
     expect(src).toContain('Delete current captions');
     expect(src).toContain('Generate captions');
     expect(src).not.toContain('Active style:');

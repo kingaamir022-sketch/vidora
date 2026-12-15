@@ -64,10 +64,12 @@ describe('v1.0.5 Pro button + badges (S2, CapCut #04)', () => {
     expect(topBar).toContain('text-[#A78BFA]');
   });
 
-  it('BUG-CF-036: Pro badges on tiles read "◆ Pro" (diamond + text), like CapCut #25/#27', () => {
+  it('BUG-CF-036 SUPERSEDED v1.0.45: Pro mark on tiles is the purple ◆ diamond only (audit vs CapCut ref), no pill', () => {
     const shell = read('src/components/PanelShell.tsx');
-    expect(shell).toMatch(/IconPro size=\{10\} \/> Pro/);
+    expect(shell).toContain('data-tile-pro');
+    expect(shell).not.toMatch(/IconPro size=\{10\} \/> Pro/);
     const avatar = read('src/components/AIAvatarPanel.tsx');
-    expect(avatar).toMatch(/IconPro size=\{10\} \/> Pro/);
+    expect(avatar).toContain('CapCutTile');
+    expect(avatar).not.toMatch(/IconPro size=\{10\} \/> Pro/);
   });
 });

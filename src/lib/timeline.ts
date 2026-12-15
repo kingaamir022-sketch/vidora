@@ -1,4 +1,4 @@
-import { newId, trackSchema, type Clip, type Effect, type EffectSegment, type Track, type VidoraProject } from '../schema/project';
+import { defaultAdjustment, newId, trackSchema, type Adjustment, type Clip, type Effect, type EffectSegment, type Track, type VidoraProject } from '../schema/project';
 
 /** Pure timeline operations (Phase 1, SPEC B + C). All are non-destructive:
  * they return a new project document; source media is never modified. */
@@ -1481,4 +1481,48 @@ export function syncClipMarkerTimes(project: VidoraProject): VidoraProject {
     return [{ ...m, time: clip.start + (m.clipTime ?? 0) }];
   });
   return { ...project, markers: next };
+}
+
+/**
+ * v1.0.45 (placement §9/§11): adjustment / filter LAYERS. An
+ * adjustment clip on a track above the video grades everything below
+ * it for its span; stacked layers apply top-down (later track in
+ * array order = lower, so apply in reverse: top layer last wins for
+ * LUT, adjustment fields overlay where non-default).
+ */
+export function activeAdjustmentLayers(project: VidoraProject, time: number): Clip[] {
+  const out: Clip[] = [];
+  for (const track of project.tracks) {
+    if (track.hidden) continue;
+    for (const clip of track.clips) {
+      if (clip.type !== 'adjustment' || clip.disabled) continue;
+      if (time >= clip.start && time < clip.start + clip.duration) out.push(clip);
+    }
+  }
+  return out;
+}
+
+/** Overlay a layer's non-default adjustment fields onto a base grade. */
+export function mergeAdjustmentLayer(base: Adjustment, layer: Adjustment): Adjustment {
+  const defaults = defaultAdjustment() as unknown as Record<string, unknown>;
+  const out = { ...base } as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(layer as unknown as Record<string, unknown>)) {
+    if (JSON.stringify(v) !== JSON.stringify(defaults[k])) out[k] = v;
+  }
+  return out as unknown as Adjustment;
+}
+
+/** Clip copy with active adjustment/filter layers applied (render). */
+export function applyAdjustmentLayers(project: VidoraProject, clip: Clip, time: number): Clip {
+  if (clip.type !== 'video' && clip.type !== 'image') return clip;
+  const layers = activeAdjustmentLayers(project, time);
+  if (layers.length === 0) return clip;
+  let adjustment = clip.adjustment;
+  let lut = clip.lut;
+  // Bottom layer first, top layer last (top wins).
+  for (const layer of [...layers].reverse()) {
+    adjustment = mergeAdjustmentLayer(adjustment, layer.adjustment);
+    if (layer.lut) lut = layer.lut;
+  }
+  return { ...clip, adjustment, lut };
 }

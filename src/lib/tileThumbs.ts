@@ -70,7 +70,7 @@ function coverInto(canvas: HTMLCanvasElement, img: HTMLImageElement | HTMLCanvas
 
 /** The sample photo with a builtin LUT actually applied, as a data URL.
  * Per-pixel 3D-LUT sampling at thumbnail size (192×108). */
-export function lutPhotoDataUrl(lut: BuiltinLut, img: HTMLImageElement | HTMLCanvasElement, w = 192, h = 108): string {
+export function lutPhotoDataUrl(lut: BuiltinLut, img: HTMLImageElement | HTMLCanvasElement, w = 256, h = 256): string {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -90,13 +90,23 @@ export function lutPhotoDataUrl(lut: BuiltinLut, img: HTMLImageElement | HTMLCan
 
 /** A transition frozen mid-way between two sample stills, as a data URL.
  * Uses the preview's own drawTransition, so the still shows the real
- * transition shape (wipe / slide / fade / …) instead of a letter. */
+ * transition shape (wipe / slide / fade / …) instead of a letter.
+ * v1.0.45: dip-to-black / dip-to-white / flash are a solid black or
+ * white square at progress 0.5 (the tiles audit's blank tiles) and
+ * flip collapses to a sliver there, so those freeze earlier — the
+ * scene visibly fading — instead of blank. */
+const TRANSITION_STILL_EARLY: ReadonlySet<string> = new Set(['dip-black', 'dip-white', 'flash', 'flip']);
+
+export function transitionStillProgress(type: TransitionType): number {
+  return TRANSITION_STILL_EARLY.has(type) ? 0.25 : 0.5;
+}
+
 export function transitionStillDataUrl(
   type: TransitionType,
   fromImg: HTMLImageElement | HTMLCanvasElement,
   toImg: HTMLImageElement | HTMLCanvasElement,
-  w = 192,
-  h = 108,
+  w = 256,
+  h = 256,
 ): string {
   const frame = (img: HTMLImageElement | HTMLCanvasElement): HTMLCanvasElement => {
     const c = document.createElement('canvas');
@@ -110,7 +120,7 @@ export function transitionStillDataUrl(
   out.height = h;
   const ctx = out.getContext('2d');
   if (!ctx) return '';
-  drawTransition(ctx, frame(fromImg), frame(toImg), type, 0.5, 'right', w, h);
+  drawTransition(ctx, frame(fromImg), frame(toImg), type, transitionStillProgress(type), 'right', w, h);
   return out.toDataURL('image/png');
 }
 
@@ -124,7 +134,7 @@ export function transitionStillDataUrl(
  * radial darkening; rgb-split = red/blue channels pulled apart;
  * glitch = offset slices). Square 130×130 to match the desktop
  * 2-column tiles. */
-export function effectPhotoDataUrl(def: EffectDef, img: HTMLImageElement | HTMLCanvasElement, w = 130, h = 130): string {
+export function effectPhotoDataUrl(def: EffectDef, img: HTMLImageElement | HTMLCanvasElement, w = 256, h = 256): string {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
