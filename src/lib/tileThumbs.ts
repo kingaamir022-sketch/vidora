@@ -70,7 +70,7 @@ function coverInto(canvas: HTMLCanvasElement, img: HTMLImageElement | HTMLCanvas
 
 /** The sample photo with a builtin LUT actually applied, as a data URL.
  * Per-pixel 3D-LUT sampling at thumbnail size (192×108). */
-export function lutPhotoDataUrl(lut: BuiltinLut, img: HTMLImageElement | HTMLCanvasElement, w = 256, h = 256): string {
+export function lutPhotoDataUrl(lut: BuiltinLut, img: HTMLImageElement | HTMLCanvasElement, w = 160, h = 160): string {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -105,7 +105,7 @@ export function transitionStillDataUrl(
   type: TransitionType,
   fromImg: HTMLImageElement | HTMLCanvasElement,
   toImg: HTMLImageElement | HTMLCanvasElement,
-  w = 256,
+  w = 160,
   h = 256,
 ): string {
   const frame = (img: HTMLImageElement | HTMLCanvasElement): HTMLCanvasElement => {
@@ -134,7 +134,7 @@ export function transitionStillDataUrl(
  * radial darkening; rgb-split = red/blue channels pulled apart;
  * glitch = offset slices). Square 130×130 to match the desktop
  * 2-column tiles. */
-export function effectPhotoDataUrl(def: EffectDef, img: HTMLImageElement | HTMLCanvasElement, w = 256, h = 256): string {
+export function effectPhotoDataUrl(def: EffectDef, img: HTMLImageElement | HTMLCanvasElement, w = 160, h = 160): string {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;

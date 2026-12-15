@@ -115,7 +115,7 @@ export default function CapCutTile({
         <div
           data-tile-preview
           className="absolute inset-0 transition-transform duration-700 ease-out"
-          style={{ transform: hover ? 'scale(1.12)' : 'scale(1)' }}
+          style={{ transform: hover ? 'scale(1.12)' : 'scale(1)', containerType: 'inline-size' }}
         >
           {children}
         </div>
@@ -236,7 +236,7 @@ export function DeferredTileImg({
     const schedule = () => {
       const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
         .requestIdleCallback;
-      idleId = ric ? ric(generate, { timeout: 900 }) : window.setTimeout(generate, 16);
+      idleId = ric ? ric(generate, { timeout: 250 }) : window.setTimeout(generate, 16);
     };
     const el = ref.current;
     if (el && typeof IntersectionObserver !== 'undefined') {
@@ -247,7 +247,7 @@ export function DeferredTileImg({
             schedule();
           }
         },
-        { rootMargin: '240px' },
+        { rootMargin: '720px' },
       );
       io.observe(el);
       return () => {
@@ -264,11 +264,20 @@ export function DeferredTileImg({
   }, [cacheKey, src]);
 
   if (!src) {
+    // Seeded colourful placeholder (never a blank dark tile while the
+    // artwork generates): hue derives from the cache key so every
+    // tile already looks distinct before its preview lands.
+    let hash = 0;
+    for (let i = 0; i < cacheKey.length; i += 1) hash = (hash * 31 + cacheKey.charCodeAt(i)) >>> 0;
+    const hue = hash % 360;
     return (
       <span
         ref={ref}
         aria-hidden="true"
-        className={`block h-full w-full bg-gradient-to-br from-[#2A2A3A] via-[#1E2A33] to-[#14201C] ${className ?? ''}`}
+        className={`block h-full w-full ${className ?? ''}`}
+        style={{
+          background: `linear-gradient(150deg, hsl(${hue} 55% 38%) 0%, hsl(${(hue + 50) % 360} 60% 26%) 55%, hsl(${(hue + 110) % 360} 55% 18%) 100%)`,
+        }}
       />
     );
   }

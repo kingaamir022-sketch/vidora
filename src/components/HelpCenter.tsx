@@ -88,8 +88,9 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.45</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.46</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
+          <li>Tiles fixed again after checking every panel and every category: caption and text words now always fit inside their tile at any window size or display scaling (no more cropped “captio”), sticker artwork sits inside its tile with padding, and tile pictures appear faster in colour instead of blank dark boxes.</li>
           <li>Tiles in every panel now look and work like desktop CapCut: square picture tiles with the name underneath, Pro diamond, download-to-library button, heart favourites, and the + button appears when you hover. Click a tile to preview it, press + or drag it to the timeline to apply — transitions snap to the cut between two clips, filters and adjustment become layers above your clips, and Text/Captions/Stickers got real picture tiles with many more distinct designs.</li>
           <li>Update and install clicks fixed (v1.0.44): one click now shows Downloading/Installing right away, double-clicking the app icon no longer freezes Vexora, and a downloaded update stays ready when you reopen Help Center.</li>
           <li>Vexora mobile app for Android: Home, Templates, Create, Projects and Me tabs, mobile editor with bottom tool rail — same account, templates, plans and JazzCash payment.</li>

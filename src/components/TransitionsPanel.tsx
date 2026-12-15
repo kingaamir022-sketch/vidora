@@ -152,10 +152,10 @@ export default function TransitionsPanel() {
       id: t.id,
       make: () => transitionStillDataUrl(
         t.id as TransitionType,
-        tileSceneCanvas(fromSeed, 256, 256),
-        tileSceneCanvas(toSeed, 256, 256),
-        256,
-        256,
+        tileSceneCanvas(fromSeed, 160, 160),
+        tileSceneCanvas(toSeed, 160, 160),
+        160,
+        160,
       ),
       name: t.name,
     };

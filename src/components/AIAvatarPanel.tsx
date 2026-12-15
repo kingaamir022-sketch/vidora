@@ -262,7 +262,7 @@ export default function AIAvatarPanel() {
       <span className="relative block h-full w-full">
         <DeferredTileImg
           cacheKey={`avatar-scene:${card.id}`}
-          make={() => tileSceneDataUrl(tilePreviewSeed('avatar', card.id, opts.index ?? 0), 256, 256)}
+          make={() => tileSceneDataUrl(tilePreviewSeed('avatar', card.id, opts.index ?? 0), 160, 160)}
         />
         <img
           src={card.src}

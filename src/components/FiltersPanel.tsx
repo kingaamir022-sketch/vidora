@@ -224,7 +224,7 @@ export default function FiltersPanel() {
     return {
       cacheKey: `filter:${lut.id}:${seed}`,
       id: lut.id,
-      make: () => lutPhotoDataUrl(lut, tileSceneCanvas(seed, 256, 256), 256, 256),
+      make: () => lutPhotoDataUrl(lut, tileSceneCanvas(seed, 160, 160), 160, 160),
       name: lut.name,
     };
   };
@@ -233,7 +233,7 @@ export default function FiltersPanel() {
     return {
       cacheKey: `filter-tool:${tool.id}:${seed}`,
       id: tool.id,
-      make: () => effectPhotoDataUrl(tool, tileSceneCanvas(seed, 256, 256), 256, 256),
+      make: () => effectPhotoDataUrl(tool, tileSceneCanvas(seed, 160, 160), 160, 160),
       name: tool.name,
     };
   };

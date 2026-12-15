@@ -94,7 +94,7 @@ function presetsFor(section: TextSection): TextStylePreset[] {
 }
 
 /** CSS for a preset's styled sample word on its tile / preview banner. */
-function sampleTextStyle(style: TextStyle, fontSize: number): CSSProperties {
+function sampleTextStyle(style: TextStyle, fontSize: number | string): CSSProperties {
   const shadows: string[] = [];
   if (style.shadow.enabled) {
     shadows.push(`${style.shadow.offsetX}px ${style.shadow.offsetY}px ${style.shadow.blur}px ${style.shadow.color}`);
@@ -228,13 +228,13 @@ export default function TextPanel() {
       <span className="relative block h-full w-full">
         <DeferredTileImg
           cacheKey={`text:${preset.id}`}
-          make={() => tileSceneDataUrl(tilePreviewSeed('text', preset.id, index), 192, 192)}
+          make={() => tileSceneDataUrl(tilePreviewSeed('text', preset.id, index), 160, 160)}
         />
-        <span className="absolute inset-0 flex items-center justify-center bg-black/25 p-2">
+        <span className="absolute inset-0 flex items-center justify-center bg-black/25 px-[7cqw] pb-[20cqw] pt-[7cqw]">
           <span
             className="max-w-full break-words transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110"
             style={{
-              ...sampleTextStyle(preset.style, 19),
+              ...sampleTextStyle(preset.style, '14.5cqw'),
               ...(preset.style.backgroundColor !== 'transparent'
                 ? { backgroundColor: preset.style.backgroundColor, borderRadius: 6, padding: '2px 8px' }
                 : {}),
@@ -312,10 +312,10 @@ export default function TextPanel() {
                     <span className="relative block h-full w-full">
                       <DeferredTileImg
                         cacheKey={`text:${variant.id}`}
-                        make={() => tileSceneDataUrl(tilePreviewSeed('text', variant.id, index), 192, 192)}
+                        make={() => tileSceneDataUrl(tilePreviewSeed('text', variant.id, index), 160, 160)}
                       />
                       <span className="absolute inset-0 flex items-center justify-center bg-black/25 p-2">
-                        <span className="max-w-full break-words transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110" style={sampleTextStyle(variant.style, 17)}>
+                        <span className="max-w-full break-words transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110" style={sampleTextStyle(variant.style, '13cqw')}>
                           {sampleWords(variant.style, variant.name)}
                         </span>
                       </span>

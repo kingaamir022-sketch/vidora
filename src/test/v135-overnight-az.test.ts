@@ -313,14 +313,14 @@ describe('v1.0.35 window controls + captions lane', () => {
 });
 
 describe('v1.0.35 version', () => {
-  it('version pins agree on 1.0.45 and Help carries no internal release notes', () => {
-    expect(pkg.version).toBe('1.0.45');
-    expect(APP_VERSION).toBe('1.0.45');
+  it('version pins agree on 1.0.46 and Help carries no internal release notes', () => {
+    expect(pkg.version).toBe('1.0.46');
+    expect(APP_VERSION).toBe('1.0.46');
     const help = read('src/components/HelpCenter.tsx');
     // v1.0.36: internal release notes / installer claims are out of Help.
     expect(help).not.toContain('WHATS_NEW');
     expect(help).not.toContain('Vexora-Setup-');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.45'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.45');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.46'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.46');
   });
 });

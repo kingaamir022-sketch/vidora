@@ -315,7 +315,7 @@ export default function CaptionsPanel() {
               const wordStyle = {
                 color: style.color,
                 fontFamily: style.fontFamily ?? 'sans-serif',
-                fontSize: Math.max(15, Math.min(24, Math.round(style.fontSize * 0.62))),
+                fontSize: `${Math.min(18, style.fontSize * 0.55).toFixed(1)}cqw`,
                 fontWeight: 800,
                 lineHeight: 1.15,
                 textShadow: glow
@@ -334,14 +334,14 @@ export default function CaptionsPanel() {
                   downloadKey={`caption:${style.id}`}
                   onClick={() => applyCaptionStyle(style)}
                 >
-                  <span className="flex h-full w-full items-center justify-center bg-[#161616] p-2.5">
+                  <span className="flex h-full w-full items-center justify-center bg-[#161616] px-[7cqw] pb-[20cqw] pt-[7cqw]">
                     <span
                       className="max-w-full text-center"
                       style={{
                         background: style.background,
                         border: frame ? `2px solid ${style.color}` : undefined,
                         borderRadius: 8,
-                        padding: style.background === 'transparent' && !frame ? '2px 4px' : '6px 9px',
+                        padding: style.background === 'transparent' && !frame ? '1.5cqw 3cqw' : '4.5cqw 6cqw',
                       }}
                     >
                       <span style={wordStyle}>
@@ -351,7 +351,7 @@ export default function CaptionsPanel() {
                             background: style.highlightBackground ?? '#7C3AED',
                             borderRadius: 5,
                             color: style.highlight ?? '#FFFFFF',
-                            padding: '0 5px',
+                            padding: '0 3.5cqw',
                           }}
                         >
                           caption
@@ -359,7 +359,7 @@ export default function CaptionsPanel() {
                         {multiline && (
                           <>
                             <br />
-                            <span style={{ ...wordStyle, fontSize: Math.max(12, Math.min(18, Math.round(style.fontSize * 0.48))) }}>
+                            <span style={{ ...wordStyle, fontSize: `${Math.min(14, style.fontSize * 0.44).toFixed(1)}cqw` }}>
                               second line
                             </span>
                           </>

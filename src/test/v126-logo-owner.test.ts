@@ -55,7 +55,7 @@ describe('v1.0.26 tiles (CapCut-style picture previews)', () => {
   it('music covers and project cards use scene art, not flat colour/letter tiles', () => {
     expect(read('src/components/AudioPanel.tsx')).toContain('tileSceneDataUrl(tilePreviewSeed(');
     expect(read('src/components/AudioPanel.tsx')).not.toContain('swatchFor');
-    // v1.0.45: scene art still used, rendered on idle via DeferredSceneImg
+    // v1.0.46: scene art still used, rendered on idle via DeferredSceneImg
     expect(read('src/components/Dashboard.tsx')).toContain('DeferredSceneImg seed={p.id}');
     expect(read('src/components/DeferredSceneImg.tsx')).toContain('tileSceneDataUrl(seed');
     expect(read('src/components/Dashboard.tsx')).not.toContain('gradientFor');
@@ -72,10 +72,10 @@ describe('v1.0.26 tiles (CapCut-style picture previews)', () => {
 });
 
 describe('v1.0.26 logo + owner name', () => {
-  it('version pins agree on 1.0.45', () => {
-    expect(pkg.version).toBe('1.0.45');
-    expect(APP_VERSION).toBe('1.0.45');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.45'");
+  it('version pins agree on 1.0.46', () => {
+    expect(pkg.version).toBe('1.0.46');
+    expect(APP_VERSION).toBe('1.0.46');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.46'");
   });
 
   it('every logo slot embeds the owner-supplied Vexora artwork', () => {

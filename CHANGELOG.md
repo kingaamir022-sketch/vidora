@@ -2,6 +2,15 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.46] — 2026-12-15 — Tiles look fix 2: text fits every tile, all categories
+
+Trigger: user PC screenshot 2026-12-15 Captions > Hits cropped "Your captio" + "tiles abi bi thek nhi bni hin same cap cut ki trha" + "sab ki tiles ko phir sy check karro ur jo galt lagy set karo". Record: `docs/behavior/P28-TILES-LOOK-2.md`.
+
+### Fixed
+- Root cause: tile width shrinks with viewport/display scaling (clamp 72–130px; 85px at 1280 CSS px) but caption/text preview font was fixed px, so words cropped. Preview text now scales with tile width (container-query units) with padding clear of the download circle — fits at 1280/1366/1920 and mobile.
+- Every panel/category audited programmatically (text-overflow): 224 violations at 1280 before (Captions all categories, Text some), zero after.
+- Sticker/GIF artwork padded inside tile (contain, not full-bleed crop); tile preview artwork generates faster (160px, wider prefetch) with seeded colour placeholder instead of blank dark tiles. Version 1.0.46 everywhere.
+
 ## [1.0.45] — 2026-12-14 — Tiles exact 2: look + behavior, all panels
 
 Trigger: user 2026-12-14 "yaar apny tiles abi bi jis trha kaha tha wasi nhi bnai" + "Sab panels ki tiles" + how tiles apply (download/favourite/drag/plus) + which tile goes where. Record: `docs/behavior/P27-TILES-EXACT-2.md`.

@@ -97,13 +97,15 @@ function StickerTile({
         applyLabel={`Add sticker ${sticker.name}`}
         dragPayload={{ id: sticker.id, kind: 'sticker' }}
       >
-        <img
-          src={`data:image/svg+xml;utf8,${encodeURIComponent(sticker.svg)}`}
-          alt=""
-          aria-hidden
-          draggable={false}
-          className="h-full w-full object-cover"
-        />
+        <span className="block h-full w-full bg-[#1B1B1B] p-[9%]">
+          <img
+            src={`data:image/svg+xml;utf8,${encodeURIComponent(sticker.svg)}`}
+            alt=""
+            aria-hidden
+            draggable={false}
+            className="h-full w-full rounded-md object-contain"
+          />
+        </span>
       </CapCutTile>
     </div>
   );
@@ -134,7 +136,7 @@ function GifTile({
         applyLabel={`Add animated sticker ${gif.name}`}
         dragPayload={{ id: gif.id, kind: 'gif' }}
       >
-        <img src={gif.src} alt="" aria-hidden draggable={false} className="h-full w-full object-cover" />
+        <span className="block h-full w-full bg-[#1B1B1B] p-[9%]"><img src={gif.src} alt="" aria-hidden draggable={false} className="h-full w-full rounded-md object-contain" /></span>
       </CapCutTile>
     </div>
   );

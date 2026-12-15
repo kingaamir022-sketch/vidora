@@ -21,17 +21,17 @@ import { TEXT_STYLE_PRESETS } from '../lib/text';
 
 const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 
-describe('v1.0.45 tiles exact 2 (P27) — look + behavior, all panels', () => {
-  it('version pins agree on 1.0.45', () => {
+describe('v1.0.46 tiles exact 2 (P27) — look + behavior, all panels', () => {
+  it('version pins agree on 1.0.46', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
-    expect(pkg.version).toBe('1.0.45');
-    expect(APP_VERSION).toBe('1.0.45');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.45');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.45'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.45');
-    expect(read('.github/workflows/build-apk.yml')).toContain('Vexora-Mobile-1.0.45');
-    expect(read('android/app/build.gradle')).toContain('versionCode 145');
-    expect(read('android/app/build.gradle')).toContain('versionName "1.0.45"');
+    expect(pkg.version).toBe('1.0.46');
+    expect(APP_VERSION).toBe('1.0.46');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.46');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.46'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.46');
+    expect(read('.github/workflows/build-apk.yml')).toContain('Vexora-Mobile-1.0.46');
+    expect(read('android/app/build.gradle')).toContain('versionCode 146');
+    expect(read('android/app/build.gradle')).toContain('versionName "1.0.46"');
   });
 
   it('shared CapCutTile anatomy: square, name below, diamond TL, download BR, hover-only +, heart', () => {

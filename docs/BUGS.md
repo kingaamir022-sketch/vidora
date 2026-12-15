@@ -14,6 +14,19 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
 
 ## Fixed
 
+- BUG-V146 | v1.0.46 | Tiles look 2, all panels/categories | FIXED
+  2026-12-15 — user PC screenshot Captions > Hits cropped "Your
+  captio" + "sab ki tiles ko phir sy check karro ur jo galt lagy set
+  karo". Root cause: tile width scales with viewport/display scaling
+  (85px at 1280 CSS px) but caption/text preview font was fixed px;
+  v1.0.45 verified only first category at 1920 where it fits. Audit
+  every panel/category: 224 text-overflow violations at 1280 before
+  (Captions all categories, Text some), zero after. Fix: cqw
+  scale-to-fit preview text + download-clear padding, sticker
+  artwork padded/contained, faster 160px previews with seeded colour
+  placeholder. Record: `docs/behavior/P28-TILES-LOOK-2.md`, tests
+  `src/test/v146-tiles-look-2.test.ts`, shots `audit/v146/`.
+
 - BUG-V145 | v1.0.45 | Tiles look + behavior, all panels | FIXED
   2026-12-14 — user: "yaar apny tiles abi bi jis trha kaha tha wasi
   nhi bnai" + "Sab panels ki tiles" + try every tile (download/

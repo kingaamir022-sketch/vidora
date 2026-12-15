@@ -219,8 +219,8 @@ export default function EffectsPanel() {
       cacheKey: `effect:${def.id}:${seed}:${autoRender ? 'fx' : 'plain'}`,
       id: def.id,
       make: () => (autoRender
-        ? effectPhotoDataUrl(def, tileSceneCanvas(seed, 256, 256), 256, 256)
-        : tileSceneCanvas(seed, 256, 256).toDataURL('image/png')),
+        ? effectPhotoDataUrl(def, tileSceneCanvas(seed, 160, 160), 160, 160)
+        : tileSceneCanvas(seed, 160, 160).toDataURL('image/png')),
       name: def.name,
     };
   };
@@ -230,7 +230,7 @@ export default function EffectsPanel() {
       cacheKey: `effect:${def.id}:${seed}:${autoRender ? 'fx' : 'plain'}`,
       id: def.id,
       make: () => {
-        const scene = tileSceneCanvas(seed, 256, 256);
+        const scene = tileSceneCanvas(seed, 160, 160);
         const out = autoRender
           ? renderGlslFrame(scene, [{ body: def.body, intensity: 1, p1: def.p1?.default ?? 0, p2: def.p2?.default ?? 0 }], 0.6)
           : null;

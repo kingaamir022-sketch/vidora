@@ -197,7 +197,7 @@ export default function AdjustmentPanel() {
                     <span className="block h-full w-full" style={{ filter: presetGrade(preset.adjustment) }}>
                       <DeferredTileImg
                         cacheKey={`adjustment-preset:${preset.id}`}
-                        make={() => tileSceneDataUrl(tilePreviewSeed('adjustment', preset.id, i), 256, 256)}
+                        make={() => tileSceneDataUrl(tilePreviewSeed('adjustment', preset.id, i), 160, 160)}
                       />
                     </span>
                   </CapCutTile>
@@ -265,7 +265,7 @@ export default function AdjustmentPanel() {
               >
                 <DeferredTileImg
                   cacheKey={`adjustment-lut:${lut.id}`}
-                  make={() => lutThumbnail(lut, 256, 256) || tileSceneDataUrl(tilePreviewSeed('adjustment', lut.id, i), 256, 256)}
+                  make={() => lutThumbnail(lut, 160, 160) || tileSceneDataUrl(tilePreviewSeed('adjustment', lut.id, i), 160, 160)}
                 />
               </CapCutTile>
               </div>

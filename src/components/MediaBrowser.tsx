@@ -352,7 +352,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
       <span className="relative block h-full w-full">
         <DeferredTileImg
           cacheKey={`media-stock:${opts.id}`}
-          make={() => tileSceneDataUrl(tilePreviewSeed('media', opts.id, opts.index), 256, 256)}
+          make={() => tileSceneDataUrl(tilePreviewSeed('media', opts.id, opts.index), 160, 160)}
         />
         {opts.artwork && (
           <img
@@ -734,7 +734,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
                   <span className="relative block h-full w-full">
                     <DeferredTileImg
                       cacheKey={`media-space:${m.id}`}
-                      make={() => tileSceneDataUrl(tilePreviewSeed('media', m.id, i), 256, 256)}
+                      make={() => tileSceneDataUrl(tilePreviewSeed('media', m.id, i), 160, 160)}
                     />
                     {m.thumbnail && (
                       <img src={m.thumbnail} alt="" aria-hidden loading="lazy" draggable={false} onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" />
