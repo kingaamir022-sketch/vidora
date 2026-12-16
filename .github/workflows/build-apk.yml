@@ -1,6 +1,6 @@
-# Vexora — Android mobile APK build (v1.0.46).
+# Vexora — Android mobile APK build (v1.0.47).
 # Builds the Capacitor Android app on an Ubuntu runner and uploads a
-# debug-signed, installable APK (Vexora-Mobile-1.0.46.apk) as an Actions
+# debug-signed, installable APK (Vexora-Mobile-1.0.47.apk) as an Actions
 # artifact. Debug signing is for direct install; Play Store release
 # signing comes later with the owner's keystore.
 # Manual trigger only: Actions > Build Android APK > Run workflow.
@@ -57,9 +57,9 @@ jobs:
           touch ../node_modules/@capacitor/android/capacitor/build/intermediates/annotations_typedef_file/debug/extractDebugAnnotations/typedefs.txt
           gradle assembleDebug -x extractDebugAnnotations
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Vexora-Mobile-1.0.46.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Vexora-Mobile-1.0.47.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Vexora-Mobile-1.0.46
-          path: Vexora-Mobile-1.0.46.apk
+          name: Vexora-Mobile-1.0.47
+          path: Vexora-Mobile-1.0.47.apk
