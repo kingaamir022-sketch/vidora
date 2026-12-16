@@ -14,6 +14,21 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
 
 ## Fixed
 
+- BUG-V147 | v1.0.47 | Tiles same-same, bright previews | FIXED
+  2026-12-16 — user "yaar abi bi same nhi hin", no screenshot, check
+  yourself. Audit vs CapCut reference crops: geometry matched
+  (panel/tile/cols/rail) but content was dark moody procedural vs
+  CapCut bright high-key photos; download circle 33% of tile, heart
+  at rest, black bordered sticker/caption tiles, two-line caption
+  pill, explanatory paragraphs, Adjustment pills/teal-plus, cartoon
+  AI avatars. Fix: original bright portrait/daylight preview
+  renderer all panels, 20cqw download, hover-only heart, Captions
+  star pair + one glow word on #2B2B2B, filled sticker tiles with
+  mixed-category first screen, paragraphs/row-cards removed, rail
+  Add adjustment + photo tile. Record:
+  `docs/behavior/P29-TILES-SAME-SAME.md`, tests
+  `src/test/v147-tiles-same-same.test.ts`, shots `audit/v147/`.
+
 - BUG-V146 | v1.0.46 | Tiles look 2, all panels/categories | FIXED
   2026-12-15 — user PC screenshot Captions > Hits cropped "Your
   captio" + "sab ki tiles ko phir sy check karro ur jo galt lagy set

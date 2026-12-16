@@ -85,7 +85,7 @@ export function lutPhotoDataUrl(lut: BuiltinLut, img: HTMLImageElement | HTMLCan
     data.data[i + 2] = Math.round(b * 255);
   }
   ctx.putImageData(data, 0, 0);
-  return c.toDataURL('image/png');
+  return c.toDataURL('image/jpeg', 0.72);
 }
 
 /** A transition frozen mid-way between two sample stills, as a data URL.
@@ -121,7 +121,7 @@ export function transitionStillDataUrl(
   const ctx = out.getContext('2d');
   if (!ctx) return '';
   drawTransition(ctx, frame(fromImg), frame(toImg), type, transitionStillProgress(type), 'right', w, h);
-  return out.toDataURL('image/png');
+  return out.toDataURL('image/jpeg', 0.72);
 }
 
 /** The sample photo with a classic effect actually applied, as a data
@@ -146,7 +146,7 @@ export function effectPhotoDataUrl(def: EffectDef, img: HTMLImageElement | HTMLC
     ctx.filter = def.css(defaults, 1);
     coverInto(c, img);
     ctx.filter = 'none';
-    return c.toDataURL('image/png');
+    return c.toDataURL('image/jpeg', 0.72);
   }
   coverInto(c, img);
   if (def.pixel === 'pixelate') {
@@ -201,7 +201,7 @@ export function effectPhotoDataUrl(def: EffectDef, img: HTMLImageElement | HTMLC
       ctx.drawImage(c, 0, sy, w, sh, dx, sy, w, sh);
     }
   }
-  return c.toDataURL('image/png');
+  return c.toDataURL('image/jpeg', 0.72);
 }
 
 /** CapCut truncates long tile names in the middle ("Heart ...p Down",

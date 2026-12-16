@@ -287,7 +287,73 @@ export default function CaptionsPanel() {
         <>
           <PanelSearch value={query} onChange={setQuery} placeholder="People are searching Basic" filter={captionFilter} onFilterChange={setCaptionFilter} />
           <SectionHeading>{query ? `Results for "${query}"` : templateCategory}</SectionHeading>
-          <div className="mt-1 flex items-center justify-between gap-2">
+          {styleNote && <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500" role="status">{styleNote}</p>}
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
+            {templateStyles.map((style, styleIdx) => {
+              const glow = style.category === 'Glow';
+              const frame = style.category === 'Frame';
+              const multiline = style.category === 'Multiline';
+              const wordStyle = {
+                color: style.color,
+                fontFamily: style.fontFamily ?? 'sans-serif',
+                fontSize: `${Math.min(20, Math.max(15, style.fontSize * 0.54)).toFixed(1)}cqw`,
+                fontWeight: 800,
+                lineHeight: 1.15,
+                textShadow: glow
+                  ? `0 0 10px ${style.color}, 0 0 22px ${style.color}`
+                  : '0 1px 5px rgba(0,0,0,0.7)',
+              } as const;
+              return (
+                <CapCutTile
+                  key={style.id}
+                  testId={`caption-tile-${style.id}`}
+                  title={`${style.name} — ${style.description}`}
+                  pro={tileIsPro(`caption:${style.id}`)}
+                  selected={activeStyleId === style.id}
+                  favorite={favorites.includes(style.id)}
+                  onFavorite={() => toggleFavorite(style.id)}
+                  favoriteStyle="star"
+                  surface="filled"
+                  downloadKey={`caption:${style.id}`}
+                  onClick={() => applyCaptionStyle(style)}
+                >
+                  <span className="flex h-full w-full items-center justify-center px-[6cqw] pb-[18cqw] pt-[6cqw]">
+                    <span
+                      className="max-w-full truncate text-center uppercase"
+                      style={{
+                        ...wordStyle,
+                        background: style.background === 'transparent' ? undefined : style.background,
+                        border: frame ? `2px solid ${style.color}` : undefined,
+                        borderRadius: 8,
+                        padding: style.background === 'transparent' && !frame ? '1.5cqw 2.5cqw' : '3.5cqw 4cqw',
+                        textShadow: glow || style.background === 'transparent'
+                          ? `0 0 10px ${style.color}, 0 0 24px ${style.color}`
+                          : '0 1px 5px rgba(0,0,0,0.7)',
+                      }}
+                    >
+                      {['Glow', 'Shine', 'Wow', 'Hello', 'Viral', 'Story', 'Magic', 'Dream', 'Love', 'Star'][styleIdx % 10]}
+                      {multiline && (
+                        <>
+                          <br />
+                          <span style={{ ...wordStyle, fontSize: `${Math.min(15, style.fontSize * 0.44).toFixed(1)}cqw` }}>
+                            again
+                          </span>
+                        </>
+                      )}
+                    </span>
+                  </span>
+                </CapCutTile>
+              );
+            })}
+            {templateStyles.length === 0 && (
+              <p className="col-span-2 text-[11px] text-zinc-500">
+                {templateCategory === 'Favorites' && !query
+                  ? 'No favorites yet — tap the star on a caption style to pin it here.'
+                  : 'No caption styles match.'}
+              </p>
+            )}
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-2">
             <label className="flex items-center gap-2 text-xs text-zinc-300">
               <input
                 type="checkbox"
@@ -305,78 +371,6 @@ export default function CaptionsPanel() {
             >
               Reset style
             </button>
-          </div>
-          {styleNote && <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500" role="status">{styleNote}</p>}
-          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
-            {templateStyles.map((style) => {
-              const glow = style.category === 'Glow';
-              const frame = style.category === 'Frame';
-              const multiline = style.category === 'Multiline';
-              const wordStyle = {
-                color: style.color,
-                fontFamily: style.fontFamily ?? 'sans-serif',
-                fontSize: `${Math.min(18, style.fontSize * 0.55).toFixed(1)}cqw`,
-                fontWeight: 800,
-                lineHeight: 1.15,
-                textShadow: glow
-                  ? `0 0 10px ${style.color}, 0 0 22px ${style.color}`
-                  : '0 1px 5px rgba(0,0,0,0.7)',
-              } as const;
-              return (
-                <CapCutTile
-                  key={style.id}
-                  testId={`caption-tile-${style.id}`}
-                  title={`${style.name} — ${style.description}`}
-                  pro={tileIsPro(`caption:${style.id}`)}
-                  selected={activeStyleId === style.id}
-                  favorite={favorites.includes(style.id)}
-                  onFavorite={() => toggleFavorite(style.id)}
-                  downloadKey={`caption:${style.id}`}
-                  onClick={() => applyCaptionStyle(style)}
-                >
-                  <span className="flex h-full w-full items-center justify-center bg-[#161616] px-[7cqw] pb-[20cqw] pt-[7cqw]">
-                    <span
-                      className="max-w-full text-center"
-                      style={{
-                        background: style.background,
-                        border: frame ? `2px solid ${style.color}` : undefined,
-                        borderRadius: 8,
-                        padding: style.background === 'transparent' && !frame ? '1.5cqw 3cqw' : '4.5cqw 6cqw',
-                      }}
-                    >
-                      <span style={wordStyle}>
-                        Your{' '}
-                        <span
-                          style={{
-                            background: style.highlightBackground ?? '#7C3AED',
-                            borderRadius: 5,
-                            color: style.highlight ?? '#FFFFFF',
-                            padding: '0 3.5cqw',
-                          }}
-                        >
-                          caption
-                        </span>
-                        {multiline && (
-                          <>
-                            <br />
-                            <span style={{ ...wordStyle, fontSize: `${Math.min(14, style.fontSize * 0.44).toFixed(1)}cqw` }}>
-                              second line
-                            </span>
-                          </>
-                        )}
-                      </span>
-                    </span>
-                  </span>
-                </CapCutTile>
-              );
-            })}
-            {templateStyles.length === 0 && (
-              <p className="col-span-2 text-[11px] text-zinc-500">
-                {templateCategory === 'Favorites' && !query
-                  ? 'No favorites yet — tap the heart on a caption style to pin it here.'
-                  : 'No caption styles match.'}
-              </p>
-            )}
           </div>
           <div className="mt-4 flex items-center justify-between gap-2 border-t border-zinc-800 pt-3">
             <button type="button" onClick={deleteAllCaptions} disabled={cues.length === 0} className="rounded-md border border-zinc-700 px-2 py-1.5 text-xs text-red-300 disabled:opacity-40">

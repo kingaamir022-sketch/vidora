@@ -7,7 +7,7 @@ import { newId } from '../schema/project';
 import PanelShell, { SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
 import CapCutTile, { DeferredTileImg } from './CapCutTile';
 import { downloadTile, isTileDownloaded, tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
-import { tileSceneDataUrl } from '../lib/tileScene';
+import { brightTileDataUrl } from '../lib/brightTile';
 
 /**
  * Adjustment tab (v1.0.14, BUG-CF-121/122/123). CapCut behaviour:
@@ -89,26 +89,26 @@ export default function AdjustmentPanel() {
   return (
     <PanelShell
       subNav={<>
+        <button
+          type="button"
+          onClick={() => addAdjustmentClip()}
+          title="Add an adjustment clip to the timeline (or select the one already there)"
+          className="mb-1 flex w-full items-center gap-1.5 whitespace-nowrap rounded-full bg-[#2B2B2B] px-2.5 py-1.5 text-left text-[11px] font-semibold text-[#F2F2F2] hover:bg-[#333333]"
+        >
+          <span aria-hidden="true">+</span> Add adjustment
+        </button>
         <SubNavGroup title="Yours">
           <SubNavItem active={section === 'yours'} onClick={() => setSection('yours')}>Brand presets</SubNavItem>
         </SubNavGroup>
         <SubNavItem active={section === 'lut'} onClick={() => setSection('lut')}>LUT</SubNavItem>
       </>}
     >
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => addAdjustmentClip()}
-          title="Add an adjustment clip to the timeline (or select the one already there)"
-          className="rounded-full border border-[#2E2E2E] bg-[#242424] px-3 py-1.5 text-xs text-[#F2F2F2] hover:bg-[#2E2E2E]"
-        >
-          + Add adjustment
-        </button>
+      <div className="flex justify-end">
         <button
           type="button"
           onClick={() => setSaving((v) => !v)}
           title="Save the selected clip's current colour adjustment as a named preset"
-          className="rounded-full border border-[#2E2E2E] bg-[#242424] px-3 py-1.5 text-xs text-[#A8A8A8] hover:bg-[#2E2E2E]"
+          className="text-[11px] text-[#A8A8A8] hover:text-[#F2F2F2]"
         >
           Save current as preset
         </button>
@@ -150,8 +150,12 @@ export default function AdjustmentPanel() {
           dragPayload={{ id: 'custom', kind: 'adjustment' }}
           testId="adjustment-custom-tile"
         >
-          <span className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#3D3D3D] text-[#A8A8A8]">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00D9D9] text-xl font-bold text-[#062A2A]">+</span>
+          <span className="relative block h-full w-full">
+            <DeferredTileImg
+              cacheKey="adjustment-custom"
+              make={() => brightTileDataUrl(tilePreviewSeed('adjustment', 'custom', 0), 160, 160)}
+            />
+            <span className="absolute bottom-1 left-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-sm font-bold text-white" aria-hidden="true">+</span>
           </span>
         </CapCutTile>
       </div>
@@ -197,7 +201,7 @@ export default function AdjustmentPanel() {
                     <span className="block h-full w-full" style={{ filter: presetGrade(preset.adjustment) }}>
                       <DeferredTileImg
                         cacheKey={`adjustment-preset:${preset.id}`}
-                        make={() => tileSceneDataUrl(tilePreviewSeed('adjustment', preset.id, i), 160, 160)}
+                        make={() => brightTileDataUrl(tilePreviewSeed('adjustment', preset.id, i), 160, 160)}
                       />
                     </span>
                   </CapCutTile>
@@ -234,7 +238,7 @@ export default function AdjustmentPanel() {
                 title="Import a LUT file (.cube or .3dl)"
                 className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#3D3D3D] bg-[#242424] text-[#A8A8A8] hover:border-[#00D9D9] hover:text-[#00D9D9]"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00D9D9] text-xl font-bold text-[#062A2A]">+</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2B2B2B] text-base font-bold text-[#F2F2F2]">+</span>
                 <span className="text-[11px]">.cube/.3dl</span>
               </button>
               <p className="mt-1 truncate text-[11px] leading-tight text-[#A8A8A8]">Import</p>
@@ -265,7 +269,7 @@ export default function AdjustmentPanel() {
               >
                 <DeferredTileImg
                   cacheKey={`adjustment-lut:${lut.id}`}
-                  make={() => lutThumbnail(lut, 160, 160) || tileSceneDataUrl(tilePreviewSeed('adjustment', lut.id, i), 160, 160)}
+                  make={() => lutThumbnail(lut, 160, 160) || brightTileDataUrl(tilePreviewSeed('adjustment', lut.id, i), 160, 160)}
                 />
               </CapCutTile>
               </div>

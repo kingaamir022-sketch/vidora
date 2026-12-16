@@ -5,7 +5,7 @@ import { EFFECT_CATALOG, anyEffectDef, type EffectDef } from '../lib/effects';
 import { GLSL_EFFECT_CATALOG, GLSL_PRO_ROWS, searchGlslEffects, type GlslEffectDef } from '../lib/glslEffects';
 import { isGlslSupported, renderGlslFrame } from '../lib/glsl';
 import { effectPhotoDataUrl } from '../lib/tileThumbs';
-import { tileSceneCanvas } from '../lib/tileScene';
+import { brightTileCanvas } from '../lib/brightTile';
 import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
 import { canShowEffects } from '../lib/panelDrag';
 import CapCutTile, { DeferredTileImg } from './CapCutTile';
@@ -219,8 +219,8 @@ export default function EffectsPanel() {
       cacheKey: `effect:${def.id}:${seed}:${autoRender ? 'fx' : 'plain'}`,
       id: def.id,
       make: () => (autoRender
-        ? effectPhotoDataUrl(def, tileSceneCanvas(seed, 160, 160), 160, 160)
-        : tileSceneCanvas(seed, 160, 160).toDataURL('image/png')),
+        ? effectPhotoDataUrl(def, brightTileCanvas(seed, 160, 160), 160, 160)
+        : brightTileCanvas(seed, 160, 160).toDataURL('image/jpeg', 0.72)),
       name: def.name,
     };
   };
@@ -230,11 +230,11 @@ export default function EffectsPanel() {
       cacheKey: `effect:${def.id}:${seed}:${autoRender ? 'fx' : 'plain'}`,
       id: def.id,
       make: () => {
-        const scene = tileSceneCanvas(seed, 160, 160);
+        const scene = brightTileCanvas(seed, 160, 160);
         const out = autoRender
           ? renderGlslFrame(scene, [{ body: def.body, intensity: 1, p1: def.p1?.default ?? 0, p2: def.p2?.default ?? 0 }], 0.6)
           : null;
-        return out ? out.toDataURL('image/png') : scene.toDataURL('image/png');
+        return out ? out.toDataURL('image/jpeg', 0.72) : scene.toDataURL('image/jpeg', 0.72);
       },
       name: def.name,
     };
@@ -395,7 +395,7 @@ export default function EffectsPanel() {
           {!glslSupported && results.glsl.length > 0 && (
             <p className="mt-1 text-[11px] text-amber-400">WebGL2 is not available in this browser, so GLSL effects cannot be applied here. The classic effects still work.</p>
           )}
-          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-x-6 gap-y-4">
+          <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
             {results.classic.map((def, i) => renderTile(classicArt(def, i), def, false))}
             {results.glsl.map((def, i) => renderTile(glslArt(def, results.classic.length + i), def, true))}
             {results.classic.length === 0 && results.glsl.length === 0 && (

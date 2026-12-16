@@ -3,7 +3,7 @@ import { useProjectStore } from '../store/projectStore';
 import { findClip } from '../lib/timeline';
 import { LOOP_ANIMATION_LABELS, TEXT_STYLE_PRESETS, aiTextFxVariants, type TextStylePreset } from '../lib/text';
 import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
-import { tileSceneDataUrl } from '../lib/tileScene';
+import { brightTileDataUrl } from '../lib/brightTile';
 import CapCutTile, { DeferredTileImg } from './CapCutTile';
 import { animationKindSchema, type LoopAnimationKind, type TextStyle } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
@@ -228,7 +228,7 @@ export default function TextPanel() {
       <span className="relative block h-full w-full">
         <DeferredTileImg
           cacheKey={`text:${preset.id}`}
-          make={() => tileSceneDataUrl(tilePreviewSeed('text', preset.id, index), 160, 160)}
+          make={() => brightTileDataUrl(tilePreviewSeed('text', preset.id, index), 160, 160)}
         />
         <span className="absolute inset-0 flex items-center justify-center bg-black/25 px-[7cqw] pb-[20cqw] pt-[7cqw]">
           <span
@@ -275,9 +275,6 @@ export default function TextPanel() {
               Add body text
             </button>
           </div>
-          <p className="text-[11px] leading-relaxed text-zinc-500">
-            Adds a 3-second text clip at the playhead ({playhead.toFixed(2)}s), centred on the preview. Select it to edit the text in the right panel.
-          </p>
         </section>
       )}
 
@@ -286,9 +283,6 @@ export default function TextPanel() {
           <h3 className="text-xs font-semibold text-zinc-300">AI text FX</h3>
           {isText && clip?.text ? (
             <>
-              <p className="text-[11px] leading-relaxed text-zinc-500">
-                Style variants generated on this device from your text “{clip.text.content.slice(0, 40)}” — hover a tile and tap + to apply it to the selected clip. No hosted AI model; the looks come from Vexora&apos;s own style engine.
-              </p>
               <div className="grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
                 {fxVariants.map((variant, index) => (
                   <CapCutTile
@@ -312,7 +306,7 @@ export default function TextPanel() {
                     <span className="relative block h-full w-full">
                       <DeferredTileImg
                         cacheKey={`text:${variant.id}`}
-                        make={() => tileSceneDataUrl(tilePreviewSeed('text', variant.id, index), 160, 160)}
+                        make={() => brightTileDataUrl(tilePreviewSeed('text', variant.id, index), 160, 160)}
                       />
                       <span className="absolute inset-0 flex items-center justify-center bg-black/25 p-2">
                         <span className="max-w-full break-words transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110" style={sampleTextStyle(variant.style, '13cqw')}>

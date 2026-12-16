@@ -1,6 +1,6 @@
 import lutsJson from '../data/luts.json';
 import { interpretLutTransform, loadLutsCatalog } from './catalog';
-import { tileSceneCanvas } from './tileScene';
+import { brightTileCanvas } from './brightTile';
 
 /** .cube LUT parsing + application (Phase 2, SPEC E). Pure functions.
  *
@@ -168,7 +168,7 @@ const lutThumbnailCache = new Map<string, string>();
 export function lutThumbnail(lut: BuiltinLut, w = 192, h = 108): string {
   const cached = lutThumbnailCache.get(lut.id);
   if (cached) return cached;
-  const c = tileSceneCanvas(lut.id, w, h);
+  const c = brightTileCanvas(`adjustment:${lut.id}`, w, h);
   const ctx = c.getContext('2d');
   if (!ctx) return '';
   const img = ctx.getImageData(0, 0, w, h);
@@ -179,7 +179,7 @@ export function lutThumbnail(lut: BuiltinLut, w = 192, h = 108): string {
     img.data[i + 2] = Math.round(b * 255);
   }
   ctx.putImageData(img, 0, 0);
-  const url = c.toDataURL('image/png');
+  const url = c.toDataURL('image/jpeg', 0.72);
   lutThumbnailCache.set(lut.id, url);
   return url;
 }

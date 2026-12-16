@@ -20,7 +20,7 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches
 import { IconChevronDown, IconChevronRight, IconPlus, IconStar } from './icons';
 import CapCutTile, { DeferredTileImg, useTileDownloaded } from './CapCutTile';
 import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
-import { tileSceneDataUrl } from '../lib/tileScene';
+import { brightTileDataUrl } from '../lib/brightTile';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 
 type MediaSection =
@@ -352,19 +352,8 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
       <span className="relative block h-full w-full">
         <DeferredTileImg
           cacheKey={`media-stock:${opts.id}`}
-          make={() => tileSceneDataUrl(tilePreviewSeed('media', opts.id, opts.index), 160, 160)}
+          make={() => brightTileDataUrl(tilePreviewSeed('media', opts.id, opts.index), 160, 160)}
         />
-        {opts.artwork && (
-          <img
-            src={opts.artwork}
-            alt=""
-            aria-hidden
-            loading="lazy"
-            draggable={false}
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            className="absolute inset-0 h-full w-full object-cover opacity-90"
-          />
-        )}
         {opts.badge && (
           <span className="absolute right-1 top-1 rounded bg-black/70 px-1 py-0.5 text-[10px] text-white">{opts.badge}</span>
         )}
@@ -702,9 +691,6 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
       {section === 'spaces' && (
         <>
           <SectionHeading>Spaces</SectionHeading>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#6E6E6E]">
-            Media from all your saved projects. Hover a tile and use + to add it to this timeline.
-          </p>
           <div className="mt-2 flex flex-wrap gap-1">
             {spaceFolders.map((f) => (
               <span key={f} className="rounded-md border border-[#2E2E2E] bg-[#242424] px-2 py-1 text-[11px] text-[#A8A8A8]">▸ {f}</span>
@@ -734,7 +720,7 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
                   <span className="relative block h-full w-full">
                     <DeferredTileImg
                       cacheKey={`media-space:${m.id}`}
-                      make={() => tileSceneDataUrl(tilePreviewSeed('media', m.id, i), 160, 160)}
+                      make={() => brightTileDataUrl(tilePreviewSeed('media', m.id, i), 160, 160)}
                     />
                     {m.thumbnail && (
                       <img src={m.thumbnail} alt="" aria-hidden loading="lazy" draggable={false} onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" />
@@ -753,9 +739,6 @@ export default function MediaBrowser({ onSelectTab }: { onSelectTab: (tab: LeftT
       {section === 'library' && (
         <>
           <SectionHeading>Library</SectionHeading>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#6E6E6E]">
-            Generated original assets. Hover a tile and use + to add it to this timeline.
-          </p>
           <PanelSearch value={search} onChange={setSearch} placeholder="Search the library" showFilter={false} />
           <SectionHeading>AI clips</SectionHeading>
           <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">

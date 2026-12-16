@@ -2,6 +2,15 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.47] — 2026-12-16 — Tiles same-same: bright photo-style previews
+
+Trigger: user 2026-12-16 "yaar abi bi same nhi hin" + "Screenshot nahi, khud check karo". Audit: `~/workspace/tiles-samesame-audit-2026-12-16.md`; record: `docs/behavior/P29-TILES-SAME-SAME.md`.
+
+### Fixed
+- Geometry already matched CapCut (panel ~610, tile 128, 2 cols); content did not. New original bright preview renderer (`src/lib/brightTile.ts`): high-key portraits for Effects/AI avatar, varied daylight photos (sunglasses portrait, white car, tower, building, house, beach, mountains) for Transitions/Filters/Media/Adjustment/Text/Audio covers, effect/LUT/transition look applied on top, lazy/idle + cache, bright placeholder.
+- Download circle 20% of tile (was 33% at display scaling); heart favourite hover-only; Captions star+download pair bottom-right, one glow word on filled #2B2B2B tile, Apply-to-all/Reset moved below grid; Stickers filled grey tile, larger mixed-category artwork first screen.
+- Removed explanatory paragraphs/row-cards CapCut never shows (Media, Text, Audio Categories/bordered rows); Adjustment rail "Add adjustment" + photo preset tile, pill pair and teal-plus tile gone; AI avatar photo-style portraits; muted labels; Filters/Effects grid gap consistent. Version 1.0.47 everywhere.
+
 ## [1.0.46] — 2026-12-15 — Tiles look fix 2: text fits every tile, all categories
 
 Trigger: user PC screenshot 2026-12-15 Captions > Hits cropped "Your captio" + "tiles abi bi thek nhi bni hin same cap cut ki trha" + "sab ki tiles ko phir sy check karro ur jo galt lagy set karo". Record: `docs/behavior/P28-TILES-LOOK-2.md`.

@@ -21,9 +21,9 @@ const pkg = JSON.parse(read('package.json')) as {
 };
 
 describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
-  it('version is 1.0.46', () => {
-    expect(pkg.version).toBe('1.0.46');
-    expect(APP_VERSION).toBe('1.0.46');
+  it('version is 1.0.47', () => {
+    expect(pkg.version).toBe('1.0.47');
+    expect(APP_VERSION).toBe('1.0.47');
   });
 
   it('electron-updater is a runtime dependency (the main process requires it)', () => {
@@ -86,7 +86,7 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
   it('HelpCenter has the Updates section and says what is new in v1.0.32', () => {
     const src = read('src/components/HelpCenter.tsx');
     expect(src).toContain('UpdatesPanel');
-    expect(src).toContain('What’s new in v1.0.46');
+    expect(src).toContain('What’s new in v1.0.47');
     expect(src).not.toContain('Vexora-Setup-');
   });
 
@@ -131,9 +131,9 @@ describe('v1.0.13 in-app auto-update (BUG-CF-076)', () => {
     expect(src).toContain('Vidora-Setup-1.0.13.exe');
   });
 
-  it('audit version expectation is 1.0.46', () => {
+  it('audit version expectation is 1.0.47', () => {
     const src = read('audit/run-audit-phase9.mjs');
-    expect(src).toContain("pkg.version === '1.0.46'");
+    expect(src).toContain("pkg.version === '1.0.47'");
   });
 });
 

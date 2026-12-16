@@ -4,7 +4,7 @@ import { findClip } from '../lib/timeline';
 import { searchTransitions } from '../lib/transitions';
 import type { Clip, TransitionType } from '../schema/project';
 import { transitionStillDataUrl } from '../lib/tileThumbs';
-import { tileSceneCanvas } from '../lib/tileScene';
+import { brightTileCanvas } from '../lib/brightTile';
 import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
 import CapCutTile, { DeferredTileImg } from './CapCutTile';
 import PanelShell, { PanelLoading, PanelSearch, SectionHeading, SubNavGroup, SubNavItem } from './PanelShell';
@@ -152,8 +152,8 @@ export default function TransitionsPanel() {
       id: t.id,
       make: () => transitionStillDataUrl(
         t.id as TransitionType,
-        tileSceneCanvas(fromSeed, 160, 160),
-        tileSceneCanvas(toSeed, 160, 160),
+        brightTileCanvas(fromSeed, 160, 160),
+        brightTileCanvas(toSeed, 160, 160),
         160,
         160,
       ),

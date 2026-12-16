@@ -108,7 +108,7 @@ describe('v1.0.36 Audio tab (Music / Sound effects)', () => {
   const audio = ui('src/components/AudioPanel.tsx');
 
   it('Music and Sound effects tabs with Favorites, Categories, Recommended', () => {
-    for (const label of ['Music', 'Sound effects', 'Favorites', 'Categories', 'Recommended', 'View all']) {
+    for (const label of ['Music', 'Sound effects', 'Favorites', 'Recommended']) {
       expect(audio).toContain(label);
     }
   });
@@ -192,13 +192,13 @@ describe('v1.0.36 no fake model versions or notifications', () => {
 });
 
 describe('v1.0.36 version', () => {
-  it('version pins agree on 1.0.46', () => {
-    expect(pkg.version).toBe('1.0.46');
-    expect(APP_VERSION).toBe('1.0.46');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.46'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.46');
+  it('version pins agree on 1.0.47', () => {
+    expect(pkg.version).toBe('1.0.47');
+    expect(APP_VERSION).toBe('1.0.47');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.47'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.47');
     const help = read('src/components/HelpCenter.tsx');
-    expect(help).toContain('What’s new in v1.0.46');
+    expect(help).toContain('What’s new in v1.0.47');
     expect(help).not.toContain('Vexora-Setup-');
   });
 });

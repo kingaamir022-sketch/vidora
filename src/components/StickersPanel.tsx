@@ -52,7 +52,21 @@ function interleaveStickers(list: StickerDef[]): StickerDef[] {
     if (g) g.push(s);
     else groups.set(s.baseId, [s]);
   }
-  const queues = [...groups.values()].map((g) => [...g].sort((a, b) => a.paletteIndex - b.paletteIndex));
+  // v1.0.47: order base queues by rotating artwork category so the
+  // first screen mixes line/text/3D/photo-style art like CapCut's
+  // Trending (was a wall of emoji faces, the catalog's first bases).
+  const byCategory = new Map<string, StickerDef[][]>();
+  for (const g of groups.values()) {
+    const q = [...g].sort((a, b) => a.paletteIndex - b.paletteIndex);
+    const list = byCategory.get(q[0].category) ?? [];
+    list.push(q);
+    byCategory.set(q[0].category, list);
+  }
+  const catLists = [...byCategory.values()];
+  const queues: StickerDef[][] = [];
+  for (let i = 0; queues.length < groups.size; i += 1) {
+    for (const list of catLists) if (list[i]) queues.push(list[i]);
+  }
   const out: StickerDef[] = [];
   const maxRound = Math.max(0, ...queues.map((q) => q.length));
   for (let round = 0; round < maxRound; round += 1) {
@@ -96,8 +110,9 @@ function StickerTile({
         onApply={onAdd}
         applyLabel={`Add sticker ${sticker.name}`}
         dragPayload={{ id: sticker.id, kind: 'sticker' }}
+        surface="filled"
       >
-        <span className="block h-full w-full bg-[#1B1B1B] p-[9%]">
+        <span className="block h-full w-full p-[4%]">
           <img
             src={`data:image/svg+xml;utf8,${encodeURIComponent(sticker.svg)}`}
             alt=""
@@ -135,8 +150,9 @@ function GifTile({
         onApply={onAdd}
         applyLabel={`Add animated sticker ${gif.name}`}
         dragPayload={{ id: gif.id, kind: 'gif' }}
+        surface="filled"
       >
-        <span className="block h-full w-full bg-[#1B1B1B] p-[9%]"><img src={gif.src} alt="" aria-hidden draggable={false} className="h-full w-full rounded-md object-contain" /></span>
+        <span className="block h-full w-full p-[4%]"><img src={gif.src} alt="" aria-hidden draggable={false} className="h-full w-full rounded-md object-contain" /></span>
       </CapCutTile>
     </div>
   );

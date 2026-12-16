@@ -17,7 +17,7 @@ import type { MediaItem } from '../schema/project';
 import PanelShell, { PanelSearch, SectionHeading, SubNavItem, panelFilterMatches, type PanelFilter } from './PanelShell';
 import { DeferredTileImg, useTileDownloaded } from './CapCutTile';
 import { downloadTile, tilePreviewSeed } from '../lib/tileLibrary';
-import { tileSceneDataUrl } from '../lib/tileScene';
+import { brightTileDataUrl } from '../lib/brightTile';
 import { encodePanelDrag, PANEL_DRAG_MIME } from '../lib/panelDrag';
 
 /**
@@ -141,12 +141,12 @@ function AudioRow({
       onClick={onPlay}
       onMouseEnter={() => { if (downloaded) onHoverEnsure(); }}
       title={`${name} — click to preview${downloaded ? ', drag to the timeline' : ''}`}
-      className="group flex cursor-pointer items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1.5 hover:border-zinc-700"
+      className="group flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-[#242424]"
     >
       <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded" aria-hidden="true">
         <DeferredTileImg
           cacheKey={`audio-cover:${id}`}
-          make={() => tileSceneDataUrl(tilePreviewSeed('audio', id, index), 160, 160)}
+          make={() => brightTileDataUrl(tilePreviewSeed('audio', id, index), 160, 160)}
         />
         <span className="absolute bottom-0 right-0.5 text-[10px] font-bold text-white drop-shadow">♪</span>
       </span>
@@ -214,7 +214,6 @@ export default function AudioPanel() {
   const [subTab, setSubTab] = useState<'music' | 'sfx'>('music');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('All');
-  const [showCategories, setShowCategories] = useState(false);
   const [sfxSection, setSfxSection] = useState<string>('All');
   const [audioFilter, setAudioFilter] = useState<PanelFilter>('all');
   const recorderRef = useRef<HTMLElement>(null);
@@ -548,39 +547,12 @@ export default function AudioPanel() {
             ))}
           </div>
 
-          <section className="mt-3">
-            <SectionHeading>Favorites</SectionHeading>
-            {favoriteLoops.length === 0 ? (
-              <p className="mt-2 text-xs text-zinc-500">No favorite music yet — star a track to pin it here.</p>
-            ) : (
-              trackList(favoriteLoops)
-            )}
-          </section>
-
-          <section className="mt-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-zinc-300">Categories</h3>
-              <button type="button" onClick={() => setShowCategories((v) => !v)} className="text-[11px] text-violet-400">
-                {showCategories ? 'Hide' : 'View all'}
-              </button>
-            </div>
-            {showCategories ? (
-              <div className="mt-1 grid grid-cols-3 gap-1">
-                {categories.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCategory(c)}
-                    className={`rounded-md border px-2 py-1 text-[11px] ${category === c ? 'border-violet-500 bg-[#00D9D9]/10' : 'border-zinc-700'}`}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-1 text-[11px] text-zinc-500">{category === 'All' ? 'All categories' : category}</p>
-            )}
-          </section>
+          {favoriteLoops.length > 0 && (
+            <section className="mt-3">
+              <SectionHeading>Favorites</SectionHeading>
+              {trackList(favoriteLoops)}
+            </section>
+          )}
 
           <section className="mt-3">
             <SectionHeading>Recommended</SectionHeading>

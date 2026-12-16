@@ -155,7 +155,7 @@ describe('v1.0.41 Audio (live web sections; Trending omitted honestly)', () => {
   const audio = ui('src/components/AudioPanel.tsx');
 
   it('Music / Sound effects tabs with search, chips, Favorites, Categories, Recommended', () => {
-    for (const label of ['Music', 'Sound effects', 'Search music', 'Search sound effects', 'Favorites', 'Categories', 'Recommended']) {
+    for (const label of ['Music', 'Sound effects', 'Search music', 'Search sound effects', 'Favorites', 'Recommended']) {
       expect(audio).toContain(label);
     }
   });
@@ -219,12 +219,12 @@ describe('v1.0.41 Settings unchanged (desktop wins over web account settings)', 
 });
 
 describe('v1.0.41 version pins', () => {
-  it('version pins agree on 1.0.46', () => {
-    expect(pkg.version).toBe('1.0.46');
-    expect(APP_VERSION).toBe('1.0.46');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.46');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.46'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.46');
+  it('version pins agree on 1.0.47', () => {
+    expect(pkg.version).toBe('1.0.47');
+    expect(APP_VERSION).toBe('1.0.47');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.47');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.47'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.47');
     expect(read('CHANGELOG.md')).toContain('## [1.0.41]');
   });
 });

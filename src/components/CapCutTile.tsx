@@ -6,6 +6,7 @@ import {
   tileDownloadProgress,
 } from '../lib/tileLibrary';
 import { encodePanelDrag, PANEL_DRAG_MIME, type PanelDragPayload } from '../lib/panelDrag';
+import { tilePhotosReady } from '../lib/tilePhotos';
 
 /**
  * v1.0.45 — ONE shared CapCut tile for every panel (user: "sab panels
@@ -43,6 +44,11 @@ export interface CapCutTileProps {
   selected?: boolean;
   favorite?: boolean;
   onFavorite?: () => void;
+  /** 'heart' top-right hover-only (most panels); 'star' bottom-right
+   *  pair with download, visible at rest (Captions reference). */
+  favoriteStyle?: 'heart' | 'star';
+  /** 'filled' = #2B2B2B grey tile, no border (Stickers/Captions ref). */
+  surface?: 'photo' | 'filled';
   /** Library download key, e.g. "effect:glitch-1". Omit = always available. */
   downloadKey?: string;
   /** "+" apply handler. Shown on hover only, after download. */
@@ -62,12 +68,14 @@ export default function CapCutTile({
   downloadKey,
   dragPayload,
   favorite,
+  favoriteStyle = 'heart',
   name,
   onApply,
   onClick,
   onFavorite,
   pro,
   selected,
+  surface = 'photo',
   testId,
   title,
 }: CapCutTileProps) {
@@ -107,9 +115,10 @@ export default function CapCutTile({
             onClick?.();
           }
         }}
-        className={`relative aspect-square w-full cursor-pointer overflow-hidden rounded-lg border bg-[#242424] transition ${
-          selected ? 'border-[#00D9D9]' : 'border-[#2E2E2E] hover:border-[#4A4A4A]'
-        }`}
+        style={{ containerType: 'inline-size' }}
+        className={`relative aspect-square w-full cursor-pointer overflow-hidden rounded-lg transition ${
+          surface === 'filled' ? 'bg-[#2B2B2B]' : 'bg-[#242424]'
+        } ${selected ? 'ring-2 ring-inset ring-[#00D9D9]' : ''}`}
       >
         {/* Preview — animates on hover like CapCut (slow zoom). */}
         <div
@@ -140,6 +149,7 @@ export default function CapCutTile({
         {onFavorite && (
           <button
             type="button"
+            data-tile-favorite
             aria-label={favorite ? `Remove ${name ?? 'tile'} from favorites` : `Add ${name ?? 'tile'} to favorites`}
             aria-pressed={Boolean(favorite)}
             title={favorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -147,11 +157,18 @@ export default function CapCutTile({
               e.stopPropagation();
               onFavorite();
             }}
-            className={`absolute right-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-[11px] leading-none transition ${
-              favorite ? 'text-[#FF4D6D] opacity-100' : 'text-white opacity-0 group-hover:opacity-100 focus:opacity-100'
+            style={
+              favoriteStyle === 'star'
+                ? { width: '20cqw', height: '20cqw', fontSize: '11cqw', right: downloadKey && !downloaded ? 'calc(20cqw + 8px)' : '4px' }
+                : { width: '20cqw', height: '20cqw', fontSize: '11cqw' }
+            }
+            className={`absolute z-10 flex items-center justify-center rounded-full bg-black/55 leading-none transition ${
+              favoriteStyle === 'star'
+                ? `bottom-1 ${favorite ? 'text-[#FFD34D]' : 'text-white'}`
+                : `right-1 top-1 text-white opacity-0 group-hover:opacity-100 focus:opacity-100 ${favorite ? '!text-[#FF4D6D]' : ''}`
             }`}
           >
-            {favorite ? '♥' : '♡'}
+            {favoriteStyle === 'star' ? (favorite ? '★' : '☆') : favorite ? '♥' : '♡'}
           </button>
         )}
 
@@ -166,7 +183,8 @@ export default function CapCutTile({
               e.stopPropagation();
               void downloadTile(downloadKey);
             }}
-            className="absolute bottom-1 right-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[11px] font-semibold text-white ring-1 ring-white/40 transition hover:bg-black/80"
+            style={{ width: '20cqw', height: '20cqw', fontSize: progress !== null ? '7.5cqw' : '11cqw' }}
+            className="absolute bottom-1 right-1 z-10 flex items-center justify-center rounded-full bg-black/60 font-semibold text-white ring-1 ring-white/40 transition hover:bg-black/80"
           >
             {progress !== null ? `${progress}%` : '↓'}
           </button>
@@ -184,14 +202,15 @@ export default function CapCutTile({
               e.stopPropagation();
               onApply();
             }}
-            className="absolute bottom-1 right-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#00D9D9] text-base font-bold leading-none text-[#062A2A] opacity-0 transition hover:bg-[#00E5E5] focus:opacity-100 group-hover:opacity-100 disabled:opacity-0"
+            style={{ width: '20cqw', height: '20cqw', fontSize: '13cqw' }}
+            className="absolute bottom-1 right-1 z-10 flex items-center justify-center rounded-full bg-[#00D9D9] font-bold leading-none text-[#062A2A] opacity-0 transition hover:bg-[#00E5E5] focus:opacity-100 group-hover:opacity-100 disabled:opacity-0"
           >
             +
           </button>
         )}
       </div>
       {name && (
-        <p className="mt-1 truncate text-[11px] leading-tight text-[#A8A8A8]" title={name}>
+        <p className="mt-1 truncate text-[11px] leading-tight text-[#8F8F8F]" title={name}>
           {name}
         </p>
       )}
@@ -234,6 +253,14 @@ export function DeferredTileImg({
       }
     };
     const schedule = () => {
+      // Wait for tile photos to decode so a procedural fallback is
+      // never cached as the tile preview (v1.0.47 photo tiles).
+      void Promise.race([
+        tilePhotosReady,
+        new Promise((r) => window.setTimeout(r, 900)),
+      ]).then(() => { if (alive) scheduleNow(); });
+    };
+    const scheduleNow = () => {
       const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
         .requestIdleCallback;
       idleId = ric ? ric(generate, { timeout: 250 }) : window.setTimeout(generate, 16);
@@ -247,7 +274,7 @@ export function DeferredTileImg({
             schedule();
           }
         },
-        { rootMargin: '720px' },
+        { rootMargin: '240px' },
       );
       io.observe(el);
       return () => {
@@ -276,7 +303,7 @@ export function DeferredTileImg({
         aria-hidden="true"
         className={`block h-full w-full ${className ?? ''}`}
         style={{
-          background: `linear-gradient(150deg, hsl(${hue} 55% 38%) 0%, hsl(${(hue + 50) % 360} 60% 26%) 55%, hsl(${(hue + 110) % 360} 55% 18%) 100%)`,
+          background: `linear-gradient(150deg, hsl(${hue} 80% 76%) 0%, hsl(${(hue + 50) % 360} 75% 64%) 55%, hsl(${(hue + 110) % 360} 70% 54%) 100%)`,
         }}
       />
     );

@@ -65,8 +65,8 @@ describe('v1.0.12 CapCut-parity fix round (BUG-CF-052…075)', () => {
   it('CF-066/067/068: Adjustment has no search; "+ Add adjustment" is a gray pill at the content top; empty state is one short line', () => {
     const src = read('src/components/AdjustmentPanel.tsx');
     expect(src).not.toContain('PanelSearch');
-    expect(src).toContain('rounded-full border border-[#2E2E2E] bg-[#242424]');
-    expect(src).toContain("+ Add adjustment");
+    expect(src).toContain('rounded-full bg-[#2B2B2B]'); // v1.0.47 rail Add adjustment pill
+    expect(src).toContain('Add adjustment');
     expect(src).not.toContain('bg-[#00D9D9] px-2.5 py-1.5 text-left text-xs font-semibold');
     expect(src).toContain("No presets yet — tune a clip's colours, then save it here.");
   });

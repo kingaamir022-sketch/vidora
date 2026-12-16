@@ -9,7 +9,7 @@ import PanelShell, { PanelSearch, SectionHeading, SubNavItem } from './PanelShel
 import { IconPlus } from './icons';
 import CapCutTile, { DeferredTileImg } from './CapCutTile';
 import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
-import { tileSceneDataUrl } from '../lib/tileScene';
+import { brightTileDataUrl } from '../lib/brightTile';
 
 /**
  * AI avatar tab (CapCut-fix 2026-11-25, O1/O2). Replaces the old
@@ -262,16 +262,7 @@ export default function AIAvatarPanel() {
       <span className="relative block h-full w-full">
         <DeferredTileImg
           cacheKey={`avatar-scene:${card.id}`}
-          make={() => tileSceneDataUrl(tilePreviewSeed('avatar', card.id, opts.index ?? 0), 160, 160)}
-        />
-        <img
-          src={card.src}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          draggable={false}
-          onError={(e) => { e.currentTarget.style.display = 'none'; }}
-          className="absolute inset-0 h-full w-full object-contain"
+          make={() => brightTileDataUrl(tilePreviewSeed('avatar', card.id, opts.index ?? 0), 160, 160)}
         />
       </span>
     </CapCutTile>

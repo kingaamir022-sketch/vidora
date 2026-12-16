@@ -10,7 +10,7 @@ import {
   type BuiltinLut,
 } from '../lib/lut';
 import { effectPhotoDataUrl, lutPhotoDataUrl } from '../lib/tileThumbs';
-import { tileSceneCanvas } from '../lib/tileScene';
+import { brightTileCanvas } from '../lib/brightTile';
 import { tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
 import { canShowEffects } from '../lib/panelDrag';
 import CapCutTile, { DeferredTileImg } from './CapCutTile';
@@ -125,7 +125,7 @@ export default function FiltersPanel() {
 
   useEffect(() => {
     setLoading(true);
-    const t = window.setTimeout(() => setLoading(false), 250);
+    const t = window.setTimeout(() => setLoading(false), 0);
     return () => window.clearTimeout(t);
   }, [category]);
 
@@ -224,7 +224,7 @@ export default function FiltersPanel() {
     return {
       cacheKey: `filter:${lut.id}:${seed}`,
       id: lut.id,
-      make: () => lutPhotoDataUrl(lut, tileSceneCanvas(seed, 160, 160), 160, 160),
+      make: () => lutPhotoDataUrl(lut, brightTileCanvas(seed, 160, 160), 160, 160),
       name: lut.name,
     };
   };
@@ -233,7 +233,7 @@ export default function FiltersPanel() {
     return {
       cacheKey: `filter-tool:${tool.id}:${seed}`,
       id: tool.id,
-      make: () => effectPhotoDataUrl(tool, tileSceneCanvas(seed, 160, 160), 160, 160),
+      make: () => effectPhotoDataUrl(tool, brightTileCanvas(seed, 160, 160), 160, 160),
       name: tool.name,
     };
   };
@@ -317,7 +317,7 @@ export default function FiltersPanel() {
       {loading ? (
         <PanelLoading />
       ) : (
-        <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-x-6 gap-y-4">
+        <div className="mt-2 grid grid-cols-[repeat(2,minmax(0,clamp(72px,6.8vw,130px)))] gap-2">
           {visibleResults.map((lut, i) => {
             const art = lutArt(lut, i);
             return (
@@ -385,9 +385,6 @@ export default function FiltersPanel() {
           ))}
         </div>
       </section>
-      <p className="mt-4 border-t border-zinc-800 pt-3 text-[11px] leading-relaxed text-zinc-500">
-        All {BUILTIN_LUTS.length} looks are original Vexora designs.
-      </p>
     </PanelShell>
   );
 }

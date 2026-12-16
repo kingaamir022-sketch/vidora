@@ -10,7 +10,7 @@ import type { AnimationKind, AspectRatio, BlendMode, Clip, LoopAnimationKind, Te
 import { formatDb, VOICE_PRESETS } from '../lib/audio';
 import CapCutTile, { DeferredTileImg } from './CapCutTile';
 import { downloadTile, isTileDownloaded, tileIsPro, tilePreviewSeed } from '../lib/tileLibrary';
-import { tileSceneDataUrl } from '../lib/tileScene';
+import { brightTileDataUrl } from '../lib/brightTile';
 import KeyframesPanel from './KeyframesPanel';
 import MaskPanel from './MaskPanel';
 import ColorPanel from './ColorPanel';
@@ -1668,7 +1668,7 @@ export default function PropertiesPanel() {
                         <>
                           <DeferredTileImg
                             cacheKey={`animation:${kind}`}
-                            make={() => tileSceneDataUrl(tilePreviewSeed('animation', kind, i), 160, 160)}
+                            make={() => brightTileDataUrl(tilePreviewSeed('animation', kind, i), 160, 160)}
                           />
                           <span className="absolute inset-0 flex items-center justify-center text-base font-bold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] transition-transform duration-500 group-hover:scale-125">
                             {animGlyph(kind)}
