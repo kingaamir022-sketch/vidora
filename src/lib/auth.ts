@@ -420,6 +420,11 @@ function base64UrlDecode(text: string): string {
   return atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));
 }
 
+/** v1.0.48: sign a message with the existing owner HMAC mechanism (SBOM, audit log). */
+export async function signWithOwnerKey(message: string): Promise<string> {
+  return hmacHex(message);
+}
+
 async function hmacHex(message: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     'raw',

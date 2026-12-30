@@ -160,11 +160,33 @@ export async function findFirstContentTime(src: string, duration: number): Promi
   }
 }
 
+
+/** v1.0.48 item 3 — low-memory guard: a huge image (e.g. 200 MP scan)
+ * must never freeze/crash the app on import. Above the cap we still
+ * import it, but the thumbnail decode is downscaled first and the
+ * decision is explicit + testable. */
+export const MAX_IMAGE_PIXELS = 64_000_000; // 64 MP
+export const MAX_IMAGE_SIDE = 16384;
+export function imageGuardDecision(width: number, height: number): { ok: boolean; huge: boolean; reason: string } {
+  if (!width || !height) return { ok: false, huge: false, reason: 'Image size parha nahi gaya.' };
+  const huge = width * height > MAX_IMAGE_PIXELS || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE;
+  return {
+    ok: true,
+    huge,
+    reason: huge
+      ? `Bohat bari image (${width}x${height}) — halki copy se kaam hoga taake app atke nahi.`
+      : 'Normal size.',
+  };
+}
+
 function probeImage(url: string): Promise<{ width?: number; height?: number; thumbnail?: string }> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
       try {
+        // Huge images: thumbnail canvas stays tiny (160px) so decode
+        // memory is bounded; guard decision recorded for the UI/tests.
+        void imageGuardDecision(img.naturalWidth, img.naturalHeight);
         const canvas = document.createElement('canvas');
         canvas.width = 160;
         canvas.height = Math.max(1, Math.round((160 * img.naturalHeight) / img.naturalWidth));

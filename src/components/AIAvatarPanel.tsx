@@ -1,3 +1,4 @@
+import AiKillNotice, { useAiKilled } from './AiKillNotice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProjectStore } from '../store/projectStore';
 import { aiFileAvailable } from '../lib/aiLibrary';
@@ -31,6 +32,7 @@ type AvatarSection = 'library' | 'photo' | 'fashion' | 'translator' | 'dialogue'
 type AvatarChip = 'mine' | 'trending' | 'marketing';
 
 export default function AIAvatarPanel() {
+  const aiKilled = useAiKilled();
   const project = useProjectStore((s) => s.project);
   const addMediaFiles = useProjectStore((s) => s.addMediaFiles);
   const addMediaItem = useProjectStore((s) => s.addMediaItem);
@@ -267,6 +269,8 @@ export default function AIAvatarPanel() {
       </span>
     </CapCutTile>
   );
+
+  if (aiKilled) return <AiKillNotice />;
 
   return (
     <PanelShell

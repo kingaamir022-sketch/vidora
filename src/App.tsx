@@ -25,7 +25,8 @@ import TopBar from './components/TopBar';
 import SettingsDialog from './components/SettingsDialog';
 import { startAutosave, useProjectStore } from './store/projectStore';
 import { projectDuration } from './lib/timeline';
-import { getUpdaterBridge } from './lib/updater';
+import { APP_VERSION, getUpdaterBridge } from './lib/updater';
+import { restoreUpdateBackup, runPostUpdateHealthCheck, type HealthRecord } from './lib/updateGuard';
 import { actionForCombo, eventToCombo } from './lib/shortcuts';
 import { isRtl } from './lib/i18n';
 import MobileShell from './components/MobileShell';
@@ -69,6 +70,38 @@ export default function App() {
   // v1.0.13 (BUG-CF-076): version string when the quiet startup check
   // found an update — the pill shows in the TopBar and the Dashboard.
   const [updateAvailable, setUpdateAvailable] = useState<string | null>(null);
+  // v1.0.48 item 1: first launch after an update health-checks itself.
+  const [health, setHealth] = useState<HealthRecord | null>(null);
+  const [healthNotice, setHealthNotice] = useState<string | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const record = runPostUpdateHealthCheck(APP_VERSION, true);
+      if (record && !record.ok) setHealth(record);
+    }, 800);
+    return () => clearTimeout(t);
+  }, []);
+  const healthBanner = health ? (
+    <div role="alert" className="fixed inset-x-0 top-0 z-[90] flex flex-wrap items-center justify-center gap-3 bg-[#5A1F1F] px-4 py-2 text-[13px] text-[#FFE3E3]">
+      <span>Update ke baad kuch theek nahi laga ({health.detail}). Aap ka purana data backup mein mehfooz hai.</span>
+      <button
+        type="button"
+        className="rounded-md bg-[#F2F2F2] px-3 py-1 font-semibold text-[#5A1F1F]"
+        onClick={() => {
+          const r = restoreUpdateBackup();
+          setHealthNotice(r.detail + (r.ok ? ' App band karke dobara kholein.' : ''));
+          if (r.ok) setHealth(null);
+        }}
+      >
+        Purana data wapas lao
+      </button>
+      <button type="button" className="rounded-md border border-[#FFE3E3] px-3 py-1" onClick={() => setHealth(null)}>
+        Rehne do
+      </button>
+      {healthNotice && <span>{healthNotice}</span>}
+    </div>
+  ) : healthNotice ? (
+    <div role="status" className="fixed inset-x-0 top-0 z-[90] bg-[#14402F] px-4 py-2 text-center text-[13px] text-[#D8FFE9]">{healthNotice}</div>
+  ) : null;
 
   useEffect(() => startAutosave(), []);
 
@@ -230,6 +263,7 @@ export default function App() {
     }
     return (
       <div data-theme={theme} dir={dir} lang={locale}>
+        {healthBanner}
         <Dashboard updateAvailable={updateAvailable} onShowUpdates={() => setHelpOpen(true)} />
         <SettingsDialog />
         {/* v1.0.35 (B3): Settings → Shortcuts → Customize must work
@@ -360,6 +394,7 @@ export default function App() {
 
   return (
     <div data-theme={theme} dir={dir} lang={locale} className="relative flex h-screen flex-col overflow-hidden bg-[#141414] text-[#F2F2F2]">
+      {healthBanner}
       <TopBar
         onExport={() => setExportMenu(exportMenu === 'main' ? null : 'main')}
         onShare={() => setExportMenu(exportMenu === 'share' ? null : 'share')}

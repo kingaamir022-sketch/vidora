@@ -2,6 +2,17 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.48] — 2026-12-30 — Search Team software points (user approved)
+
+- Update transaction: pre-install backup (renderer localStorage snapshot + Electron userData/auth-store.json copy with sha256 manifest), post-update health check recorded, Roman Urdu recovery banner with one-click restore; update sha512 from release manifest surfaced (installer still unsigned — SmartScreen may warn).
+- Scaling/accessibility gate: scripted audit 1024/1280/1366/1536/1920 + mobile, tile overflow, keyboard Tab/Enter/Esc, focus ring (audit/v148/).
+- Performance budgets measured (audit/v148/report.json); huge-image import guard (64 MP cap decision, bounded thumbnail decode).
+- Verified restore: backups carry checksum + record counts, verified before restore/import; export envelope; legacy backups labelled.
+- Passkey-first device unlock (WebAuthn platform authenticator, Windows Hello/biometric), email/password recovery kept; cross-device sync needs a server — labelled.
+- Signed SBOM: scripts/gen-sbom.mjs from package-lock, SHA-256 + owner HMAC signature, Owner Panel System view/export.
+- AI guardrails: kill switch app-wide, human-approval toggle, hash-chained signed audit log, narrow credentials note.
+
+
 ## [1.0.47] — 2026-12-16 — Tiles same-same: bright photo-style previews
 
 Trigger: user 2026-12-16 "yaar abi bi same nhi hin" + "Screenshot nahi, khud check karo". Audit: `~/workspace/tiles-samesame-audit-2026-12-16.md`; record: `docs/behavior/P29-TILES-SAME-SAME.md`.

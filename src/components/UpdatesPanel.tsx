@@ -9,6 +9,7 @@ import {
   updaterStatusText,
   wireUpdaterBridge,
 } from '../lib/updater';
+import { makeUpdateBackup } from '../lib/updateGuard';
 
 /**
  * Updates section (v1.0.13, BUG-CF-076): in-app auto-update.
@@ -90,9 +91,14 @@ export default function UpdatesPanel({ onClose }: { onClose?: () => void } = {})
     // Show "Installing…" and let it PAINT before quitAndInstall
     // freezes/closes the window (v1.0.44).
     dispatch({ type: 'install-start' });
+    // v1.0.48 item 1: snapshot accounts/settings/projects BEFORE the
+    // installer runs; first launch after update health-checks and
+    // offers restore if anything is wrong.
+    const toVersion = getSharedUpdaterState().availableVersion ?? 'next';
+    makeUpdateBackup(version, toVersion);
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)));
     try {
-      await bridge.install();
+      await bridge.install(toVersion);
     } catch (err) {
       dispatch({ type: 'event', event: { type: 'error', message: String((err as Error)?.message ?? err) } });
     }
@@ -106,6 +112,12 @@ export default function UpdatesPanel({ onClose }: { onClose?: () => void } = {})
       <p data-testid="updates-status" className="mt-0.5 text-[13px] leading-relaxed text-[#A8A8A8]">
         {updaterStatusText(state, version)}
       </p>
+      {(state.status === 'available' || state.status === 'downloaded') && (
+        <p className="mt-1 text-[12px] leading-relaxed text-[#8A8A8A]">
+          Install se pehle aap ke account, settings aur projects ka backup ban jayega. Update ke baad app khud check karegi ke sab theek hai.
+          {state.sha512 ? ' Download ki file hash se check hoti hai.' : ''}
+        </p>
+      )}
       {state.status === 'downloading' && (
         <div
           data-testid="updates-progress"
@@ -145,7 +157,13 @@ export default function UpdatesPanel({ onClose }: { onClose?: () => void } = {})
             Update Now
           </button>
         )}
-        {state.status === 'downloading' && (
+        {(state.status === 'available' || state.status === 'downloaded') && (
+        <p className="mt-1 text-[12px] leading-relaxed text-[#8A8A8A]">
+          Install se pehle aap ke account, settings aur projects ka backup ban jayega. Update ke baad app khud check karegi ke sab theek hai.
+          {state.sha512 ? ' Download ki file hash se check hoti hai.' : ''}
+        </p>
+      )}
+      {state.status === 'downloading' && (
           <button type="button" disabled data-testid="updates-downloading" className="rounded-md bg-[#2E2E2E] px-3 py-1.5 text-[13px] font-semibold text-[#A8A8A8]">
             Downloading… {state.percent}%
           </button>

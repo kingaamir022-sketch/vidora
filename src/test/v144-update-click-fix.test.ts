@@ -14,18 +14,18 @@ import {
 const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 const pkg = JSON.parse(read('package.json')) as { version: string; build?: { nsis?: { oneClick?: boolean } } };
 
-describe('v1.0.47 update/install click freeze fix (user PC report 2026-12-14)', () => {
+describe('v1.0.48 update/install click freeze fix (user PC report 2026-12-14)', () => {
   beforeEach(() => resetSharedUpdaterForTest());
 
-  it('version pins agree on 1.0.47', () => {
-    expect(pkg.version).toBe('1.0.47');
-    expect(APP_VERSION).toBe('1.0.47');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.47');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.47'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.47');
-    expect(read('.github/workflows/build-apk.yml')).toContain('Vexora-Mobile-1.0.47.apk');
-    expect(read('android/app/build.gradle')).toContain('versionCode 147');
-    expect(read('android/app/build.gradle')).toContain('versionName "1.0.47"');
+  it('version pins agree on 1.0.48', () => {
+    expect(pkg.version).toBe('1.0.48');
+    expect(APP_VERSION).toBe('1.0.48');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.48');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.48'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.48');
+    expect(read('.github/workflows/build-apk.yml')).toContain('Vexora-Mobile-1.0.48.apk');
+    expect(read('android/app/build.gradle')).toContain('versionCode 148');
+    expect(read('android/app/build.gradle')).toContain('versionName "1.0.48"');
   });
 
   it('single-instance lock: second launch focuses existing window', () => {
@@ -46,7 +46,7 @@ describe('v1.0.47 update/install click freeze fix (user PC report 2026-12-14)', 
   it('download-start gives immediate busy state; second click is a no-op', () => {
     const available = updaterReducer(initialUpdaterState(), {
       type: 'event',
-      event: { type: 'available', version: '1.0.47' },
+      event: { type: 'available', version: '1.0.48' },
     });
     const downloading = updaterReducer(available, { type: 'download-start' });
     expect(downloading.status).toBe('downloading');
@@ -58,11 +58,11 @@ describe('v1.0.47 update/install click freeze fix (user PC report 2026-12-14)', 
   it('install-start gives immediate installing state; double install no-op', () => {
     const downloaded = updaterReducer(initialUpdaterState(), {
       type: 'event',
-      event: { type: 'downloaded', version: '1.0.47' },
+      event: { type: 'downloaded', version: '1.0.48' },
     });
     const installing = updaterReducer(downloaded, { type: 'install-start' });
     expect(installing.status).toBe('installing');
-    expect(updaterStatusText(installing, '1.0.47')).toContain('Installing update');
+    expect(updaterStatusText(installing, '1.0.48')).toContain('Installing update');
     expect(updaterReducer(installing, { type: 'install-start' })).toBe(installing);
     // a late error event must not wipe the installing state
     expect(
@@ -71,10 +71,10 @@ describe('v1.0.47 update/install click freeze fix (user PC report 2026-12-14)', 
   });
 
   it('shared store: downloaded state survives panel remount', () => {
-    dispatchUpdater({ type: 'event', event: { type: 'downloaded', version: '1.0.47' } });
+    dispatchUpdater({ type: 'event', event: { type: 'downloaded', version: '1.0.48' } });
     // a fresh mount reads the same shared snapshot, not idle
     expect(getSharedUpdaterState().status).toBe('downloaded');
-    expect(getSharedUpdaterState().availableVersion).toBe('1.0.47');
+    expect(getSharedUpdaterState().availableVersion).toBe('1.0.48');
   });
 
   it('panel dispatches busy state before await and guards re-entry', () => {
@@ -85,7 +85,7 @@ describe('v1.0.47 update/install click freeze fix (user PC report 2026-12-14)', 
     expect(panel).toContain('busyRef.current');
     expect(panel).toContain('updates-installing');
     expect(panel.indexOf("dispatch({ type: 'download-start' })")).toBeLessThan(panel.indexOf('await bridge.download()'));
-    expect(panel.indexOf("dispatch({ type: 'install-start' })")).toBeLessThan(panel.indexOf('await bridge.install()'));
+    expect(panel.indexOf("dispatch({ type: 'install-start' })")).toBeLessThan(panel.indexOf('await bridge.install(toVersion)'));
   });
 
   it('Home card scenes are deferred to idle, not synchronous first paint', () => {

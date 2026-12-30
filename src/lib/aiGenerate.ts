@@ -14,6 +14,7 @@
  */
 import { renderAiTrack, type AiTrackPattern, type RenderedOriginal } from './audio';
 import { AI_VOICES, type AiVoicePreset } from './voices';
+import { guardAiAction } from './aiGuard';
 
 export type AiGenerateType = 'dialogue' | 'image' | 'music' | 'video';
 
@@ -142,6 +143,7 @@ export function patternForPrompt(prompt: string, index: number): { bpm: number; 
 
 /** Generate `count` music tracks from a prompt (WAV blobs). */
 export async function generateMusic(prompt: string, count: number): Promise<(RenderedOriginal & { name: string; style: string })[]> {
+  if (!guardAiAction('AI music generate')) return [];
   const out: (RenderedOriginal & { name: string; style: string })[] = [];
   for (let i = 0; i < count; i += 1) {
     const { bpm, duration, pattern, seed, style } = patternForPrompt(prompt, i);
@@ -199,6 +201,7 @@ export function paintAiScene(ctx: CanvasRenderingContext2D, w: number, h: number
 
 /** Generate one AI image from a prompt -> PNG data URL (1280x720). */
 export function generateImage(prompt: string, index = 0): string | null {
+  if (!guardAiAction('AI image generate')) return null;
   if (typeof document === 'undefined') return null;
   const kw = keywordsFor(prompt);
   const canvas = document.createElement('canvas');
@@ -218,6 +221,7 @@ export interface GeneratedClip {
 
 /** Generate one AI video clip from a prompt -> WebM (3 s, 720p, realtime). */
 export async function generateClip(prompt: string, index = 0): Promise<GeneratedClip | null> {
+  if (!guardAiAction('AI video generate')) return null;
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
   canvas.width = 1280;

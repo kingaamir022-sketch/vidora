@@ -12,7 +12,7 @@
 // a check result) ever notifies the user — the quiet startup check in the
 // main process stays silent when there is nothing new.
 
-export const APP_VERSION = '1.0.47';
+export const APP_VERSION = '1.0.48';
 
 export type UpdaterStatus =
   | 'idle'
@@ -29,6 +29,8 @@ export interface UpdaterEvent {
   type: 'checking' | 'available' | 'not-available' | 'progress' | 'downloaded' | 'error';
   version?: string;
   percent?: number;
+  /** v1.0.48: sha512 from the release manifest (electron-updater verifies the download against it). */
+  sha512?: string;
   message?: string;
 }
 
@@ -41,7 +43,8 @@ export interface UpdaterCheckResult {
 export interface UpdaterBridge {
   check: () => Promise<UpdaterCheckResult>;
   download: () => Promise<void>;
-  install: () => Promise<void>;
+  install: (toVersion?: string) => Promise<void>;
+  backupInfo?: () => Promise<unknown>;
   getVersion: () => Promise<string>;
   onEvent: (cb: (e: UpdaterEvent) => void) => () => void;
 }
@@ -79,6 +82,7 @@ export interface UpdaterState {
   status: UpdaterStatus;
   availableVersion?: string;
   percent: number;
+  sha512?: string;
   message?: string;
 }
 
@@ -117,14 +121,14 @@ export function updaterReducer(state: UpdaterState, action: UpdaterAction): Upda
     case 'event': {
       const e = action.event;
       if (e.type === 'checking') return { status: 'checking', percent: 0 };
-      if (e.type === 'available') return { status: 'available', availableVersion: e.version, percent: 0 };
+      if (e.type === 'available') return { status: 'available', availableVersion: e.version, percent: 0, sha512: e.sha512 };
       if (e.type === 'not-available') return { status: 'up-to-date', percent: 0 };
       if (e.type === 'progress') {
         const pct = Math.max(0, Math.min(100, Math.round(e.percent ?? 0)));
         return { ...state, status: 'downloading', percent: pct };
       }
       if (e.type === 'downloaded') {
-        return { status: 'downloaded', availableVersion: e.version ?? state.availableVersion, percent: 100 };
+        return { status: 'downloaded', availableVersion: e.version ?? state.availableVersion, percent: 100, sha512: e.sha512 ?? state.sha512 };
       }
       if (state.status === 'installing') return state;
       return { status: 'error', percent: 0, message: e.message ?? 'Update failed.' };

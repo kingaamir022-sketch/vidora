@@ -12,7 +12,7 @@ import pkg from '../../package.json';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-describe('v1.0.47 mobile shell', () => {
+describe('v1.0.48 mobile shell', () => {
   it('activates at phone widths only, desktop unchanged', () => {
     expect(isMobileWidth(390)).toBe(true);
     expect(isMobileWidth(MOBILE_MAX_WIDTH)).toBe(true);
@@ -66,15 +66,15 @@ describe('v1.0.47 mobile shell', () => {
   it('APK workflow builds installable artifact', () => {
     const src = read('.github/workflows/build-apk.yml');
     expect(src).toContain('assembleDebug');
-    expect(src).toContain('Vexora-Mobile-1.0.47.apk');
+    expect(src).toContain('Vexora-Mobile-1.0.48.apk');
     expect(src).toContain('cap sync android');
   });
 
   it('android version matches app version', () => {
     const gradle = read('android/app/build.gradle');
-    expect(gradle).toContain('versionName "1.0.47"');
-    expect(pkg.version).toBe('1.0.47');
-    expect(APP_VERSION).toBe('1.0.47');
+    expect(gradle).toContain('versionName "1.0.48"');
+    expect(pkg.version).toBe('1.0.48');
+    expect(APP_VERSION).toBe('1.0.48');
   });
 
   it('no third-party brand names in mobile shell', () => {

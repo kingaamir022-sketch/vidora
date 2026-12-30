@@ -1,3 +1,4 @@
+import AiKillNotice, { useAiKilled } from './AiKillNotice';
 import { useEffect, useRef, useState } from 'react';
 import { findClip } from '../lib/timeline';
 import { useProjectStore } from '../store/projectStore';
@@ -136,6 +137,7 @@ function speechRecognitionCtor(): RecogCtor | null {
 }
 
 export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
+  const aiKilled = useAiKilled();
   // CapCut-fix (O3): when the overlay opens on one tool (Filters Tools,
   // inspector Smart tools), scroll that section into view.
   useEffect(() => {
@@ -261,6 +263,8 @@ export default function AIToolsPanel({ focusTool }: { focusTool?: string }) {
     setSectionStatus('stt', 'Listening… speak now, then click Stop.');
     rec.start();
   };
+
+  if (aiKilled) return <AiKillNotice />;
 
   return (
     <div className="flex flex-col gap-3" aria-label="AI Tools">

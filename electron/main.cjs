@@ -24,6 +24,7 @@ const { autoUpdater } = require('electron-updater');
 const { execFile, spawn } = require('node:child_process');
 const http = require('node:http');
 const fs = require('node:fs');
+const crypto = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
 const {
@@ -225,17 +226,53 @@ function sendUpdateEvent(payload) {
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('vidora:update-event', payload);
 }
 
+// v1.0.48 item 1 — update transaction: before quitAndInstall, copy
+// userData/auth-store.json into userData/backups/ with a manifest
+// (version stamp + sha256). The renderer separately snapshots its
+// localStorage keys (src/lib/updateGuard.ts) and health-checks the
+// first launch after the update. Honest limit: the installer is
+// unsigned; electron-updater verifies the download sha512 against
+// the release manifest, but there is no publisher signature yet.
+function backupUserDataBeforeUpdate(toVersion) {
+  try {
+    const userData = app.getPath('userData');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const dir = path.join(userData, 'backups', `update-${app.getVersion()}-to-${toVersion || 'next'}-${stamp}`);
+    fs.mkdirSync(dir, { recursive: true });
+    const files = [];
+    if (fs.existsSync(AUTH_STORE_FILE)) {
+      const raw = fs.readFileSync(AUTH_STORE_FILE);
+      fs.writeFileSync(path.join(dir, 'auth-store.json'), raw);
+      files.push({ name: 'auth-store.json', size: raw.length, sha256: crypto.createHash('sha256').update(raw).digest('hex') });
+    }
+    const manifest = { fromVersion: app.getVersion(), toVersion: toVersion || null, at: Date.now(), files };
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+    fs.writeFileSync(path.join(userData, 'pending-update.json'), JSON.stringify(manifest));
+    return { ok: true, dir, files: files.length };
+  } catch (err) {
+    return { ok: false, error: String((err && err.message) || err) };
+  }
+}
+
 function setupUpdater() {
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('checking-for-update', () => sendUpdateEvent({ type: 'checking' }));
-  autoUpdater.on('update-available', (info) => sendUpdateEvent({ type: 'available', version: info.version }));
+  autoUpdater.on('update-available', (info) => sendUpdateEvent({ type: 'available', version: info.version, sha512: info.files && info.files[0] ? info.files[0].sha512 : undefined }));
   autoUpdater.on('update-not-available', (info) => sendUpdateEvent({ type: 'not-available', version: info.version }));
   autoUpdater.on('download-progress', (progress) => sendUpdateEvent({ type: 'progress', percent: Math.round(progress.percent) }));
-  autoUpdater.on('update-downloaded', (info) => sendUpdateEvent({ type: 'downloaded', version: info.version }));
+  autoUpdater.on('update-downloaded', (info) => sendUpdateEvent({ type: 'downloaded', version: info.version, sha512: info.files && info.files[0] ? info.files[0].sha512 : undefined }));
   autoUpdater.on('error', (err) => sendUpdateEvent({ type: 'error', message: String((err && err.message) || err) }));
 
   ipcMain.handle('vidora:get-version', () => app.getVersion());
+  ipcMain.handle('vidora:update-backup-info', () => {
+    try {
+      const raw = fs.readFileSync(path.join(app.getPath('userData'), 'pending-update.json'), 'utf8');
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  });
 
   ipcMain.handle('vidora:update-check', async () => {
     if (!app.isPackaged) return { status: 'error', message: 'Updates are only available in the installed app.' };
@@ -260,9 +297,10 @@ function setupUpdater() {
     return true;
   });
 
-  ipcMain.handle('vidora:update-install', () => {
+  ipcMain.handle('vidora:update-install', (_event, toVersion) => {
     if (updateInstallStarted) return true;
     updateInstallStarted = true;
+    backupUserDataBeforeUpdate(typeof toVersion === 'string' ? toVersion : null);
     // Let the renderer paint its "Installing…" state first; calling
     // quitAndInstall synchronously froze the window on "(Not
     // Responding)" with no feedback (v1.0.44 user report).

@@ -5,7 +5,7 @@ import { tilePreviewSeed } from '../lib/tileLibrary';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-describe('v1.0.47 tiles same-same (bright photo-style previews)', () => {
+describe('v1.0.48 tiles same-same (bright photo-style previews)', () => {
   it('Effects/AI avatar previews are portraits like CapCut reference', () => {
     for (let i = 0; i < 12; i += 1) {
       expect(['portrait', 'sunglasses']).toContain(brightSubjectForSeed(tilePreviewSeed('effect', `fx-${i}`, i)));
@@ -71,10 +71,10 @@ describe('v1.0.47 tiles same-same (bright photo-style previews)', () => {
     expect(src).toContain('adjustment-custom');
   });
 
-  it('version 1.0.47 everywhere', () => {
-    expect(read('package.json')).toContain('"version": "1.0.47"');
-    expect(read('src/lib/updater.ts')).toContain("APP_VERSION = '1.0.47'");
-    expect(read('android/app/build.gradle')).toContain('versionCode 147');
-    expect(read('android/app/build.gradle')).toContain('versionName "1.0.47"');
+  it('version 1.0.48 everywhere', () => {
+    expect(read('package.json')).toContain('"version": "1.0.48"');
+    expect(read('src/lib/updater.ts')).toContain("APP_VERSION = '1.0.48'");
+    expect(read('android/app/build.gradle')).toContain('versionCode 148');
+    expect(read('android/app/build.gradle')).toContain('versionName "1.0.48"');
   });
 });

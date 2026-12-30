@@ -14,6 +14,16 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
 
 ## Fixed
 
+- BUG-V148 | v1.0.48 | Search Team software points (7) | FIXED
+  2026-12-30 — user approved ("ok karo"). Update transaction
+  backup+health+restore, scaling/keyboard gate (0 violations
+  1024–1920, audit/v148/), perf budgets measured (VM prod home
+  5.4s/worst long task 1025ms vs 3s/200ms target — over budget on
+  this 1.5-CPU VM, SBOM lazy-loaded), verified restore
+  (checksum+counts), passkey device unlock (cross-device needs
+  server), signed SBOM, AI kill switch/approval/hash-chained
+  audit. Record: `docs/behavior/P30-SOFTWARE-POINTS.md`.
+
 - BUG-V147 | v1.0.47 | Tiles same-same, bright previews | FIXED
   2026-12-16 — user "yaar abi bi same nhi hin", no screenshot, check
   yourself. Audit vs CapCut reference crops: geometry matched

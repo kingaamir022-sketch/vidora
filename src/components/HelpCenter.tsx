@@ -88,8 +88,11 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.47</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.48</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
+          <li>Safer updates: before an update installs, your account, settings and projects are backed up automatically; after the update Vexora checks itself and offers one-click restore if anything looks wrong.</li>
+          <li>Passkey sign-in on this device (Windows Hello / fingerprint) from the account dialog — email and password always stays as backup.</li>
+          <li>Owner Panel: AI kill switch, approval-before-AI toggle, signed audit log, signed components list (SBOM), and backups that are verified (checksum + record counts) before any restore.</li>
           <li>Tiles now look bright like CapCut: Effects, Transitions, Filters, Media and AI avatar tiles show bright photo-style pictures (people and daylight scenes) instead of dark moody artwork, the download button is smaller, favourites only show on hover, Stickers and Captions sit on grey tiles with bigger artwork and one big styled word, and extra explanation text CapCut never shows is gone.</li>
           <li>Tiles fixed again after checking every panel and every category: caption and text words now always fit inside their tile at any window size or display scaling (no more cropped “captio”), sticker artwork sits inside its tile with padding, and tile pictures appear faster in colour instead of blank dark boxes.</li>
           <li>Tiles in every panel now look and work like desktop CapCut: square picture tiles with the name underneath, Pro diamond, download-to-library button, heart favourites, and the + button appears when you hover. Click a tile to preview it, press + or drag it to the timeline to apply — transitions snap to the cut between two clips, filters and adjustment become layers above your clips, and Text/Captions/Stickers got real picture tiles with many more distinct designs.</li>

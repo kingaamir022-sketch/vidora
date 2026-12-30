@@ -20,7 +20,8 @@ contextBridge.exposeInMainWorld('vidoraDesktop', {
   updates: {
     check: () => ipcRenderer.invoke('vidora:update-check'),
     download: () => ipcRenderer.invoke('vidora:update-download'),
-    install: () => ipcRenderer.invoke('vidora:update-install'),
+    install: (toVersion) => ipcRenderer.invoke('vidora:update-install', toVersion),
+    backupInfo: () => ipcRenderer.invoke('vidora:update-backup-info'),
     onEvent: (cb) => {
       const handler = (_event, payload) => cb(payload);
       ipcRenderer.on('vidora:update-event', handler);

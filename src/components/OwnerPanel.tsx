@@ -42,6 +42,9 @@ import {
   type Permission,
   type Role,
 } from '../lib/ownerPanel';
+import { appendAudit, readAiGuard, readAuditLog, verifyAuditChain, writeAiGuard } from '../lib/aiGuard';
+import { loadSbom, signedSbom, type Sbom } from '../lib/sbom';
+import { useEffect } from 'react';
 
 /**
  * v1.0.42 — Complete Owner Panel: 21 modules, every button real.
@@ -2029,7 +2032,51 @@ function AiModule({ ctx }: { ctx: Ctx }) {
         </p>
         <PaidNote>hosted AI models (video/image generation) need a paid AI provider account; the toggles, usage counting and limits here work locally today.</PaidNote>
       </Section>
+      <AiGuardSection actor={ctx.actor} />
     </div>
+  );
+}
+
+function AiGuardSection({ actor }: { actor: string }) {
+  const [guard, setGuard] = useState(() => readAiGuard());
+  const [log, setLog] = useState(() => readAuditLog());
+  const chain = verifyAuditChain(log);
+  const apply = (next: typeof guard, action: string) => {
+    writeAiGuard(next);
+    appendAudit(actor, action, `killSwitch=${next.killSwitch} requireApproval=${next.requireApproval}`);
+    setGuard(next);
+    setLog(readAuditLog());
+  };
+  return (
+    <Section title="AI guardrails (kill switch + approval + audit)">
+      <div className="space-y-3">
+        <Toggle
+          label="AI kill switch — ON karne se saari AI features app bhar mein band"
+          checked={guard.killSwitch}
+          onChange={(v) => apply({ ...guard, killSwitch: v }, v ? 'ai.killswitch.on' : 'ai.killswitch.off')}
+        />
+        <Toggle
+          label="Har AI action se pehle insaan ki ijazat mango"
+          checked={guard.requireApproval}
+          onChange={(v) => apply({ ...guard, requireApproval: v }, v ? 'ai.approval.on' : 'ai.approval.off')}
+        />
+        <p className="text-xs text-[#6E6E6E]">
+          AI tools ko account ka password ya credential kabhi nahi milta; API keys sirf masked rehti hain.
+          Har AI action neeche wale signed audit log mein likha jata hai — purani entry badli jaye to chain toot jati hai.
+        </p>
+        <p className="text-sm text-[#A8A8A8]">
+          Audit log: {log.length} entries · chain {chain.ok ? <span className="text-[#00D9D9]">theek hai</span> : <span className="text-red-300">tooti hui hai (entry {chain.brokenAt + 1})</span>}
+        </p>
+        <ul className="max-h-40 space-y-1 overflow-y-auto text-xs text-[#A8A8A8]">
+          {[...log].reverse().slice(0, 30).map((e) => (
+            <li key={e.hash}>{fmtDate(e.at)} · {e.actor} · {e.action} · {e.detail}</li>
+          ))}
+        </ul>
+        <Btn kind="small" onClick={() => downloadFile('vexora-ai-audit-log.json', JSON.stringify(log, null, 2), 'application/json')}>
+          Audit log download karo
+        </Btn>
+      </div>
+    </Section>
   );
 }
 
@@ -2906,6 +2953,8 @@ function SecurityModule({ ctx }: { ctx: Ctx }) {
 
 function SystemModule({ ctx }: { ctx: Ctx }) {
   const [backups, setBackups] = useState(() => listBackups());
+  const [sbom, setSbom] = useState<Sbom | null>(null);
+  useEffect(() => { void loadSbom().then(setSbom); }, []);
   const stateJson = useMemo(() => JSON.stringify(ctx.state), [ctx.state]);
   const registry = registryUrl();
   const refreshBackups = () => setBackups(listBackups());
@@ -2972,7 +3021,7 @@ function SystemModule({ ctx }: { ctx: Ctx }) {
             {backups.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#2E2E2E] p-3 text-sm">
                 <span className="text-[#F2F2F2]">{b.label}</span>
-                <span className="text-[#A8A8A8]">{fmtDate(b.at)} · {(b.size / 1024).toFixed(1)} KB</span>
+                <span className="text-[#A8A8A8]">{fmtDate(b.at)} · {(b.size / 1024).toFixed(1)} KB{b.checksum ? ` · checksum ${b.checksum}` : ' · purana backup (checksum nahi)'}</span>
                 <Btn
                   kind="small"
                   onClick={() => {
@@ -2996,6 +3045,30 @@ function SystemModule({ ctx }: { ctx: Ctx }) {
           Drive-as-server: export the JSON, keep it in your Google Drive, and import it on another PC to
           sync owner data until a real server is affordable.
         </p>
+      </Section>
+
+      <Section title="Signed SBOM (components list)">
+        <p className="text-sm text-[#A8A8A8]">
+          {sbom ? `Vexora v${sbom.version} mein ${sbom.componentCount} components hain.` : 'Components list load ho rahi hai…'} Har component ka naam, version,
+          licence aur hash is list mein hai; list owner key se signed hai.
+        </p>
+        <p className="mt-1 break-all text-xs text-[#6E6E6E]">SHA-256: {sbom?.sha256 ?? '…'}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Btn
+            kind="small"
+            onClick={async () => {
+              const signed = await signedSbom();
+              downloadFile(`vexora-sbom-v${signed.version}.json`, JSON.stringify(signed, null, 2), 'application/json');
+            }}
+          >
+            Signed SBOM download karo
+          </Btn>
+        </div>
+        <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-xs text-[#A8A8A8]">
+          {(sbom?.components ?? []).filter((c) => !c.dev).slice(0, 60).map((c) => (
+            <li key={`${c.name}@${c.version}`}>{c.name} {c.version} · {c.license}</li>
+          ))}
+        </ul>
       </Section>
 
       <Section title={`Error logs (${ctx.state.errors.length})`}>

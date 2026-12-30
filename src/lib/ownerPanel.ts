@@ -359,6 +359,9 @@ export interface BackupMeta {
   at: number;
   label: string;
   size: number;
+  /** v1.0.48 item 4: integrity proof recorded at backup time. */
+  checksum?: string;
+  counts?: Record<string, number>;
 }
 
 export interface OwnerState {
@@ -883,9 +886,87 @@ function readSnapshots(): Record<string, BackupSnapshot> {
   }
 }
 
+/** Record counts per collection — the restore drill compares these. */
+export function ownerRecordCounts(state: OwnerState): Record<string, number> {
+  return {
+    users: state.users.length,
+    team: state.team.length,
+    templates: state.ownerTemplates.length,
+    media: state.media.length,
+    plans: state.plans.length,
+    coupons: state.coupons.length,
+    payments: state.payments.length,
+    exports: state.exports.length,
+    aiTools: state.aiTools.length,
+    reports: state.reports.length,
+    tickets: state.tickets.length,
+    notifications: state.notifications.length,
+    activity: state.activity.length,
+  };
+}
+
+function backupChecksum(json: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < json.length; i++) {
+    h ^= json.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+/**
+ * v1.0.48 item 4 — verified restore: a backup is only applied after it
+ * parses, its checksum matches (when recorded), and its record counts
+ * match what was recorded at backup time. Legacy snapshots without a
+ * checksum are verified by parse + counts and labelled as such.
+ */
+export function verifyBackupJson(
+  json: string,
+  meta?: BackupMeta,
+): { ok: boolean; detail: string; counts: Record<string, number>; legacy: boolean } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return { ok: false, detail: 'Backup file kharab hai (JSON nahi parha gaya).', counts: {}, legacy: false };
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    return { ok: false, detail: 'Backup file sahi nahi hai.', counts: {}, legacy: false };
+  }
+  const state = mergeDefaults(parsed);
+  const counts = ownerRecordCounts(state);
+  const legacy = !meta?.checksum;
+  if (meta?.checksum && backupChecksum(json) !== meta.checksum) {
+    return { ok: false, detail: 'Checksum match nahi hua — backup kharab hai, restore roka gaya.', counts, legacy };
+  }
+  if (meta?.counts) {
+    for (const [key, expected] of Object.entries(meta.counts)) {
+      if (counts[key] !== expected) {
+        return { ok: false, detail: `Records match nahi: ${key} backup mein ${expected}, file mein ${counts[key]}. Restore roka gaya.`, counts, legacy };
+      }
+    }
+  }
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  return {
+    ok: true,
+    detail: legacy
+      ? `Purana backup check ho gaya: ${total} records mile (checksum us waqt record nahi hua tha).`
+      : `Backup check ho gaya: ${total} records, checksum theek.`,
+    counts,
+    legacy,
+  };
+}
+
 function makeBackup(state: OwnerState, label: string): BackupMeta {
   const json = JSON.stringify(state);
-  const meta: BackupMeta = { id: uid('bak'), at: Date.now(), label, size: json.length };
+  const meta: BackupMeta = {
+    id: uid('bak'),
+    at: Date.now(),
+    label,
+    size: json.length,
+    checksum: backupChecksum(json),
+    counts: ownerRecordCounts(state),
+  };
   const snapshots = readSnapshots();
   snapshots[meta.id] = { meta, json };
   // Keep the newest 20 snapshots so storage cannot grow without bound.
@@ -915,6 +996,8 @@ export function restoreBackup(actorEmail: string, id: string): OwnerState {
   assertCan(current, actorEmail, 'system.manage');
   const snap = readSnapshots()[id];
   if (!snap) throw new Error('Backup not found on this PC.');
+  const verified = verifyBackupJson(snap.json, snap.meta);
+  if (!verified.ok) throw new Error(verified.detail);
   const preRestore = makeBackup(current, 'Before restore');
   const restored = mergeDefaults(JSON.parse(snap.json));
   const metas = new Map<string, BackupMeta>();
@@ -925,9 +1008,21 @@ export function restoreBackup(actorEmail: string, id: string): OwnerState {
   return restored;
 }
 
-/** Whole state as JSON — save it to Drive / a file to sync or archive. */
+/** Whole state as JSON with integrity envelope — save to Drive/file. */
 export function exportOwnerJson(): string {
-  return JSON.stringify(loadOwnerState(), null, 2);
+  const state = loadOwnerState();
+  const json = JSON.stringify(state);
+  return JSON.stringify(
+    {
+      vexoraBackup: 1,
+      exportedAt: Date.now(),
+      checksum: backupChecksum(json),
+      counts: ownerRecordCounts(state),
+      state,
+    },
+    null,
+    2,
+  );
 }
 
 export function importOwnerJson(actorEmail: string, json: string): OwnerState {
@@ -940,8 +1035,19 @@ export function importOwnerJson(actorEmail: string, json: string): OwnerState {
     throw new Error('That file is not valid JSON.');
   }
   if (!parsed || typeof parsed !== 'object') throw new Error('That file is not an owner-panel export.');
+  // v1.0.48: envelope exports are verified (checksum + counts) BEFORE
+  // anything is applied; legacy raw exports still import after parse.
+  const envelope = parsed as { vexoraBackup?: number; checksum?: string; counts?: Record<string, number>; state?: unknown };
+  let stateJson = json;
+  let meta: BackupMeta | undefined;
+  if (envelope.vexoraBackup === 1 && envelope.state) {
+    stateJson = JSON.stringify(envelope.state);
+    meta = { id: 'import', at: Date.now(), label: 'Import', size: stateJson.length, checksum: envelope.checksum, counts: envelope.counts };
+  }
+  const verified = verifyBackupJson(stateJson, meta);
+  if (!verified.ok) throw new Error(verified.detail);
   const preImport = makeBackup(current, 'Before import');
-  const imported = mergeDefaults(parsed);
+  const imported = mergeDefaults(JSON.parse(stateJson));
   const metas = new Map<string, BackupMeta>();
   for (const m of [...current.backups, ...imported.backups, preImport]) metas.set(m.id, m);
   imported.backups = [...metas.values()].sort((a, b) => a.at - b.at);

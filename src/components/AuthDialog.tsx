@@ -15,6 +15,8 @@ import {
   type Plan,
 } from '../lib/auth';
 import OwnerPanel from './OwnerPanel';
+import { accountsStore } from '../lib/auth';
+import { passkeySupported, readPasskey, registerPasskey, unlockWithPasskey } from '../lib/passkey';
 
 /**
  * Account dialog (login/signup + plans + owner), opened from the
@@ -74,6 +76,9 @@ export default function AuthDialog({
   const [pairingCode, setPairingCode] = useState('');
   const [pairingNote, setPairingNote] = useState('');
   const [approveCode, setApproveCode] = useState('');
+  const [passkeyRecord, setPasskeyRecord] = useState(() => readPasskey());
+  const [passkeyOk, setPasskeyOk] = useState(false);
+  useEffect(() => { void passkeySupported().then(setPasskeyOk); }, []);
   const [redeemEmail, setRedeemEmail] = useState('');
   const clearMessages = () => {
     setError('');
@@ -258,6 +263,30 @@ export default function AuthDialog({
               </div>
             ) : method === null ? (
               <div className="space-y-2">
+                {passkeyRecord && (
+                  <>
+                    <button
+                      type="button"
+                      className={methodClass}
+                      onClick={() =>
+                        run(async () => {
+                          const email = await unlockWithPasskey();
+                          accountsStore.setSession(email);
+                          const restored = currentUser();
+                          if (!restored) throw new Error('Account is PC par nahi mila. Email se login karein.');
+                          apply(restored);
+                        })
+                      }
+                    >
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">⚿</span>
+                      Passkey se kholo ({passkeyRecord.email})
+                      <span className="ml-auto rounded bg-[#2E2E2E] px-1.5 py-0.5 text-[10px] font-semibold text-[#A8A8A8]">Is device</span>
+                    </button>
+                    <p className="px-1 text-[11px] text-[#6E6E6E]">
+                      Passkey sirf is device par chalta hai (Windows Hello / fingerprint). Doosre device ke liye email aur password hai.
+                    </p>
+                  </>
+                )}
                 {socialButton('G', 'Continue with Google')}
                 <button type="button" className={methodClass} onClick={() => { clearMessages(); setMethod('email'); }}>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2E2E2E] text-sm font-bold">✉</span>
@@ -364,6 +393,31 @@ export default function AuthDialog({
               >
                 Log out
               </button>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-sm font-semibold">Passkey (is device)</h3>
+              <p className="text-xs text-[#A8A8A8]">
+                {passkeyRecord
+                  ? `Passkey set hai: ${passkeyRecord.email}. Agli dafa password ke baghair Windows Hello / fingerprint se khulega.`
+                  : passkeyOk
+                    ? 'Is device par passkey set karein — agli dafa password ke baghair khulega. Email aur password hamesha backup rahega.'
+                    : 'Is device par passkey (Windows Hello / fingerprint) available nahi hai. Email aur password hi chalega.'}
+              </p>
+              {passkeyOk && !passkeyRecord && (
+                <button
+                  type="button"
+                  className={`${ghostClass} w-full`}
+                  onClick={() =>
+                    run(async () => {
+                      setPasskeyRecord(await registerPasskey(user.email));
+                      setNotice('Passkey set ho gaya is device par.');
+                    })
+                  }
+                >
+                  Passkey set karo
+                </button>
+              )}
             </div>
 
             <PlanCards current={user.plan} onJoin={joinNote} />
