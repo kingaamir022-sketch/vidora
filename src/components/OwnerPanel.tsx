@@ -44,6 +44,21 @@ import {
 } from '../lib/ownerPanel';
 import { appendAudit, readAiGuard, readAuditLog, verifyAuditChain, writeAiGuard } from '../lib/aiGuard';
 import { loadSbom, signedSbom, type Sbom } from '../lib/sbom';
+import {
+  ROLLOUT_STEPS,
+  clearFlagOverrides,
+  effectiveFlags,
+  flagBucket,
+  flagEnabledFor,
+  getInstallId,
+  isFlagExpired,
+  readOverrides,
+  refreshRemoteFlags,
+  serializeFlagsConfig,
+  setFlagOverride,
+  useFlag,
+  type RolloutPercent,
+} from '../lib/featureFlags';
 import { useEffect } from 'react';
 
 /**
@@ -2951,7 +2966,114 @@ function SecurityModule({ ctx }: { ctx: Ctx }) {
 /* 20. System                                                          */
 /* ------------------------------------------------------------------ */
 
+/* v1.0.49 — Feature flags: gradual rollout 1/5/25/100% + kill switch.
+   Local overrides test on this install; export flags.json to publish
+   for everyone (remote kill switch applies on next launch/refresh —
+   no push server, stated in UI). */
+function FeatureFlagsSection({ ctx }: { ctx: Ctx }) {
+  const [tick, setTick] = useState(0);
+  const [msg, setMsg] = useState('');
+  const flags = effectiveFlags();
+  const overrides = readOverrides();
+  const installId = getInstallId();
+  const expired = flags.filter((f) => isFlagExpired(f));
+  void tick;
+  const bump = () => setTick((t) => t + 1);
+  return (
+    <Section title="Feature flags (gradual rollout + kill switch)">
+      <p className="text-sm text-[#A8A8A8]">
+        Naya feature pehle band, phir 1% → 5% → 25% → 100% users ko. Masla aaye to kill switch se band.
+        Yahan ki tabdeeli pehle is PC par test hoti hai; sab ke liye <span className="text-[#F2F2F2]">flags.json export</span> karke
+        repo mein publish karein — doosre users par agli launch/refresh par lagegi (push server nahi hai, foran nahi).
+      </p>
+      <p className="mt-1 text-xs text-[#6E6E6E]">Is install ki ID: {installId}</p>
+      {expired.length > 0 && (
+        <p role="alert" className="mt-2 rounded-lg border border-[#5A4A1F] bg-[#2A2414] p-2 text-sm text-[#FFE8B4]">
+          Khatam ho chuke flags saaf karein: {expired.map((f) => `${f.key} (expiry ${f.expiry}, owner ${f.owner})`).join(', ')}
+        </p>
+      )}
+      <ul className="mt-3 space-y-3">
+        {flags.map((f) => {
+          const bucket = flagBucket(f.key, installId);
+          const on = flagEnabledFor(f, installId);
+          const overridden = Boolean(overrides[f.key]);
+          return (
+            <li key={f.key} className="rounded-lg border border-[#2E2E2E] p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-[#F2F2F2]">{f.name}</span>
+                <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${on ? 'bg-[#123B2A] text-[#7BE8B4]' : 'bg-[#3B1212] text-[#FFB4B4]'}`}>
+                  {f.killSwitch ? 'KILL SWITCH ON — band' : on ? 'Is PC par ON' : 'Is PC par OFF'}
+                </span>
+                {overridden && <span className="rounded bg-[#2E2E2E] px-1.5 py-0.5 text-[10px] text-[#A8A8A8]">local test tabdeeli</span>}
+                {isFlagExpired(f) && <span className="rounded bg-[#3B2E12] px-1.5 py-0.5 text-[10px] text-[#FFE8B4]">expiry guzar gayi</span>}
+              </div>
+              <p className="mt-1 text-xs text-[#A8A8A8]">
+                key: {f.key} · owner: {f.owner} · expiry: {f.expiry} · is PC ka bucket: {bucket} (rollout {f.rolloutPercent}% se {bucket < f.rolloutPercent ? 'andar' : 'bahar'})
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-2 text-sm text-[#A8A8A8]">
+                  Rollout
+                  <select
+                    aria-label={`Rollout ${f.key}`}
+                    className="rounded-lg border border-[#2E2E2E] bg-[#1E1E1E] px-2 py-1 text-[#F2F2F2]"
+                    value={f.rolloutPercent}
+                    onChange={(e) => {
+                      setFlagOverride(f.key, { rolloutPercent: Number(e.target.value) as RolloutPercent });
+                      appendAudit(ctx.actor, 'flags.rollout', `${f.key}=${e.target.value}%`);
+                      bump();
+                    }}
+                  >
+                    {ROLLOUT_STEPS.map((step) => (
+                      <option key={step} value={step}>{step}%</option>
+                    ))}
+                  </select>
+                </label>
+                <Toggle
+                  label="Kill switch (foran band)"
+                  checked={f.killSwitch}
+                  onChange={(v) => {
+                    setFlagOverride(f.key, { killSwitch: v });
+                    appendAudit(ctx.actor, v ? 'flags.kill.on' : 'flags.kill.off', f.key);
+                    bump();
+                  }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Btn
+          kind="small"
+          onClick={async () => {
+            const r = await refreshRemoteFlags();
+            setMsg(r.message);
+            bump();
+          }}
+        >
+          Remote flags refresh karo
+        </Btn>
+        <Btn kind="small" onClick={() => downloadFile('flags.json', serializeFlagsConfig(effectiveFlags()), 'application/json')}>
+          flags.json export karo (sab ke liye publish)
+        </Btn>
+        <Btn
+          kind="small"
+          onClick={() => {
+            clearFlagOverrides();
+            setMsg('Local test tabdeeliyan saaf ho gayin — ab remote/default flags chal rahi hain.');
+            bump();
+          }}
+        >
+          Local tabdeeliyan saaf karo
+        </Btn>
+      </div>
+      {msg && <p className="mt-2 text-sm text-[#A8A8A8]">{msg}</p>}
+    </Section>
+  );
+}
+
 function SystemModule({ ctx }: { ctx: Ctx }) {
+  const sbomFlagOn = useFlag('sbom-view'); // v1.0.49 feature flag
   const [backups, setBackups] = useState(() => listBackups());
   const [sbom, setSbom] = useState<Sbom | null>(null);
   useEffect(() => { void loadSbom().then(setSbom); }, []);
@@ -3047,7 +3169,13 @@ function SystemModule({ ctx }: { ctx: Ctx }) {
         </p>
       </Section>
 
+      <FeatureFlagsSection ctx={ctx} />
+
       <Section title="Signed SBOM (components list)">
+        {!sbomFlagOn ? (
+          <Empty>SBOM view feature flag (sbom-view) se band hai. Upar Feature flags mein rollout/kill switch check karein.</Empty>
+        ) : (
+        <>
         <p className="text-sm text-[#A8A8A8]">
           {sbom ? `Vexora v${sbom.version} mein ${sbom.componentCount} components hain.` : 'Components list load ho rahi hai…'} Har component ka naam, version,
           licence aur hash is list mein hai; list owner key se signed hai.
@@ -3069,6 +3197,8 @@ function SystemModule({ ctx }: { ctx: Ctx }) {
             <li key={`${c.name}@${c.version}`}>{c.name} {c.version} · {c.license}</li>
           ))}
         </ul>
+        </>
+        )}
       </Section>
 
       <Section title={`Error logs (${ctx.state.errors.length})`}>

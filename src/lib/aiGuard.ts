@@ -11,6 +11,8 @@
 //    API keys stay masked in owner state (existing behaviour, noted
 //    in the Owner Panel UI).
 
+import { isEnabled } from './featureFlags';
+
 export const AI_GUARD_KEY = 'vexora.aiGuard.v1';
 export const AI_AUDIT_KEY = 'vexora.aiAudit.v1';
 
@@ -58,7 +60,9 @@ export function writeAiGuard(state: AiGuardState, storage: StorageLike | null = 
 }
 
 export function aiAllowed(storage: StorageLike | null = defaultStorage()): boolean {
-  return !readAiGuard(storage).killSwitch;
+  // v1.0.49: Owner kill switch AND the ai-tools feature flag (rollout/
+  // remote kill switch) must both allow AI.
+  return !readAiGuard(storage).killSwitch && isEnabled('ai-tools', storage);
 }
 
 function chainHash(text: string): string {

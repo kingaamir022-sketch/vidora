@@ -5,10 +5,10 @@ import { APP_VERSION } from '../lib/updater';
 const read = (p: string) => readFileSync(p, 'utf8');
 const pkg = JSON.parse(read('package.json')) as { version: string };
 
-describe('v1.0.48 tiles look 2 (P28) — text fits every tile, all categories', () => {
-  it('version pins agree on 1.0.48', () => {
-    expect(pkg.version).toBe('1.0.48');
-    expect(APP_VERSION).toBe('1.0.48');
+describe('v1.0.49 tiles look 2 (P28) — text fits every tile, all categories', () => {
+  it('version pins agree on 1.0.49', () => {
+    expect(pkg.version).toBe('1.0.49');
+    expect(APP_VERSION).toBe('1.0.49');
   });
 
   it('tile preview is a size container so cqw text scales with tile width', () => {
@@ -21,7 +21,7 @@ describe('v1.0.48 tiles look 2 (P28) — text fits every tile, all categories', 
     expect(src).toContain('cqw');
     expect(src).not.toContain('style.fontSize * 0.62');
     // padding clears the download circle
-    expect(src).toContain('pb-[18cqw]'); // v1.0.48 star+download pair padding
+    expect(src).toContain('pb-[18cqw]'); // v1.0.49 star+download pair padding
   });
 
   it('text sample preview font scales with tile (cqw)', () => {

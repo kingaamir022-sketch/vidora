@@ -17,6 +17,7 @@ import {
 import OwnerPanel from './OwnerPanel';
 import { accountsStore } from '../lib/auth';
 import { passkeySupported, readPasskey, registerPasskey, unlockWithPasskey } from '../lib/passkey';
+import { useFlag } from '../lib/featureFlags';
 
 /**
  * Account dialog (login/signup + plans + owner), opened from the
@@ -77,6 +78,7 @@ export default function AuthDialog({
   const [pairingNote, setPairingNote] = useState('');
   const [approveCode, setApproveCode] = useState('');
   const [passkeyRecord, setPasskeyRecord] = useState(() => readPasskey());
+  const passkeyFlagOn = useFlag('passkey-unlock'); // v1.0.49 feature flag
   const [passkeyOk, setPasskeyOk] = useState(false);
   useEffect(() => { void passkeySupported().then(setPasskeyOk); }, []);
   const [redeemEmail, setRedeemEmail] = useState('');
@@ -263,7 +265,7 @@ export default function AuthDialog({
               </div>
             ) : method === null ? (
               <div className="space-y-2">
-                {passkeyRecord && (
+                {passkeyFlagOn && passkeyRecord && (
                   <>
                     <button
                       type="button"
@@ -395,6 +397,7 @@ export default function AuthDialog({
               </button>
             </div>
 
+            {passkeyFlagOn && (
             <div className="space-y-2">
               <h3 className="text-sm font-semibold">Passkey (is device)</h3>
               <p className="text-xs text-[#A8A8A8]">
@@ -419,6 +422,7 @@ export default function AuthDialog({
                 </button>
               )}
             </div>
+            )}
 
             <PlanCards current={user.plan} onJoin={joinNote} />
 

@@ -29,6 +29,7 @@ import { APP_VERSION, getUpdaterBridge } from './lib/updater';
 import { restoreUpdateBackup, runPostUpdateHealthCheck, type HealthRecord } from './lib/updateGuard';
 import { actionForCombo, eventToCombo } from './lib/shortcuts';
 import { isRtl } from './lib/i18n';
+import { refreshRemoteFlags } from './lib/featureFlags';
 import MobileShell from './components/MobileShell';
 import { MOBILE_EDITOR_TOOLS, useIsMobile, type MobileEditorTool } from './lib/mobile';
 
@@ -104,6 +105,9 @@ export default function App() {
   ) : null;
 
   useEffect(() => startAutosave(), []);
+  // v1.0.49: remote feature flags (flags.json) on launch; offline or
+  // invalid data keeps last-good cache / bundled defaults.
+  useEffect(() => { void refreshRemoteFlags(); }, []);
 
   // v1.0.13 (BUG-CF-076): listen for the updater's 'available' event
   // (from the main process quiet startup check). Only an actual update

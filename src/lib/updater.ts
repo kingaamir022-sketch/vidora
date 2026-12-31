@@ -12,7 +12,7 @@
 // a check result) ever notifies the user — the quiet startup check in the
 // main process stays silent when there is nothing new.
 
-export const APP_VERSION = '1.0.48';
+export const APP_VERSION = '1.0.49';
 
 export type UpdaterStatus =
   | 'idle'
@@ -29,7 +29,7 @@ export interface UpdaterEvent {
   type: 'checking' | 'available' | 'not-available' | 'progress' | 'downloaded' | 'error';
   version?: string;
   percent?: number;
-  /** v1.0.48: sha512 from the release manifest (electron-updater verifies the download against it). */
+  /** v1.0.49: sha512 from the release manifest (electron-updater verifies the download against it). */
   sha512?: string;
   message?: string;
 }

@@ -329,7 +329,7 @@ describe('v1.0.42 backup / restore / export / import', () => {
       draft.settings.primaryColor = '#123456';
     });
     const json = exportOwnerJson();
-    expect(JSON.parse(json).state.settings.primaryColor).toBe('#123456'); // v1.0.48 envelope
+    expect(JSON.parse(json).state.settings.primaryColor).toBe('#123456'); // v1.0.49 envelope
     mutateOwnerState(OWNER_EMAIL, 'settings.manage', 'settings.color', (draft) => {
       draft.settings.primaryColor = '#abcdef';
     });

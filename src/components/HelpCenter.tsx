@@ -88,8 +88,9 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.48</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.49</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
+          <li>Feature flags: naye features ab ahista ahista (1%, 5%, 25%, 100%) users ko milenge aur masla aaye to Owner Panel se ek switch se band ho jayenge, naya version bheje baghair.</li>
           <li>Safer updates: before an update installs, your account, settings and projects are backed up automatically; after the update Vexora checks itself and offers one-click restore if anything looks wrong.</li>
           <li>Passkey sign-in on this device (Windows Hello / fingerprint) from the account dialog — email and password always stays as backup.</li>
           <li>Owner Panel: AI kill switch, approval-before-AI toggle, signed audit log, signed components list (SBOM), and backups that are verified (checksum + record counts) before any restore.</li>

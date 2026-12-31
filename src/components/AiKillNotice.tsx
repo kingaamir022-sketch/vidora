@@ -8,7 +8,8 @@ export function useAiKilled(): boolean {
   useEffect(() => {
     const onChange = () => setKilled(!aiAllowed());
     window.addEventListener('vexora:ai-guard', onChange);
-    return () => window.removeEventListener('vexora:ai-guard', onChange);
+    window.addEventListener('vexora:flags', onChange);
+    return () => { window.removeEventListener('vexora:ai-guard', onChange); window.removeEventListener('vexora:flags', onChange); };
   }, []);
   return killed;
 }

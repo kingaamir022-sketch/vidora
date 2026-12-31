@@ -2,6 +2,13 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.49] — 2026-12-31 — Feature flags: gradual rollout + kill switch (user approved)
+
+- Feature flag system (src/lib/featureFlags.ts): registry with owner + expiry per flag, rollout steps 0/1/5/25/100%, kill switch, deterministic bucket per persisted installId (raising rollout only adds installs).
+- Remote config without a new version: flags.json in repo root fetched from raw.githubusercontent.com on launch + manual refresh in Owner Panel; schema-validated, last-good cache, offline fallback to bundled defaults. Honest limit: no push server — remote kill switch applies on next launch/refresh, not instantly.
+- Owner Panel -> System -> Feature flags: rollout select, kill switch toggle (local test override, instant in-app), expired-flag cleanup warning, this-install bucket preview, flags.json export to publish for everyone, audit-logged.
+- Proof gates at 100% (nothing changes today): ai-tools (with owner AI kill switch), passkey-unlock (AuthDialog), sbom-view (Owner Panel System).
+
 ## [1.0.48] — 2026-12-30 — Search Team software points (user approved)
 
 - Update transaction: pre-install backup (renderer localStorage snapshot + Electron userData/auth-store.json copy with sha256 manifest), post-update health check recorded, Roman Urdu recovery banner with one-click restore; update sha512 from release manifest surfaced (installer still unsigned — SmartScreen may warn).
