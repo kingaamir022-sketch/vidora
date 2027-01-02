@@ -3,7 +3,7 @@ import { TILE_PHOTOS, TILE_PORTRAITS, TILE_SCENES } from '../lib/tilePhotos';
 import { tilePhotoForSeed } from '../lib/brightTile';
 import { tilePreviewSeed } from '../lib/tileLibrary';
 
-describe('v1.0.49 photo tile thumbnails', () => {
+describe('v1.0.50 photo tile thumbnails', () => {
   it('embeds 22 original photo cells, no car/tower', () => {
     expect(TILE_PHOTOS).toHaveLength(22);
     expect(TILE_PORTRAITS.length).toBeGreaterThanOrEqual(10);

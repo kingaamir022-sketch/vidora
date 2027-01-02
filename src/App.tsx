@@ -29,7 +29,8 @@ import { APP_VERSION, getUpdaterBridge } from './lib/updater';
 import { restoreUpdateBackup, runPostUpdateHealthCheck, type HealthRecord } from './lib/updateGuard';
 import { actionForCombo, eventToCombo } from './lib/shortcuts';
 import { isRtl } from './lib/i18n';
-import { refreshRemoteFlags } from './lib/featureFlags';
+import { flagStateSnapshot, refreshRemoteFlags } from './lib/featureFlags';
+import { allSloReports, installErrorMetrics, recordMetric, worstBudgetState } from './lib/observability';
 import MobileShell from './components/MobileShell';
 import { MOBILE_EDITOR_TOOLS, useIsMobile, type MobileEditorTool } from './lib/mobile';
 
@@ -74,9 +75,31 @@ export default function App() {
   // v1.0.48 item 1: first launch after an update health-checks itself.
   const [health, setHealth] = useState<HealthRecord | null>(null);
   const [healthNotice, setHealthNotice] = useState<string | null>(null);
+  // v1.0.50 item 1: privacy-safe local metrics (fixed labels only,
+  // no PII/secrets, nothing leaves this device).
+  const [budgetAlert, setBudgetAlert] = useState<string | null>(null);
+  useEffect(() => {
+    const started = performance.now();
+    const t = setTimeout(() => {
+      recordMetric({ durationMs: performance.now() - started, flags: flagStateSnapshot(), kind: 'launch', outcome: 'success', version: APP_VERSION });
+      const reports = allSloReports();
+      if (worstBudgetState(reports) === 'exhausted') {
+        const worst = reports.find((r) => r.state === 'exhausted');
+        if (worst) setBudgetAlert(`${worst.label} ka error budget khatam ho gaya hai. ${worst.budgetAction}`);
+      }
+    }, 800);
+    const cleanupErrors = installErrorMetrics(APP_VERSION, flagStateSnapshot);
+    return () => {
+      clearTimeout(t);
+      cleanupErrors();
+    };
+  }, []);
   useEffect(() => {
     const t = setTimeout(() => {
       const record = runPostUpdateHealthCheck(APP_VERSION, true);
+      if (record) {
+        recordMetric({ errorClass: record.ok ? undefined : 'update', flags: flagStateSnapshot(), kind: 'update', outcome: record.ok ? 'success' : 'failure', version: APP_VERSION });
+      }
       if (record && !record.ok) setHealth(record);
     }, 800);
     return () => clearTimeout(t);
@@ -268,7 +291,19 @@ export default function App() {
     return (
       <div data-theme={theme} dir={dir} lang={locale}>
         {healthBanner}
-        <Dashboard updateAvailable={updateAvailable} onShowUpdates={() => setHelpOpen(true)} />
+      {budgetAlert && (
+        <div role="alert" className="fixed inset-x-0 bottom-0 z-[90] flex flex-wrap items-center justify-center gap-3 bg-[#5A4A1F] px-4 py-2 text-[13px] text-[#FFE8B4]">
+          <span>{budgetAlert}</span>
+          <button type="button" className="rounded-md border border-[#FFE8B4] px-3 py-1" onClick={() => setBudgetAlert(null)}>Samajh gaya</button>
+        </div>
+      )}
+            {budgetAlert && (
+        <div role="alert" className="fixed inset-x-0 bottom-0 z-[90] flex flex-wrap items-center justify-center gap-3 bg-[#5A4A1F] px-4 py-2 text-[13px] text-[#FFE8B4]">
+          <span>{budgetAlert}</span>
+          <button type="button" className="rounded-md border border-[#FFE8B4] px-3 py-1" onClick={() => setBudgetAlert(null)}>Samajh gaya</button>
+        </div>
+      )}
+              <Dashboard updateAvailable={updateAvailable} onShowUpdates={() => setHelpOpen(true)} />
         <SettingsDialog />
         {/* v1.0.35 (B3): Settings → Shortcuts → Customize must work
             from Home too, not only in the editor. */}

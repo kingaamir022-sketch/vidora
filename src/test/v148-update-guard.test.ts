@@ -19,14 +19,14 @@ function fakeStorage(seed: Record<string, string> = {}) {
   };
 }
 
-describe('v1.0.49 update transaction', () => {
+describe('v1.0.50 update transaction', () => {
   it('backs up app keys only, with version stamp + checksum', () => {
     const s = fakeStorage({
       'vidora.accounts.v1': '[{"email":"a@b.c"}]',
       'vidora.session.v1': '{"email":"a@b.c"}',
       'other.app': 'keep out',
     });
-    const backup = makeUpdateBackup('1.0.47', '1.0.49', s, 1000);
+    const backup = makeUpdateBackup('1.0.47', '1.0.50', s, 1000);
     expect(backup?.recordCount).toBe(2);
     expect(backup?.fromVersion).toBe('1.0.47');
     expect(verifyUpdateBackup(backup!).ok).toBe(true);
@@ -34,7 +34,7 @@ describe('v1.0.49 update transaction', () => {
 
   it('detects a damaged backup and refuses restore', () => {
     const s = fakeStorage({ 'vidora.accounts.v1': '[]' });
-    const backup = makeUpdateBackup('1.0.47', '1.0.49', s)!;
+    const backup = makeUpdateBackup('1.0.47', '1.0.50', s)!;
     backup.entries['vidora.accounts.v1'] = 'tampered';
     expect(verifyUpdateBackup(backup).ok).toBe(false);
     s.setItem('vexora.updateBackup.v1', JSON.stringify(backup));
@@ -43,7 +43,7 @@ describe('v1.0.49 update transaction', () => {
 
   it('restores records after data loss', () => {
     const s = fakeStorage({ 'vidora.accounts.v1': '[{"email":"a@b.c"}]', 'vidora.draftSaveTo.v1': 'D:/x' });
-    makeUpdateBackup('1.0.47', '1.0.49', s);
+    makeUpdateBackup('1.0.47', '1.0.50', s);
     s.map.delete('vidora.accounts.v1');
     s.setItem('vidora.draftSaveTo.v1', 'broken');
     const r = restoreUpdateBackup(s);
@@ -54,18 +54,18 @@ describe('v1.0.49 update transaction', () => {
 
   it('health check passes on the new version and records it', () => {
     const s = fakeStorage({ 'vidora.accounts.v1': '[]' });
-    makeUpdateBackup('1.0.47', '1.0.49', s);
+    makeUpdateBackup('1.0.47', '1.0.50', s);
     expect(runPostUpdateHealthCheck('1.0.47', true, s)).toBeNull(); // not installed yet
-    const record = runPostUpdateHealthCheck('1.0.49', true, s);
+    const record = runPostUpdateHealthCheck('1.0.50', true, s);
     expect(record?.ok).toBe(true);
-    expect(readHealthRecord(s)?.version).toBe('1.0.49');
-    expect(runPostUpdateHealthCheck('1.0.49', true, s)).toBeNull(); // marker cleared
+    expect(readHealthRecord(s)?.version).toBe('1.0.50');
+    expect(runPostUpdateHealthCheck('1.0.50', true, s)).toBeNull(); // marker cleared
   });
 
   it('health check fails honestly on corrupt auth store', () => {
     const s = fakeStorage({ 'vidora.accounts.v1': '{not json' });
-    makeUpdateBackup('1.0.47', '1.0.49', s);
-    const record = runPostUpdateHealthCheck('1.0.49', true, s);
+    makeUpdateBackup('1.0.47', '1.0.50', s);
+    const record = runPostUpdateHealthCheck('1.0.50', true, s);
     expect(record?.ok).toBe(false);
     expect(record?.checks.authReadable).toBe(false);
   });

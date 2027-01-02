@@ -60,6 +60,7 @@ import {
   type RolloutPercent,
 } from '../lib/featureFlags';
 import { useEffect } from 'react';
+import { allSloReports, clearMetrics, exportMetricsJson, readMetrics, SLO_WINDOW_DAYS } from '../lib/observability';
 
 /**
  * v1.0.42 — Complete Owner Panel: 21 modules, every button real.
@@ -3072,6 +3073,67 @@ function FeatureFlagsSection({ ctx }: { ctx: Ctx }) {
   );
 }
 
+/* v1.0.50 item 1 — privacy-safe observability: local SLI vs SLO,
+   error budget + burn rate. Fixed labels only; no email/name/path/
+   secret kabhi record nahi hota, aur data is device se bahar nahi
+   jata jab tak owner khud redacted JSON export na kare. */
+function SloHealthSection() {
+  const [tick, setTick] = useState(0);
+  void tick;
+  const events = readMetrics();
+  const reports = allSloReports(events);
+  const errors = events.filter((e) => e.kind === 'error').length;
+  const stateLabel: Record<string, string> = {
+    exhausted: 'BUDGET KHATAM',
+    'no-data': 'abhi data nahi',
+    ok: 'theek hai',
+    warning: 'budget kam reh gaya',
+  };
+  return (
+    <Section title={`App health (SLO / error budget, pichle ${SLO_WINDOW_DAYS} din, sirf is device par)`}>
+      <p className="text-sm text-[#A8A8A8]">
+        Launch, export aur update ki kamyabi yahan naapi jati hai. Koi email, naam, file path ya secret
+        record nahi hota — sirf fixed labels (version, desktop/mobile, flag on/off). Server nahi hai,
+        is liye yeh sirf is device ka data hai.
+      </p>
+      <ul className="mt-3 space-y-3">
+        {reports.map((r) => (
+          <li key={r.kind} className="rounded-lg border border-[#2E2E2E] p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-[#F2F2F2]">{r.label}</span>
+              <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${r.state === 'exhausted' ? 'bg-[#3B1212] text-[#FFB4B4]' : r.state === 'warning' ? 'bg-[#3B2E12] text-[#FFE8B4]' : 'bg-[#123B2A] text-[#7BE8B4]'}`}>
+                {stateLabel[r.state]}
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-[#A8A8A8]">
+              {r.sli === null
+                ? `Abhi koi record nahi. Target (SLO): ${(r.target * 100).toFixed(0)}% kamyabi.`
+                : `Kamyabi (SLI): ${(r.sli * 100).toFixed(1)}% · Target (SLO): ${(r.target * 100).toFixed(0)}% · Kul: ${r.total} · Fail: ${r.failures} · Budget baqi: ${r.budgetRemaining} fail · Burn rate: ${r.burnRate}×${r.avgDurationMs !== null ? ` · Aam waqt: ${(r.avgDurationMs / 1000).toFixed(1)}s` : ''}`}
+            </p>
+            {r.state === 'exhausted' && <p role="alert" className="mt-1 text-sm text-[#FFB4B4]">{r.budgetAction}</p>}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-[#6E6E6E]">Record shuda errors (sirf class, message nahi): {errors} · Kul records: {events.length}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Btn kind="small" onClick={() => downloadFile('vexora-metrics-redacted.json', exportMetricsJson(), 'application/json')}>
+          Metrics JSON export karo (redacted)
+        </Btn>
+        <Btn
+          kind="small"
+          onClick={() => {
+            if (!window.confirm('Is device ke saare health records saaf kar dein? Yeh wapas nahi aayenge.')) return;
+            clearMetrics();
+            setTick((t) => t + 1);
+          }}
+        >
+          Health records saaf karo
+        </Btn>
+      </div>
+    </Section>
+  );
+}
+
 function SystemModule({ ctx }: { ctx: Ctx }) {
   const sbomFlagOn = useFlag('sbom-view'); // v1.0.49 feature flag
   const [backups, setBackups] = useState(() => listBackups());
@@ -3168,6 +3230,8 @@ function SystemModule({ ctx }: { ctx: Ctx }) {
           sync owner data until a real server is affordable.
         </p>
       </Section>
+
+      <SloHealthSection />
 
       <FeatureFlagsSection ctx={ctx} />
 

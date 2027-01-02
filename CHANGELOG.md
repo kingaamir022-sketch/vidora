@@ -2,6 +2,11 @@
 
 All notable changes to Vidora. Format follows Keep a Changelog.
 
+## [1.0.50] — 2027-01-02 — Privacy-safe observability + undo-first trash/version history (user approved)
+
+- Observability (src/lib/observability.ts): local-only metrics (launch/export/update/error class), fixed label sets, redaction of emails/tokens/paths/URLs, SLOs (launch 99%, export 98%, update 95%, 30-day rolling) with error budget + burn rate, Owner Panel System health card, redacted JSON export, local banner when budget exhausted with pre-agreed action. Nothing leaves the device; no server.
+- Undo-first (src/lib/projectTrash.ts): project delete/archive is soft-delete to Trash (30-day retention stated, Restore, permanent delete only from Trash with specific confirmation, retention purge hard-deletes + erases versions), labelled Undo toast, project version history (snapshot on save, cap 20, restore creates new current version, honest clip/track diff counts). Payment/publish/permanent erasure keep specific confirmation; no undo promised where impossible.
+
 ## [1.0.49] — 2026-12-31 — Feature flags: gradual rollout + kill switch (user approved)
 
 - Feature flag system (src/lib/featureFlags.ts): registry with owner + expiry per flag, rollout steps 0/1/5/25/100%, kill switch, deterministic bucket per persisted installId (raising rollout only adds installs).

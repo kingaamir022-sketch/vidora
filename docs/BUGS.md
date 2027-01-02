@@ -14,6 +14,16 @@ Format: `BUG-<n> | <phase> | <area> | status | summary`.
 
 ## Fixed
 
+- BUG-V150 | v1.0.50 | Observability/SLO + undo-first trash/version history | FIXED
+  2027-01-02 — user approved ("kro") two Search Team notes. Local
+  privacy-safe metrics (fixed labels, redaction, SLO 99/98/95,
+  error budget + burn rate, Owner Panel health card, redacted
+  export; single-device limit stated). Project delete/archive =
+  soft-delete Trash 30 din + Undo toast, permanent delete only
+  from Trash with specific confirmation, retention purge erases
+  versions too; version history cap 20, restore = new current
+  version, pre-restore snapshot kept. Record:
+  `docs/behavior/P32-OBSERVABILITY-UNDO.md`.
 - BUG-V148 | v1.0.48 | Search Team software points (7) | FIXED
   2026-12-30 — user approved ("ok karo"). Update transaction
   backup+health+restore, scaling/keyboard gate (0 violations

@@ -32,6 +32,7 @@ import HelpCenter from './HelpCenter';
 import AuthDialog from './AuthDialog';
 import OwnerPanel from './OwnerPanel';
 import { currentUser, hydrateAuthStore, isAuthHydrated, logout, type CurrentUser } from '../lib/auth';
+import { listVersions, trashDaysLeft, versionDiffSummary, TRASH_RETENTION_DAYS } from '../lib/projectTrash';
 
 /**
  * Dashboard / home (CapCut v13/v14, Dec 3 2026 — v1.0.14 BUG-CF-077…093).
@@ -185,7 +186,9 @@ export default function Dashboard({
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
-  const [pendingDelete, setPendingDelete] = useState<VidoraProject | null>(null);
+  const [showTrash, setShowTrash] = useState(false);
+  const [historyFor, setHistoryFor] = useState<VidoraProject | null>(null);
+  const [pendingPermanent, setPendingPermanent] = useState<string | null>(null);
   // v1.0.14 (BUG-CF-080/082): which Create tab the next AIStudio visit
   // lands on, the prompt the Home prompt bar prefilled, and a nonce so
   // re-entering Create remounts with the new tab/prompt.
@@ -233,6 +236,19 @@ export default function Dashboard({
   const renameProject = useProjectStore((s) => s.renameProject);
   const duplicateProject = useProjectStore((s) => s.duplicateProject);
   const deleteProject = useProjectStore((s) => s.deleteProject);
+  const archiveProject = useProjectStore((s) => s.archiveProject);
+  const trash = useProjectStore((s) => s.trash);
+  const undoToast = useProjectStore((s) => s.undoToast);
+  const undoTrash = useProjectStore((s) => s.undoTrash);
+  const dismissUndoToast = useProjectStore((s) => s.dismissUndoToast);
+  const restoreProject = useProjectStore((s) => s.restoreProject);
+  const permanentlyDeleteProject = useProjectStore((s) => s.permanentlyDeleteProject);
+  const restoreProjectVersion = useProjectStore((s) => s.restoreProjectVersion);
+  useEffect(() => {
+    if (!undoToast) return undefined;
+    const t = setTimeout(dismissUndoToast, 10000);
+    return () => clearTimeout(t);
+  }, [undoToast, dismissUndoToast]);
   const setSettingsOpen = useProjectStore((s) => s.setSettingsOpen);
   const buildScriptProject = useProjectStore((s) => s.buildScriptProject);
   const setAiToolsOverlay = useProjectStore((s) => s.setAiToolsOverlay);
@@ -1127,6 +1143,14 @@ export default function Dashboard({
               <div style={{ order: sectionOrder(ownerState, ['projects', 'my-projects', 'recent-projects'], 0) }}>
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-xl font-bold">{t(locale, 'home.myProjects')}</h2>
+                <button
+                  type="button"
+                  onClick={() => setShowTrash((v) => !v)}
+                  aria-expanded={showTrash}
+                  className="rounded-full border border-[#E5E5E5] bg-[#F5F6F7] px-3 py-1.5 text-sm font-medium text-[#111111] hover:border-[#00D9D9]"
+                >
+                  Trash ({trash.length})
+                </button>
                 <span className="relative ml-auto w-full max-w-xs">
                   <input
                     value={projectQuery}
@@ -1138,33 +1162,56 @@ export default function Dashboard({
                   <svg className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#6E6E6E]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
                 </span>
               </div>
+              {showTrash && (
+                <section aria-label="Trash" className="mt-4 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-4">
+                  <h3 className="text-base font-bold">Trash — delete kiye hue projects</h3>
+                  <p className="mt-1 text-sm text-[#6E6E6E]">
+                    Delete kiya project yahan {TRASH_RETENTION_DAYS} din rehta hai, Restore se wapas aa jata hai.
+                    {TRASH_RETENTION_DAYS} din ke baad khud hamesha ke liye delete ho jata hai. Hamesha ke liye
+                    delete sirf yahin se hota hai aur wapas nahi aata.
+                  </p>
+                  {trash.length === 0 ? (
+                    <p className="mt-3 text-sm text-[#6E6E6E]">Trash khaali hai.</p>
+                  ) : (
+                    <ul className="mt-3 space-y-2">
+                      {trash.map((entry) => (
+                        <li key={entry.project.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-sm">
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-medium">{entry.project.name}</span>
+                            <span className="text-xs text-[#6E6E6E]">
+                              Delete: {formatDate('en', new Date(entry.deletedAt))} · {trashDaysLeft(entry)} din baqi
+                            </span>
+                          </span>
+                          <button type="button" onClick={() => restoreProject(entry.project.id)} className="rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white">
+                            Restore
+                          </button>
+                          {pendingPermanent === entry.project.id ? (
+                            <>
+                              <span className="text-xs font-semibold text-red-600">Pakka? Yeh wapas nahi ayega.</span>
+                              <button
+                                type="button"
+                                onClick={() => { permanentlyDeleteProject(entry.project.id); setPendingPermanent(null); }}
+                                className="rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white"
+                              >
+                                Hamesha ke liye delete
+                              </button>
+                              <button type="button" onClick={() => setPendingPermanent(null)} className="rounded-lg border border-[#E5E5E5] px-3 py-1.5 text-xs">
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
+                            <button type="button" onClick={() => setPendingPermanent(entry.project.id)} className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-600">
+                              Hamesha ke liye delete
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
               {projectQuery.trim() && sorted.length === 0 && (
                 <p className="mt-4 text-sm text-[#6E6E6E]">No projects match “{projectQuery.trim()}”.</p>
-              )}
-
-              {pendingDelete && (
-                <div className="mt-4 flex items-center gap-3 rounded-lg border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm" role="alert">
-                  <span>
-                    Delete &ldquo;{pendingDelete.name}&rdquo;? This can&rsquo;t be undone.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      deleteProject(pendingDelete.id);
-                      setPendingDelete(null);
-                    }}
-                    className="ml-auto rounded-lg bg-red-500 px-3 py-1.5 text-xs font-semibold text-white"
-                  >
-                    Delete
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPendingDelete(null)}
-                    className="rounded-lg border border-[#2E2E2E] px-3 py-1.5 text-xs"
-                  >
-                    Cancel
-                  </button>
-                </div>
               )}
 
               <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4">
@@ -1238,7 +1285,7 @@ export default function Dashboard({
                           className="fixed inset-0 z-10 cursor-default"
                           onClick={() => setOpenMenuId(null)}
                         />
-                        <div role="menu" className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-[#E5E5E5] bg-white py-1 text-[#111111] shadow-2xl">
+                        <div role="menu" className="absolute right-0 z-20 mt-1 w-52 overflow-hidden rounded-xl border border-[#E5E5E5] bg-white py-1 text-[#111111] shadow-2xl">
                           <button type="button" role="menuitem" onClick={() => { setOpenMenuId(null); openProject(p); }} className="block w-full px-4 py-2 text-left text-sm hover:bg-[#F2F2F2]">
                             Open
                           </button>
@@ -1261,10 +1308,26 @@ export default function Dashboard({
                           <button
                             type="button"
                             role="menuitem"
-                            onClick={() => { setOpenMenuId(null); setPendingDelete(p); }}
+                            onClick={() => { setOpenMenuId(null); setHistoryFor(p); }}
+                            className="block w-full px-4 py-2 text-left text-sm hover:bg-[#F2F2F2]"
+                          >
+                            Version history
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => { setOpenMenuId(null); archiveProject(p.id); }}
+                            className="block w-full px-4 py-2 text-left text-sm hover:bg-[#F2F2F2]"
+                          >
+                            Archive
+                          </button>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => { setOpenMenuId(null); deleteProject(p.id); }}
                             className="block w-full px-4 py-2 text-left text-sm text-red-400 hover:bg-[#2E2E2E]"
                           >
-                            Delete
+                            Delete (Trash mein jayega)
                           </button>
                         </div>
                       </>
@@ -1440,6 +1503,52 @@ export default function Dashboard({
             buildScriptProject('Untitled Project', lines.map((line) => ({ duration: 3, imageDataUrl: null, line })), false);
           }}
         />
+      )}
+      {undoToast && (
+        <div role="status" className="fixed bottom-6 left-1/2 z-[95] flex max-w-[92vw] -translate-x-1/2 flex-wrap items-center justify-center gap-3 rounded-xl bg-[#111111] px-4 py-3 text-sm text-white shadow-2xl">
+          <span>{undoToast.label}</span>
+          <button type="button" onClick={undoTrash} className="rounded-lg bg-[#00D9D9] px-3 py-1.5 text-xs font-bold text-[#111111]">
+            Undo
+          </button>
+          <button type="button" onClick={dismissUndoToast} aria-label="Band karo" className="rounded-lg border border-white/40 px-2 py-1.5 text-xs">
+            ✕
+          </button>
+        </div>
+      )}
+      {historyFor && (
+        <div className="fixed inset-0 z-[96] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Version history">
+          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 text-[#111111]">
+            <div className="flex items-center gap-3">
+              <h3 className="min-w-0 flex-1 truncate text-lg font-bold">Version history — {historyFor.name}</h3>
+              <button type="button" onClick={() => setHistoryFor(null)} aria-label="Band karo" className="rounded-lg border border-[#E5E5E5] px-2 py-1 text-sm">✕</button>
+            </div>
+            <p className="mt-1 text-sm text-[#6E6E6E]">
+              Save par snapshot banta hai (aakhri 20). Purani version Restore karne se woh nayi current
+              version ban jati hai — ab wali halat history mein mehfooz rehti hai, kuch mit-ta nahi.
+            </p>
+            {listVersions(historyFor.id).length === 0 ? (
+              <p className="mt-4 text-sm text-[#6E6E6E]">Abhi koi version save nahi hui. Project khol kar edit/save karein, phir yahan nazar ayegi.</p>
+            ) : (
+              <ul className="mt-4 space-y-2">
+                {listVersions(historyFor.id).map((v) => (
+                  <li key={v.at} className="flex flex-wrap items-center gap-3 rounded-lg border border-[#E5E5E5] px-3 py-2 text-sm">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{new Date(v.at).toLocaleString()}</span>
+                      <span className="text-xs text-[#6E6E6E]">{v.clips} clips · {v.tracks} tracks · ab se farq: {versionDiffSummary(v, historyFor)}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => { restoreProjectVersion(historyFor.id, v.at); setHistoryFor(null); }}
+                      className="rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white"
+                    >
+                      Restore
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );
@@ -1645,6 +1754,7 @@ function PaymentDialog({
           </div>
         )}
       </div>
+
     </div>
   );
 }

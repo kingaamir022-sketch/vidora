@@ -269,6 +269,15 @@ export async function refreshRemoteFlags(
   }
 }
 
+/** v1.0.50: flag key -> enabled snapshot for privacy-safe metrics.
+ * Keys come from the fixed registry only (bounded cardinality). */
+export function flagStateSnapshot(storage: StorageLike | null = defaultStorage()): Record<string, boolean> {
+  const installId = getInstallId(storage);
+  const out: Record<string, boolean> = {};
+  for (const f of effectiveFlags(storage)) out[f.key] = flagEnabledFor(f, installId);
+  return out;
+}
+
 /** React hook: re-renders when flags change (override/remote refresh). */
 export function useFlag(key: string): boolean {
   const [enabled, setEnabled] = useState(() => isEnabled(key));

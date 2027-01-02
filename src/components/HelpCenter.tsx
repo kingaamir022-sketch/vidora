@@ -88,8 +88,10 @@ export default function HelpCenter({ onClose, feedback = false }: { feedback?: b
             </button>
           </>
         )}
-        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.49</h3>
+        <h3 className="mt-4 text-xs font-semibold text-[#00D9D9]">What’s new in v1.0.50</h3>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-[#A8A8A8]">
+          <li>Delete ab mehfooz hai: project delete karne par woh Trash mein jata hai, 30 din ke andar Restore ho sakta hai, aur Undo button bi aata hai. Project menu mein Version history bi hai — purani halat wapas la sakte hain, kuch mit-ta nahi.</li>
+          <li>App health (Owner Panel → System): launch, export aur update ki kamyabi is device par naapi jati hai, koi email/naam/path record nahi hota.</li>
           <li>Feature flags: naye features ab ahista ahista (1%, 5%, 25%, 100%) users ko milenge aur masla aaye to Owner Panel se ek switch se band ho jayenge, naya version bheje baghair.</li>
           <li>Safer updates: before an update installs, your account, settings and projects are backed up automatically; after the update Vexora checks itself and offers one-click restore if anything looks wrong.</li>
           <li>Passkey sign-in on this device (Windows Hello / fingerprint) from the account dialog — email and password always stays as backup.</li>

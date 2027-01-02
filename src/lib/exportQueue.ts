@@ -30,6 +30,9 @@ import {
   shouldUseNative,
   type NativeExportProbe,
 } from './nativeExport';
+import { recordMetric } from './observability';
+import { flagStateSnapshot } from './featureFlags';
+import { APP_VERSION } from './updater';
 
 export type ExportJobStatus = 'queued' | 'running' | 'done' | 'failed' | 'cancelled' | 'interrupted';
 
@@ -166,6 +169,7 @@ export async function runQueue(
         onUpdate(all);
       };
       update({ progress: 0, status: 'running', step: 'Starting…' });
+      const exportStartedAt = Date.now();
       try {
         const project = getProject(next.projectId);
         if (!project) throw new Error('Project no longer exists.');
@@ -214,12 +218,15 @@ export async function runQueue(
             warnings: res.warnings,
           });
         }
+        // v1.0.50: privacy-safe export metric (fixed labels only).
+        recordMetric({ durationMs: Date.now() - exportStartedAt, flags: flagStateSnapshot(), kind: 'export', outcome: 'success', version: APP_VERSION });
       } catch (e) {
         const err = e as Error;
         if (err.name === 'AbortError' || controller.signal.aborted) {
           update({ error: 'Cancelled.', progress: 0, status: 'cancelled', step: 'Cancelled' });
         } else {
           update({ error: err.message || 'Export failed.', status: 'failed', step: 'Failed' });
+          recordMetric({ durationMs: Date.now() - exportStartedAt, errorClass: 'export', flags: flagStateSnapshot(), kind: 'export', outcome: 'failure', version: APP_VERSION });
         }
       } finally {
         jobControllers.delete(next.id);

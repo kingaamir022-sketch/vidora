@@ -192,13 +192,13 @@ describe('v1.0.36 no fake model versions or notifications', () => {
 });
 
 describe('v1.0.36 version', () => {
-  it('version pins agree on 1.0.49', () => {
-    expect(pkg.version).toBe('1.0.49');
-    expect(APP_VERSION).toBe('1.0.49');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.49'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.49');
+  it('version pins agree on 1.0.50', () => {
+    expect(pkg.version).toBe('1.0.50');
+    expect(APP_VERSION).toBe('1.0.50');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.50'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.50');
     const help = read('src/components/HelpCenter.tsx');
-    expect(help).toContain('What’s new in v1.0.49');
+    expect(help).toContain('What’s new in v1.0.50');
     expect(help).not.toContain('Vexora-Setup-');
   });
 });

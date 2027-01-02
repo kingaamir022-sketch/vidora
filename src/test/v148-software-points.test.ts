@@ -36,7 +36,7 @@ afterEach(() => {
   delete (globalThis as { localStorage?: unknown }).localStorage;
 });
 
-describe('v1.0.49 item 4 verified restore drill', () => {
+describe('v1.0.50 item 4 verified restore drill', () => {
   it('backup records checksum + counts; restore verifies then applies', () => {
     mutateOwnerState(OWNER_EMAIL, 'settings.manage', 'settings.name', (d) => { d.settings.appName = 'Drill'; });
     const meta = backupOwnerState('drill');
@@ -81,7 +81,7 @@ describe('v1.0.49 item 4 verified restore drill', () => {
   });
 });
 
-describe('v1.0.49 item 5 passkey device unlock', () => {
+describe('v1.0.50 item 5 passkey device unlock', () => {
   function fakeApi() {
     const rawId = new Uint8Array([1, 2, 3, 4]).buffer;
     return {
@@ -131,7 +131,7 @@ describe('v1.0.49 item 5 passkey device unlock', () => {
   });
 });
 
-describe('v1.0.49 item 6 signed SBOM', () => {
+describe('v1.0.50 item 6 signed SBOM', () => {
   it('lists components with versions and licenses', async () => {
     const SBOM = await loadSbom();
     expect(SBOM.componentCount).toBeGreaterThan(100);
@@ -146,7 +146,7 @@ describe('v1.0.49 item 6 signed SBOM', () => {
   });
 });
 
-describe('v1.0.49 item 7 AI guardrails', () => {
+describe('v1.0.50 item 7 AI guardrails', () => {
   it('kill switch blocks AI actions and logs the block', () => {
     writeAiGuard({ killSwitch: true, requireApproval: false });
     expect(aiAllowed()).toBe(false);
@@ -173,7 +173,7 @@ describe('v1.0.49 item 7 AI guardrails', () => {
   });
 });
 
-describe('v1.0.49 item 3 low-memory image guard', () => {
+describe('v1.0.50 item 3 low-memory image guard', () => {
   it('flags huge images, passes normal ones', () => {
     expect(imageGuardDecision(1920, 1080).huge).toBe(false);
     expect(imageGuardDecision(20000, 10000).huge).toBe(true);

@@ -19,13 +19,13 @@ import { transitionTypeSchema } from '../schema/project';
 const read = (p: string) => readFileSync(path.join(process.cwd(), p), 'utf8');
 
 describe('v1.0.41 tiles exactly like CapCut (P23)', () => {
-  it('version pins agree on 1.0.49', () => {
+  it('version pins agree on 1.0.50', () => {
     const pkg = JSON.parse(read('package.json')) as { version: string };
-    expect(pkg.version).toBe('1.0.49');
-    expect(APP_VERSION).toBe('1.0.49');
-    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.49');
-    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.49'");
-    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.49');
+    expect(pkg.version).toBe('1.0.50');
+    expect(APP_VERSION).toBe('1.0.50');
+    expect(read('src/components/HelpCenter.tsx')).toContain('What’s new in v1.0.50');
+    expect(read('audit/run-audit-phase9.mjs')).toContain("pkg.version === '1.0.50'");
+    expect(read('.github/workflows/build-exe.yml')).toContain('name: Vexora-Setup-1.0.50');
   });
 
   it('effects rail: screenshot order first, then evidenced desktop rows', () => {

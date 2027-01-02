@@ -93,6 +93,16 @@ import {
   type RecognisedWord,
 } from '../lib/captions';
 import { setCacheLimit as applyCacheLimit } from '../lib/mediaCache';
+import {
+  listVersions,
+  moveToTrash,
+  permanentlyDeleteFromTrash,
+  purgeExpiredTrash,
+  restoreFromTrash,
+  restoreVersion,
+  snapshotProject,
+  type TrashEntry,
+} from '../lib/projectTrash';
 
 /**
  * Phase 1 store (Zustand). Command pattern is real now: every project
@@ -354,7 +364,18 @@ interface ProjectState {
   setExportRange: (range: { end: number; label: string; start: number } | null) => void;
   // dashboard / projects
   createProject: (name?: string) => void;
+  /** v1.0.50: soft-delete — project Trash mein jata hai (30 din), Undo toast ke saath. */
   deleteProject: (id: string) => void;
+  archiveProject: (id: string) => void;
+  trash: TrashEntry[];
+  /** Undo toast for reversible routine actions (delete/archive). */
+  undoToast: { label: string; projectId: string } | null;
+  dismissUndoToast: () => void;
+  undoTrash: () => void;
+  restoreProject: (id: string) => void;
+  permanentlyDeleteProject: (id: string) => void;
+  /** Restore a saved version as the new current version. */
+  restoreProjectVersion: (id: string, versionAt: string) => boolean;
   duplicateProject: (id: string) => void;
   openDashboard: () => void;
   openProject: (project: VidoraProject) => void;
@@ -808,6 +829,8 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
     setPreviewingMediaId: (id) => set({ previewingMediaId: id }),
     project: null,
     projects: initial.projects,
+    trash: purgeExpiredTrash().entries,
+    undoToast: null,
     recoveredNotice: initial.recovered,
     redoStack: [],
     ripple: false,
@@ -883,14 +906,70 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       set({ aspectRatio: '16:9', compoundStack: [], playhead: 0, project, projects, redoStack: [], selectedClipIds: [], selectedSegmentId: null, shuttleRate: 0, undoStack: [], view: 'editor' });
     },
     deleteProject: (id) => {
+      const target = get().projects.find((p) => p.id === id);
+      if (!target) return;
+      const trash = moveToTrash(target);
       const projects = get().projects.filter((p) => p.id !== id);
       writeProjects(projects);
+      set({
+        projects,
+        trash,
+        undoToast: { label: `Project "${target.name}" Trash mein gaya — 30 din mein Restore kar sakte hain.`, projectId: id },
+        project: get().project?.id === id ? null : get().project,
+        view: get().project?.id === id ? 'dashboard' : get().view,
+      });
+    },
+    archiveProject: (id) => {
+      const target = get().projects.find((p) => p.id === id);
+      if (!target) return;
+      const trash = moveToTrash(target);
+      const projects = get().projects.filter((p) => p.id !== id);
+      writeProjects(projects);
+      set({
+        projects,
+        trash,
+        undoToast: { label: `Project "${target.name}" archive ho gaya (Trash mein hai) — Undo kar sakte hain.`, projectId: id },
+        project: get().project?.id === id ? null : get().project,
+        view: get().project?.id === id ? 'dashboard' : get().view,
+      });
+    },
+    dismissUndoToast: () => set({ undoToast: null }),
+    undoTrash: () => {
+      const toast = get().undoToast;
+      if (!toast) return;
+      get().restoreProject(toast.projectId);
+      set({ undoToast: null });
+    },
+    restoreProject: (id) => {
+      const { entries, project } = restoreFromTrash(id);
+      if (!project) { set({ trash: entries }); return; }
+      const projects = [project, ...get().projects.filter((p) => p.id !== id)];
+      writeProjects(projects);
+      set({ projects, trash: entries });
+    },
+    permanentlyDeleteProject: (id) => {
+      const trash = permanentlyDeleteFromTrash(id);
       try {
         localStorage.removeItem(autosaveKey(id));
       } catch {
         /* ignore */
       }
-      set({ projects, project: get().project?.id === id ? null : get().project, view: get().project?.id === id ? 'dashboard' : get().view });
+      set({ trash, undoToast: get().undoToast?.projectId === id ? null : get().undoToast });
+    },
+    restoreProjectVersion: (id, versionAt) => {
+      const current = get().projects.find((p) => p.id === id) ?? (get().project?.id === id ? get().project : null);
+      if (!current) return false;
+      const restored = restoreVersion(id, versionAt, current);
+      if (!restored) return false;
+      const projects = get().projects.map((p) => (p.id === id ? restored : p));
+      writeProjects(projects);
+      set({
+        dirty: true,
+        project: get().project?.id === id ? restored : get().project,
+        projects,
+        undoToast: { label: 'Purani version current ban gayi — pehle wali halat history mein mehfooz hai.', projectId: id },
+      });
+      return true;
     },
     duplicateProject: (id) => {
       const src = get().projects.find((p) => p.id === id);
@@ -2931,6 +3010,19 @@ export const useProjectStore = create<ProjectState>()((set, get) => {
       const s = get();
       if (!s.project) return;
       writeProjects(s.projects);
+      // v1.0.50: version-history snapshot on save (cap 20, deduped;
+      // at most one per minute unless clip count changed).
+      try {
+        const full = reconstructProject(s.project);
+        const versions = listVersions(full.id);
+        const last = versions[0];
+        const clips = full.tracks.reduce((n, t) => n + t.clips.length, 0);
+        if (!last || Date.now() - new Date(last.at).getTime() >= 60_000 || last.clips !== clips) {
+          snapshotProject(full);
+        }
+      } catch {
+        /* history best-effort */
+      }
       try {
         localStorage.setItem(autosaveKey(s.project.id), JSON.stringify({ project: reconstructProject(s.project), savedAt: new Date().toISOString() }));
       } catch {
